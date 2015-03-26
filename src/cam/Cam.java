@@ -11,8 +11,5 @@ package cam;
  */
 public class Cam
 {
-    public static void main(String[] args)
-    {
-       
-    }
+
 }
