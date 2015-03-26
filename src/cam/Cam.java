@@ -15,5 +15,6 @@ public class Cam
     {
         System.out.println("Hallo HFTM");
         System.out.println("26.03");
+        System.out.println("haha");
     }
 }
