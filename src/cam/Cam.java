@@ -13,8 +13,6 @@ public class Cam
 {
     public static void main(String[] args)
     {
-        System.out.println("Hallo HFTM");
-        System.out.println("26.03");
-        System.out.println("haha");
+       
     }
 }
