@@ -3,13 +3,13 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package field;
+package fieldcommander;
 
 /**
  *
  * @author alain_000
  */
-public class Field
+public class Producthandler
 {
   
 }
