@@ -1,5 +1,5 @@
 
-package communication;
+package comm;
 
 
 import java.util.Timer;

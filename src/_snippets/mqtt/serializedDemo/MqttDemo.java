@@ -24,11 +24,11 @@ public class MqttDemo implements MqttCallback
   String topic = "ch.hftm/demo/v1";
   String content = "Message from MqttPublishSample";
   int qos = 2;
-  String broker = "tcp://127.0.0.1:1883";
-  //String broker = "tcp://192.168.1.111:1883";
+  //String broker = "tcp://127.0.0.1:1883";
+  String broker = "tcp://192.168.0.201:1883";
   //String broker = "tcp://147.87.112.238:1883";
   //String broker = "tcp://iot.eclipse.org:1883";
-  String clientId = "ch.hftm.roa2";   //Der letzte, der sich mit 'der gleichen ID' connected erhält die Session, der 'andere' wird disconnected.
+  String clientId = "ch.hftm.schb";   //Der letzte, der sich mit 'der gleichen ID' connected erhält die Session, der 'andere' wird disconnected.
 
   public MqttDemo()
   {
