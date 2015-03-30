@@ -18,60 +18,24 @@ public class SolidOdometry extends Odometry
     private double x, y, phi; //Koordinaten werden in Meter angegeben, Winkel in rad
     private float vx, vy, omega; //Geschwindigkeiten in m/s oder rad/s
 
-    public void setX(double x)
+    public void setPosition(Position position)
     {
-        this.x=x;
-        set(x, y, phi);
+       x=position.getX();
+       y=position.getY();
+       phi=position.getPhi();
+       set(x, y, phi);
     }
-
-    public void setY(double y)
+        
+    public Position getPosition()
     {
-        this.y=y;
-        set(x, y, phi);
-    }
-
-    public void setPhi(double phi)
-    {
-        this.phi=phi;
-        set(x, y, phi);
+        Position p = new Position(x, y, phi);
+        return p;        
     }
     
-    public void setXYPhi(double x, double y, double phi)
+    public Speed getSpeed()
     {
-        this.x=x;
-        this.y=y;
-        this.phi=phi;
-        set(x,y,phi);
-    }
-
-    public double getX()
-    {
-        return x;
-    }
-
-    public double getY()
-    {
-        return y;
-    }
-
-    public double getPhi()
-    {
-        return phi;
-    }
-
-    public float getVx()
-    {
-        return vx;
-    }
-
-    public float getVy()
-    {
-        return vy;
-    }
-
-    public float getOmega()
-    {
-        return omega;
+        Speed v = new Speed(vx, vy, omega);
+        return v;        
     }
 
     @Override
@@ -84,4 +48,4 @@ public class SolidOdometry extends Odometry
         this.vy = vy;
         this.omega = omega;
     }
-}
+   }
