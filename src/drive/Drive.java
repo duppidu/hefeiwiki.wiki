@@ -4,6 +4,9 @@
  */
 package drive;
 
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.util.Properties;
 import rec.robotino.api2.*;
 
 /**
@@ -17,21 +20,39 @@ public class Drive
     private Position actual;
     private Position difference;
 
-    private double toleranz;
-    private double breakDistance;
+    private static double toleranz;
+    private static double breakDistance;
 
-    private float maxSpeed;
+    private static float maxSpeed;
     private float xSpeed;
     private float ySpeed;
     private float omega;
-    private float beschleunigung;
-    private float aproachSpeed;
+    private static float beschleunigung;
+    private static float aproachSpeed;
 
     OmniDrive od;
-
+/**
+ * Omnidrive wird instanziert und Drivedaten werden aus der config Datei gelesen.
+ * @author Bryan, Ramon
+ */
     public Drive()
     {
         od = new OmniDrive();
+
+        Properties prop = new Properties();
+        try
+        {
+            FileInputStream fis = new FileInputStream("DriveData.config.xml");
+            prop.loadFromXML(fis);
+            toleranz = Double.valueOf(prop.getProperty("toleranz"));
+            breakDistance = Double.valueOf(prop.getProperty("breakDistance"));
+            maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));
+            beschleunigung = Float.valueOf(prop.getProperty("beschleunigung"));
+            aproachSpeed = Float.valueOf(prop.getProperty("aproachSpeed"));
+        } catch (IOException ex)
+        {
+            ex.printStackTrace();
+        }
     }
 
     public void setTarget(Position target)
@@ -278,5 +299,4 @@ public class Drive
         od.setVelocity(xSpeed, ySpeed, omega);
         return finish;
     }
-
 }
