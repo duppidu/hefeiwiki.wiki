@@ -28,7 +28,8 @@ public class SolidOdometry extends Odometry
         
     public Position getPosition()
     {
-        Position p = new Position(x, y, phi);
+        Position p = new Position();
+        p.setPosition(x, y, phi);
         return p;        
     }
     

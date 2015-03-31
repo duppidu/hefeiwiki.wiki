@@ -21,7 +21,7 @@ public class Position implements Serializable
     private double deltaY;
     private double deltaPhi;
 
-    public Position(double x, double y, double phi)
+    public void setPosition(double x, double y, double phi)
     {
         this.x = x;
         this.y = y;
@@ -48,7 +48,8 @@ public class Position implements Serializable
         deltaX = this.x - position.getX();
         deltaY = this.y - position.getY();
         deltaPhi = this.phi - position.getPhi();
-        Position difference = new Position(deltaX, deltaY, deltaPhi);
+        Position difference = new Position();
+        difference.setPosition(deltaX, deltaY, deltaPhi);
         return difference;
     }
 }
