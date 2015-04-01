@@ -40,7 +40,9 @@ public class PositionController extends Odometry
 
     public PositionController()
     {
-        mqtt = new MqttCom("tcp://127.0.0.1:1883", "PositionController");
+        
+        //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "Drive");
+        MqttCom mqttCom = new MqttCom("tcp://192.168.0.201:1883", "Drive");
     }
 
     @Override
