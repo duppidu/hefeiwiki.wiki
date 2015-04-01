@@ -18,135 +18,117 @@ public class Machine
     /**
      * Neue HashMap fuer Cyan und Magenta
      */
-    Map hmCyan = new HashMap();
-    Map hmMagenta = new HashMap();
+    Map<String,Coords> hmCyan = new HashMap<>();
+    Map<String,Coords> hmMagenta = new HashMap<>();
 
-    /**
-     * Instanzieren von 12 Maschinen Positionen (In/Out)
-     */
-    Coords coordsCS1In = new Coords();
-    Coords coordsCS1Out = new Coords();
-    Coords coordsCS2In = new Coords();
-    Coords coordsCS2Out = new Coords();
-    Coords coordsRS1In = new Coords();
-    Coords coordsRS1Out = new Coords();
-    Coords coordsRS2In = new Coords();
-    Coords coordsRS2Out = new Coords();
-    Coords coordsBSIn = new Coords();
-    Coords coordsBSOut = new Coords();
-    Coords coordsDSIn = new Coords();
-    Coords coordsDSOut = new Coords();
 
-    private void initCoordsStation(int tagID)
+
+    private void initCoordsMachine(int tagID, double x, double y, double phi)
     {
 
-        if (inPosition == true)
+        if (true == true)
         {
             /**
              * Speichern der Koordianten von Maschine Cyan
              */
             if (tagID == 1)// Tag 1
             {
-                receve Koordianaten
-                hmCyan.put("CS1In", coordsCS1In);
+                hmCyan.put("CS1In", new Coords(x,y,phi));
             } else if (tagID == 2)// Tag 2
             {
-                recive Koordinaten
-                hmCyan.put("CS1Out", coordsCS1Out);
+                
+                hmCyan.put("CS1Out", new Coords(x,y,phi));
             } else if (tagID == 17)// Tag 17
             {
-                recive Koordinaten
-                hmCyan.put("CS2In", coordsCS2In);
+                hmCyan.put("CS2In", new Coords(x,y,phi));
             } else if (tagID == 18)// Tag 18
             {
-                recive Koordinaten
-                hmCyan.put("CS2Out", coordsCS2Out);
+                hmCyan.put("CS2Out", new Coords(x,y,phi));
             } else if (tagID == 33)// Tag 33
             {
-                recive Koordinaten
-                hmCyan.put("RS1In", coordsRS1In);
+                hmCyan.put("RS1In", new Coords(x,y,phi));
             } else if (tagID == 34)// Tag 34
             {
-                recive Koordinaten
-                hmCyan.put("RS1Out", coordsRS1Out);
+                hmCyan.put("RS1Out", new Coords(x,y,phi));
             } else if (tagID == 177)// Tag 177
             {
-                recive Koordinaten
-                hmCyan.put("RS2In", coordsRS2In);
+                hmCyan.put("RS2In", new Coords(x,y,phi));
             } else if (tagID == 178)// Tag 178
             {
-                recive Koordinaten
-                hmCyan.put("RS2Out", coordsRS2Out);
+                hmCyan.put("RS2Out", new Coords(x,y,phi));
             } else if (tagID == 65)// Tag 65
             {
-                recive Koordinaten
-                hmCyan.put("BSIn", coordsBSIn);
+                hmCyan.put("BSIn", new Coords(x,y,phi));
             } else if (tagID == 66)// Tag 66
             {
-                recive Koordinaten
-                hmCyan.put("BSOut", coordsBSOut);
+                hmCyan.put("BSOut", new Coords(x,y,phi));
             } else if (tagID == 81)//Tag 81
             {
-                recive Koordinaten
-                hmCyan.put("DSIn", coordsDSIn);
+                hmCyan.put("DSIn", new Coords(x,y,phi));
             } else if (tagID == 82)//Tag 82
             {
-                recive Koordinaten
-                hmCyan.put("DSOut", coordsDSOut);
+                hmCyan.put("DSOut", new Coords(x,y,phi));
             } /**
              * Speichern von Maschine Magenta
              */
             else if (tagID == 97)// Tag 97
             {
-                recive Koordinaten
-                hmMagenta.put("CS1In", coordsCS1In);
+                hmMagenta.put("CS1In", new Coords(x,y,phi));
             } else if (tagID == 98)// Tag 98
             {
-                recive Koordinaten
-                hmMagenta.put("CS1Out", coordsCS1Out);
+                hmMagenta.put("CS1Out", new Coords(x,y,phi));
             } else if (tagID == 113)// Tag 113
             {
-                recive Koordinaten
-                hmMagenta.put("CS2In", coordsCS2In);
+                hmMagenta.put("CS2In", new Coords(x,y,phi));
             } else if (tagID == 114)// Tag 114
             {
-                recive Koordinaten
-                hmMagenta.put("CS2Out", coordsCS2Out);
+                hmMagenta.put("CS2Out", new Coords(x,y,phi));
             } else if (tagID == 129)// Tag 129
             {
-                recive Koordinaten
-                hmMagenta.put("RS1In", coordsRS1In);
+                hmMagenta.put("RS1In", new Coords(x,y,phi));
             } else if (tagID == 130)// Tag 130
             {
-                recive Koordinaten
-                hmMagenta.put("RS1Out", coordsRS1Out);
+                hmMagenta.put("RS1Out", new Coords(x,y,phi));
             } else if (tagID == 145)// Tag 145
             {
-                recive Koordinaten
-                hmMagenta.put("RS2In", coordsRS2In);
+                hmMagenta.put("RS2In", new Coords(x,y,phi));
             } else if (tagID == 146)// Tag 146
             {
-                recive Koordinaten
-                hmMagenta.put("RS2Out", coordsRS2Out);
+                hmMagenta.put("RS2Out", new Coords(x,y,phi));
             } else if (tagID == 161)// Tag 161
             {
-                recive Koordinaten
-                hmMagenta.put("BSIn", coordsBSIn);
+                hmMagenta.put("BSIn", new Coords(x,y,phi));
             } else if (tagID == 162)// Tag 162
             {
-                recive Koordinaten
-                hmMagenta.put("BSOut", coordsBSOut);
+                hmMagenta.put("BSOut", new Coords(x,y,phi));
             } else if (tagID == 49)//Tag 49
             {
-                recive Koordinaten
-                hmMagenta.put("DSIn", coordsDSIn);
+                hmMagenta.put("DSIn", new Coords(x,y,phi));
             } else if (tagID == 50)//Tag 50
             {
-                recive Koordinaten
-                hmMagenta.put("DSOut", coordsDSOut);
+                hmMagenta.put("DSOut", new Coords(x,y,phi));
             }
         }
+        
 
+    }
+
+    @Override
+    public String toString()
+    {
+        return "Machine{" + "hmCyan=" + hmCyan + ", hmMagenta=" + hmMagenta + '}';
+    }
+
+ 
+    
+    public static void main(String[] args)
+    {
+        Machine m1=new Machine();
+        m1.initCoordsMachine(1, 3984, 4324, 32);
+        
+        System.out.println(m1.hmCyan.toString());
+        Coords c=m1.hmCyan.get("CS1In");
+        System.out.println(c);
     }
 
 }

@@ -63,4 +63,12 @@ public class Coords implements Serializable
         difference.setPosition(deltaX, deltaY, deltaPhi);
         return difference;
     }
+
+    @Override
+    public String toString()
+    {
+        return "Coords{" + "x=" + x + ", y=" + y + ", phi=" + phi + '}';
+    }
+    
+    
 }
