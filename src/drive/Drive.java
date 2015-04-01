@@ -85,6 +85,37 @@ public class Drive implements MqttCallback
             ex.printStackTrace();
         }
     }
+    
+   
+    public void travel()
+    {
+        
+    }
+    public void moderateVelocity()
+    {
+        
+    }
+    public void approach()
+    {
+        
+    }
+    public void turnoutRight()
+    {
+        
+    }
+    public void turnoutLeft()
+    {
+        
+    }
+    public void setAngel()
+    {
+        
+    }
+    public void emergencyBreak()
+    {
+        
+    }
+    
 
     public void setTarget(Coords target)
     {
