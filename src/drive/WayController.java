@@ -5,16 +5,22 @@
  */
 package drive;
 
+import javafx.application.Application;
+import javafx.stage.Stage;
+
 /**
  *
  * @author Ken Kaufmann
  */
-public class WayController {
+public class WayController extends Application {
 
     public void goToTargetPosition() {
         Drive drive = new Drive();
+        Coords cd = new Coords();
+        
+        cd.setPosition(1, 0 , 0);
 
-        drive.setTarget(null);
+        drive.setTarget(cd);
 
         /*while (drive.acceleratePhi() == false) {
             drive.acceleratePhi();
@@ -41,4 +47,14 @@ public class WayController {
         
     }
 
+    
+    public static void main(String[] args) {
+        WayController wc = new WayController();
+        wc.goToTargetPosition();
+    }
+
+    @Override
+    public void start(Stage primaryStage) throws Exception {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
 }
