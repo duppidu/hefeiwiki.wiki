@@ -9,7 +9,7 @@ package fieldcommander;
  *
  * @author Felix
  */
-public class ZoonComander
+public class ZoneCommander
 {
 
     private String ZoonDedector(double x, double y)
