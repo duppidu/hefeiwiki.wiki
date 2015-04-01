@@ -16,7 +16,7 @@ public class TestClass
 
     static RobotCom com;
     static PositionController pc;
-    static Coords c;
+    static Coord c;
 
     public static void main(String[] args)
     {
@@ -24,7 +24,7 @@ public class TestClass
         com.setAddress("192.168.0.201");
         com.connectToServer();
         pc = new PositionController();
-        pc.setPosition(new Coords(0, 0, 0));
+        pc.setPosition(new Coord(0, 0, 0));
         
     }
 }

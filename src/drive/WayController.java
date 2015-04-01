@@ -18,12 +18,12 @@ public class WayController //extends Application
 
     
     Drive drive;
-    Coords cd;
+    Coord cd;
 
     public WayController()
     {
         drive= new Drive();
-        cd = new Coords();
+        cd = new Coord();
     }
 
     

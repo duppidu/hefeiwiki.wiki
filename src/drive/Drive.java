@@ -28,9 +28,9 @@ import rec.robotino.api2.*;
 public class Drive implements MqttCallback
 {
 
-    private Coords target;
-    private Coords actual;
-    private Coords difference;
+    private Coord target;
+    private Coord actual;
+    private Coord difference;
 
     private static double toleranz;
     private static double breakDistance;
@@ -152,7 +152,7 @@ public class Drive implements MqttCallback
     }
     
 
-    public void setTarget(Coords target)
+    public void setTarget(Coord target)
     {
         this.target = target;
     }
@@ -411,7 +411,7 @@ public class Drive implements MqttCallback
         {
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
-            actual = (Coords) d;
+            actual = (Coord) d;
         } catch (IOException | ClassNotFoundException ex)
         {
             System.out.println(ex);

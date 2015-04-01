@@ -6,7 +6,7 @@ package fieldcommander;
 
 import java.util.HashMap;
 import java.util.Map;
-import drive.Coords;
+import drive.Coord;
 
 /**
  *
@@ -24,18 +24,18 @@ public class Machine
     /**
      * Instanzieren von 12 Maschinen Positionen (In/Out)
      */
-    Coords coordsCS1In = new Coords();
-    Coords coordsCS1Out = new Coords();
-    Coords coordsCS2In = new Coords();
-    Coords coordsCS2Out = new Coords();
-    Coords coordsRS1In = new Coords();
-    Coords coordsRS1Out = new Coords();
-    Coords coordsRS2In = new Coords();
-    Coords coordsRS2Out = new Coords();
-    Coords coordsBSIn = new Coords();
-    Coords coordsBSOut = new Coords();
-    Coords coordsDSIn = new Coords();
-    Coords coordsDSOut = new Coords();
+    Coord coordsCS1In = new Coord();
+    Coord coordsCS1Out = new Coord();
+    Coord coordsCS2In = new Coord();
+    Coord coordsCS2Out = new Coord();
+    Coord coordsRS1In = new Coord();
+    Coord coordsRS1Out = new Coord();
+    Coord coordsRS2In = new Coord();
+    Coord coordsRS2Out = new Coord();
+    Coord coordsBSIn = new Coord();
+    Coord coordsBSOut = new Coord();
+    Coord coordsDSIn = new Coord();
+    Coord coordsDSOut = new Coord();
 
     private void initCoordsStation(int tagID)
     {

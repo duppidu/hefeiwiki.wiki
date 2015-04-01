@@ -10,7 +10,7 @@ package fieldcommander;
 
 import java.util.HashMap;
 import java.util.Map;
-import drive.Coords;
+import drive.Coord;
 /**
  *
  * @author Felix Baertschi
@@ -26,30 +26,30 @@ public class ExploCoords
     /**
      * Instanzieren von 24 Zoonen
      */
-    Coords coordsZ1 = new Coords();
-    Coords coordsZ2 = new Coords();
-    Coords coordsZ3 = new Coords();
-    Coords coordsZ4 = new Coords();
-    Coords coordsZ5 = new Coords();
-    Coords coordsZ6 = new Coords();
-    Coords coordsZ7 = new Coords();
-    Coords coordsZ8 = new Coords();
-    Coords coordsZ9 = new Coords();
-    Coords coordsZ10 = new Coords();
-    Coords coordsZ11 = new Coords();
-    Coords coordsZ12 = new Coords();
-    Coords coordsZ13 = new Coords();
-    Coords coordsZ14 = new Coords();
-    Coords coordsZ15 = new Coords();
-    Coords coordsZ16 = new Coords();
-    Coords coordsZ17 = new Coords();
-    Coords coordsZ18 = new Coords();
-    Coords coordsZ19 = new Coords();
-    Coords coordsZ20 = new Coords();
-    Coords coordsZ21 = new Coords();
-    Coords coordsZ22 = new Coords();
-    Coords coordsZ23 = new Coords();
-    Coords coordsZ24 = new Coords();
+    Coord coordsZ1 = new Coord();
+    Coord coordsZ2 = new Coord();
+    Coord coordsZ3 = new Coord();
+    Coord coordsZ4 = new Coord();
+    Coord coordsZ5 = new Coord();
+    Coord coordsZ6 = new Coord();
+    Coord coordsZ7 = new Coord();
+    Coord coordsZ8 = new Coord();
+    Coord coordsZ9 = new Coord();
+    Coord coordsZ10 = new Coord();
+    Coord coordsZ11 = new Coord();
+    Coord coordsZ12 = new Coord();
+    Coord coordsZ13 = new Coord();
+    Coord coordsZ14 = new Coord();
+    Coord coordsZ15 = new Coord();
+    Coord coordsZ16 = new Coord();
+    Coord coordsZ17 = new Coord();
+    Coord coordsZ18 = new Coord();
+    Coord coordsZ19 = new Coord();
+    Coord coordsZ20 = new Coord();
+    Coord coordsZ21 = new Coord();
+    Coord coordsZ22 = new Coord();
+    Coord coordsZ23 = new Coord();
+    Coord coordsZ24 = new Coord();
 
     /**
      * Funktion zum initialisieren von den Koordinaten in der Explorationsphase

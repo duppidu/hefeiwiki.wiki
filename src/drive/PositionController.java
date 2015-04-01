@@ -24,10 +24,10 @@ public class PositionController extends Odometry
 {
 
     MqttCom mqtt;
-    private Coords coords, lastcoords, difference;
+    private Coord coords, lastcoords, difference;
     private Speed speed;
 
-    public void setPosition(Coords coords)
+    public void setPosition(Coord coords)
     {
         set(coords.getX(), coords.getY(), coords.getPhi());
     }
@@ -36,8 +36,8 @@ public class PositionController extends Odometry
     {
 
         speed = new Speed();
-        coords = new Coords();
-        lastcoords = new Coords();
+        coords = new Coord();
+        lastcoords = new Coord();
         //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "Drive");
         mqtt = new MqttCom("tcp://192.168.0.201:1883", "Drive");
 
