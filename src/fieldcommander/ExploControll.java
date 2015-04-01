@@ -5,11 +5,10 @@
  */
 package fieldcommander;
 
-import _snippets.mqtt.serializedDemo.Coord;
-import _snippets.mqtt.serializedDemo.MqttRecv;
+
 
 import comm.MqttCom;
-import drive.Coords;
+import drive.Coord;
 import drive.Drive;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -32,17 +31,22 @@ public class ExploControll implements MqttCallback
     Coords actual = new Coords();
     /**
      * Mqtt Connection Section
+     * connects in the default Constructor to the MQTT Broker to pull
+     * the Important Messages
+     * messageArrived getts Called every time the Broker gests a Message
+     * 
      */
     public ExploControll()
     {
-        System.out.println("BehinderetsChing");
-        mqtt = new MqttCom("tcp://147.87.112.238:1883", "FcEx");
+        Coord actual;
+       
+        mqtt = new MqttCom("tcp://147.87.112.238:1883", "ExploControll");
         try
         {
             mqtt.setCallback(this, "robo/local/pos/actual");
         } catch (MqttException ex)
         {
-            System.out.println("FuckYou");
+            
             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
         }
         
@@ -56,8 +60,7 @@ public class ExploControll implements MqttCallback
       ObjectInputStream o = new ObjectInputStream(b);
       Serializable d = (Serializable) o.readObject();
       System.out.println(d);
-      Coords actual = (Coords) d;
-      //System.out.println(actual.toString());
+      actual = (Coord) d;
     } catch (IOException | ClassNotFoundException ex)
     {
       System.out.println(ex);
@@ -81,7 +84,7 @@ public class ExploControll implements MqttCallback
     {
         System.out.println(actual.toString());
     }
-    
+    /*
     public static void main(String[] args) throws MqttException
     {
         ExploControll ex = new ExploControll();
@@ -90,12 +93,11 @@ public class ExploControll implements MqttCallback
     long t1 = System.currentTimeMillis();
     for (int i = 0; i < 10; i++)
     {
-      mqttc.send("robo/local/pos/actual",new Coords(i,i,i));
+      mqttc.send("robo/local/pos/actual",new Coord(i,i,i));
     }
     long t2 = System.currentTimeMillis();
     System.out.println("elapsed time:" + (t2 - t1));
-
-
     }
+    */
     
 }
