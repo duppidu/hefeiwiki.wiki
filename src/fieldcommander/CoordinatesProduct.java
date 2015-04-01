@@ -1,6 +1,6 @@
 /*
  * Wen das Signal "Robo in Position" = true und das Tag erkannt wurde, wird die aktuelle Koordinate
- * in der Entschprechenden Map hinterlegt
+ * in der Entschprechenden Map hinterlegt.
  */
 package fieldcommander;
 
@@ -10,12 +10,10 @@ import drive.Coords;
 
 /**
  *
- * @author Lukas Hofmann
+ * @author Felix Baertschi
  */
 public class CoordinatesProduct
 {
-
-    private int tagID;
 
     /**
      * Neue HashMap fuer Cyan und Magenta
@@ -24,7 +22,7 @@ public class CoordinatesProduct
     Map hmMagenta = new HashMap();
 
     /**
-     * Instanzieren von 12 Maschinen Koordinaten (In/Out)
+     * Instanzieren von 12 Maschinen Positionen (In/Out)
      */
     Coords coordsCS1In = new Coords();
     Coords coordsCS1Out = new Coords();
