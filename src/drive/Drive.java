@@ -16,9 +16,9 @@ import rec.robotino.api2.*;
 public class Drive
 {
 
-    private Position target;
-    private Position actual;
-    private Position difference;
+    private Coords target;
+    private Coords actual;
+    private Coords difference;
 
     private static double toleranz;
     private static double breakDistance;
@@ -55,7 +55,7 @@ public class Drive
         }
     }
 
-    public void setTarget(Position target)
+    public void setTarget(Coords target)
     {
         this.target = target;
     }

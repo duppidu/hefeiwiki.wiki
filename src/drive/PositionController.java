@@ -5,6 +5,7 @@
  */
 package drive;
 
+import comm.MqttCom;
 import rec.robotino.api2.Odometry;
 /**
  *Die SolidOdometry Class berechnet die Theoretische Position des Robotinos anhand der Drehgeber die in den Motoren integriert sind.
@@ -17,8 +18,9 @@ public class PositionController extends Odometry
 
     private double x, y, phi; //Koordinaten werden in Meter angegeben, Winkel in rad
     private float vx, vy, omega; //Geschwindigkeiten in m/s oder rad/s
+    MqttCom mqtt;
 
-    public void setPosition(Position position)
+    public void setPosition(Coords position)
     {
        x=position.getX();
        y=position.getY();
@@ -26,9 +28,9 @@ public class PositionController extends Odometry
        set(x, y, phi);
     }
         
-    public Position getPosition()
+    public Coords getPosition()
     {
-        Position p = new Position();
+        Coords p = new Coords();
         p.setPosition(x, y, phi);
         return p;        
     }
@@ -37,6 +39,11 @@ public class PositionController extends Odometry
     {
         Speed v = new Speed(vx, vy, omega);
         return v;        
+    }
+
+    public PositionController()
+    {
+        mqtt = new MqttCom("tcp://127.0.0.1:1883", "PositionController");
     }
 
     @Override
@@ -48,5 +55,6 @@ public class PositionController extends Odometry
         this.vx = vx;
         this.vy = vy;
         this.omega = omega;
+        
     }
    }

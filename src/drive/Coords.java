@@ -11,7 +11,7 @@ import java.io.Serializable;
  *
  * @author Bryan
  */
-public class Position implements Serializable
+public class Coords implements Serializable
 {
 
     private double x;
@@ -43,12 +43,12 @@ public class Position implements Serializable
         return phi;
     }
 
-    public Position diff(Position position)
+    public Coords diff(Coords position)
     {
         deltaX = this.x - position.getX();
         deltaY = this.y - position.getY();
         deltaPhi = this.phi - position.getPhi();
-        Position difference = new Position();
+        Coords difference = new Coords();
         difference.setPosition(deltaX, deltaY, deltaPhi);
         return difference;
     }
