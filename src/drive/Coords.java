@@ -20,8 +20,17 @@ public class Coords implements Serializable
     private double deltaX;
     private double deltaY;
     private double deltaPhi;
-    
+
     Coords difference;
+
+    public Coords()
+    {
+    }
+
+    public Coords(double x, double y, double phi)
+    {
+        setPosition(x, y, phi);
+    }
 
     public void setPosition(double x, double y, double phi)
     {

@@ -1,6 +1,5 @@
 package comm;
 
-import _snippets.mqtt.serializedDemo.*;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
