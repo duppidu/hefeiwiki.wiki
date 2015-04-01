@@ -87,33 +87,68 @@ public class Drive implements MqttCallback
     }
     
    
-    public void travel()
+    public boolean travel()
     {
+        boolean finish;
         
+        finish = false;
+        
+        finish = true;
+         return finish;
     }
-    public void moderateVelocity()
+    public boolean moderateVelocity()
     {
+        boolean finish;
         
+        finish = false;
+        
+        finish = true;
+         return finish;
     }
-    public void approach()
+    public boolean approach()
     {
+        boolean finish;
         
+        finish = false;
+        
+        finish = true;
+         return finish;
     }
-    public void turnoutRight()
+    public boolean turnoutRight()
     {
+        boolean finish;
         
+        finish = false;
+        
+        finish = true;
+         return finish;
     }
-    public void turnoutLeft()
+    public boolean turnoutLeft()
     {
+        boolean finish;
         
+        finish = false;
+        
+        finish = true;
+         return finish;
     }
-    public void setAngle()
+    public boolean setAngle()
     {
+        boolean finish;
         
+        finish = false;
+        
+        finish = true;
+         return finish;
     }
-    public void emergencyBreak()
+    public boolean emergencyBreak()
     {
+        boolean finish;
         
+        finish = false;
+        
+        finish = true;
+         return finish;
     }
     
 
