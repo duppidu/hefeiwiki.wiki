@@ -12,7 +12,7 @@ import drive.Coords;
  *
  * @author Felix Baertschi
  */
-public class Maschine
+public class Machine
 {
 
     /**

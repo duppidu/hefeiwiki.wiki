@@ -6,7 +6,7 @@ package fieldcommander;
 
 /**
  *
- * @author Felix
+ * @author Felix Baertschi
  */
 public class ZoneCommander
 {
