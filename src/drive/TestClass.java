@@ -17,6 +17,7 @@ public class TestClass
     static RobotCom com;
     static PositionController pc;
     static Coord c;
+    static Drive drive;
 
     public static void main(String[] args)
     {
@@ -24,7 +25,9 @@ public class TestClass
         com.setAddress("192.168.0.201");
         com.connectToServer();
         pc = new PositionController();
-        pc.setPosition(new Coord(0, 0, 0));
+        //pc.setPosition(new Coord(0, 0, 0));
+        
+        drive = new Drive();
         
     }
 }

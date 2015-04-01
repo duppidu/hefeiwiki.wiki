@@ -52,14 +52,6 @@ public class Drive implements MqttCallback
      */
     public Drive()
     {
-        /*
-         RobotCom com = new RobotCom();
-         com.setAddress("192.168.0.201");
-         //com.setAddress("127.0.0.1");
-         com.connectToServer();
-         com.processEvents();
-         */
-
         od = new OmniDrive();
         //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "Drive");
         mqtt = new MqttCom("tcp://192.168.0.201:1883", "Drive");
@@ -412,6 +404,7 @@ public class Drive implements MqttCallback
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
             actual = (Coord) d;
+            System.out.println(actual.getX());
         } catch (IOException | ClassNotFoundException ex)
         {
             System.out.println(ex);
