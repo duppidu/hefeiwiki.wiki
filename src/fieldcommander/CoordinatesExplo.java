@@ -62,27 +62,27 @@ public class CoordinatesExplo
         coordsZ1.setPosition(2000, 0000, 315);
         coordsZ2.setPosition(2000, 1500, 315);
         coordsZ3.setPosition(2000, 3000, 315);
-        coordsZ4.setPosition(2000, 3500, 315);
+        coordsZ4.setPosition(2000, 4500, 315);
         coordsZ5.setPosition(4000, 0000, 315);
         coordsZ6.setPosition(4000, 1500, 315);
         coordsZ7.setPosition(4000, 3000, 315);
-        coordsZ8.setPosition(4000, 3500, 315);
+        coordsZ8.setPosition(4000, 4500, 315);
         coordsZ9.setPosition(6000, 0000, 315);
         coordsZ10.setPosition(6000, 1500, 315);
         coordsZ11.setPosition(6000, 3000, 315);
-        coordsZ12.setPosition(6000, 3500, 315);
+        coordsZ12.setPosition(6000, 4500, 315);
         coordsZ13.setPosition(0000, 0000, 315);
         coordsZ14.setPosition(0000, 1500, 315);
         coordsZ15.setPosition(0000, 3000, 315);
-        coordsZ16.setPosition(0000, 3500, 315);
+        coordsZ16.setPosition(0000, 4500, 315);
         coordsZ17.setPosition(-2000, 0000, 315);
         coordsZ18.setPosition(-2000, 1500, 315);
         coordsZ19.setPosition(-2000, 3000, 315);
-        coordsZ20.setPosition(-2000, 3500, 315);
+        coordsZ20.setPosition(-2000, 4500, 315);
         coordsZ21.setPosition(-4000, 0000, 315);
         coordsZ22.setPosition(-4000, 1500, 315);
         coordsZ23.setPosition(-4000, 3000, 315);
-        coordsZ24.setPosition(-4000, 3500, 315);
+        coordsZ24.setPosition(-4000, 4500, 315);
 
         /**
          * Koordinaten speichern in Map

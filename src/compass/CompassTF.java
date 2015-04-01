@@ -5,7 +5,7 @@ import com.tinkerforge.IPConnection;
 
 /**
  *
- * @author ramon.daester
+ * @author ramon.daester, michael.johner
  * @version 1.0 "01.04.2015"
  */
 public class CompassTF
@@ -39,12 +39,20 @@ public class CompassTF
 
         degree = zAngle + 180; //Kompenstation des negativ Winkels
 
+        degree = degree * 100;              //Kürzung des Winkels auf zwei Stellen nach dem Komma
+        degree = Math.round(degree);
+        degree = degree / 100;
+
         return degree;  //Rueckgabe des Winkels in Grad
     }
 
     public double getRadAngle()
     {
         double rad = Math.toRadians(degree); //Umrechnung des Winkels von Grad in Rad
+
+        rad = rad * 100;                    //Kürzung des Radianten auf zwei Stellen nach dem Komma
+        rad = Math.round(rad);
+        rad = rad / 100;
 
         return rad; //Rueckgabe des Winkels in Rad
     }
