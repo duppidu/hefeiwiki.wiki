@@ -5,6 +5,7 @@
  */
 package drive;
 
+import comm.RobotCom;
 import javafx.application.Application;
 import javafx.stage.Stage;
 
@@ -15,6 +16,11 @@ import javafx.stage.Stage;
 public class WayController extends Application {
 
     public void goToTargetPosition() {
+        RobotCom com = new RobotCom();
+        com.setAddress("192.168.0.201");
+        com.connectToServer();
+        com.processEvents();
+        
         Drive drive = new Drive();
         Coords cd = new Coords();
         

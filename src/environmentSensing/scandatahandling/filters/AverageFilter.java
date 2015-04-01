@@ -64,5 +64,6 @@ public class AverageFilter
                         sum);
             }
         }
+        return null;
     }
 }
