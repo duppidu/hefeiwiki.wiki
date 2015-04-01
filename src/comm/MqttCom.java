@@ -117,7 +117,7 @@ public class MqttCom
    * @param retained
    * @throws MqttException
    */
-  public void send(Serializable obj, String topic, int qos, boolean retained) throws MqttException
+  public void send(String topic, Serializable obj, int qos, boolean retained) throws MqttException
   {
     message.setRetained(retained);
     send(topic, obj, qos);

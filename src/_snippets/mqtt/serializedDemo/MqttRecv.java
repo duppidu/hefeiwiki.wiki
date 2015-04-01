@@ -46,25 +46,24 @@ public class MqttRecv implements MqttCallback
 
   public static void main(String[] args) throws MqttException, InterruptedException
   {
-    MqttCom mqttCom = new MqttCom("tcp://147.87.112.238:1883", "robo1.demo");
+    MqttCom mqttCom = new MqttCom("tcp://147.87.112.238:1883", "MqttRecv");
 
     //Subscriber lines
     MqttRecv receive = new MqttRecv();
     mqttCom.setCallback(receive, "robo/1/pos/init");
-    //connection.subscribe("robo/1/pos/end");
+    //mqttCom.subscribe("robo/1/pos/end");
 
     //Sending lines
-    mqttCom.send("robo/1/pos/init", new Coord(1000, 2000, 45));
-    mqttCom.send("robo/1/pos/end", new Coord(2000, 3000, 90));
+    //mqttCom.send("robo/1/pos/init", new Coord(1000, 2000, 45));
+    //mqttCom.send("robo/1/pos/end", new Coord(2000, 3000, 90));
+    //Speed Test
+    long t1 = System.currentTimeMillis();
+    for (int i = 0; i < 10; i++)
+    {
+      mqttCom.send("ch.hftm/demo/v1",new Coord(i, i, i));
+    }
+    long t2 = System.currentTimeMillis();
+    System.out.println("elapsed time:" + (t2 - t1));
 
-    /*Speed Test
-     long t1 = System.currentTimeMillis();
-     for (int i = 0; i < 10; i++)
-     {
-     connection.send(new Coord(i, i, i), "ch.hftm/demo/v1");
-     }
-     long t2 = System.currentTimeMillis();
-     System.out.println("elapsed time:" + (t2 - t1));
-     */
   }
 }
