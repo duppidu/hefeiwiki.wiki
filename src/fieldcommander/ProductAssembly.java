@@ -12,7 +12,7 @@ import java.util.List;
  *
  * @author Felix Baertschi
  */
-public class Producthandler
+public class ProductAssembly
 {
 
     List lc0 = new ArrayList();
@@ -88,7 +88,7 @@ public class Producthandler
 
     public static void main(String[] args)
     {
-        Producthandler ph = new Producthandler();
+        ProductAssembly ph = new ProductAssembly();
         ph.products="C0";
         ph.products();
         ph.products="C1";

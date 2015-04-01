@@ -9,9 +9,7 @@ package fieldcommander;
  *
  * @author Felix
  */
-public class Maschine
+public class ExploControll
 {
-    
- 
     
 }

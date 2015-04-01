@@ -34,27 +34,9 @@ public class WayController //extends Application
 
         drive.setTarget(cd);
 
-        /*while (drive.acceleratePhi() == false) {
-         drive.acceleratePhi();
-         }
-         */
-        while (drive.accelerateX() == false)
-        {
-            drive.accelerateX();
-        }
-
-        /* while (drive.accelerateY() == false) {
-         drive.accelerateY();
-         }*/
-        while (drive.travelX() == false)
-        {
-            drive.travelX();
-        }
-
-        while (drive.accelerateX() == false)
-        {
-            drive.decelerateX();
-        }
+        drive.setAngle();
+        drive.travel();
+        drive.approach();
 
     }
 

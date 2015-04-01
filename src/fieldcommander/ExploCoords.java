@@ -15,7 +15,7 @@ import drive.Coords;
  *
  * @author Felix Baertschi
  */
-public class CoordinatesExplo
+public class ExploCoords
 {
 
     /**
@@ -122,7 +122,7 @@ public class CoordinatesExplo
 
     public static void main(String[] args)
     {
-        CoordinatesExplo ce = new CoordinatesExplo();
+        ExploCoords ce = new ExploCoords();
         ce.initCoords();
 
 

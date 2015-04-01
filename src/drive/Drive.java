@@ -85,6 +85,72 @@ public class Drive implements MqttCallback
             ex.printStackTrace();
         }
     }
+    
+   
+    public boolean travel()
+    {
+        boolean finish;
+        
+        finish = false;
+        
+        finish = true;
+         return finish;
+    }
+    public boolean moderateVelocity()
+    {
+        boolean finish;
+        
+        finish = false;
+        
+        finish = true;
+         return finish;
+    }
+    public boolean approach()
+    {
+        boolean finish;
+        
+        finish = false;
+        
+        finish = true;
+         return finish;
+    }
+    public boolean turnoutRight()
+    {
+        boolean finish;
+        
+        finish = false;
+        
+        finish = true;
+         return finish;
+    }
+    public boolean turnoutLeft()
+    {
+        boolean finish;
+        
+        finish = false;
+        
+        finish = true;
+         return finish;
+    }
+    public boolean setAngle()
+    {
+        boolean finish;
+        
+        finish = false;
+        
+        finish = true;
+         return finish;
+    }
+    public boolean emergencyBreak()
+    {
+        boolean finish;
+        
+        finish = false;
+        
+        finish = true;
+         return finish;
+    }
+    
 
     public void setTarget(Coords target)
     {

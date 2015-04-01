@@ -1,12 +1,12 @@
 /*
- * Der ZoneCommander giebt darueber auskunft  welcher Koordinaten  sich in welcher Zone befinden.
- * Als Uebergabewert wird lediglich "x" "y" benoetigt und als Ausgabe bekommt mann die aktuelle Zone als String zurueck
+ * Der ZoneCommander giebt darueber Auskunft,  welche Koordinaten  sich in welcher Zone befinden.
+ * Als Uebergabewert wird lediglich "x" "y" benoetigt und als Returnwert bekommt mann die aktuelle Zone als String zurueck
  */
 package fieldcommander;
 
 /**
  *
- * @author Felix
+ * @author Felix Baertschi
  */
 public class ZoneCommander
 {
@@ -92,6 +92,6 @@ public class ZoneCommander
     public static void main(String[] args)
     {
         ZoneCommander zc = new ZoneCommander();
-        System.out.println(zc.ZoneDedector(66, -4));
+        System.out.println(zc.ZoneDedector(66, 4));
     }
 }
