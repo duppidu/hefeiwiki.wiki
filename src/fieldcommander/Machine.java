@@ -40,7 +40,7 @@ public class Machine
     private void initCoordsStation(int tagID)
     {
 
-        if (inPosition = true)
+        if (inPosition == true)
         {
             /**
              * Speichern der Koordianten von Maschine Cyan
