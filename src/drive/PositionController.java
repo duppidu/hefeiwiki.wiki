@@ -6,6 +6,9 @@
 package drive;
 
 import comm.MqttCom;
+import comm.RobotCom;
+import java.util.Timer;
+import java.util.TimerTask;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -24,9 +27,10 @@ public class PositionController extends Odometry
 {
 
     private double x, y, phi; //Koordinaten werden in Meter angegeben, Winkel in rad
+    private float vx, vy, omega;
     MqttCom mqtt;
-    Coords coords;
-    Speed speed;
+    private Coords coords;
+    private Speed speed;
 
     public void setPosition(Coords coords)
     {
@@ -34,37 +38,34 @@ public class PositionController extends Odometry
         y = coords.getY();
         phi = coords.getPhi();
         set(x, y, phi);
-        speed = new Speed();
-        coords = new Coords();
     }
 
     public PositionController()
     {
         
+        speed = new Speed();
+        coords = new Coords();
         //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "Drive");
-        MqttCom mqttCom = new MqttCom("tcp://192.168.0.201:1883", "Drive");
+        mqtt = new MqttCom("tcp://192.168.0.201:1883", "Drive");
+        
     }
+
+    
 
     @Override
     public void readingsEvent(double x, double y, double phi, float vx, float vy, float omega, long sequence)
-    {        
+    {
         coords.setPosition(x, y, phi);
         speed.setSpeed(vx, vy, omega);
-
-        try
-        {
-            mqtt.send("robo/local/pos/actual", coords);
-            mqtt.send("robo/local/pos/speed", speed);
-        } catch (MqttException ex)
-        {
-            Logger.getLogger(PositionController.class.getName()).log(Level.SEVERE, null, ex);
-        }
-    }
-    public static void main(String[] args)
-    {
-        PositionController pc = new PositionController();
-        Coords c = new Coords();
-        c.setPosition(0, 0, 0);
-        pc.setPosition(c);
+        System.out.println("funzet");
+        /*
+         try
+         {
+           mqtt.send("robo/local/pos/actual", coords);
+           mqtt.send("robo/local/pos/speed", speed);
+         } catch (MqttException ex)
+         {
+         Logger.getLogger(PositionController.class.getName()).log(Level.SEVERE, null, ex);
+         }*/
     }
 }

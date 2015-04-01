@@ -20,6 +20,8 @@ public class Coords implements Serializable
     private double deltaX;
     private double deltaY;
     private double deltaPhi;
+    
+    Coords difference;
 
     public void setPosition(double x, double y, double phi)
     {
@@ -48,7 +50,7 @@ public class Coords implements Serializable
         deltaX = this.x - position.getX();
         deltaY = this.y - position.getY();
         deltaPhi = this.phi - position.getPhi();
-        Coords difference = new Coords();
+        difference = new Coords();
         difference.setPosition(deltaX, deltaY, deltaPhi);
         return difference;
     }

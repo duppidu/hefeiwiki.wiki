@@ -41,7 +41,7 @@ public class Drive implements MqttCallback
     private float omega;
     private static float beschleunigung;
     private static float aproachSpeed;
-
+    MqttCom mqtt;
     OmniDrive od;
 
     /**
@@ -52,18 +52,20 @@ public class Drive implements MqttCallback
      */
     public Drive()
     {
-        RobotCom com = new RobotCom();
-        com.setAddress("192.168.0.201");
-        com.connectToServer();
-        com.processEvents();
-        
+        /*
+         RobotCom com = new RobotCom();
+         com.setAddress("192.168.0.201");
+         //com.setAddress("127.0.0.1");
+         com.connectToServer();
+         com.processEvents();
+         */
+
         od = new OmniDrive();
         //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "Drive");
-        MqttCom mqttCom = new MqttCom("tcp://192.168.0.201:1883", "Drive");
-        MqttRecv receive = new MqttRecv();
+        mqtt = new MqttCom("tcp://192.168.0.201:1883", "Drive");
         try
         {
-            mqttCom.setCallback(receive, "robo/local/pos/actual");
+            mqtt.setCallback(this, "robo/local/pos/actual");
         } catch (MqttException ex)
         {
             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);

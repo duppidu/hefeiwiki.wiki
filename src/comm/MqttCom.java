@@ -38,6 +38,7 @@ public class MqttCom
       message = new MqttMessage();
     } catch (MqttException ex)
     {
+        System.out.println(ex);
     }
   }
 
@@ -45,6 +46,8 @@ public class MqttCom
    * set the Receive Handler for this topic
    *
    * @param receiver
+     * @param topic
+     * @throws org.eclipse.paho.client.mqttv3.MqttException
    */
   public void setCallback(MqttCallback receiver, String topic) throws MqttException
   {
