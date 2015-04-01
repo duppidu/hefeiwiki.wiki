@@ -14,11 +14,11 @@ import java.io.Serializable;
 public class Speed implements Serializable
 {
 
-    private final float vx;
-    private final float vy;
-    private final float omega;
+    private float vx;
+    private float vy;
+    private float omega;
 
-    public Speed(float vx, float vy, float omega)
+    public void setSpeed(float vx, float vy, float omega)
     {
         this.vx = vx;
         this.vy = vy;
@@ -39,7 +39,5 @@ public class Speed implements Serializable
     {
         return omega;
     }
-    
-    
-    
+
 }

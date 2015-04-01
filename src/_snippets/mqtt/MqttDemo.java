@@ -20,7 +20,7 @@ public class MqttDemo implements MqttCallback
   int qos = 2;
   String broker = "tcp://iot.eclipse.org:1883";
   String clientId = "HFTMSample";
-  
+
   public MqttDemo()
   {
     init();
@@ -58,8 +58,7 @@ public class MqttDemo implements MqttCallback
   }
 
   @Override
-  public void messageArrived(String topic, MqttMessage message)
-    throws Exception
+  public void messageArrived(String topic, MqttMessage message) throws Exception
   {
     System.out.println(message);
   }
@@ -72,7 +71,7 @@ public class MqttDemo implements MqttCallback
 
   public static void main(String[] args)
   {
-    MqttDemo demo=new MqttDemo();
+    MqttDemo demo = new MqttDemo();
     demo.send("A single message from my computer");
   }
 }

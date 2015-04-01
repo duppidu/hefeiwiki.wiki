@@ -1,4 +1,3 @@
-
 package references.view;
 
 import references.AReferencePoint;
