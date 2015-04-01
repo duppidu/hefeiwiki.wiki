@@ -4,21 +4,33 @@
  */
 package drive;
 
+import _snippets.mqtt.serializedDemo.MqttRecv;
+import comm.MqttCom;
+import comm.RobotCom;
+import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
 import java.util.Properties;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
+import org.eclipse.paho.client.mqttv3.MqttCallback;
+import org.eclipse.paho.client.mqttv3.MqttException;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
 import rec.robotino.api2.*;
 
 /**
  *
  * @author Bryan, Ramon
  */
-public class Drive
+public class Drive implements MqttCallback
 {
 
-    private Position target;
-    private Position actual;
-    private Position difference;
+    private Coords target;
+    private Coords actual;
+    private Coords difference;
 
     private static double toleranz;
     private static double breakDistance;
@@ -31,14 +43,31 @@ public class Drive
     private static float aproachSpeed;
 
     OmniDrive od;
-/**
- * Omnidrive wird instanziert und Drivedaten werden aus der config Datei gelesen.
- * @author Bryan, Ramon
- */
+
+    /**
+     * Omnidrive wird instanziert und Drivedaten werden aus der config Datei
+     * gelesen.
+     *
+     * @author Bryan, Ramon
+     */
     public Drive()
     {
+        RobotCom com = new RobotCom();
+        com.setAddress("192.168.0.201");
+        com.connectToServer();
+        com.processEvents();
+        
         od = new OmniDrive();
-
+        //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "Drive");
+        MqttCom mqttCom = new MqttCom("tcp://192.168.0.201:1883", "Drive");
+        MqttRecv receive = new MqttRecv();
+        try
+        {
+            mqttCom.setCallback(receive, "robo/local/pos/actual");
+        } catch (MqttException ex)
+        {
+            Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
+        }
         Properties prop = new Properties();
         try
         {
@@ -55,7 +84,7 @@ public class Drive
         }
     }
 
-    public void setTarget(Position target)
+    public void setTarget(Coords target)
     {
         this.target = target;
     }
@@ -298,5 +327,32 @@ public class Drive
         }
         od.setVelocity(xSpeed, ySpeed, omega);
         return finish;
+    }
+
+    @Override
+    public void connectionLost(Throwable thrwbl)
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
+    @Override
+    public void messageArrived(String string, MqttMessage message) throws Exception
+    {
+        ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
+        try
+        {
+            ObjectInputStream o = new ObjectInputStream(b);
+            Serializable d = (Serializable) o.readObject();
+            actual = (Coords) d;
+        } catch (IOException | ClassNotFoundException ex)
+        {
+            System.out.println(ex);
+        }
+    }
+
+    @Override
+    public void deliveryComplete(IMqttDeliveryToken imdt)
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 }

@@ -24,7 +24,7 @@ public class SimpleConsoleTester implements ILaserscannerListener, ILaserscanner
         
         try
         {
-            tim = new TiM55x(this, this, "192.168.2.2", 2112);
+            tim = new TiM55x(this, this, "192.168.137.2", 2112);
             System.out.println("Laser found and connected");
             
             //tim.startContinuousMeas();
@@ -58,7 +58,7 @@ public class SimpleConsoleTester implements ILaserscannerListener, ILaserscanner
         
         for(int cnt = 0; cnt < data.getNrDistanceDatas() && cnt < data.getNrRSSIValues(); cnt++)
         {
-            System.out.println(cnt + ". Distance: " + data.getDistanceValue(cnt) + " RSSI: " + data.getRSSIValue(cnt));
+            System.out.println(cnt + ". Distance:  " + data.getDistanceValue(cnt) + "      RSSI:  " + data.getRSSIValue(cnt));
         }
         
         if(cnt > 50)
