@@ -6,6 +6,7 @@ package drive;
 
 import _snippets.mqtt.serializedDemo.MqttRecv;
 import comm.MqttCom;
+import comm.RobotCom;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -51,6 +52,11 @@ public class Drive implements MqttCallback
      */
     public Drive()
     {
+        RobotCom com = new RobotCom();
+        com.setAddress("192.168.0.201");
+        com.connectToServer();
+        com.processEvents();
+        
         od = new OmniDrive();
         //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "Drive");
         MqttCom mqttCom = new MqttCom("tcp://192.168.0.201:1883", "Drive");

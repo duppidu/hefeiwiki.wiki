@@ -60,4 +60,11 @@ public class PositionController extends Odometry
             Logger.getLogger(PositionController.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
+    public static void main(String[] args)
+    {
+        PositionController pc = new PositionController();
+        Coords c = new Coords();
+        c.setPosition(0, 0, 0);
+        pc.setPosition(c);
+    }
 }
