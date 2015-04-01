@@ -5,10 +5,23 @@
  */
 package fieldcommander;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  *
  * @author Lukas Hofmann
  */
 public class CoordinatesProduct {
     
+     /**
+     * Neue HashMap
+     */
+    Map hm = new HashMap();
+    
+    
+    public static void main(String[] args)
+    {
+        
+    }
 }
