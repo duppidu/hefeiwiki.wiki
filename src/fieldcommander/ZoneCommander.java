@@ -1,7 +1,6 @@
 /*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+ * Der ZoneCommander giebt darueber auskunft  welcher Koordinaten  sich in welcher Zone befinden.
+ * Als Uebergabewert wird lediglich "x" "y" benoetigt und als Ausgabe bekommt mann die aktuelle Zone als String zurueck
  */
 package fieldcommander;
 
@@ -12,31 +11,87 @@ package fieldcommander;
 public class ZoneCommander
 {
 
-    private String ZoonDedector(double x, double y)
+    private String ZoneDedector(double x, double y)
     {
-        if ((x > 0 && x < 2000) && (y > 0 && y < 1500))
+        if ((x >= 0 && x <= 2000) && (y >= 0 && y <= 1500))//Zone Z1
         {
             return "Z1";
-        }
-        else if((x>1500 && x<3000) && (y>0 && y<2000))
+        } else if ((x >= 0 && x <= 2000) && (y > 1500 && y <= 3000))// Zone Z2
         {
             return "Z2";
-        }
-        else if((x>2000 && x<4000)&&(y>0 && y<1500))
+        } else if ((x >= 0 && x <= 2000) && (y > 3000 && y <= 4500))// Zone Z3
         {
-        return "Z5";
+            return "Z3";
+        } else if ((x >= 0 && x <= 2000) && (y > 4500 && y <= 6000))// Zone Z4
+        {
+            return "Z4";
+        } else if ((x > 2000 && x <= 4000) && (y >= 0 && y <= 1500))// Zone Z5
+        {
+            return "Z5";
+        } else if ((x > 2000 && x <= 4000) && (y > 1500 && y <= 3000))// Zone Z6
+        {
+            return "Z6";
+        } else if ((x > 2000 && x <= 4000) && (y > 3000 && y <= 4500))// Zone Z7
+        {
+            return "Z7";
+        } else if ((x > 2000 && x <= 4000) && (y > 4500 && y <= 6000))// Zone Z8
+        {
+            return "Z8";
+        } else if ((x > 4000 && x <= 6000) && (y >= 0 && y <= 1500))// Zone Z9
+        {
+            return "Z9";
+        } else if ((x > 4000 && x <= 6000) && (y > 1500 && y <= 3000))// Zone Z10
+        {
+            return "Z10";
+        }else if ((x > 4000 && x <= 6000) && (y > 3000 && y <= 4500))// Zone Z11
+        {
+            return "Z11";
+        }else if ((x > 4000 && x <= 6000) && (y > 4500 && y <= 6000))// Zone Z12
+        {
+            return "Z12";
+        }else if ((x >= -2000 && x <= 0) && (y >= 0 && y <= 1500))// Zone Z13
+        {
+            return "Z13";
+        }else if ((x >= -2000 && x <= 0) && (y > 1500 && y <= 3000))// Zone Z14
+        {
+            return "Z14";
+        }else if ((x >= -2000 && x <= 0) && (y > 3000 && y <= 4500))// Zone Z15
+        {
+            return "Z15";
+        }else if ((x >= -2000 && x <= 0) && (y > 4500 && y <= 6000))// Zone Z16
+        {
+            return "Z16";
+        }else if ((x >= -4000 && x < -2000) && (y >= 0 && y <= 1500))// Zone Z17
+        {
+            return "Z17";
+        }else if ((x >= -4000 && x < -2000) && (y > 1500 && y <= 3000))// Zone Z18
+        {
+            return "Z18";
+        }else if ((x >= -4000 && x < -2000) && (y > 3000 && y <= 4500))// Zone Z19
+        {
+            return "Z19";
+        }else if ((x >= -4000 && x < -2000) && (y > 4500 && y <= 6000))// Zone Z20
+        {
+            return "Z20";
+        }else if ((x >= -6000 && x < -4000) && (y >= 0 && y <= 1500))// Zone Z21
+        {
+            return "Z21";
+        }else if ((x >= -6000 && x < -4000) && (y > 1500 && y <= 3000))// Zone Z22
+        {
+            return "Z2";
+        }else if ((x >= -6000 && x < -4000) && (y > 3000 && y <= 4500))// Zone Z23
+        {
+            return "Z23";
+        }else if ((x >= -6000 && x < -4000) && (y > 4500 && y <= 6000))// Zone Z18
+        {
+            return "Z18";
         }
-        
-       return null;
+        return null;
     }
-    
-
-    
-    
 
     public static void main(String[] args)
     {
-
+        ZoneCommander zc = new ZoneCommander();
+        System.out.println(zc.ZoneDedector(66, -4));
     }
 }
-
