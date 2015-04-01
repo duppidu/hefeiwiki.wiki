@@ -7,11 +7,38 @@ package drive;
 
 /**
  *
- * @author Ken
+ * @author Ken Kaufmann
  */
-public class WayController
-{
+public class WayController {
 
-    
-    
+    public void goToTargetPosition() {
+        Drive drive = new Drive();
+
+        drive.setTarget(null);
+
+        /*while (drive.acceleratePhi() == false) {
+            drive.acceleratePhi();
+        }
+*/
+        while (drive.accelerateX() == false)
+        {
+            drive.accelerateX();
+        }
+        
+       /* while (drive.accelerateY() == false) {
+            drive.accelerateY();
+        }*/
+
+        while (drive.travelX() == false)
+        {
+            drive.travelX();
+        }
+        
+        while (drive.accelerateX() == false)
+        {
+            drive.decelerateX();
+        }
+        
+    }
+
 }
