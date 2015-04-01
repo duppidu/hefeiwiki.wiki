@@ -12,7 +12,7 @@ import rec.robotino.api2.Odometry;
  *Die Koordinaten oder Geschwindigkeiten werden jedoch separat ausgelesen. 
  * @author Bryan
  */
-public class SolidOdometry extends Odometry
+public class PositionController extends Odometry
 {
 
     private double x, y, phi; //Koordinaten werden in Meter angegeben, Winkel in rad

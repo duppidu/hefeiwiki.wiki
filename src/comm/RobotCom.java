@@ -11,12 +11,13 @@ import rec.robotino.api2.Com;
  * wurde mit einem Timer ergänzt der alle 20 Millisekunden die Funktion processEvents() aufruft. Diese ermöglicht das Abrufen aller Dateien
  * die von einer Events Methode abhängig sind.
  * z.B. Aktuelle Position des Robotinos in der SolidOdometry.class die durch die Methode readingsEvent abgefragt wird.
+ * @author Bryan
  */
-public class SolidCom extends Com {
+public class RobotCom extends Com {
 
     Timer timer;
 
-    public SolidCom() {
+    public RobotCom() {
         timer = new Timer();
         timer.scheduleAtFixedRate(new OnTimeOut(), 0, 20);
     }
