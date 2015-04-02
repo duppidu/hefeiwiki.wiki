@@ -19,6 +19,8 @@ public class LaserData
         this.segmentList = new ArrayList<>();
         this.segmentList.add(0);
     }
+
+  
     
     public synchronized void addData(byte data)
     {
