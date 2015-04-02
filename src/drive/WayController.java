@@ -13,62 +13,38 @@ import javafx.stage.Stage;
  *
  * @author Ken Kaufmann
  */
-public class WayController extends Application
+public class WayController //extends Application
 {
 
     
-    
+    Drive drive;
+    Coord cd;
 
+    public WayController()
+    {
+        drive= new Drive();
+        cd = new Coord();
+    }
+
+    
+    
     public void goToTargetPosition()
     {
-
-        RobotCom com = new RobotCom();
-        com.setAddress("192.168.0.201");
-        com.connectToServer();
-        com.processEvents();
-
-        Drive drive = new Drive();
-        Coords cd = new Coords();
-
         cd.setPosition(1, 0, 0);
 
         drive.setTarget(cd);
 
-        /*while (drive.acceleratePhi() == false) {
-         drive.acceleratePhi();
-         }
-         */
-        while (drive.accelerateX() == false)
-        {
-            drive.accelerateX();
-        }
-
-        /* while (drive.accelerateY() == false) {
-         drive.accelerateY();
-         }*/
-        while (drive.travelX() == false)
-        {
-            drive.travelX();
-        }
-
-        while (drive.accelerateX() == false)
-        {
-            drive.decelerateX();
-        }
+        drive.setAngle();
+        drive.travel();
+        drive.approach();
 
     }
 
-   
-
-    public static void main(String[] args)
-    {
-        WayController wc = new WayController();
-        wc.goToTargetPosition();
-    }
-
+/*
     @Override
     public void start(Stage primaryStage) throws Exception
     {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
+    */
 }

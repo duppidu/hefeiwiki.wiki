@@ -23,48 +23,42 @@ import rec.robotino.api2.Odometry;
 public class PositionController extends Odometry
 {
 
-    private double x, y, phi; //Koordinaten werden in Meter angegeben, Winkel in rad
     MqttCom mqtt;
-    Coords coords;
-    Speed speed;
+    private Coord coords, lastcoords, difference;
+    private Speed speed;
 
-    public void setPosition(Coords coords)
+    public void setPosition(Coord coords)
     {
-        x = coords.getX();
-        y = coords.getY();
-        phi = coords.getPhi();
-        set(x, y, phi);
-        speed = new Speed();
-        coords = new Coords();
+        set(coords.getX(), coords.getY(), coords.getPhi());
     }
 
     public PositionController()
     {
-        
-        //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "Drive");
-        MqttCom mqttCom = new MqttCom("tcp://192.168.0.201:1883", "Drive");
+
+        speed = new Speed();
+        coords = new Coord();
+        lastcoords = new Coord();
+        //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "PositionController");
+        mqtt = new MqttCom("tcp://192.168.0.201:1883", "PositionController");
+
     }
 
     @Override
     public void readingsEvent(double x, double y, double phi, float vx, float vy, float omega, long sequence)
-    {        
+    {
         coords.setPosition(x, y, phi);
         speed.setSpeed(vx, vy, omega);
-
-        try
+        difference = coords.diff(lastcoords);
+        if (mqtt != null && (difference.getX() > 0.0001 || difference.getX() < -0.0001 || difference.getY() > 0.0001 || difference.getY() < -0.0001 || difference.getPhi() > 0.0001 || difference.getPhi() < -0.0001))
         {
-            mqtt.send("robo/local/pos/actual", coords);
-            mqtt.send("robo/local/pos/speed", speed);
-        } catch (MqttException ex)
-        {
-            Logger.getLogger(PositionController.class.getName()).log(Level.SEVERE, null, ex);
+            try
+            {
+                mqtt.send("robo/local/pos/actual", coords);
+                mqtt.send("robo/local/pos/speed", speed);
+                lastcoords.setPosition(coords.getX(), coords.getY(), coords.getPhi());
+            } catch (MqttException ex)
+            {
+            }
         }
-    }
-    public static void main(String[] args)
-    {
-        PositionController pc = new PositionController();
-        Coords c = new Coords();
-        c.setPosition(0, 0, 0);
-        pc.setPosition(c);
     }
 }

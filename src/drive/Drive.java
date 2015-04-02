@@ -28,9 +28,9 @@ import rec.robotino.api2.*;
 public class Drive implements MqttCallback
 {
 
-    private Coords target;
-    private Coords actual;
-    private Coords difference;
+    private Coord target;
+    private Coord actual;
+    private Coord difference;
 
     private static double toleranz;
     private static double breakDistance;
@@ -41,7 +41,7 @@ public class Drive implements MqttCallback
     private float omega;
     private static float beschleunigung;
     private static float aproachSpeed;
-
+    MqttCom mqtt;
     OmniDrive od;
 
     /**
@@ -52,18 +52,12 @@ public class Drive implements MqttCallback
      */
     public Drive()
     {
-        RobotCom com = new RobotCom();
-        com.setAddress("192.168.0.201");
-        com.connectToServer();
-        com.processEvents();
-        
         od = new OmniDrive();
         //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "Drive");
-        MqttCom mqttCom = new MqttCom("tcp://192.168.0.201:1883", "Drive");
-        MqttRecv receive = new MqttRecv();
+        mqtt = new MqttCom("tcp://192.168.0.201:1883", "Drive");
         try
         {
-            mqttCom.setCallback(receive, "robo/local/pos/actual");
+            mqtt.setCallback(this, "robo/local/pos/actual");
         } catch (MqttException ex)
         {
             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
@@ -83,8 +77,74 @@ public class Drive implements MqttCallback
             ex.printStackTrace();
         }
     }
+    
+   
+    public boolean travel()
+    {
+        boolean finish;
+        
+        finish = false;
+        
+        finish = true;
+         return finish;
+    }
+    public boolean moderateVelocity()
+    {
+        boolean finish;
+        
+        finish = false;
+        
+        finish = true;
+         return finish;
+    }
+    public boolean approach()
+    {
+        boolean finish;
+        
+        finish = false;
+        
+        finish = true;
+         return finish;
+    }
+    public boolean turnoutRight()
+    {
+        boolean finish;
+        
+        finish = false;
+        
+        finish = true;
+         return finish;
+    }
+    public boolean turnoutLeft()
+    {
+        boolean finish;
+        
+        finish = false;
+        
+        finish = true;
+         return finish;
+    }
+    public boolean setAngle()
+    {
+        boolean finish;
+        
+        finish = false;
+        
+        finish = true;
+         return finish;
+    }
+    public boolean emergencyBreak()
+    {
+        boolean finish;
+        
+        finish = false;
+        
+        finish = true;
+         return finish;
+    }
+    
 
-    public void setTarget(Coords target)
+    public void setTarget(Coord target)
     {
         this.target = target;
     }
@@ -343,7 +403,8 @@ public class Drive implements MqttCallback
         {
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
-            actual = (Coords) d;
+            actual = (Coord) d;
+            System.out.println(actual.getX());
         } catch (IOException | ClassNotFoundException ex)
         {
             System.out.println(ex);

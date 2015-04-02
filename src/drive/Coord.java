@@ -11,15 +11,21 @@ import java.io.Serializable;
  *
  * @author Bryan
  */
-public class Coords implements Serializable
+public class Coord implements Serializable
 {
 
     private double x;
     private double y;
     private double phi;
-    private double deltaX;
-    private double deltaY;
-    private double deltaPhi;
+
+    public Coord()
+    {
+    }
+
+    public Coord(double x, double y, double phi)
+    {
+        setPosition(x, y, phi);
+    }
 
     public void setPosition(double x, double y, double phi)
     {
@@ -43,13 +49,19 @@ public class Coords implements Serializable
         return phi;
     }
 
-    public Coords diff(Coords position)
+    public Coord diff(Coord pos)
     {
-        deltaX = this.x - position.getX();
-        deltaY = this.y - position.getY();
-        deltaPhi = this.phi - position.getPhi();
-        Coords difference = new Coords();
-        difference.setPosition(deltaX, deltaY, deltaPhi);
-        return difference;
+        return new Coord(this.x - pos.getX(), this.y - pos.getY(), this.phi - pos.getPhi());
+    }
+
+    public Coord add(Coord pos)
+    {
+        return new Coord(this.x + pos.getX(), this.y + pos.getY(), this.phi + pos.getPhi());
+    }
+
+    @Override
+    public String toString()
+    {
+        return "Data{" + "x=" + x + ", y=" + y + ", phi=" + phi + '}';
     }
 }
