@@ -1,0 +1,7 @@
+<main.Cfg>
+  <roboNr>1</roboNr>
+  <fieldHalf>Magenta</fieldHalf>
+  <teamName>Solidus</teamName>
+  <refBoxIp>172.26.255.255</refBoxIp>
+  <encKey>randomkey</encKey>
+</main.Cfg>

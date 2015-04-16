@@ -1,0 +1,15 @@
+package main;
+
+/**
+ * alle Konfigurationsdaten, welche sich während eines Programmablaufs nie ändern
+ * wird in Main Klasse geladen.
+ * @author alain
+ */
+public class Cfg
+{
+  public int roboNr=1;                  //Nr from 1 to 3
+  public String fieldHalf="Magenta";  //Magenta / Cyan
+  public String teamName="Solidus";   //
+  public String refBoxIp = "172.26.255.255";
+  public String encKey = "randomkey";
+}

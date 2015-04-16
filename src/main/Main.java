@@ -1,13 +1,8 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package main;
 
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.util.Properties;
+import com.thoughtworks.xstream.XStream;
+import com.thoughtworks.xstream.io.xml.DomDriver;
+import java.io.*;
 
 /**
  *
@@ -15,36 +10,50 @@ import java.util.Properties;
  */
 public class Main
 {
-  Properties prop = new Properties();
+  public static Cfg cfg;
+  private static final XStream xstream;
+  private static final File file;
 
-  public Main()
+  static
   {
-    init();
+    xstream = new XStream(new DomDriver("UTF-8"));  //XML Loader
+    file = new File("./config/cfg.xml");
 
-    FileInputStream fis;
-    try
+    if (file.isFile())
     {
-      fis = new FileInputStream("./config/main.xml");
-      prop.loadFromXML(fis);// load from the xml that we saved earlier
-      prop.list(System.out);   // print the properties list
-    } catch (Exception ex)
+      loadFromFile();                               //load when valid File
+    } else
     {
+      createFile();                                 //create XML-File Structure
     }
   }
 
-  public void init()
+  /**
+   * Create XML-File with default Content of Cfg Class
+   */
+  private static void createFile()
   {
-    // add some properties
-    prop.put("RoboNr", "1");
-    prop.put("FieldHalf", "Magenta");
-    prop.put("TeamName", "Solidus");
-    
     try
     {
-      // create a output and input as a xml file
-      FileOutputStream fos = new FileOutputStream("./config/main.xml");
-      prop.storeToXML(fos, null);    // store the properties in the specific xml
-    } catch (Exception ex)
+      xstream.toXML(new Cfg(), new FileWriter(file));
+    } catch (IOException ex)
+    {
+      System.out.println(ex);
+    }
+  }
+
+  /**
+   * Load cfg Object from File (which could be edited)
+   */
+  private static void loadFromFile()
+  {
+    InputStreamReader is;
+
+    try
+    {
+      is = new InputStreamReader(new FileInputStream("./config/cfg.xml"));
+      cfg = (Cfg) xstream.fromXML(is);
+    } catch (FileNotFoundException ex)
     {
       System.out.println(ex);
     }
@@ -52,6 +61,6 @@ public class Main
 
   public static void main(String[] args)
   {
-    new Main();
+    System.out.println(Main.cfg.fieldHalf);
   }
 }

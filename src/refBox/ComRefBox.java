@@ -1,18 +1,11 @@
 package refBox;
 
-import FieldCommander.FieldCommander;
-import FieldCommander.OtherRoboPosition;
-import FieldCommander.OtherRoboPosition.BaconMessagePart;
-import MainPack.Main;
-import Sequence.JobController;
-import Tools.SolidusLoggerFactory;
 import com.google.protobuf.GeneratedMessage;
 import com.google.protobuf.InvalidProtocolBufferException;
 import java.awt.AWTException;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.List;
-import org.apache.log4j.Logger;
 import org.robocup_logistics.llsf_comm.ProtobufBroadcastPeer;
 import org.robocup_logistics.llsf_comm.ProtobufMessage;
 import org.robocup_logistics.llsf_comm.ProtobufMessageHandler;
@@ -34,6 +27,7 @@ import org.robocup_logistics.llsf_msgs.TeamProtos.Team;
 import org.robocup_logistics.llsf_msgs.TimeProtos.Time;
 import org.robocup_logistics.llsf_msgs.VersionProtos.VersionInfo;
 import org.robocup_logistics.llsf_utils.NanoSecondsTimestampProvider;
+import main.*;
 
 public class ComRefBox
 {
@@ -42,7 +36,7 @@ public class ComRefBox
 
     private static String TEAM_NAME = "Solidus";
     private static String ENCRYPTION_KEY;
-    public final static int JERSEY_NR = Main.getJerseyNr();
+    public final static int JERSEY_NR = Main.cfg.ROBONR;
 
     /**
      *
@@ -125,7 +119,7 @@ public class ComRefBox
 
         // Set Logger
         this.mainLogger = Main.log;// Root Logger
-        this.MACHINE_LOGGER = SolidusLoggerFactory.getMachine();
+        this.MACHINE_LOGGER = LoggerFactory.getMachine();
 
         peerPublic = new ProtobufBroadcastPeer(HOST, local ? PUBLIC_SENDPORT : PUBLIC_RECVPORT, PUBLIC_RECVPORT);
         try
@@ -238,7 +232,7 @@ public class ComRefBox
                 BeaconSignal baconSignal = BeaconSignal.newBuilder().
                         setTime(t).
                         setSeq(1).
-                        setNumber(JERSEY_NR).
+                        setNumber(main.Main.cfg.ROBONR).
                         setPeerName(ROBOT_NAME).
                         setTeamName(TEAM_NAME).
                         setTeamColor(TEAM_COLOR).
