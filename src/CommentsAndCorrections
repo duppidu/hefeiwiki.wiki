@@ -1,0 +1,11 @@
+compass
+|-CompassTF
+in Main Methode bei while-Schleife fehlt Abbruch-Bedingung (==)
+Dann wird jedesmal eine neue Compass-Instanz erzeugt --> Memory
+
+---------------
+
+drive
+|-Coord
+setPos anstatt setPosition (kurze Namen)
+was passiert bei diff und add falls Winkeladditionen gemacht werden mit Resultat >360Grad oder kleiner 0Grad ?

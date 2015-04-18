@@ -32,11 +32,11 @@ import main.*;
 public class ComRefBox
 {
     // Logging
-    private static org.apache.log4j.Logger MACHINE_LOGGER, mainLogger;
+    private static org.apache.log4j.Logger machineLog, mainLog;
 
     private static String TEAM_NAME = "Solidus";
     private static String ENCRYPTION_KEY;
-    public final static int JERSEY_NR = Main.cfg.ROBONR;
+    public final static int JERSEY_NR = Main.cfg.roboNr;
 
     /**
      *
@@ -112,14 +112,14 @@ public class ComRefBox
 
     public ComRefBox(String ip, int portIn, int portOut) throws AWTException
     {
-        ROBOT_NAME = Main.name;
+        ROBOT_NAME = Main.cfg.teamName+Main.cfg.roboNr;
         TEAM_COLOR = JobController.TEAM;
-        ENCRYPTION_KEY = Main.encKey;
+        ENCRYPTION_KEY = Main.cfg.encKey;
         HOST = ip;
 
         // Set Logger
-        this.mainLogger = Main.log;// Root Logger
-        this.MACHINE_LOGGER = LoggerFactory.getMachine();
+        this.mainLog = LogFact.getMain();// Root Logger
+        this.machineLog = LogFact.getMachine();
 
         peerPublic = new ProtobufBroadcastPeer(HOST, local ? PUBLIC_SENDPORT : PUBLIC_RECVPORT, PUBLIC_RECVPORT);
         try
@@ -128,7 +128,7 @@ public class ComRefBox
         }
         catch (IOException e)
         {
-            mainLogger.fatal("Error while starting public peer. Message: " + e.getMessage());
+            mainLog.fatal("Error while starting public peer. Message: " + e.getMessage());
         }
 
         peerPublic.<GameState>add_message(GameState.class);
@@ -171,7 +171,7 @@ public class ComRefBox
         // Check Result
         if(type.isEmpty())
         {
-            MACHINE_LOGGER.error("Detected color code contains to no machine type. -> RED: " + lamp[RED] +" ORANGE: " + lamp[ORANGE] + " GREEN: " + lamp[GREEN]);
+            machineLog.error("Detected color code contains to no machine type. -> RED: " + lamp[RED] +" ORANGE: " + lamp[ORANGE] + " GREEN: " + lamp[GREEN]);
             return;
         }
         
@@ -182,7 +182,7 @@ public class ComRefBox
                 setType(type).
                 build();
 
-        MACHINE_LOGGER.debug("Send machine to refbox. Name: " + name
+        machineLog.debug("Send machine to refbox. Name: " + name
                 + " Type: " + type
                 + " RED: " + lamp[this.RED]
                 + " ORANGE: " + lamp[this.ORANGE]
@@ -202,7 +202,7 @@ public class ComRefBox
 
         public void run()
         {
-            mainLogger.debug("Bacon Thread started!");
+            mainLog.debug("Bacon Thread started!");
             while (true)
             {
                 try
@@ -211,7 +211,7 @@ public class ComRefBox
                 }
                 catch (InterruptedException e)
                 {
-                    mainLogger.fatal("Error in BaconThread while thread sleep.");
+                    mainLog.fatal("Error in BaconThread while thread sleep.");
                 }
 
                 NanoSecondsTimestampProvider nstp = new NanoSecondsTimestampProvider();
@@ -232,7 +232,7 @@ public class ComRefBox
                 BeaconSignal baconSignal = BeaconSignal.newBuilder().
                         setTime(t).
                         setSeq(1).
-                        setNumber(main.Main.cfg.ROBONR).
+                        setNumber(main.Main.cfg.roboNr).
                         setPeerName(ROBOT_NAME).
                         setTeamName(TEAM_NAME).
                         setTeamColor(TEAM_COLOR).
@@ -281,7 +281,7 @@ public class ComRefBox
                                 .setBaconMessagePart(BaconMessagePart.ORIENTATION_AND_CATCHING_PUCK, (int) beaconSignal.getPose().getOri());
 
                         OtherRoboPosition tempForDebug = fc.getRoboPos(beaconSignal.getNumber());
-                        mainLogger.debug("Solidus Robo detected! Nr: " + beaconSignal.getNumber()
+                        mainLog.debug("Solidus Robo detected! Nr: " + beaconSignal.getNumber()
                                 + " PosX: " + tempForDebug.getPosX()
                                 + " PosY: " + tempForDebug.getPosY()
                                 + " PosAngle:" + tempForDebug.getPosOrientation()
@@ -290,7 +290,7 @@ public class ComRefBox
                 }
                 catch (InvalidProtocolBufferException e)
                 {
-                    mainLogger.fatal("Fault while parsing bacon signal. Message: " + e.getMessage());
+                    mainLog.fatal("Fault while parsing bacon signal. Message: " + e.getMessage());
                 }
             }
 
@@ -305,7 +305,7 @@ public class ComRefBox
                 try
                 {
                     info = OrderInfo.parseFrom(array);
-                    mainLogger.debug("Order info received:");
+                    mainLog.debug("Order info received:");
                     orderList = info.getOrdersList();
                     int i = 0;
                     for (Order o : orderList)
@@ -316,7 +316,7 @@ public class ComRefBox
                 }
                 catch (InvalidProtocolBufferException ex)
                 {
-                    mainLogger.error("Error while parsing order info. Message: " + ex);
+                    mainLog.error("Error while parsing order info. Message: " + ex);
                 }
             }
 
@@ -335,7 +335,7 @@ public class ComRefBox
                     gamePhase = game.getPhase().name();
                     gameState = game.getState().name();
 
-                    mainLogger.debug("Gamestate Name : " + gamePhase + " Gamestate State: " + gameState);
+                    mainLog.debug("Gamestate Name : " + gamePhase + " Gamestate State: " + gameState);
 
                     // Waiting for the first game state message, in which are the colors / temnames defined
                     if (!cryptoInitFlag)// first time flag
@@ -352,7 +352,7 @@ public class ComRefBox
                         }
                         else
                         {
-                            mainLogger.debug("No equal teamname in gamestate message. Name in cyan message:" + game.getTeamCyan() + "Name in mangenta message: " + game.getTeamMagenta());
+                            mainLog.debug("No equal teamname in gamestate message. Name in cyan message:" + game.getTeamCyan() + "Name in mangenta message: " + game.getTeamMagenta());
                             cryptoInitFlag = false; // reset flag
                             return;
                         }
@@ -375,7 +375,7 @@ public class ComRefBox
                             }
                             catch (IOException e)
                             {
-                                mainLogger.fatal("Exception while start private peer. Message: " + e.getMessage());
+                                mainLog.fatal("Exception while start private peer. Message: " + e.getMessage());
                             }
 
                             // Add Handled Messages
@@ -396,7 +396,7 @@ public class ComRefBox
                 }
                 catch (InvalidProtocolBufferException e)
                 {
-                    mainLogger.fatal("Error while parsing game state. Message: " + e.getMessage());
+                    mainLog.fatal("Error while parsing game state. Message: " + e.getMessage());
                 }
             }
 
@@ -410,7 +410,7 @@ public class ComRefBox
                 in_msg.get(array);
                 ExplorationInfo info;
 
-                mainLogger.debug("Exploration info received:");
+                mainLog.debug("Exploration info received:");
 
                 try
                 {
@@ -429,7 +429,7 @@ public class ComRefBox
                     mTypLight = new int[15];
                     int m = 0;
                     
-                    MACHINE_LOGGER.debug("MACHINE DEFINITIONS arrived!");
+                    machineLog.debug("MACHINE DEFINITIONS arrived!");
 
                     for (int i = 0; i < 15; i += 3)
                     {
@@ -438,7 +438,7 @@ public class ComRefBox
                         mTypLight[i + 2] = mTypeDef[m][GREEN];
 
                         String logMessage = "Machine typ M" + m + " -> RED: " + mTypLight[i] + " ORANGE: " + mTypLight[i + 1] + " GREEN: " + mTypLight[i + 2];
-                        MACHINE_LOGGER.debug(logMessage);
+                        machineLog.debug(logMessage);
 
                         m++;
                     }
@@ -448,7 +448,7 @@ public class ComRefBox
                 }
                 catch (InvalidProtocolBufferException ex)
                 {
-                    mainLogger.fatal("Error while parsing explo signal. Message: " + ex);
+                    mainLog.fatal("Error while parsing explo signal. Message: " + ex);
                 }
 
             }
@@ -467,15 +467,15 @@ public class ComRefBox
                     mList = mInfo.getMachinesList();
                     jc.setMachineTypesFromRefBox(mList);
 
-                    MACHINE_LOGGER.debug("MACHINE INFOS recived!");
+                    machineLog.debug("MACHINE INFOS recived!");
                     for (Machine machine : mList)
                     {
-                        MACHINE_LOGGER.debug("Name: " + machine.getName() + "-> Type: M" + machine.getType());
+                        machineLog.debug("Name: " + machine.getName() + "-> Type: M" + machine.getType());
                     }
                 }
                 catch (InvalidProtocolBufferException ex)
                 {
-                    mainLogger.fatal("Error while parsing machine info. Message: " + ex);
+                    mainLog.fatal("Error while parsing machine info. Message: " + ex);
                 }
             }
         }
@@ -483,13 +483,13 @@ public class ComRefBox
         @Override
         public void connection_lost(IOException e)
         {
-            mainLogger.info("Handler: Connection lost. Message: " + e.getMessage());
+            mainLog.info("Handler: Connection lost. Message: " + e.getMessage());
         }
 
         @Override
         public void timeout()
         {
-            mainLogger.info("Handler: Timeout");
+            mainLog.info("Handler: Timeout");
         }
     }
 }

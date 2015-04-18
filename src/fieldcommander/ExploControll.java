@@ -28,7 +28,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 public class ExploControll implements MqttCallback
 {
     MqttCom mqtt;
-    Coords actual = new Coords();
+    Coord actual = new Coord();
     /**
      * Mqtt Connection Section
      * connects in the default Constructor to the MQTT Broker to pull

@@ -11,17 +11,17 @@ import org.apache.log4j.PatternLayout;
  * Contains all Logger, so it is easy to get the right logger and set the logger level
  * @author simon.buehlmann
  */
-public class LoggerFactory
+public class LogFact
 {
     // Singleton
-    private static LoggerFactory instance;
+    private static LogFact instance;
     
     // Loggers
     public Logger MAIN_LOGGER;
     public Logger SPEED_PERCENT_LOGGER;
     public Logger MACHINE_LOGGER;
     
-    private LoggerFactory()
+    private LogFact()
     {
         // Layout
          PatternLayout detailedLayout = new PatternLayout("%d{ISO8601} %-5p [%t] %m %n");  //Zeitstempel, Umwandlung, Threadname, Nachricht, Zeilenumbruch
@@ -88,11 +88,11 @@ public class LoggerFactory
         return getInstance().MACHINE_LOGGER;
     }
     
-    private static LoggerFactory getInstance()
+    private static LogFact getInstance()
     {
         if(instance == null)
         {
-            instance = new LoggerFactory();
+            instance = new LogFact();
         }
         return instance;
     }
