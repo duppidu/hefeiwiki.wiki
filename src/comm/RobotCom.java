@@ -1,7 +1,7 @@
 package comm;
 
 import java.util.Timer;
-import java.util.TimerTask;
+import java.util.concurrent.*;
 import rec.robotino.api2.Com;
 
 /**
@@ -14,25 +14,23 @@ import rec.robotino.api2.Com;
  *
  * @author Bryan
  */
-public class RobotCom extends Com
+public class RobotCom extends Com implements Runnable
 {
 
     Timer timer;
 
     public RobotCom()
     {
-        timer = new Timer();
-        timer.scheduleAtFixedRate(new OnTimeOut(), 0, 20);
+        //timer = new Timer();
+        //timer.scheduleAtFixedRate(new OnTimeOut(), 0, 20);
+        ScheduledExecutorService exSrv=Executors.newScheduledThreadPool(1);
+        exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
-
-    class OnTimeOut extends TimerTask
+ 
+    @Override
+    public void run()
     {
-
-        @Override
-        public void run()
-        {
-            processEvents();
-        }
+      processEvents();
     }
 
     @Override

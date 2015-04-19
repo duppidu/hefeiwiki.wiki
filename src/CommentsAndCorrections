@@ -1,11 +1,36 @@
 compass
 |-CompassTF
-in Main Methode bei while-Schleife fehlt Abbruch-Bedingung (==)
-Dann wird jedesmal eine neue Compass-Instanz erzeugt --> Memory
+  -in Main Methode bei while-Schleife fehlt Abbruch-Bedingung (==)
+  -Dann wird jedesmal eine neue Compass-Instanz erzeugt --> Memory
 
----------------
+________________________________________________________________________________
 
 drive
 |-Coord
-setPos anstatt setPosition (kurze Namen)
-was passiert bei diff und add falls Winkeladditionen gemacht werden mit Resultat >360Grad oder kleiner 0Grad ?
+  |-setPos anstatt setPosition (kurze Namen)
+  |-was passiert bei diff und add falls Winkeladditionen gemacht werden mit Resultat >360Grad oder kleiner 0Grad ?
+|-Drive
+  |-spez. Drive-Variablen auch wenn persistiert müssen nicht static sein.
+  |-Config-Files in config-dir speichern. 
+  |-topics in Konstanten definieren und in Hauptliste(Verwaltung) eintragen
+  |-ev. Methoden inRange generieren
+|-PositionController
+  |-difference ev. auch wieder mit inRange und editierbarer Toleranz (Konstante)
+  |-topics von mqtt als Konstanten und in Hauptliste(Verwaltung) eintragen
+|-WayController
+  |-grafische Elemente löschen nicht nur auskommentieren
+  |-Gedanken über Threading machen. inkl. PositionController und Drive
+_______________________________________________________________________________
+
+fieldcommander
+|-ExploCoords
+  |-hier besser Array von Coords nehmen (da fix und direkt ansprechbar)
+|-Machine
+  |-bei initCoordMachine(..,..) gleich die Coord übergeben.
+  |-anstatt so viele if else if --> switch case 
+|-ProductAssembly
+  |-Array of products(0-3) of ArrayList
+  |-products() nicht aussagekräftiger Name --> initProdPlan()
+|-StateMachine
+  |-wollt ihr alles mit boolean machen ? --> Variable mit Schritt (Phase) können 
+    auch mehrere sein "SubStateMachines"
