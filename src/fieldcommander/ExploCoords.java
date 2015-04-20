@@ -1,9 +1,6 @@
 /**
  * In dieser Klasse, werden die fixen Koordinaten der Explorationsphase gesetzt.
- * Fuer jede Koordinate, wird ein neues Objekt bsp "coordsZ1" erzeugt. Das
- * Objekt beinhatet "x" "y" "phi" und wird in einer Map gespeichert. Der
- * Schlüssel ist der Name, der jeweiligen Zoone (Blatt). Die Koordinaten stammen
- * vom rechten, unteren ecken, der jeweiligen Zoone
+ * Die Koordinaten stammen vom rechten, unteren ecken, der jeweiligen Zoone
  * 
 */
 package fieldcommander;
@@ -53,8 +50,6 @@ public class ExploCoords
     public static void main(String[] args)
     {
         ExploCoords ce = new ExploCoords();
-       
-
 
     }
 }
