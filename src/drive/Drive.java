@@ -27,7 +27,7 @@ import rec.robotino.api2.*;
  */
 public class Drive implements MqttCallback
 {
-
+    private RelativOdo rodo;
     private Coord target;
     private Coord actual;
     private Coord difference;
@@ -52,6 +52,8 @@ public class Drive implements MqttCallback
      */
     public Drive()
     {
+        rodo = new RelativOdo();
+        rodo.setPos(new Coord(0,0,0));
         od = new OmniDrive();
         //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "Drive");
         mqtt = new MqttCom("tcp://192.168.0.201:1883", "Drive");
@@ -78,8 +80,13 @@ public class Drive implements MqttCallback
         }
     }
     
+    public void test()
+    {
+        System.out.println(rodo.getPos());
+    }
+    
    
-    public boolean travel()
+    private boolean travel()
     {
         boolean finish;
         
@@ -150,12 +157,14 @@ public class Drive implements MqttCallback
     }
 
     /**
+     * Veraltete Version
+     * 
      * Vergleicht ob der Robotino sich in der geforderten Toleranz befindet.
      * Wenn ja fährt er nicht an. Wenn nein beschleunigt der Robotino langsam
      * auf die Reisegeschwindigkeit. Ist diese erreicht wird true ausgegeben.
      *
      * @author Bryan, Ramon
-     */
+     *
     public boolean accelerateX()
     {
         boolean finish;
@@ -249,7 +258,7 @@ public class Drive implements MqttCallback
      * Robotino weiter.
      *
      * @author Bryan, Ramon
-     */
+     *
     public boolean travelX()
     {
         boolean finish;
@@ -301,7 +310,7 @@ public class Drive implements MqttCallback
      * Methode gibt ein true zurück.
      *
      * @author Bryan, Ramon
-     */
+     *
     public boolean decelerateX()
     {
         boolean finish;
@@ -388,7 +397,8 @@ public class Drive implements MqttCallback
         od.setVelocity(xSpeed, ySpeed, omega);
         return finish;
     }
-
+    
+*/
     @Override
     public void connectionLost(Throwable thrwbl)
     {
@@ -404,7 +414,6 @@ public class Drive implements MqttCallback
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
             actual = (Coord) d;
-            System.out.println(actual.getX());
         } catch (IOException | ClassNotFoundException ex)
         {
             System.out.println(ex);

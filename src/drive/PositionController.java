@@ -12,7 +12,7 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import rec.robotino.api2.Odometry;
 
 /**
- * Die SolidOdometry Class berechnet die Theoretische Position des Robotinos
+ * Die PositionController Class berechnet die Theoretische Position des Robotinos
  * anhand der Drehgeber die in den Motoren integriert sind. Die Class verfügt
  * über mehrere Setter und Getter. Die Koordinaten können zusammen oder separat
  * eingegeben werden. Die Koordinaten oder Geschwindigkeiten werden jedoch
@@ -22,21 +22,20 @@ import rec.robotino.api2.Odometry;
  */
 public class PositionController extends Odometry
 {
-
     MqttCom mqtt;
-    private Coord coords, lastcoords, difference;
+    private Coord coord, lastcoords, difference;
     private Speed speed;
 
-    public void setPosition(Coord coords)
+    public void setPos(Coord coords)
     {
-        set(coords.getX(), coords.getY(), coords.getPhi());
+        set(coords.getX(), coords.getY(), (((coords.getPhi()-180)/180)*Math.PI));
     }
 
     public PositionController()
     {
 
         speed = new Speed();
-        coords = new Coord();
+        coord = new Coord();
         lastcoords = new Coord();
         //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "PositionController");
         mqtt = new MqttCom("tcp://192.168.0.201:1883", "PositionController");
@@ -45,16 +44,17 @@ public class PositionController extends Odometry
     @Override
     public void readingsEvent(double x, double y, double phi, float vx, float vy, float omega, long sequence)
     {
-        coords.setPosition(x, y, phi);
-        speed.setSpeed(vx, vy, omega);
-        difference = coords.diff(lastcoords);
+        coord.setPosition(x, y, ((phi/Math.PI)*180)+180);
+        speed.setSpeed(vx, vy, (float) ((omega/Math.PI)*180)+180);
+        difference = coord.diff(lastcoords);
         if (mqtt != null && (difference.getX() > 0.0001 || difference.getX() < -0.0001 || difference.getY() > 0.0001 || difference.getY() < -0.0001 || difference.getPhi() > 0.0001 || difference.getPhi() < -0.0001))
         {
             try
             {
-                mqtt.send("robo/local/pos/actual", coords);
+                mqtt.send("robo/local/pos/actual", coord);
                 mqtt.send("robo/local/pos/speed", speed);
-                lastcoords.setPosition(coords.getX(), coords.getY(), coords.getPhi());
+                System.out.println(coord); // Nur zum Testen...
+                lastcoords.setPosition(coord.getX(), coord.getY(), coord.getPhi());
             } catch (MqttException ex)
             {
             }
