@@ -1,11 +1,11 @@
 
 package environmentSensing.gui.layers;
 
-import references.AbsoluteReferencePoint;
-import references.view.GUIReference;
+import environmentSensing.gui.references.GUIReference;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Point;
+import references.AbsoluteReferencePoint;
 
 /**
  *
@@ -44,7 +44,7 @@ public class MapLayer implements ILayer
         Point guiReferencePoint = guiReference.calculatePointInGUI(AbsoluteReferencePoint.getInstance(), new Point(0, 0));
         int tempDiameter = guiReference.calculateGuiDistance(diameter);
         
-        g.setColor(Color.GRAY);
+        g.setColor(Color.BLACK);
         g.drawOval(guiReferencePoint.x - tempDiameter/2, 
                 guiReferencePoint.y - tempDiameter/2, 
                 tempDiameter, 

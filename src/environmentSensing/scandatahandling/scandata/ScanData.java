@@ -1,7 +1,8 @@
+
 package environmentSensing.scandatahandling.scandata;
 
 import environmentSensing.scandatahandling.IScanData;
-import environmentSensing.scandatahandling.IScanMeasurementData;
+import environmentSensing.scandatahandling.IScanReflectionData;
 import environmentSensing.scandatahandling.IScannerData;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +13,7 @@ import java.util.List;
  */
 public class ScanData implements IScanData
 {
-    private List<IScanMeasurementData> scanMeasurementDatas;
+    private List<IScanReflectionData> scanMeasurementDatas;
     private IScannerData scannerData;
     
     public ScanData(IScannerData scannerData)
@@ -27,7 +28,7 @@ public class ScanData implements IScanData
     }
 
     @Override
-    public List<IScanMeasurementData> getScanMeasurementData()
+    public List<IScanReflectionData> getScanMeasurementData()
     {
         if(this.scanMeasurementDatas == null)
         {

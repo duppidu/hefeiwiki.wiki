@@ -1,7 +1,8 @@
 
 package environmentSensing.gui.layers;
 
-import references.view.GUIReference;
+import environmentSensing.gui.layers.helpers.ColorCalculator;
+import environmentSensing.gui.references.GUIReference;
 import java.awt.Color;
 import java.awt.Graphics;
 import javax.swing.JPanel;
@@ -15,25 +16,37 @@ public class LayerArea extends JPanel
     private GUIReference guiReference;
     
     // layers
-    private MeasurementDataLayer measurementDataLayer;
+    private ReflectionDistanceLayer measurementDataLayer;
+    private ReflectionDistanceAndRSSILayer distanceAndRSSILayer;
     private MapLayer mapLayer;
+    private ColorCalculator colorBar;
+    private LineExtractionLayer straightLayer;
     
     public LayerArea()
     {
         this.setSize(500, 500);
-        this.setBackground(Color.yellow);
+        this.setBackground(Color.gray);
         this.setLayout(null);
         this.setVisible(true);
         
         this.guiReference = new GUIReference(250, 250, 1000, 500, 500);
-        this.measurementDataLayer = new MeasurementDataLayer(this.guiReference);
+        this.measurementDataLayer = new ReflectionDistanceLayer(this.guiReference);
         this.mapLayer = new MapLayer(this.guiReference);
+        this.colorBar = new ColorCalculator();
+        this.distanceAndRSSILayer = new ReflectionDistanceAndRSSILayer(guiReference, colorBar);
+        this.straightLayer = new LineExtractionLayer(guiReference);
     }
     
     // getter
-    public MeasurementDataLayer getMeasurementDataLayer()
+    public ReflectionDistanceLayer getMeasurementDataLayer()
     {
-        return measurementDataLayer;
+        //return measurementDataLayer; // TEMP !!!!
+        return this.distanceAndRSSILayer;
+    }
+    
+    public LineExtractionLayer getStraightLayer()
+    {
+        return this.straightLayer;
     }
     
     public GUIReference getGUIReference()
@@ -49,14 +62,11 @@ public class LayerArea extends JPanel
         this.guiReference.setXPos(this.getSize().width/2);
         this.guiReference.setYPos(this.getSize().height/2);
         
-        System.out.println("GUI height" + this.getSize().height);
-        System.out.println("GUI width" + this.getSize().width);
-        System.out.println("GUI x" + this.getSize().width/2);
-        System.out.println("GUI y" + this.getSize().height/2);
-        System.out.println();
-        
         super.paint(g);
-        this.measurementDataLayer.drawMeasuredResult(g);
+        //this.measurementDataLayer.drawMeasuredResult(g); // TEMP !!!!
+        this.distanceAndRSSILayer.drawMeasuredResult(g);
         this.mapLayer.draw(g);
+        //this.colorBar.draw(g); // TEMP !!!!
+        this.straightLayer.draw(g);
     }
 }

@@ -2,7 +2,7 @@ package environmentSensing.scandatahandling.scandata;
 
 import environmentSensing.laserScanner.ILaserscannerMeasurementData;
 import environmentSensing.scandatahandling.IScanData;
-import environmentSensing.scandatahandling.IScanMeasurementData;
+import environmentSensing.scandatahandling.IScanReflectionData;
 
 /**
  *
@@ -46,7 +46,7 @@ public class ScandataFactory
 
     }
 
-    public static IScanMeasurementData create(int distance, int angle, int rssiValue)
+    public static IScanReflectionData create(int distance, int angle, int rssiValue)
     {
         return new ScanMeasurementData(distance, angle, rssiValue);
     }

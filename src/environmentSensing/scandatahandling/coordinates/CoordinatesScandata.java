@@ -1,3 +1,4 @@
+
 package environmentSensing.scandatahandling.coordinates;
 
 import java.awt.Point;

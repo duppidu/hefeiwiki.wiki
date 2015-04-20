@@ -1,15 +1,21 @@
 
 package environmentSensing.gui.model;
 
+import environmentSensing.gui.settings.DefaultSettingsManager;
+import environmentSensing.gui.settings.ISettingsListener;
 import environmentSensing.laserScanner.ILaserscanner;
 import environmentSensing.laserScanner.ILaserscannerListener;
 import environmentSensing.laserScanner.ILaserscannerMeasurementData;
 import environmentSensing.laserScanner.ILaserscannerOperator;
 import environmentSensing.laserScanner.tim55x.TiM55x;
 import environmentSensing.scandatahandling.IScanData;
-import environmentSensing.scandatahandling.IScanMeasurementData;
+import environmentSensing.scandatahandling.IScanReflectionData;
 import environmentSensing.scandatahandling.coordinates.CoordinatesCalculater;
 import environmentSensing.scandatahandling.coordinates.CoordinatesScandata;
+import environmentSensing.scandatahandling.filters.AverageFilter;
+import environmentSensing.scandatahandling.filters.MinNumberReflectionsFilter;
+import environmentSensing.scandatahandling.lineExtraction.ExtractedLine;
+import environmentSensing.scandatahandling.lineExtraction.LineExtracter;
 import environmentSensing.scandatahandling.scandata.ScandataFactory;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -21,26 +27,50 @@ import java.util.logging.Logger;
  *
  * @author Simon Bühlmann
  */
-public class LaserscannerFascade implements ILaserscannerOperator, ILaserscannerListener
+public class LaserscannerFascade implements ILaserscannerOperator, ILaserscannerListener, ISettingsListener
 {
     private ILaserscanner laserscanner;
+    private String laserscannerIPAddress; // TEMP !!!!
+    private int laserscannerPort; // TEMP !!!!!!
+    
     private CoordinatesCalculater coordinatesCalculater;
+    
+    private AverageFilter averageFilter;
+    
+    private LineExtracter lineExtracter;
+    private MinNumberReflectionsFilter minNumberReflectionsFilter;
+    
+    private DefaultSettingsManager defaultSettingsManager;
+    
     private boolean connected;
     
+    
+    
+    private List<CoordinatesScandata> lastPrintedReflectionData;
     private List<ILaserscannerFascadeListener> listeners;
     
     public LaserscannerFascade()
     {
+        this.defaultSettingsManager = new DefaultSettingsManager();
+        
         this.connected = false;
         this.coordinatesCalculater = new CoordinatesCalculater();
         this.listeners = new ArrayList<>();
+        
+        this.laserscannerIPAddress = this.defaultSettingsManager.getIpAddressLaserscanner();
+        this.laserscannerPort = this.defaultSettingsManager.getPortLaserscanner();
+        
+        this.averageFilter = new AverageFilter(this.defaultSettingsManager.getBufferSizeAverageFilter(), true);
+        
+        this.lineExtracter = new LineExtracter(this.defaultSettingsManager.getToleranceLineExtracter());
+        this.minNumberReflectionsFilter = new MinNumberReflectionsFilter(this.defaultSettingsManager.getMinNrReflectionsLineFilter());
     }
     
-    public void connect(String ipAddress, int port) throws LaserscannerException
+    public void connect() throws LaserscannerException
     {
         try
          {
-             this.laserscanner = new TiM55x(this, this, ipAddress, port);
+             this.laserscanner = new TiM55x(this, this, this.laserscannerIPAddress, this.laserscannerPort);
              this.connected = true;
              this.informListenersLaserConnectionChanged(this.connected);
          }
@@ -84,10 +114,26 @@ public class LaserscannerFascade implements ILaserscannerOperator, ILaserscanner
         List<CoordinatesScandata> coordinates = new ArrayList<>();
         
         IScanData scanData = ScandataFactory.create(data);
-        for(IScanMeasurementData measurementData : scanData.getScanMeasurementData())
+        
+        // filter data
+        List<IScanReflectionData> calculatedAverage;
+        if(this.averageFilter != null)
+        {
+            calculatedAverage = this.averageFilter.calculateAverage(scanData);
+        }
+        else
+        {
+            calculatedAverage = scanData.getScanMeasurementData();
+        }
+        
+        // calculate coordinates
+        for(IScanReflectionData measurementData : calculatedAverage)
         {
             coordinates.add(CoordinatesCalculater.calculateCoordinates(measurementData));
         }
+        
+        this.lastPrintedReflectionData = coordinates;
+        
         this.informListenersNewLaserData(coordinates);
     }
     
@@ -137,6 +183,15 @@ public class LaserscannerFascade implements ILaserscannerOperator, ILaserscanner
         this.listeners.remove(listener);
     }
     
+    public void calculateStraights()
+    {
+        if(this.lastPrintedReflectionData != null)
+        {
+            List<ExtractedLine> extractVectors = this.minNumberReflectionsFilter.filter(this.lineExtracter.extractLines(this.lastPrintedReflectionData));
+            this.informListenersNewExtractedStraightsData(extractVectors);
+        }
+    }
+    
     // private methods
     private synchronized void informListenersNewLaserData(List<CoordinatesScandata> dataSet)
     {
@@ -146,11 +201,71 @@ public class LaserscannerFascade implements ILaserscannerOperator, ILaserscanner
         }
     }
     
+    private synchronized void informListenersNewExtractedStraightsData(List<ExtractedLine> straights)
+    {
+        for(ILaserscannerFascadeListener listener : this.listeners)
+        {
+            listener.newExtractedStraightsData(straights);
+        }
+    }
+    
     private synchronized void informListenersLaserConnectionChanged(boolean isConnected)
     {
         for(ILaserscannerFascadeListener listener : this.listeners)
         {
             listener.laserConnectionChanged(isConnected);
         }
+    }
+
+    @Override
+    public void storeSettings(String ipAddress, int port, int nrDatasAverage, int nrIgnoreAverage, int toleranceLineExtraction, int minNrReflectionsLineExtraction)
+    {
+        if(!this.laserscannerIPAddress.equals(ipAddress) ||
+                this.laserscannerPort != port)
+        {
+            this.laserscannerIPAddress = ipAddress;
+            this.laserscannerPort = port;
+        }
+        
+        this.averageFilter = new AverageFilter(nrDatasAverage, true); // TEMP!!!!!!
+        
+        this.lineExtracter.setToleranceMax(toleranceLineExtraction);
+        this.minNumberReflectionsFilter.setMinNrReflections(minNrReflectionsLineExtraction);
+    }
+
+    @Override
+    public String getIPAddress()
+    {
+        return this.laserscannerIPAddress;
+    }
+
+    @Override
+    public int getPort()
+    {
+        return this.laserscannerPort;
+    }
+
+    @Override
+    public int getNrDatasAverage()
+    {
+        return this.averageFilter.getDataBufferSize();
+    }
+
+    @Override
+    public int getNrIgnoreAVerage()
+    {
+        return 1; // TEMP!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    }
+
+    @Override
+    public int getToleranceLineExtraction()
+    {
+        return this.lineExtracter.getToleranceMax();
+    }
+
+    @Override
+    public int getMinNrReflections()
+    {
+        return this.minNumberReflectionsFilter.getMinNrReflections();
     }
 }

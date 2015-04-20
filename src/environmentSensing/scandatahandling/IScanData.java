@@ -10,5 +10,5 @@ import java.util.List;
 public interface IScanData
 {
     public IScannerData getScannerData();
-    public List<IScanMeasurementData> getScanMeasurementData();
+    public List<IScanReflectionData> getScanMeasurementData();
 }
