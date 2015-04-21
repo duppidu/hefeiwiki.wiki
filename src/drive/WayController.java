@@ -22,7 +22,7 @@ public class WayController implements Runnable
     Drive drive;
     Coord cd;
 
-    public WayController()
+    public void wayController()
     {
         drive= new Drive();
         cd = new Coord();
@@ -33,6 +33,16 @@ public class WayController implements Runnable
     
     @Override
     public void run() {
+        
+        while (drive.setAngle() == false) 
+        {
+            drive.setAngle();
+        }
+        
+        while (drive.t == false) 
+        {
+            drive.setAngle();
+        }
         
     }
     
