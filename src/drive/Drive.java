@@ -4,9 +4,7 @@
  */
 package drive;
 
-import _snippets.mqtt.serializedDemo.MqttRecv;
 import comm.MqttCom;
-import comm.RobotCom;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -33,6 +31,8 @@ public class Drive implements MqttCallback
     private Coord difference;
 
     private static double toleranz;
+    private static double drehtoleranz;
+    private static double drehfaktor;
     private static double breakDistance;
 
     private static float maxSpeed;
@@ -41,6 +41,7 @@ public class Drive implements MqttCallback
     private float omega;
     private static float beschleunigung;
     private static float aproachSpeed;
+    private static float drehgesch;
 
     private int backcycle = 0;
     MqttCom mqtt;
@@ -74,6 +75,9 @@ public class Drive implements MqttCallback
             maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));
             beschleunigung = Float.valueOf(prop.getProperty("beschleunigung"));
             aproachSpeed = Float.valueOf(prop.getProperty("aproachSpeed"));
+            drehtoleranz = Float.valueOf(prop.getProperty("drehtoleranz"));
+            drehfaktor = Float.valueOf(prop.getProperty("drehfaktor"));
+            drehgesch = Float.valueOf(prop.getProperty("drehgesch"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
@@ -89,11 +93,60 @@ public class Drive implements MqttCallback
     {
         od.setVelocity(-aproachSpeed, 0f, 0f);
     }
+    boolean choice = false, turnRight;
 
-    private boolean align()
+    public boolean align()
     {
-        if (target.calcAngle(actual)- actual.getPhi() >= toleranz || target.calcAngle(actual)- actual.getPhi() <= -toleranz)
-        return false;
+        boolean done;
+
+        if (actual != null)
+        {
+            if (target.calcAngle(actual) - actual.getPhi() >= drehtoleranz * drehfaktor || target.calcAngle(actual) - actual.getPhi() <= -drehtoleranz * drehfaktor)
+            {
+                if ((target.calcAngle(actual) - actual.getPhi() > 0 || target.calcAngle(actual) - actual.getPhi() < -180) && (choice == false))
+                {
+                    turnRight = false;
+                    choice = true;
+                } else if ((target.calcAngle(actual) - actual.getPhi() < 0 || target.calcAngle(actual) - actual.getPhi() > -180) && (choice == false))
+                {
+                    turnRight = true;
+                    choice = true;
+                }
+                if (turnRight)
+                {
+                    omega = -drehgesch * 10;
+                } else
+                {
+                    omega = drehgesch * 10;
+                }
+                od.setVelocity(xSpeed, ySpeed, omega);
+                done = false;
+            } else
+            {
+                if (target.calcAngle(actual) - actual.getPhi() >= drehtoleranz || target.calcAngle(actual) - actual.getPhi() <= -drehtoleranz)
+                {
+                    if (target.calcAngle(actual) - actual.getPhi() > 0)
+                    {
+                        omega = drehgesch;
+                    } else
+                    {
+                        omega = -drehgesch;
+                    }
+                    od.setVelocity(xSpeed, ySpeed, omega);
+                    done = false;
+                } else
+                {
+                    choice = false;
+                    od.setVelocity(xSpeed, ySpeed, 0f);
+                    done = true;
+                }
+            }
+        } else
+        {
+            System.out.println("No actual Position");
+            done = false;
+        }
+        return done;
     }
 
     /**

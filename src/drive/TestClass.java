@@ -29,7 +29,7 @@ public class TestClass implements Runnable
         com.setAddress("192.168.0.201");
         com.connectToServer();
         pc = new PositionController();
-        pc.setPos(new Coord(0, 0, 180));
+        pc.setPos(new Coord(0, 0, 0));
 
         drive = new Drive(); 
         
@@ -42,16 +42,20 @@ public class TestClass implements Runnable
     public static void main(String[] args)
     {
         TestClass tc = new TestClass();
-        
+        drive.setTarget(new Coord(1,5,0));
     }
 
     @Override
     public void run()
     {
+        /*
         if (cycle <=20)
         {
             drive.backwards();
             cycle++;
         }
+                */
+        
+        drive.align();
     }
 }

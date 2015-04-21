@@ -25,6 +25,7 @@ public class PositionController extends Odometry
     MqttCom mqtt;
     private Coord actualPos, lastcoords, difference;
     private Speed speed;
+    public static final double tolerance = 0.001;
 
     public void setPos(Coord coords)
     {
@@ -47,13 +48,12 @@ public class PositionController extends Odometry
         actualPos.setPosition(x, y, ((phi/Math.PI)*180)+180);
         speed.setSpeed(vx, vy, (float) ((omega/Math.PI)*180)+180);
         difference = actualPos.sub(lastcoords);
-        if (mqtt != null && (difference.getX() > 0.0001 || difference.getX() < -0.0001 || difference.getY() > 0.0001 || difference.getY() < -0.0001 || difference.getPhi() > 0.0001 || difference.getPhi() < -0.0001))
+        if (mqtt != null && (difference.getX() > tolerance || difference.getX() < -tolerance || difference.getY() > tolerance || difference.getY() < -tolerance || difference.getPhi() > tolerance || difference.getPhi() < -tolerance))
         {
             try
             {
                 mqtt.send("robo/local/pos/actual", actualPos);
                 mqtt.send("robo/local/pos/speed", speed);
-                System.out.println(actualPos); // Nur zum Testen...
                 lastcoords.setPosition(actualPos.getX(), actualPos.getY(), actualPos.getPhi());
             } catch (MqttException ex)
             {
