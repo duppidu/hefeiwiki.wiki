@@ -7,8 +7,8 @@ ________________________________________________________________________________
 
 drive
 |-Coord
-  |-setPos anstatt setPosition (kurze Namen)
-  |-was passiert bei diff und add falls Winkeladditionen gemacht werden mit Resultat >360Grad oder kleiner 0Grad ?
+  |-setPos anstatt setPosition (kurze Namen)   OK
+  |-was passiert bei diff und add falls Winkeladditionen gemacht werden mit Resultat >360Grad oder kleiner 0Grad ?  
 |-Drive
   |-spez. Drive-Variablen auch wenn persistiert müssen nicht static sein.
   |-Config-Files in config-dir speichern. 

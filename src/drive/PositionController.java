@@ -23,7 +23,7 @@ import rec.robotino.api2.Odometry;
 public class PositionController extends Odometry
 {
     MqttCom mqtt;
-    private Coord coord, lastcoords, difference;
+    private Coord actualPos, lastcoords, difference;
     private Speed speed;
 
     public void setPos(Coord coords)
@@ -35,7 +35,7 @@ public class PositionController extends Odometry
     {
 
         speed = new Speed();
-        coord = new Coord();
+        actualPos = new Coord();
         lastcoords = new Coord();
         //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "PositionController");
         mqtt = new MqttCom("tcp://192.168.0.201:1883", "PositionController");
@@ -44,17 +44,17 @@ public class PositionController extends Odometry
     @Override
     public void readingsEvent(double x, double y, double phi, float vx, float vy, float omega, long sequence)
     {
-        coord.setPosition(x, y, ((phi/Math.PI)*180)+180);
+        actualPos.setPosition(x, y, ((phi/Math.PI)*180)+180);
         speed.setSpeed(vx, vy, (float) ((omega/Math.PI)*180)+180);
-        difference = coord.diff(lastcoords);
+        difference = actualPos.sub(lastcoords);
         if (mqtt != null && (difference.getX() > 0.0001 || difference.getX() < -0.0001 || difference.getY() > 0.0001 || difference.getY() < -0.0001 || difference.getPhi() > 0.0001 || difference.getPhi() < -0.0001))
         {
             try
             {
-                mqtt.send("robo/local/pos/actual", coord);
+                mqtt.send("robo/local/pos/actual", actualPos);
                 mqtt.send("robo/local/pos/speed", speed);
-                System.out.println(coord); // Nur zum Testen...
-                lastcoords.setPosition(coord.getX(), coord.getY(), coord.getPhi());
+                System.out.println(actualPos); // Nur zum Testen...
+                lastcoords.setPosition(actualPos.getX(), actualPos.getY(), actualPos.getPhi());
             } catch (MqttException ex)
             {
             }

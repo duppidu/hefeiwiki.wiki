@@ -17,6 +17,7 @@ public class Coord implements Serializable
     private double x;
     private double y;
     private double phi;
+    private double angle;
 
     public Coord()
     {
@@ -49,7 +50,7 @@ public class Coord implements Serializable
         return phi;
     }
 
-    public Coord diff(Coord pos)
+    public Coord sub(Coord pos)
     {
         return new Coord(this.x - pos.getX(), this.y - pos.getY(), this.phi - pos.getPhi());
     }
@@ -59,9 +60,33 @@ public class Coord implements Serializable
         return new Coord(this.x + pos.getX(), this.y + pos.getY(), this.phi + pos.getPhi());
     }
 
+    public double calcAngle(Coord actaulPos)
+    {
+        Coord diff = new Coord();
+        diff = actaulPos.sub(this);
+
+        if ((diff.getX() > 0 && diff.getY() > 0) || (diff.getX() < 0 && diff.y < 0))
+        {
+            angle = ((Math.atan(diff.getY() / diff.getX())) * 180 / Math.PI);
+        }
+
+        if (diff.getX() < 0 && diff.getY() > 0)
+        {
+            angle = ((Math.atan(diff.getY() / -diff.getX())) * 180 / Math.PI);
+        }
+
+        if (diff.getX() > 0 && diff.getY() < 0)
+        {
+            angle = ((Math.atan(-diff.getY() / diff.getX())) * 180 / Math.PI);
+        }
+
+        return angle;
+    }
+
     @Override
     public String toString()
     {
         return "Data{" + "x=" + x + ", y=" + y + ", phi=" + phi + '}';
     }
+
 }
