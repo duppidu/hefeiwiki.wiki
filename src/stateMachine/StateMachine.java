@@ -5,13 +5,24 @@
  */
 package stateMachine;
 
+import comm.MqttCom;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import org.eclipse.paho.client.mqttv3.MqttException;
+
 /**
  *
  * @author Michael Johner, Ramon Däster
  */
 public class StateMachine
 {
+    MqttCom mqtt;
     private String state, subState;
+
+    public StateMachine()
+    {
+        mqtt = new MqttCom("tcp://192.168.0.201:1883", "StateMachine");
+    }
 
     /**
      * Hier wird die Spielphase von der Refbox ausgelesen.
@@ -27,6 +38,15 @@ public class StateMachine
      */
     public void handle()
     {
+            if (mqtt != null)
+            {
+                try
+                {
+                    mqtt.send("robo/local/state", state);
+                } catch (MqttException ex)
+                {
+                }
+            }
         switch (state)
         {
             case "Setup":
@@ -66,7 +86,6 @@ public class StateMachine
                 }
 
                 break;
-
             case "Production":
 
                 switch (subState)
@@ -89,5 +108,11 @@ public class StateMachine
 
                 break;
         }
+    }
+
+    public static void main(String[] args)
+    {
+        StateMachine sm = new StateMachine();
+        sm.handle();
     }
 }
