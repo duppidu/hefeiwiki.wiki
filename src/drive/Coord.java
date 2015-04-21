@@ -49,7 +49,7 @@ public class Coord implements Serializable
         return phi;
     }
 
-    public Coord diff(Coord pos)
+    public Coord sub(Coord pos)
     {
         return new Coord(this.x - pos.getX(), this.y - pos.getY(), this.phi - pos.getPhi());
     }
@@ -58,7 +58,15 @@ public class Coord implements Serializable
     {
         return new Coord(this.x + pos.getX(), this.y + pos.getY(), this.phi + pos.getPhi());
     }
-
+    
+    public double calcAngle(Coord actaulPos)
+    {
+       Coord diff =new Coord();
+       diff = actaulPos.sub(this);
+       diff.getX();
+       return 5;
+    }
+    
     @Override
     public String toString()
     {
