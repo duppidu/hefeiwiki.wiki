@@ -12,7 +12,14 @@ package stateMachine;
 public class StateMachine
 {
     private String state, subState;
-    private boolean inSetup, inExploration, inProduction;
+
+    /**
+     * Hier wird die Spielphase von der Refbox ausgelesen.
+     */
+    public void getStateFromRef()
+    {
+
+    }
 
     /**
      * In dieser Methode werden die verschiedenen Zustände im Spiel und deren
@@ -27,39 +34,37 @@ public class StateMachine
                 switch (subState)
                 {
                     case "Work":
-                        
+
                         break;
                     case "Break":
-                        
+
                         break;
                     case "Error":
-                        
+
                         break;
                     default:
-                        
+
                         break;
                 }
-                inSetup = true;
                 break;
             case "Exploration":
 
                 switch (subState)
                 {
                     case "Work":
-                        
+
                         break;
                     case "Break":
-                        
+
                         break;
                     case "Error":
-                        
+
                         break;
                     default:
-                        
+
                         break;
                 }
 
-                inExploration = true;
                 break;
 
             case "Production":
@@ -67,19 +72,18 @@ public class StateMachine
                 switch (subState)
                 {
                     case "Work":
-                        
+
                         break;
                     case "Break":
-                        
+
                         break;
                     case "Error":
-                        
+
                         break;
                     default:
-                        
+
                         break;
                 }
-                inProduction = true;
                 break;
             default:
 
