@@ -95,7 +95,7 @@ public class Drive implements MqttCallback
     }
     boolean choice = false, turnRight;
 
-    public boolean align()
+    private boolean align()
     {
         boolean done;
 
@@ -148,7 +148,32 @@ public class Drive implements MqttCallback
         }
         return done;
     }
-
+    
+    private boolean accelerate()
+    {
+        return false;
+    }
+    
+    private boolean travel()
+    {
+        return false;
+    }
+    
+    public boolean decelerate()
+    {
+        return false;
+    }
+    
+    private boolean approache()
+    {
+        return false;
+    }
+    
+    public boolean goToTarget()
+    {
+        //Ken Kaufmann: Du braucht nur diese Methode zum rum fahren....
+        return false;
+    }
     /**
      * Veraltete Version
      *
