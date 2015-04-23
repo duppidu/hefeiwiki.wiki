@@ -56,6 +56,5 @@ public class TestClass implements Runnable
         }
                 */
         
-        drive.align();
     }
 }
