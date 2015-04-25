@@ -25,36 +25,34 @@ public class TestClass implements Runnable
 
     public TestClass()
     {
-       com = new RobotCom();
+        com = new RobotCom();
         com.setAddress("192.168.0.201");
         com.connectToServer();
         pc = new PositionController();
         pc.setPos(new Coord(0, 0, 0));
 
-        drive = new Drive(); 
-        
-        ScheduledExecutorService exSrv=Executors.newScheduledThreadPool(1);
+        drive = new Drive();
+
+        ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
         exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
-    
-    
 
     public static void main(String[] args)
     {
         TestClass tc = new TestClass();
-        drive.setTarget(new Coord(1,5,0));
+        drive.setTarget(new Coord(1, 5, 0));
     }
 
     @Override
     public void run()
     {
         /*
-        if (cycle <=20)
-        {
-            drive.backwards();
-            cycle++;
-        }
-                */
-        
+         if (cycle <=20)
+         {
+         drive.backwards();
+         cycle++;
+         }
+         */
+
     }
 }

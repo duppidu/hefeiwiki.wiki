@@ -30,18 +30,18 @@ public class Drive implements MqttCallback
     private Coord actual;
     private Coord difference;
 
-    private static double toleranz;
-    private static double drehtoleranz;
-    private static double drehfaktor;
-    private static double breakDistance;
+    private double toleranz;
+    private double drehtoleranz;
+    private double drehtolfaktor;
+    private double breakDistance;
 
-    private static float maxSpeed;
+    private float maxSpeed;
     private float xSpeed;
     private float ySpeed;
     private float omega;
-    private static float beschleunigung;
-    private static float aproachSpeed;
-    private static float drehgesch;
+    private float beschleunigung;
+    private float aproachSpeed;
+    private float drehgesch;
 
     private int backcycle = 0;
     MqttCom mqtt;
@@ -68,7 +68,7 @@ public class Drive implements MqttCallback
         Properties prop = new Properties();
         try
         {
-            FileInputStream fis = new FileInputStream("DriveData.config.xml");
+            FileInputStream fis = new FileInputStream("./config/drive.xml");
             prop.loadFromXML(fis);
             toleranz = Double.valueOf(prop.getProperty("toleranz"));
             breakDistance = Double.valueOf(prop.getProperty("breakDistance"));
@@ -76,7 +76,7 @@ public class Drive implements MqttCallback
             beschleunigung = Float.valueOf(prop.getProperty("beschleunigung"));
             aproachSpeed = Float.valueOf(prop.getProperty("aproachSpeed"));
             drehtoleranz = Float.valueOf(prop.getProperty("drehtoleranz"));
-            drehfaktor = Float.valueOf(prop.getProperty("drehfaktor"));
+            drehtolfaktor = Float.valueOf(prop.getProperty("drehtolfaktor"));
             drehgesch = Float.valueOf(prop.getProperty("drehgesch"));
         } catch (IOException ex)
         {
@@ -95,19 +95,37 @@ public class Drive implements MqttCallback
     }
     boolean choice = false, turnRight;
 
+    /**
+     * Die align Methode rechnet den Winkel aus den es braucht um das Ziel
+     * möglichst schnell erreichen zu können und richtet danach den Robotino
+     * aus. Das Drehen geschieht mit zwei verschiedenen Geschwindigkeiten, da
+     * sonst der Robotino zu lange hätte oder nicht genau genug ist. Das
+     * Anfahren wird nicht durch eine Rampe gesteuert.
+     *
+     * @return
+     */
     private boolean align()
     {
         boolean done;
 
         if (actual != null)
         {
-            if (target.calcAngle(actual) - actual.getPhi() >= drehtoleranz * drehfaktor || target.calcAngle(actual) - actual.getPhi() <= -drehtoleranz * drehfaktor)
+            double anglediff = target.calcAngle(actual) - actual.getPhi(); //Differenz des gerechneten Winkels und aktuellen Winkels berechnen (Zielwinkel - aktueller Winkel = Differenz)
+
+            /**
+             * Das erste IF überprüft ob sich der Robotino in der Gewünschten
+             * Toleranz befindet. Dabei wurde die Toleranz noch durch einen
+             * Faktor für das "grobe" Fahren multipliziert. Danach wird
+             * ermittelt in welche Richtung sich der Robotino bewegen muss damit
+             * er einen möglichst kleinen Weg hinterlegt.
+             */
+            if (target.inRangePhi(new Coord (0,0,target.anglediff(actual)), toleranz,drehtolfaktor) == false)
             {
-                if ((target.calcAngle(actual) - actual.getPhi() > 0 || target.calcAngle(actual) - actual.getPhi() < -180) && (choice == false))
+                if ((target.anglediff(actual) > 0 || target.anglediff(actual) < -180) && (choice == false))
                 {
                     turnRight = false;
                     choice = true;
-                } else if ((target.calcAngle(actual) - actual.getPhi() < 0 || target.calcAngle(actual) - actual.getPhi() > -180) && (choice == false))
+                } else if ((target.anglediff(actual) < 0 || target.anglediff(actual) > -180) && (choice == false))
                 {
                     turnRight = true;
                     choice = true;
@@ -119,28 +137,32 @@ public class Drive implements MqttCallback
                 {
                     omega = drehgesch * 10;
                 }
-                od.setVelocity(xSpeed, ySpeed, omega);
                 done = false;
             } else
             {
-                if (target.calcAngle(actual) - actual.getPhi() >= drehtoleranz || target.calcAngle(actual) - actual.getPhi() <= -drehtoleranz)
+                /**
+                 * Überpüft ob sich der Robotino in der gewünschten Toleranz
+                 * befindet, wenn nicht dreht sich der Robotino in die
+                 * entsprechende Richtung um die Position zu erreichen.
+                 */
+                if (target.inRangePhi(new Coord (0,0,target.anglediff(actual)), toleranz) == false)
                 {
-                    if (target.calcAngle(actual) - actual.getPhi() > 0)
+                    if (target.anglediff(actual) > 0)
                     {
                         omega = drehgesch;
                     } else
                     {
                         omega = -drehgesch;
                     }
-                    od.setVelocity(xSpeed, ySpeed, omega);
                     done = false;
                 } else
                 {
                     choice = false;
-                    od.setVelocity(xSpeed, ySpeed, 0f);
+                    omega = 0f;
                     done = true;
                 }
             }
+            od.setVelocity(xSpeed, ySpeed, omega);
         } else
         {
             System.out.println("No actual Position");
@@ -148,32 +170,33 @@ public class Drive implements MqttCallback
         }
         return done;
     }
-    
+
     private boolean accelerate()
     {
         return false;
     }
-    
+
     private boolean travel()
     {
         return false;
     }
-    
+
     public boolean decelerate()
     {
         return false;
     }
-    
+
     private boolean approache()
     {
         return false;
     }
-    
+
     public boolean goToTarget()
     {
-        //Ken Kaufmann: Du braucht nur diese Methode zum rum fahren....
+        //Ken Kaufmann: Du brauchst nur diese Methode zum rum fahren....
         return false;
     }
+
     /**
      * Veraltete Version
      *

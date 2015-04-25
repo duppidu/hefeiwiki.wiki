@@ -7,6 +7,6 @@
 <entry key="breakDistance">1</entry>
 <entry key="aproachSpeed">0.1</entry>
 <entry key="drehtoleranz">1</entry>
-<entry key="drehfaktor">20</entry>
+<entry key="drehtolfaktor">20</entry>
 <entry key="drehgesch">0.05</entry>
 </properties>

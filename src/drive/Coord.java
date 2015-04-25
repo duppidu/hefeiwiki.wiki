@@ -17,7 +17,6 @@ public class Coord implements Serializable
     private double x;
     private double y;
     private double phi;
-    private double angle;
 
     public Coord()
     {
@@ -62,49 +61,58 @@ public class Coord implements Serializable
 
     public double calcAngle(Coord actaulPos)
     {
+        double angle =0;
         Coord diff = new Coord();
         diff = actaulPos.sub(this);
-        
-        if (diff.getX() > 0 && diff.getY() == 0)
+
+        if (diff.getX()
+                > 0 && diff.getY() == 0)
         {
             angle = 0;
         }
 
-        if (diff.getX() == 0 && diff.getY() > 0)
+        if (diff.getX()
+                == 0 && diff.getY() > 0)
         {
             angle = 90;
         }
 
-        if (diff.getX() < 0 && diff.getY() == 0)
+        if (diff.getX()
+                < 0 && diff.getY() == 0)
         {
             angle = 180;
         }
 
-        if (diff.getX() == 0 && diff.getY() < 0)
+        if (diff.getX()
+                == 0 && diff.getY() < 0)
         {
             angle = 270;
         }
 
-        if (diff.getX() > 0 && diff.getY() > 0)
+        if (diff.getX()
+                > 0 && diff.getY() > 0)
         {
             angle = ((Math.atan(diff.getY() / diff.getX())) * 180 / Math.PI);
         }
 
-        if (diff.getX() < 0 && diff.getY() > 0)
+        if (diff.getX()
+                < 0 && diff.getY() > 0)
         {
             angle = ((Math.atan(diff.getY() / -diff.getX())) * 180 / Math.PI);
 
             angle = 180 - angle;
         }
 
-        if ((diff.getX() < 0 && diff.getY() < 0))
+        if ((diff.getX()
+                < 0 && diff.getY() < 0))
         {
             angle = ((Math.atan(diff.getY() / diff.getX())) * 180 / Math.PI);
 
             angle = angle + 180;
         }
 
-        if (diff.getX() > 0 && diff.getY() < 0)
+        if (diff.getX()
+                > 0 && diff.getY() < 0)
         {
             angle = ((Math.atan(-diff.getY() / diff.getX())) * 180 / Math.PI);
 
@@ -114,6 +122,26 @@ public class Coord implements Serializable
         return angle;
     }
 
+    public double anglediff(Coord actual)
+    {
+        return this.calcAngle(actual) - actual.getPhi();
+    }
+
+    public boolean inRangeXY(Coord actual, double toleranz)
+    {
+        return (this.x - actual.getX() < toleranz && this.x - actual.getX() < -toleranz && this.y - actual.getY() < toleranz && this.y - actual.getY() < -toleranz);
+    }
+
+    public boolean inRangePhi(Coord actual, double toleranz)
+    {
+        return (this.phi -actual.getPhi() < toleranz && this.phi > -toleranz);
+    }
+
+    public boolean inRangePhi(Coord actual, double toleranz, double faktor)
+    {
+        return (this.phi -actual.getPhi() < toleranz*faktor && this.phi- actual.getPhi() > -toleranz*faktor);
+    }
+    
     @Override
     public String toString()
     {
