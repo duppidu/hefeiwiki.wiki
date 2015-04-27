@@ -34,7 +34,7 @@ public class WayController implements Runnable
     @Override
     public void run() {
         
-        while (drive.setAngle() == false) 
+    /*    while (drive.setAngle() == false) 
         {
             drive.setAngle();
         }
@@ -42,7 +42,7 @@ public class WayController implements Runnable
         while (drive.t == false) 
         {
             drive.setAngle();
-        }
+        }*/
         
     }
     
