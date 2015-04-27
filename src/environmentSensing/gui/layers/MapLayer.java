@@ -49,7 +49,8 @@ public class MapLayer implements ILayer
                 guiReferencePoint.y - tempDiameter/2, 
                 tempDiameter, 
                 tempDiameter);
+        int radius = diameter/2;
         
-        g.drawString(diameter + "mm", guiReferencePoint.x, guiReferencePoint.y - tempDiameter/2);
+        g.drawString(radius + "mm", guiReferencePoint.x, guiReferencePoint.y - tempDiameter/2);
     }
 }
