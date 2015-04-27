@@ -29,13 +29,13 @@ public class GraphicalLaserscannerTester extends JFrame implements ILaserscanner
 {
 
     // modell
-    private LaserscannerFascade laserscanner;
+    private  LaserscannerFascade laserscanner;
 
     // gui elements
-    private LayerArea layerArea;
+    private  LayerArea layerArea;
 
     private OperatorGroup manager;
-    private OperatorGroup laserhandling;
+    private  OperatorGroup laserhandling;
     private OperatorGroup lineExtraction;
     private OperatorGroup maphandling;
 
