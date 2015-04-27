@@ -29,13 +29,13 @@ public class GraphicalLaserscannerTester extends JFrame implements ILaserscanner
 {
 
     // modell
-    private LaserscannerFascade laserscanner;
+    private  LaserscannerFascade laserscanner;
 
     // gui elements
-    private LayerArea layerArea;
+    private  LayerArea layerArea;
 
     private OperatorGroup manager;
-    private OperatorGroup laserhandling;
+    private  OperatorGroup laserhandling;
     private OperatorGroup lineExtraction;
     private OperatorGroup maphandling;
 
@@ -59,7 +59,7 @@ public class GraphicalLaserscannerTester extends JFrame implements ILaserscanner
 
     public GraphicalLaserscannerTester() throws Exception
     {
-        UIManager.setLookAndFeel("com.sun.java.swing.plaf.gtk.GTKLookAndFeel");
+        //UIManager.setLookAndFeel("com.sun.java.swing.plaf.gtk.GTKLookAndFeel");
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         this.laserscanner = new LaserscannerFascade();
