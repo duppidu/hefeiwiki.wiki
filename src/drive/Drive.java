@@ -27,8 +27,9 @@ public class Drive implements MqttCallback
 {
 
     private Coord target;
-    private Coord actual;
-    private Coord difference;
+    public Coord actual;
+
+    private String schrittkette;
 
     private double toleranz;
     private double drehtoleranz;
@@ -43,7 +44,6 @@ public class Drive implements MqttCallback
     private float aproachSpeed;
     private float drehgesch;
 
-    private int backcycle = 0;
     MqttCom mqtt;
     OmniDrive od;
 
@@ -55,6 +55,7 @@ public class Drive implements MqttCallback
      */
     public Drive()
     {
+        actual = new Coord(0, 0, 0);
         od = new OmniDrive();
         //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "Drive");
         mqtt = new MqttCom("tcp://192.168.0.201:1883", "Drive");
@@ -87,13 +88,14 @@ public class Drive implements MqttCallback
     public void setTarget(Coord target)
     {
         this.target = target;
+        schrittkette = "align";
     }
 
     public void backwards()
     {
         od.setVelocity(-aproachSpeed, 0f, 0f);
     }
-    boolean choice = false, turnRight;
+    boolean choice = false, turnLeft;
 
     /**
      * Die align Methode rechnet den Winkel aus den es braucht um das Ziel
@@ -104,86 +106,183 @@ public class Drive implements MqttCallback
      *
      * @return
      */
-    private boolean align()
+    public boolean align()
     {
         boolean done;
 
-        if (actual != null)
+        /**
+         * Das erste IF überprüft ob sich der Robotino in der Gewünschten
+         * Toleranz befindet. Dabei wurde die Toleranz noch durch einen Faktor
+         * für das "grobe" Fahren multipliziert. Danach wird ermittelt in welche
+         * Richtung sich der Robotino bewegen muss damit er einen möglichst
+         * kleinen Weg hinterlegt.
+         */
+        if (target.inRangePhi(new Coord(0, 0, target.anglediff(actual)), drehtoleranz, drehtolfaktor) == false)
         {
-            double anglediff = target.calcAngle(actual) - actual.getPhi(); //Differenz des gerechneten Winkels und aktuellen Winkels berechnen (Zielwinkel - aktueller Winkel = Differenz)
-
-            /**
-             * Das erste IF überprüft ob sich der Robotino in der Gewünschten
-             * Toleranz befindet. Dabei wurde die Toleranz noch durch einen
-             * Faktor für das "grobe" Fahren multipliziert. Danach wird
-             * ermittelt in welche Richtung sich der Robotino bewegen muss damit
-             * er einen möglichst kleinen Weg hinterlegt.
-             */
-            if (target.inRangePhi(new Coord (0,0,target.anglediff(actual)), toleranz,drehtolfaktor) == false)
+            if (((target.anglediff(actual) < 180 && target.anglediff(actual) > 0) || target.anglediff(actual) < -180) && (choice == false))
             {
-                if ((target.anglediff(actual) > 0 || target.anglediff(actual) < -180) && (choice == false))
+                turnLeft = false;
+                choice = true;
+            } else
+            {
+                turnLeft = true;
+                choice = true;
+            }
+            if (turnLeft)
+            {
+                omega = -drehgesch * 10;
+            } else
+            {
+                omega = drehgesch * 10;
+            }
+            done = false;
+        } else
+        {
+            /**
+             * Überpüft ob sich der Robotino in der gewünschten Toleranz
+             * befindet, wenn nicht dreht sich der Robotino in die entsprechende
+             * Richtung um die Position zu erreichen.
+             */
+            if (target.inRangePhi(new Coord(0, 0, target.anglediff(actual)), drehtoleranz) == false)
+            {
+                if (target.anglediff(actual) > 0)
                 {
-                    turnRight = false;
-                    choice = true;
-                } else if ((target.anglediff(actual) < 0 || target.anglediff(actual) > -180) && (choice == false))
-                {
-                    turnRight = true;
-                    choice = true;
-                }
-                if (turnRight)
-                {
-                    omega = -drehgesch * 10;
+                    omega = drehgesch;
                 } else
                 {
-                    omega = drehgesch * 10;
+                    omega = -drehgesch;
                 }
                 done = false;
             } else
             {
-                /**
-                 * Überpüft ob sich der Robotino in der gewünschten Toleranz
-                 * befindet, wenn nicht dreht sich der Robotino in die
-                 * entsprechende Richtung um die Position zu erreichen.
-                 */
-                if (target.inRangePhi(new Coord (0,0,target.anglediff(actual)), toleranz) == false)
-                {
-                    if (target.anglediff(actual) > 0)
-                    {
-                        omega = drehgesch;
-                    } else
-                    {
-                        omega = -drehgesch;
-                    }
-                    done = false;
-                } else
-                {
-                    choice = false;
-                    omega = 0f;
-                    done = true;
-                }
+                choice = false;
+                omega = 0f;
+                done = true;
             }
-            od.setVelocity(xSpeed, ySpeed, omega);
-        } else
-        {
-            System.out.println("No actual Position");
-            done = false;
         }
+        if (target.inRangeXY(actual, 0.05)) // Damit der Robotino gegen Schluss nicht schwenkt.
+        {
+            omega = 0f;
+        }
+        od.setVelocity(xSpeed, ySpeed, omega);
+
         return done;
     }
 
-    private boolean accelerate()
+    private boolean align(Coord target) // Muss noch verbessert werden....
     {
-        return false;
+        boolean done;
+
+        /**
+         * Der Unterschied zu ersten align ist dass der Winkel zwischen
+         * aktueller und Ziel Position nicht mehr ausgerechnet werden muss da
+         * Der Robotion sich auf die Maschine ausrichten muss.
+         *
+         * Das erste IF überprüft ob sich der Robotino in der Gewünschten
+         * Toleranz befindet. Dabei wurde die Toleranz noch durch einen Faktor
+         * für das "grobe" Fahren multipliziert. Danach wird ermittelt in welche
+         * Richtung sich der Robotino bewegen muss damit er einen möglichst
+         * kleinen Weg hinterlegt.
+         */
+        if (actual.inRangePhi(target, drehtoleranz, drehtolfaktor) == false)
+        {
+            if ((target.anglediff(actual) > 0 || target.anglediff(actual) < -180) && (choice == false))
+            {
+                turnLeft = false;
+                choice = true;
+            } else if ((target.anglediff(actual) < 0 || target.anglediff(actual) > -180) && (choice == false))
+            {
+                turnLeft = true;
+                choice = true;
+            }
+            if (turnLeft)
+            {
+                omega = -drehgesch * 10;
+            } else
+            {
+                omega = drehgesch * 10;
+            }
+            done = false;
+        } else
+        {
+            /**
+             * Überpüft ob sich der Robotino in der gewünschten Toleranz
+             * befindet, wenn nicht dreht sich der Robotino in die entsprechende
+             * Richtung um die Position zu erreichen.
+             */
+            if (target.inRangePhi(actual, drehtoleranz) == false)
+            {
+                if (target.anglediff(actual) > 0)
+                {
+                    omega = drehgesch;
+                } else
+                {
+                    omega = -drehgesch;
+                }
+                done = false;
+            } else
+            {
+                choice = false;
+                omega = 0f;
+                done = true;
+            }
+        }
+        if (target.inRangeXY(actual, 0.05)) // Damit der Robotino gegen Schluss nicht schwenkt.
+        {
+            omega = 0f;
+        }
+        od.setVelocity(xSpeed, ySpeed, omega);
+        return done;
+    }
+
+    public boolean accelerate()
+    {
+        boolean done;
+        if (xSpeed < maxSpeed)
+        {
+            xSpeed = xSpeed + beschleunigung;
+            done = false;
+        } else
+        {
+            done = true;
+        }
+        od.setVelocity(xSpeed, ySpeed, omega);
+        return done;
     }
 
     private boolean travel()
     {
-        return false;
+        boolean done;
+        if (target.inRangeXY(actual, breakDistance))
+        {
+            done = true;
+        } else
+        {
+            done = false;
+        }
+        od.setVelocity(xSpeed, ySpeed, omega);
+        return done;
     }
 
     public boolean decelerate()
     {
-        return false;
+        boolean done;
+
+        xSpeed = aproachSpeed;
+
+        if (target.inRangeXY(actual, toleranz))
+        {
+            xSpeed = 0f;
+            done = true;
+        } else
+        {
+            done = false;
+        }
+
+        System.out.println(done);
+        System.out.println(actual);
+        od.setVelocity(xSpeed, ySpeed, omega);
+        return done;
     }
 
     private boolean approache()
@@ -193,8 +292,57 @@ public class Drive implements MqttCallback
 
     public boolean goToTarget()
     {
-        //Ken Kaufmann: Du brauchst nur diese Methode zum rum fahren....
-        return false;
+        boolean done;
+
+        switch (schrittkette)
+        {
+            case "align":
+                align();
+                done = false;
+                if (align())
+                {
+                    schrittkette = "accelerate";
+                }
+                break;
+
+            case "accelerate":
+                accelerate();
+                align();
+                done = false;
+                if (accelerate())
+                {
+                    schrittkette = "travel";
+                }
+                break;
+
+            case "travel":
+                travel();
+                align();
+                done = false;
+                if (travel())
+                {
+                    schrittkette = "decelerate";
+                }
+                break;
+
+            case "decelerate":
+                decelerate();
+                align();
+                if (decelerate())
+                {
+                    done = true;
+                } else
+                {
+                    done = false;
+                }
+                break;
+
+            default:
+                done = false;
+                break;
+        }
+
+        return done;
     }
 
     /**

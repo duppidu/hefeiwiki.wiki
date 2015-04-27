@@ -63,7 +63,7 @@ public class Coord implements Serializable
     {
         double angle =0;
         Coord diff = new Coord();
-        diff = actaulPos.sub(this);
+        diff = this.sub(actaulPos);
 
         if (diff.getX()
                 > 0 && diff.getY() == 0)
@@ -129,17 +129,17 @@ public class Coord implements Serializable
 
     public boolean inRangeXY(Coord actual, double toleranz)
     {
-        return (this.x - actual.getX() < toleranz && this.x - actual.getX() < -toleranz && this.y - actual.getY() < toleranz && this.y - actual.getY() < -toleranz);
+        return (this.sub(actual).getX() < toleranz && this.sub(actual).getX() > -toleranz && this.sub(actual).getY() < toleranz && this.sub(actual).getX() > -toleranz);
     }
 
     public boolean inRangePhi(Coord actual, double toleranz)
     {
-        return (this.phi -actual.getPhi() < toleranz && this.phi > -toleranz);
+        return (this.phi -actual.getPhi() < toleranz && this.phi -actual.getPhi() > -toleranz );
     }
 
     public boolean inRangePhi(Coord actual, double toleranz, double faktor)
     {
-        return (this.phi -actual.getPhi() < toleranz*faktor && this.phi- actual.getPhi() > -toleranz*faktor);
+        return ((actual.getPhi()- this.phi) < (toleranz*faktor) && (actual.getPhi()-this.phi) > - (toleranz*faktor));
     }
     
     @Override
