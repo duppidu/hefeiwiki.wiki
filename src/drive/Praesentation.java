@@ -1,0 +1,81 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package drive;
+
+import comm.RobotCom;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+
+/**
+ *
+ * @author Bryan
+ */
+public class Praesentation implements Runnable
+{
+
+    static RobotCom com;
+    static PositionController pc;
+    static Coord c;
+    static Drive drive;
+    int cycle = 0;
+    
+
+    public Praesentation() throws InterruptedException
+    {
+        com = new RobotCom();
+        com.setAddress("192.168.0.201");
+        com.connectToServer();
+        pc = new PositionController();
+        pc.setPos(new Coord(0, 0, 90));
+        c = new Coord();
+
+        drive = new Drive();
+
+        Thread.sleep(1000);
+        ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
+        exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
+    }
+    private Coord next()
+    {
+       switch (cycle)
+       {
+           case 0:
+               c.setPosition(2, 1, 0);
+               cycle++;
+               break;
+           case 1:
+               c.setPosition(0, 0, 0);
+               cycle++;
+               break;
+           case 2:
+               System.out.println("Fertig");;
+               break;
+           default:
+               cycle=0;
+               break;
+       }
+       return c;
+    }
+
+    public static void main(String[] args) throws InterruptedException
+    {
+        Praesentation tc = new Praesentation();
+        drive.setTarget(new Coord(2,0,0));
+    }
+
+    @Override
+    public void run()
+    {
+        drive.goToTarget();
+
+        if (drive.goToTarget())
+        {
+            drive.setTarget(next());
+        }
+
+    }
+}

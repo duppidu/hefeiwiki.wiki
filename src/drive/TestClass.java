@@ -9,8 +9,6 @@ import comm.RobotCom;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /**
  *
@@ -24,6 +22,7 @@ public class TestClass implements Runnable
     static Coord c;
     static Drive drive;
     int cycle = 0;
+    
 
     public TestClass() throws InterruptedException
     {
@@ -31,43 +30,52 @@ public class TestClass implements Runnable
         com.setAddress("192.168.0.201");
         com.connectToServer();
         pc = new PositionController();
-        pc.setPos(new Coord(-2, 0, 90));
+        //pc.setPos(new Coord(0, 0, 90));
+        c = new Coord();
 
         drive = new Drive();
 
-        Thread.sleep(10000);
+        Thread.sleep(1000);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
         exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
+    }
+    private Coord next()
+    {
+       switch (cycle)
+       {
+           case 0:
+               c.setPosition(2, 1, 0);
+               cycle++;
+               break;
+           case 1:
+               c.setPosition(0, 0, 0);
+               cycle++;
+               break;
+           case 2:
+               c.setPosition(2, 0, 0);
+               cycle=0;
+               break;
+           default:
+               cycle=0;
+               break;
+       }
+       return c;
     }
 
     public static void main(String[] args) throws InterruptedException
     {
         TestClass tc = new TestClass();
-        drive.setTarget(new Coord(2, 1.5, 0));
+        drive.setTarget(new Coord(2, 0, 0));
     }
 
     @Override
     public void run()
     {
         drive.goToTarget();
+
         if (drive.goToTarget())
         {
-            cycle++;
-            try
-            {
-                Thread.sleep(1000);
-            } catch (InterruptedException ex)
-            {
-                Logger.getLogger(TestClass.class.getName()).log(Level.SEVERE, null, ex);
-            }
-            if( (cycle % 2) == 0)
-            {
-                drive.setTarget(new Coord(-1.5,1,0));
-            }
-            else
-            {
-                drive.setTarget(new Coord(0,0,0));
-            }        
+            drive.setTarget(next());
         }
 
     }
