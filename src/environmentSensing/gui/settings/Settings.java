@@ -25,6 +25,7 @@ public class Settings implements ActionListener
         this.settings.textFieldPort.setText(listener.getPort()+"");
         this.settings.spinnerNrData.setValue(listener.getNrDatasAverage());
         this.settings.spinnerNrIgnore.setValue(listener.getNrIgnoreAVerage());
+        this.settings.spinnerThreshold.setValue(listener.getThresholdValue());
         this.settings.spinnerTolerance.setValue(listener.getToleranceLineExtraction());
         this.settings.spinnerMinReflections.setValue(listener.getMinNrReflections());
         
@@ -45,6 +46,7 @@ public class Settings implements ActionListener
                     Integer.parseInt(this.settings.textFieldPort.getText()), 
                     (int)this.settings.spinnerNrData.getValue(),
                     (int)this.settings.spinnerNrIgnore.getValue(),
+                    (int)this.settings.spinnerThreshold.getValue(),
                     (int)this.settings.spinnerTolerance.getValue(),
                     (int)this.settings.spinnerMinReflections.getValue());
             

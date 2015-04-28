@@ -12,6 +12,7 @@ public interface ISettingsListener
             int port,
             int nrDatasAverage,
             int nrIgnoreAverage,
+            int thresholdValue,
             int toleranceLineExtraction,
             int minNrReflectionsLineExtraction);
     
@@ -19,6 +20,7 @@ public interface ISettingsListener
     public int getPort();
     public int getNrDatasAverage();
     public int getNrIgnoreAVerage();
+    public int getThresholdValue();
     public int getToleranceLineExtraction();
     public int getMinNrReflections();
 }

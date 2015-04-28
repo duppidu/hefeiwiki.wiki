@@ -11,7 +11,7 @@ import java.awt.Point;
 public class GUIReference
 {
     private int xPos, yPos;
-    private int scale;
+    private int scaleFactor;
     private int guiWidth, guiHeight;
     
     /**
@@ -26,22 +26,32 @@ public class GUIReference
     {
         this.xPos = xPos;
         this.yPos = yPos;
-        this.scale = scale;
+        this.scaleFactor = scale;
         this.guiWidth = width;
         this.guiHeight = height;
     }
     
     public Point calculatePointInGUI(AReferencePoint reference, Point point)
     {
-        int tempX = this.calculateGuiDistance(reference.getAbsolutX() + point.x);
-        int tempY = this.calculateGuiDistance(reference.getAbsolutY() - point.y);
+        int tempX = this.calculateDistanceMMToGUIPx(reference.getAbsolutX() + point.x);
+        int tempY = this.calculateDistanceMMToGUIPx(reference.getAbsolutY() - point.y);
         
         return new Point(this.xPos + tempX, this.yPos + tempY);
     }
     
-    public int calculateGuiDistance(int value)
+    public int calculateDistanceMMToGUIPx(int mm)
     {
-        float realValue = (float)((float)value/(float)this.scale) * 1000;
+        float realValue = (((float)(mm * this.scaleFactor)) / ((float)1000));
+        
+        return (int)realValue;
+    }
+    
+    public int calculateGUIPxToDistanceMM(int px)
+    {
+        float realValue = 
+                (((float)(px * 1000)) 
+                / 
+                ((float)this.scaleFactor));
         
         return (int)realValue;
     }
@@ -49,7 +59,7 @@ public class GUIReference
     // getter
     public int getGuiScale()
     {
-        return this.scale;
+        return this.scaleFactor;
     }
     
     public int getGuiWidth()
@@ -75,7 +85,7 @@ public class GUIReference
 
     public void setScale(int scale)
     {
-        this.scale = scale;
+        this.scaleFactor = scale;
     }
 
     public void setGUIWidth(int guiWidth)
@@ -86,5 +96,18 @@ public class GUIReference
     public void setGUIHeight(int guiHeight)
     {
         this.guiHeight = guiHeight;
+    }
+    
+    public static void main(String[] args)
+    {
+        GUIReference ref = new GUIReference(10, 10, 1100, 100, 100);
+        
+        int calculateGUIPxToDistanceMM = ref.calculateGUIPxToDistanceMM(200);
+        
+        System.out.println(calculateGUIPxToDistanceMM);
+        
+        int calculateGuiDistance = ref.calculateDistanceMMToGUIPx(calculateGUIPxToDistanceMM);
+        
+        System.out.println(calculateGuiDistance);
     }
 }
