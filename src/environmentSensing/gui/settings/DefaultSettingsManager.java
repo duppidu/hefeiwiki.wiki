@@ -55,6 +55,4 @@ public class DefaultSettingsManager
     {
         return minNrReflectionsLineFilter;
     }
-    
-    
 }
