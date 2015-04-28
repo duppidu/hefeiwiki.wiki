@@ -129,17 +129,17 @@ public class Coord implements Serializable
 
     public boolean inRangeXY(Coord actual, double toleranz)
     {
-        return (this.sub(actual).getX() < toleranz && this.sub(actual).getX() > -toleranz && this.sub(actual).getY() < toleranz && this.sub(actual).getX() > -toleranz);
+        return (this.sub(actual).getX() < toleranz && this.sub(actual).getX() > -toleranz && this.sub(actual).getY() < toleranz && this.sub(actual).getY() > -toleranz);
     }
 
     public boolean inRangePhi(Coord actual, double toleranz)
     {
-        return (this.phi -actual.getPhi() < toleranz && this.phi -actual.getPhi() > -toleranz );
+        return (this.phi -actual.getPhi() < toleranz && this.phi -actual.getPhi() > -toleranz ||((actual.getPhi()- this.phi) < (-360+toleranz) || (actual.getPhi()- this.phi) > (360-toleranz)));
     }
 
     public boolean inRangePhi(Coord actual, double toleranz, double faktor)
     {
-        return ((actual.getPhi()- this.phi) < (toleranz*faktor) && (actual.getPhi()-this.phi) > - (toleranz*faktor));
+        return (((actual.getPhi()- this.phi) < (toleranz*faktor) && (actual.getPhi()-this.phi) > - (toleranz*faktor))||(actual.getPhi()- this.phi) < (-360+toleranz*faktor) || (actual.getPhi()- this.phi) > (360-toleranz*faktor));
     }
     
     @Override
