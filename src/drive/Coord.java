@@ -65,54 +65,46 @@ public class Coord implements Serializable
         Coord diff = new Coord();
         diff = this.sub(actaulPos);
 
-        if (diff.getX()
-                > 0 && diff.getY() == 0)
+        if (diff.getX() > 0 && diff.getY() == 0)
         {
             angle = 0;
         }
 
-        if (diff.getX()
-                == 0 && diff.getY() > 0)
+        if (diff.getX() == 0 && diff.getY() > 0)
         {
             angle = 90;
         }
 
-        if (diff.getX()
-                < 0 && diff.getY() == 0)
+        if (diff.getX() < 0 && diff.getY() == 0)
         {
             angle = 180;
         }
 
-        if (diff.getX()
-                == 0 && diff.getY() < 0)
+        if (diff.getX() == 0 && diff.getY() < 0)
         {
             angle = 270;
         }
 
-        if (diff.getX()
-                > 0 && diff.getY() > 0)
+        if (diff.getX() > 0 && diff.getY() > 0)
         {
             angle = ((Math.atan(diff.getY() / diff.getX())) * 180 / Math.PI);
         }
 
-        if (diff.getX()
-                < 0 && diff.getY() > 0)
+        if (diff.getX() < 0 && diff.getY() > 0)
         {
             angle = ((Math.atan(diff.getY() / -diff.getX())) * 180 / Math.PI);
 
             angle = 180 - angle;
         }
 
-        if ((diff.getX()
-                < 0 && diff.getY() < 0))
+        if ((diff.getX() < 0 && diff.getY() < 0))
         {
             angle = ((Math.atan(diff.getY() / diff.getX())) * 180 / Math.PI);
 
             angle = angle + 180;
         }
 
-        if (diff.getX()
-                > 0 && diff.getY() < 0)
+        if (diff.getX() > 0 && diff.getY() < 0)
         {
             angle = ((Math.atan(-diff.getY() / diff.getX())) * 180 / Math.PI);
 
