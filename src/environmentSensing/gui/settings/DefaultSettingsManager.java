@@ -9,8 +9,12 @@ public class DefaultSettingsManager
 {
     private String ipAddressLaserscanner;
     private int portLaserscanner;
+    
     private int bufferSizeAverageFilter;
     private int nrIgnoreAverageFilter;
+    
+    private int thresholdValue;
+    
     private int toleranceLineExtracter;
     private int minNrReflectionsLineFilter;
     
@@ -21,6 +25,8 @@ public class DefaultSettingsManager
         
         this.bufferSizeAverageFilter = 10;
         this.nrIgnoreAverageFilter = 1;
+        
+        this.thresholdValue = 5;
         
         this.toleranceLineExtracter = 10;
         this.minNrReflectionsLineFilter = 5;
@@ -46,6 +52,11 @@ public class DefaultSettingsManager
         return nrIgnoreAverageFilter;
     }
 
+    public int getThresholdValue()
+    {
+        return thresholdValue;
+    }
+
     public int getToleranceLineExtracter()
     {
         return toleranceLineExtracter;
@@ -55,6 +66,4 @@ public class DefaultSettingsManager
     {
         return minNrReflectionsLineFilter;
     }
-    
-    
 }

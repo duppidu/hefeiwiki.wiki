@@ -14,6 +14,7 @@ import environmentSensing.scandatahandling.coordinates.CoordinatesCalculater;
 import environmentSensing.scandatahandling.coordinates.CoordinatesScandata;
 import environmentSensing.scandatahandling.filters.AverageFilter;
 import environmentSensing.scandatahandling.filters.MinNumberReflectionsFilter;
+import environmentSensing.scandatahandling.filters.ThresholdValueFilter;
 import environmentSensing.scandatahandling.lineExtraction.ExtractedLine;
 import environmentSensing.scandatahandling.lineExtraction.LineExtracter;
 import environmentSensing.scandatahandling.scandata.ScandataFactory;
@@ -35,7 +36,9 @@ public class LaserscannerFascade implements ILaserscannerOperator, ILaserscanner
     
     private CoordinatesCalculater coordinatesCalculater;
     
+    // filters
     private AverageFilter averageFilter;
+    private ThresholdValueFilter thresholdValueFilter;
     
     private LineExtracter lineExtracter;
     private MinNumberReflectionsFilter minNumberReflectionsFilter;
@@ -61,6 +64,7 @@ public class LaserscannerFascade implements ILaserscannerOperator, ILaserscanner
         this.laserscannerPort = this.defaultSettingsManager.getPortLaserscanner();
         
         this.averageFilter = new AverageFilter(this.defaultSettingsManager.getBufferSizeAverageFilter(), true);
+        this.thresholdValueFilter = new ThresholdValueFilter(this.defaultSettingsManager.getThresholdValue());
         
         this.lineExtracter = new LineExtracter(this.defaultSettingsManager.getToleranceLineExtracter());
         this.minNumberReflectionsFilter = new MinNumberReflectionsFilter(this.defaultSettingsManager.getMinNrReflectionsLineFilter());
@@ -116,14 +120,14 @@ public class LaserscannerFascade implements ILaserscannerOperator, ILaserscanner
         IScanData scanData = ScandataFactory.create(data);
         
         // filter data
-        List<IScanReflectionData> calculatedAverage;
-        if(this.averageFilter != null)
+        List<IScanReflectionData> calculatedAverage = this.averageFilter.calculateAverage(scanData);
+        try
         {
-            calculatedAverage = this.averageFilter.calculateAverage(scanData);
+            calculatedAverage = this.thresholdValueFilter.filter(calculatedAverage);
         }
-        else
+        catch (Exception ex)
         {
-            calculatedAverage = scanData.getScanMeasurementData();
+            Logger.getLogger(LaserscannerFascade.class.getName()).log(Level.SEVERE, null, ex);
         }
         
         // calculate coordinates
@@ -218,7 +222,7 @@ public class LaserscannerFascade implements ILaserscannerOperator, ILaserscanner
     }
 
     @Override
-    public void storeSettings(String ipAddress, int port, int nrDatasAverage, int nrIgnoreAverage, int toleranceLineExtraction, int minNrReflectionsLineExtraction)
+    public synchronized void storeSettings(String ipAddress, int port, int nrDatasAverage, int nrIgnoreAverage, int thresholdValue, int toleranceLineExtraction, int minNrReflectionsLineExtraction)
     {
         if(!this.laserscannerIPAddress.equals(ipAddress) ||
                 this.laserscannerPort != port)
@@ -228,6 +232,11 @@ public class LaserscannerFascade implements ILaserscannerOperator, ILaserscanner
         }
         
         this.averageFilter = new AverageFilter(nrDatasAverage, true); // TEMP!!!!!!
+        
+        if(this.thresholdValueFilter.getThresholdValue() != thresholdValue)
+        {
+           this.thresholdValueFilter = new ThresholdValueFilter(thresholdValue);
+        }
         
         this.lineExtracter.setToleranceMax(toleranceLineExtraction);
         this.minNumberReflectionsFilter.setMinNrReflections(minNrReflectionsLineExtraction);
@@ -267,5 +276,11 @@ public class LaserscannerFascade implements ILaserscannerOperator, ILaserscanner
     public int getMinNrReflections()
     {
         return this.minNumberReflectionsFilter.getMinNrReflections();
+    }
+
+    @Override
+    public int getThresholdValue()
+    {
+        return this.thresholdValueFilter.getThresholdValue();
     }
 }

@@ -110,13 +110,14 @@ public class AverageFilter
                         angle,
                         sumRSSI / nrValues);// calculate rssi average
 
-                // validate data
+                /* validate data
                 if(averrage.getDistance() > 0 && 
                         averrage.getRSSIValue() >= 0 &&
                         averrage.getRSSIValue() <= 255)
                 {
                     averages.add(averrage);
-                }
+                }*/
+                averages.add(averrage);
             }
 
             return averages;

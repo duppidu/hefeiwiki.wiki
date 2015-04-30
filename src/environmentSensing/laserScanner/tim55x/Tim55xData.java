@@ -62,11 +62,11 @@ public class Tim55xData implements ILaserscannerMeasurementData
     @Override
     public float getScalingFactorDistanceDatas()
     {
-        long sclaingFactorAsLong = Translator.interpretAsLong(Pointer.SCALING_FACTOR_DISTANCE_DATAS, data);
+        String scalingFactorAsString = Translator.interpretAsString(Pointer.SCALING_FACTOR_DISTANCE_DATAS, data);
         
-        String scalingFactorAsString = sclaingFactorAsLong + "";
-        scalingFactorAsString = scalingFactorAsString.substring(0, 1) + "." + scalingFactorAsString.substring(1);
-        return Float.parseFloat(scalingFactorAsString);
+        int decimal = Integer.parseInt(scalingFactorAsString, 16);
+        
+        return Float.intBitsToFloat(decimal);
     }
 
     @Override

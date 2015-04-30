@@ -70,8 +70,8 @@ public class ComRefBox
     private static boolean cryptoInitFlag = false;
 
     // ADDED FOR SOLIDUS
-    private static FieldCommander fc;
-    private static JobController jc;
+    //private static FieldCommander fc;
+    //private static JobController jc;
     public static final int RED = 0, ORANGE = 1, GREEN = 2;
 
     // Lists from Communication
@@ -113,7 +113,7 @@ public class ComRefBox
     public ComRefBox(String ip, int portIn, int portOut) throws AWTException
     {
         ROBOT_NAME = Main.cfg.teamName+Main.cfg.roboNr;
-        TEAM_COLOR = JobController.TEAM;
+        //TEAM_COLOR = JobController.TEAM;
         ENCRYPTION_KEY = Main.cfg.encKey;
         HOST = ip;
 
@@ -139,9 +139,9 @@ public class ComRefBox
         Handler handler = new Handler();
         peerPublic.register_handler(handler);
 
-        fc = FieldCommander.getInstance();
-        jc = JobController.getInstance();
-        jc.registerComRefBox(this);
+        //fc = FieldCommander.getInstance();
+        //jc = JobController.getInstance();
+        //jc.registerComRefBox(this);
     }
 
     public void sendMachine(String name, int[] lamp)
@@ -175,7 +175,7 @@ public class ComRefBox
             return;
         }
         
-        fc.machineMap.get(name).setmTyp(type); // hier wird der jeweilige Maschinentyp in die entsprechende zelle (von der Map geholt) gespeichert
+        //fc.machineMap.get(name).setmTyp(type); // hier wird der jeweilige Maschinentyp in die entsprechende zelle (von der Map geholt) gespeichert
 
         MachineReportEntry mi = MachineReportEntry.newBuilder().
                 setName(name).
@@ -188,9 +188,9 @@ public class ComRefBox
                 + " ORANGE: " + lamp[this.ORANGE]
                 + " GREEN: " + lamp[this.GREEN]);
 
-        MachineReport mr = MachineReport.newBuilder().addMachines(mi).setTeamColor(JobController.TEAM).build(); //alle bereits erkannte senden(additiv)
-        ProtobufMessage machineReport = new ProtobufMessage(2000, 61, mr);
-        peerPrivate.enqueue(machineReport);
+        //MachineReport mr = MachineReport.newBuilder().addMachines(mi).setTeamColor(JobController.TEAM).build(); //alle bereits erkannte senden(additiv)
+        //ProtobufMessage machineReport = new ProtobufMessage(2000, 61, mr);
+        //peerPrivate.enqueue(machineReport);
     }
 
     /**
@@ -224,11 +224,13 @@ public class ComRefBox
 
                 Time t = Time.newBuilder().setSec(sec).setNsec(nsec).build();
 
-                OtherRoboPosition otherRoboPosition = fc.getRoboPos(JERSEY_NR);
+                Pose2D pos = Pose2D.newBuilder().setX(0).setY(0).build();
+                /*OtherRoboPosition otherRoboPosition = fc.getRoboPos(JERSEY_NR);
+                
                 Pose2D pos = Pose2D.newBuilder().setX(otherRoboPosition.getBaconMessagePart(BaconMessagePart.POS_X))
                         .setY(otherRoboPosition.getBaconMessagePart(BaconMessagePart.POS_Y))
                         .setOri(otherRoboPosition.getBaconMessagePart(BaconMessagePart.ORIENTATION_AND_CATCHING_PUCK)).setTimestamp(t).build();
-
+*/
                 BeaconSignal baconSignal = BeaconSignal.newBuilder().
                         setTime(t).
                         setSeq(1).
@@ -275,7 +277,7 @@ public class ComRefBox
                      " PosAngle:" + beaconSignal.getPose().getOri());*/
                     if (beaconSignal.getNumber() != JERSEY_NR && beaconSignal.getNumber() > 0)
                     {
-                        // Not this Robo, so inform the fieldcommander
+/*                        // Not this Robo, so inform the fieldcommander
                         fc.getRoboPos(beaconSignal.getNumber()).setBaconMessagePart(BaconMessagePart.POS_X, (int) beaconSignal.getPose().getX())
                                 .setBaconMessagePart(BaconMessagePart.POS_Y, (int) beaconSignal.getPose().getY())
                                 .setBaconMessagePart(BaconMessagePart.ORIENTATION_AND_CATCHING_PUCK, (int) beaconSignal.getPose().getOri());
@@ -286,7 +288,7 @@ public class ComRefBox
                                 + " PosY: " + tempForDebug.getPosY()
                                 + " PosAngle:" + tempForDebug.getPosOrientation()
                                 + " Is Puck Catching: " + tempForDebug.getIsCatchingPuck());
-                    }
+  */                  }
                 }
                 catch (InvalidProtocolBufferException e)
                 {
@@ -310,7 +312,7 @@ public class ComRefBox
                     int i = 0;
                     for (Order o : orderList)
                     {
-                        Main.log.debug("Order " + (++i) + ":" + o);
+                        //Main.log.debug("Order " + (++i) + ":" + o);
                     }
 
                 }
@@ -443,7 +445,7 @@ public class ComRefBox
                         m++;
                     }
                     exMList = info.getMachinesList();
-                    jc.setExploMachinesFromRefBox(exMList);
+                    //jc.setExploMachinesFromRefBox(exMList);
 
                 }
                 catch (InvalidProtocolBufferException ex)
@@ -465,7 +467,7 @@ public class ComRefBox
                     MachineInfo mInfo;
                     mInfo = MachineInfoProtos.MachineInfo.parseFrom(array);
                     mList = mInfo.getMachinesList();
-                    jc.setMachineTypesFromRefBox(mList);
+                    //jc.setMachineTypesFromRefBox(mList);
 
                     machineLog.debug("MACHINE INFOS recived!");
                     for (Machine machine : mList)

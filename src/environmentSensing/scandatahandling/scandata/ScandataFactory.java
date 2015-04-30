@@ -10,7 +10,6 @@ import environmentSensing.scandatahandling.IScanReflectionData;
  */
 public class ScandataFactory
 {
-
     public static IScanData create(ILaserscannerMeasurementData data)
     {
         IScanData tempScandata = new ScanData(
@@ -32,7 +31,7 @@ public class ScandataFactory
             {
                 tempScandata.getScanMeasurementData().add(
                         new ScanMeasurementData(
-                                allDistanceValues[cnt],
+                                (int)(allDistanceValues[cnt] * data.getScalingFactorDistanceDatas()),
                                 angleCalculator(cnt, data),
                                 allRSSIValues[cnt]
                         ));

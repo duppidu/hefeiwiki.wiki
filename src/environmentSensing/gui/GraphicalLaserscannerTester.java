@@ -19,7 +19,6 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSplitPane;
-import javax.swing.UIManager;
 
 /**
  *
@@ -29,10 +28,10 @@ public class GraphicalLaserscannerTester extends JFrame implements ILaserscanner
 {
 
     // modell
-    private LaserscannerFascade laserscanner;
+    private  LaserscannerFascade laserscanner;
 
     // gui elements
-    private LayerArea layerArea;
+    private  LayerArea layerArea;
 
     private OperatorGroup manager;
     private OperatorGroup laserhandling;
@@ -42,6 +41,7 @@ public class GraphicalLaserscannerTester extends JFrame implements ILaserscanner
     private JSplitPane horizontalSplit;
     
     private int zoomStep;
+    private double zoomFactor;
 
     // action commands
     private final static String ACTION_SETTINGS = "settings";
@@ -59,7 +59,7 @@ public class GraphicalLaserscannerTester extends JFrame implements ILaserscanner
 
     public GraphicalLaserscannerTester() throws Exception
     {
-        UIManager.setLookAndFeel("com.sun.java.swing.plaf.gtk.GTKLookAndFeel");
+        //UIManager.setLookAndFeel("com.sun.java.swing.plaf.gtk.GTKLookAndFeel");
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
         this.laserscanner = new LaserscannerFascade();
@@ -110,6 +110,7 @@ public class GraphicalLaserscannerTester extends JFrame implements ILaserscanner
         // init other objects
         new Settings(this.laserscanner, true);
         this.zoomStep = 200;
+        this.zoomFactor = 0.2;
         this.laserConnectionChanged(false);
     }
 
@@ -185,12 +186,12 @@ public class GraphicalLaserscannerTester extends JFrame implements ILaserscanner
                 break;
                 
             case ACTION_ZOOM_PLUS:
-                this.layerArea.getGUIReference().setScale(this.layerArea.getGUIReference().getGuiScale() - this.zoomStep);
+                this.layerArea.getGUIReference().setScale((int)(((float)this.layerArea.getGUIReference().getGuiScale())*2));
                 this.layerArea.repaint();
                 break;
                 
             case ACTION_ZOOM_MINUS:
-                this.layerArea.getGUIReference().setScale(this.layerArea.getGUIReference().getGuiScale() + this.zoomStep);
+                this.layerArea.getGUIReference().setScale((int)(((float)this.layerArea.getGUIReference().getGuiScale())/2));
                 this.layerArea.repaint();
                 break;
         }

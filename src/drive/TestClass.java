@@ -22,37 +22,61 @@ public class TestClass implements Runnable
     static Coord c;
     static Drive drive;
     int cycle = 0;
+    
 
-    public TestClass()
+    public TestClass() throws InterruptedException
     {
         com = new RobotCom();
         com.setAddress("192.168.0.201");
         com.connectToServer();
         pc = new PositionController();
-        pc.setPos(new Coord(0, 0, 0));
+        //pc.setPos(new Coord(0, 0, 90));
+        c = new Coord();
 
         drive = new Drive();
 
+        Thread.sleep(1000);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
         exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
+    private Coord next()
+    {
+       switch (cycle)
+       {
+           case 0:
+               c.setPosition(2, 1, 0);
+               cycle++;
+               break;
+           case 1:
+               c.setPosition(0, 0, 0);
+               cycle++;
+               break;
+           case 2:
+               c.setPosition(2, 0, 0);
+               cycle=0;
+               break;
+           default:
+               cycle=0;
+               break;
+       }
+       return c;
+    }
 
-    public static void main(String[] args)
+    public static void main(String[] args) throws InterruptedException
     {
         TestClass tc = new TestClass();
-        drive.setTarget(new Coord(1, 5, 0));
+        drive.setTarget(new Coord(2, 0, 0));
     }
 
     @Override
     public void run()
     {
-        /*
-         if (cycle <=20)
-         {
-         drive.backwards();
-         cycle++;
-         }
-         */
+        drive.goToTarget();
+
+        if (drive.goToTarget())
+        {
+            drive.setTarget(next());
+        }
 
     }
 }
