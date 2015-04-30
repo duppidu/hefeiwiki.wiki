@@ -21,6 +21,14 @@ public class WayController implements Runnable
     
     Drive drive;
     Coord cd;
+    private int[] laserValues = new int[270];
+    private boolean robotInPosition;
+    private boolean robotInWorkPosition;
+
+    public boolean isRobotInWorkPosition() {
+        return robotInWorkPosition;
+    }
+    
 
     public void wayController()
     {
@@ -34,15 +42,7 @@ public class WayController implements Runnable
     @Override
     public void run() {
         
-    /*    while (drive.setAngle() == false) 
-        {
-            drive.setAngle();
-        }
         
-        while (drive.t == false) 
-        {
-            drive.setAngle();
-        }*/
         
     }
     
