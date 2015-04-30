@@ -26,7 +26,10 @@ public class CompassTF
         UID = ImuID;
         imu = new BrickIMU(UID, ipcon); //Instanzieren eines neuen IMU
         ipcon.connect(HOST, PORT); //Verbindung mit dem IMU Herstellen
+    }
 
+    public void setQuaternion() throws Exception
+    {
         x = imu.getQuaternion().x; //Abfrage des Quaternion X-Achse
         y = imu.getQuaternion().y; //Abfrage des Quaternion y-Achse
         z = imu.getQuaternion().z; //Abfrage des Quaternion z-Achse
@@ -59,11 +62,11 @@ public class CompassTF
 
     public static void main(String args[]) throws Exception //Testen der Winkelausgabe in Grad und Rad
     {
-        boolean repeat;
+        CompassTF crf = new CompassTF("63n425"); //Instanzieren eines neuen Kompass inkl. uebergabe der ImuID
 
-        while (repeat = true)
+        while (true)
         {
-            CompassTF crf = new CompassTF("63n425"); //Instanzieren eines neuen Kompass inkl. uebergabe der ImuID
+            crf.setQuaternion();
 
             System.out.println("Grad:\t" + crf.getDegreeAngle()); //Anzeigen Grad
             System.out.println("Rad:\t" + crf.getRadAngle() + "\n"); //Anzeigen Rad

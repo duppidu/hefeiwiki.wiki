@@ -1,14 +1,14 @@
 
 package environmentSensing.scandatahandling.scandata;
 
-import environmentSensing.scandatahandling.IScanMeasurementData;
+import environmentSensing.scandatahandling.IScanReflectionData;
 
 
 /**
  *
  * @author Simon Bühlmann
  */
-public class ScanMeasurementData implements IScanMeasurementData
+public class ScanMeasurementData implements IScanReflectionData
 {
     private final int distance;
     private final int angle;

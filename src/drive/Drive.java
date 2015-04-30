@@ -4,9 +4,7 @@
  */
 package drive;
 
-import _snippets.mqtt.serializedDemo.MqttRecv;
 import comm.MqttCom;
-import comm.RobotCom;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -29,18 +27,23 @@ public class Drive implements MqttCallback
 {
 
     private Coord target;
-    private Coord actual;
-    private Coord difference;
+    public Coord actual;
 
-    private static double toleranz;
-    private static double breakDistance;
+    private String schrittkette;
 
-    private static float maxSpeed;
+    private double toleranz;
+    private double drehtoleranz;
+    private double drehtolfaktor;
+    private double breakDistance;
+
+    private float maxSpeed;
     private float xSpeed;
     private float ySpeed;
     private float omega;
-    private static float beschleunigung;
-    private static float aproachSpeed;
+    private float beschleunigung;
+    private float aproachSpeed;
+    private float drehgesch;
+
     MqttCom mqtt;
     OmniDrive od;
 
@@ -48,10 +51,11 @@ public class Drive implements MqttCallback
      * Omnidrive wird instanziert und Drivedaten werden aus der config Datei
      * gelesen.
      *
-     * @author Bryan, Ramon
+     * @author Bryan
      */
     public Drive()
     {
+        actual = new Coord(0, 0, 0);
         od = new OmniDrive();
         //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "Drive");
         mqtt = new MqttCom("tcp://192.168.0.201:1883", "Drive");
@@ -65,330 +69,372 @@ public class Drive implements MqttCallback
         Properties prop = new Properties();
         try
         {
-            FileInputStream fis = new FileInputStream("DriveData.config.xml");
+            FileInputStream fis = new FileInputStream("./config/drive.xml");
             prop.loadFromXML(fis);
             toleranz = Double.valueOf(prop.getProperty("toleranz"));
             breakDistance = Double.valueOf(prop.getProperty("breakDistance"));
             maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));
             beschleunigung = Float.valueOf(prop.getProperty("beschleunigung"));
             aproachSpeed = Float.valueOf(prop.getProperty("aproachSpeed"));
+            drehtoleranz = Float.valueOf(prop.getProperty("drehtoleranz"));
+            drehtolfaktor = Float.valueOf(prop.getProperty("drehtolfaktor"));
+            drehgesch = Float.valueOf(prop.getProperty("drehgesch"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
         }
     }
-    
-   
-    public boolean travel()
-    {
-        boolean finish;
-        
-        finish = false;
-        
-        finish = true;
-         return finish;
-    }
-    public boolean moderateVelocity()
-    {
-        boolean finish;
-        
-        finish = false;
-        
-        finish = true;
-         return finish;
-    }
-    public boolean approach()
-    {
-        boolean finish;
-        
-        finish = false;
-        
-        finish = true;
-         return finish;
-    }
-    public boolean turnoutRight()
-    {
-        boolean finish;
-        
-        finish = false;
-        
-        finish = true;
-         return finish;
-    }
-    public boolean turnoutLeft()
-    {
-        boolean finish;
-        
-        finish = false;
-        
-        finish = true;
-         return finish;
-    }
-    public boolean setAngle()
-    {
-        boolean finish;
-        
-        finish = false;
-        
-        finish = true;
-         return finish;
-    }
-    public boolean emergencyBreak()
-    {
-        boolean finish;
-        
-        finish = false;
-        
-        finish = true;
-         return finish;
-    }
-    
 
     public void setTarget(Coord target)
     {
         this.target = target;
+        schrittkette = "align";
+    }
+
+    public void backwards()
+    {
+        od.setVelocity(-aproachSpeed, 0f, 0f);
     }
 
     /**
+     * Die align Methode rechnet den Winkel aus den es braucht um das Ziel
+     * möglichst schnell erreichen zu können und richtet danach den Robotino
+     * aus. Das Drehen geschieht mit zwei verschiedenen Geschwindigkeiten, da
+     * sonst der Robotino zu lange hätte oder nicht genau genug ist. Das
+     * Anfahren wird nicht durch eine Rampe gesteuert.
+     *
+     * @return
+     */
+    public boolean align()
+    {
+        boolean done;
+
+        /**
+         * Das erste IF überprüft ob sich der Robotino in der Gewünschten
+         * Toleranz befindet. Dabei wurde die Toleranz noch durch einen Faktor
+         * für das "grobe" Fahren multipliziert. Danach wird ermittelt in welche
+         * Richtung sich der Robotino bewegen muss damit er einen möglichst
+         * kleinen Weg hinterlegt.
+         */
+        if (target.inRangePhi(new Coord(0, 0, target.anglediff(actual)), drehtoleranz, drehtolfaktor) == false)
+        {
+            if ((target.anglediff(actual) > 0 && target.anglediff(actual) < 180) || target.anglediff(actual) < -180)
+            {
+                omega = drehgesch * 10;
+            } else
+            {
+                omega = -drehgesch * 10;
+            }
+            done = false;
+        } else
+        {
+            /**
+             * Überpüft ob sich der Robotino in der gewünschten Toleranz
+             * befindet, wenn nicht dreht sich der Robotino in die entsprechende
+             * Richtung um die Position zu erreichen.
+             */
+            if (target.inRangePhi(new Coord(0, 0, target.anglediff(actual)), drehtoleranz) == false)
+            {
+                if ((target.anglediff(actual) > 0 && target.anglediff(actual) < 180) || target.anglediff(actual) < -180)
+                {
+                    omega = drehgesch;
+                } else
+                {
+                    omega = -drehgesch;
+                }
+                done = false;
+            } else
+            {
+                omega = 0f;
+                done = true;
+            }
+        }
+        if (target.inRangeXY(actual, 0.01)) // Damit der Robotino gegen Schluss nicht schwenkt.
+        {
+            omega = 0f;
+        }
+        od.setVelocity(xSpeed, ySpeed, omega);
+
+        return done;
+    }
+
+    public boolean align(Coord target) // Ist diese Methode nötig? Mit Team absprechen!
+    {
+        boolean done;
+
+        /**
+         * Das erste IF überprüft ob sich der Robotino in der Gewünschten
+         * Toleranz befindet. Dabei wurde die Toleranz noch durch einen Faktor
+         * für das "grobe" Fahren multipliziert. Danach wird ermittelt in welche
+         * Richtung sich der Robotino bewegen muss damit er einen möglichst
+         * kleinen Weg hinterlegt.
+         */
+        if (target.inRangePhi(target, drehtoleranz, drehtolfaktor) == false)
+        {
+            if ((target.getPhi() - actual.getPhi() > 0 && target.getPhi() - actual.getPhi() < 180) || target.getPhi() - actual.getPhi() < -180)
+            {
+                omega = drehgesch * 10;
+            } else
+            {
+                omega = -drehgesch * 10;
+            }
+            done = false;
+        } else
+        {
+            /**
+             * Überpüft ob sich der Robotino in der gewünschten Toleranz
+             * befindet, wenn nicht dreht sich der Robotino in die entsprechende
+             * Richtung um die Position zu erreichen.
+             */
+            if (target.inRangePhi(target, drehtoleranz) == false)
+            {
+                if ((target.getPhi() - actual.getPhi() > 0 && target.getPhi() - actual.getPhi() < 180) || target.getPhi() - actual.getPhi() < -180)
+                {
+                    omega = drehgesch;
+                } else
+                {
+                    omega = -drehgesch;
+                }
+                done = false;
+            } else
+            {
+                omega = 0f;
+                done = true;
+            }
+        }
+        if (target.inRangeXY(actual, 0.05)) // Damit der Robotino gegen Schluss nicht schwenkt.
+        {
+            omega = 0f;
+        }
+        od.setVelocity(xSpeed, ySpeed, omega);
+
+        return done;
+    }
+
+    public boolean accelerate()
+    {
+        boolean done;
+        if (xSpeed < maxSpeed)
+        {
+            xSpeed = xSpeed + beschleunigung;
+            done = false;
+        } else
+        {
+            done = true;
+        }
+        od.setVelocity(xSpeed, ySpeed, omega);
+        return done;
+    }
+
+    private boolean travel()
+    {
+        boolean done;
+        if (target.inRangeXY(actual, breakDistance))
+        {
+            done = true;
+        } else
+        {
+            done = false;
+        }
+        od.setVelocity(xSpeed, ySpeed, omega);
+        return done;
+    }
+
+    public boolean decelerate()
+    {
+        boolean done;
+
+        xSpeed = aproachSpeed;
+
+        if (target.inRangeXY(actual, toleranz))
+        {
+            xSpeed = 0f;
+            done = true;
+        } else
+        {
+            done = false;
+        }
+
+        od.setVelocity(xSpeed, ySpeed, omega);
+        return done;
+    }
+
+    private boolean approache() //Wird durch die Kamera gesteuert. Laser Testen ob bei kurtzen Distanzen noch genau.
+    {
+        return false;
+    }
+
+    public boolean goToTarget()
+    {
+        boolean done = false;
+
+        switch (schrittkette)
+        {
+            case "align":
+                align();
+                if (align())
+                {
+                    schrittkette = "accelerate";
+                }
+                break;
+
+            case "accelerate":
+                accelerate();
+                align();
+                if (accelerate())
+                {
+                    schrittkette = "travel";
+                }
+                break;
+
+            case "travel":
+                travel();
+                align();
+                if (travel())
+                {
+                    schrittkette = "decelerate";
+                }
+                break;
+
+            case "decelerate":
+                decelerate();
+                align();
+                if (decelerate())
+                {
+                    done = true;
+                } else
+                {
+                    done = false;
+                }
+                break;
+
+            default:
+                done = false;
+                break;
+        }
+
+        return done;
+    }
+
+    /**
+     * Veraltete Version
+     *
      * Vergleicht ob der Robotino sich in der geforderten Toleranz befindet.
      * Wenn ja fährt er nicht an. Wenn nein beschleunigt der Robotino langsam
      * auf die Reisegeschwindigkeit. Ist diese erreicht wird true ausgegeben.
      *
      * @author Bryan, Ramon
-     */
-    public boolean accelerateX()
-    {
-        boolean finish;
-        difference = target.diff(actual);
-        if (difference.getX() > toleranz || difference.getX() < -toleranz)
-        {
-            if (xSpeed < maxSpeed && xSpeed > -maxSpeed)
-            {
-                if (difference.getX() > 0)
-                {
-                    xSpeed = xSpeed + beschleunigung;
-                } else
-                {
-                    xSpeed = xSpeed - beschleunigung;
-                }
-                finish = false;
-            } else
-            {
-                finish = true;
-            }
-        } else
-        {
-            xSpeed = 0f;
-            finish = true;
-        }
-        od.setVelocity(xSpeed, ySpeed, omega);
-        return finish;
-    }
-
-    public boolean accelerateY()
-    {
-        boolean finish;
-        difference = target.diff(actual);
-        if (difference.getY() > toleranz || difference.getY() < -toleranz)
-        {
-            if (ySpeed < maxSpeed && ySpeed > -maxSpeed)
-            {
-                if (difference.getY() > 0)
-                {
-                    ySpeed = ySpeed + beschleunigung;
-                } else
-                {
-                    ySpeed = ySpeed - beschleunigung;
-                }
-                finish = false;
-            } else
-            {
-                finish = true;
-            }
-        } else
-        {
-            ySpeed = 0f;
-            finish = true;
-        }
-        od.setVelocity(xSpeed, ySpeed, omega);
-        return finish;
-    }
-
-    public boolean acceleratePhi()
-    {
-        boolean finish;
-        difference = target.diff(actual);
-        if (difference.getPhi() > toleranz || difference.getPhi() < -toleranz)
-        {
-            if (omega < maxSpeed && omega > -maxSpeed)
-            {
-                if (difference.getPhi() > 0)
-                {
-                    omega = omega + beschleunigung;
-                } else
-                {
-                    omega = omega - beschleunigung;
-                }
-                finish = false;
-            } else
-            {
-                finish = true;
-            }
-        } else
-        {
-            omega = 0f;
-            finish = true;
-        }
-        od.setVelocity(xSpeed, ySpeed, omega);
-        return finish;
-    }
-
-    /**
+     *
+     * public boolean accelerateX() { boolean finish; difference =
+     * target.diff(actual); if (difference.getX() > toleranz ||
+     * difference.getX() < -toleranz) { if (xSpeed < maxSpeed && xSpeed >
+     * -maxSpeed) { if (difference.getX() > 0) { xSpeed = xSpeed +
+     * beschleunigung; } else { xSpeed = xSpeed - beschleunigung; } finish =
+     * false; } else { finish = true; } } else { xSpeed = 0f; finish = true; }
+     * od.setVelocity(xSpeed, ySpeed, omega); return finish; }
+     *
+     * public boolean accelerateY() { boolean finish; difference =
+     * target.diff(actual); if (difference.getY() > toleranz ||
+     * difference.getY() < -toleranz) { if (ySpeed < maxSpeed && ySpeed >
+     * -maxSpeed) { if (difference.getY() > 0) { ySpeed = ySpeed +
+     * beschleunigung; } else { ySpeed = ySpeed - beschleunigung; } finish =
+     * false; } else { finish = true; } } else { ySpeed = 0f; finish = true; }
+     * od.setVelocity(xSpeed, ySpeed, omega); return finish; }
+     *
+     * public boolean acceleratePhi() { boolean finish; difference =
+     * target.diff(actual); if (difference.getPhi() > toleranz ||
+     * difference.getPhi() < -toleranz) { if (omega < maxSpeed && omega >
+     * -maxSpeed) { if (difference.getPhi() > 0) { omega = omega +
+     * beschleunigung; } else { omega = omega - beschleunigung; } finish =
+     * false; } else { finish = true; } } else { omega = 0f; finish = true; }
+     * od.setVelocity(xSpeed, ySpeed, omega); return finish; }
+     *
+     * /**
      * Befindet sich der Roboter innerhalb des Bremsbereiches wird true
      * ausgegeben. Befindet er sich jedoch nicht in diesem Bereich fährt der
      * Robotino weiter.
      *
      * @author Bryan, Ramon
-     */
-    public boolean travelX()
-    {
-        boolean finish;
-        difference = target.diff(actual);
-        if (difference.getX() > breakDistance || difference.getX() < -breakDistance)
-        {
-            od.setVelocity(xSpeed, ySpeed, omega);
-            finish = false;
-        } else
-        {
-            finish = true;
-        }
-        return false;
-    }
-
-    public boolean travelY()
-    {
-        boolean finish;
-        difference = target.diff(actual);
-        if (difference.getY() > breakDistance || difference.getY() < -breakDistance)
-        {
-            od.setVelocity(xSpeed, ySpeed, omega);
-            finish = false;
-        } else
-        {
-            finish = true;
-        }
-        return false;
-    }
-
-    public boolean travelPhi()
-    {
-        boolean finish;
-        difference = target.diff(actual);
-        if (difference.getPhi() > breakDistance || difference.getPhi() < -breakDistance)
-        {
-            od.setVelocity(xSpeed, ySpeed, omega);
-            finish = false;
-        } else
-        {
-            finish = true;
-        }
-        return false;
-    }
-
-    /**
+     *
+     * public boolean travelX() { boolean finish; difference =
+     * target.diff(actual); if (difference.getX() > breakDistance ||
+     * difference.getX() < -breakDistance)
+     * {
+     * od.setVelocity(xSpeed, ySpeed, omega);
+     * finish = false;
+     * } else
+     * {
+     * finish = true;
+     * }
+     * return false;
+     * }
+     *
+     * public boolean travelY()
+     * {
+     * boolean finish;
+     * difference = target.diff(actual);
+     * if (difference.getY() > breakDistance || difference.getY() < -breakDistance)
+     * {
+     * od.setVelocity(xSpeed, ySpeed, omega);
+     * finish = false;
+     * } else
+     * {
+     * finish = true;
+     * }
+     * return false;
+     * }
+     *
+     * public boolean travelPhi()
+     * {
+     * boolean finish;
+     * difference = target.diff(actual);
+     * if (difference.getPhi() > breakDistance || difference.getPhi() <
+     * -breakDistance) { od.setVelocity(xSpeed, ySpeed, omega); finish = false;
+     * } else { finish = true; } return false; }
+     *
+     * /**
      * Der Robotino bremst langsam ab bis er sich mit der Aproachgeschwindigkeit
      * an den Zielpunkt heranfährt. ist der Zielpunkt erreicht stopt er und die
      * Methode gibt ein true zurück.
      *
      * @author Bryan, Ramon
+     *
+     * public boolean decelerateX() { boolean finish; difference =
+     * target.diff(actual); if (difference.getX() > toleranz ||
+     * difference.getX()
+     * < -toleranz)
+     * {
+     * if (xSpeed > aproachSpeed || xSpeed
+     * < -aproachSpeed)
+     * {
+     * if (difference.getX() > 0) { xSpeed = xSpeed - beschleunigung; } else {
+     * xSpeed = xSpeed + beschleunigung; } finish = false; } else { finish =
+     * false; } } else { xSpeed = 0f; finish = true; } od.setVelocity(xSpeed,
+     * ySpeed, omega); return finish; }
+     *
+     * public boolean decelerateY() { boolean finish; difference =
+     * target.diff(actual); if (difference.getY() > toleranz ||
+     * difference.getY() < -toleranz)
+     * {
+     * if (ySpeed > aproachSpeed || ySpeed < -aproachSpeed)
+     * {
+     * if (difference.getY() > 0) { ySpeed = ySpeed - beschleunigung; } else {
+     * ySpeed = ySpeed + beschleunigung; } finish = false; } else { finish =
+     * false; } } else { ySpeed = 0f; finish = true; } od.setVelocity(xSpeed,
+     * ySpeed, omega); return finish; }
+     *
+     * public boolean deceleratePhi() { boolean finish; difference =
+     * target.diff(actual); if (difference.getPhi() > toleranz ||
+     * difference.getPhi() < -toleranz)
+     * {
+     * if (omega > aproachSpeed || omega < -aproachSpeed)
+     * {
+     * if (difference.getPhi() > 0) { omega = omega - beschleunigung; } else {
+     * omega = omega + beschleunigung; } finish = false; } else { finish =
+     * false; } } else { omega = 0f; finish = true; } od.setVelocity(xSpeed,
+     * ySpeed, omega); return finish; }
+     *
      */
-    public boolean decelerateX()
-    {
-        boolean finish;
-        difference = target.diff(actual);
-        if (difference.getX() > toleranz || difference.getX() < -toleranz)
-        {
-            if (xSpeed > aproachSpeed || xSpeed < -aproachSpeed)
-            {
-                if (difference.getX() > 0)
-                {
-                    xSpeed = xSpeed - beschleunigung;
-                } else
-                {
-                    xSpeed = xSpeed + beschleunigung;
-                }
-                finish = false;
-            } else
-            {
-                finish = false;
-            }
-        } else
-        {
-            xSpeed = 0f;
-            finish = true;
-        }
-        od.setVelocity(xSpeed, ySpeed, omega);
-        return finish;
-    }
-
-    public boolean decelerateY()
-    {
-        boolean finish;
-        difference = target.diff(actual);
-        if (difference.getY() > toleranz || difference.getY() < -toleranz)
-        {
-            if (ySpeed > aproachSpeed || ySpeed < -aproachSpeed)
-            {
-                if (difference.getY() > 0)
-                {
-                    ySpeed = ySpeed - beschleunigung;
-                } else
-                {
-                    ySpeed = ySpeed + beschleunigung;
-                }
-                finish = false;
-            } else
-            {
-                finish = false;
-            }
-        } else
-        {
-            ySpeed = 0f;
-            finish = true;
-        }
-        od.setVelocity(xSpeed, ySpeed, omega);
-        return finish;
-    }
-
-    public boolean deceleratePhi()
-    {
-        boolean finish;
-        difference = target.diff(actual);
-        if (difference.getPhi() > toleranz || difference.getPhi() < -toleranz)
-        {
-            if (omega > aproachSpeed || omega < -aproachSpeed)
-            {
-                if (difference.getPhi() > 0)
-                {
-                    omega = omega - beschleunigung;
-                } else
-                {
-                    omega = omega + beschleunigung;
-                }
-                finish = false;
-            } else
-            {
-                finish = false;
-            }
-        } else
-        {
-            omega = 0f;
-            finish = true;
-        }
-        od.setVelocity(xSpeed, ySpeed, omega);
-        return finish;
-    }
-
     @Override
     public void connectionLost(Throwable thrwbl)
     {
@@ -404,7 +450,6 @@ public class Drive implements MqttCallback
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
             actual = (Coord) d;
-            System.out.println(actual.getX());
         } catch (IOException | ClassNotFoundException ex)
         {
             System.out.println(ex);

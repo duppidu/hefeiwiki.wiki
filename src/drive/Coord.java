@@ -49,7 +49,7 @@ public class Coord implements Serializable
         return phi;
     }
 
-    public Coord diff(Coord pos)
+    public Coord sub(Coord pos)
     {
         return new Coord(this.x - pos.getX(), this.y - pos.getY(), this.phi - pos.getPhi());
     }
@@ -59,9 +59,85 @@ public class Coord implements Serializable
         return new Coord(this.x + pos.getX(), this.y + pos.getY(), this.phi + pos.getPhi());
     }
 
+    public double calcAngle(Coord actaulPos)
+    {
+        double angle =0;
+        Coord diff = new Coord();
+        diff = this.sub(actaulPos);
+
+        if (diff.getX() > 0 && diff.getY() == 0)
+        {
+            angle = 0;
+        }
+
+        if (diff.getX() == 0 && diff.getY() > 0)
+        {
+            angle = 90;
+        }
+
+        if (diff.getX() < 0 && diff.getY() == 0)
+        {
+            angle = 180;
+        }
+
+        if (diff.getX() == 0 && diff.getY() < 0)
+        {
+            angle = 270;
+        }
+
+        if (diff.getX() > 0 && diff.getY() > 0)
+        {
+            angle = ((Math.atan(diff.getY() / diff.getX())) * 180 / Math.PI);
+        }
+
+        if (diff.getX() < 0 && diff.getY() > 0)
+        {
+            angle = ((Math.atan(diff.getY() / -diff.getX())) * 180 / Math.PI);
+
+            angle = 180 - angle;
+        }
+
+        if ((diff.getX() < 0 && diff.getY() < 0))
+        {
+            angle = ((Math.atan(diff.getY() / diff.getX())) * 180 / Math.PI);
+
+            angle = angle + 180;
+        }
+
+        if (diff.getX() > 0 && diff.getY() < 0)
+        {
+            angle = ((Math.atan(-diff.getY() / diff.getX())) * 180 / Math.PI);
+
+            angle = 360 - angle;
+        }
+
+        return angle;
+    }
+
+    public double anglediff(Coord actual)
+    {
+        return this.calcAngle(actual) - actual.getPhi();
+    }
+
+    public boolean inRangeXY(Coord actual, double toleranz)
+    {
+        return (this.sub(actual).getX() < toleranz && this.sub(actual).getX() > -toleranz && this.sub(actual).getY() < toleranz && this.sub(actual).getY() > -toleranz);
+    }
+
+    public boolean inRangePhi(Coord actual, double toleranz)
+    {
+        return (this.phi -actual.getPhi() < toleranz && this.phi -actual.getPhi() > -toleranz ||((actual.getPhi()- this.phi) < (-360+toleranz) || (actual.getPhi()- this.phi) > (360-toleranz)));
+    }
+
+    public boolean inRangePhi(Coord actual, double toleranz, double faktor)
+    {
+        return (((actual.getPhi()- this.phi) < (toleranz*faktor) && (actual.getPhi()-this.phi) > - (toleranz*faktor))||(actual.getPhi()- this.phi) < (-360+toleranz*faktor) || (actual.getPhi()- this.phi) > (360-toleranz*faktor));
+    }
+    
     @Override
     public String toString()
     {
         return "Data{" + "x=" + x + ", y=" + y + ", phi=" + phi + '}';
     }
+
 }

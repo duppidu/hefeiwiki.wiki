@@ -1,21 +1,22 @@
-
 package environmentSensing.gui;
 
+import environmentSensing.gui.settings.Settings;
 import environmentSensing.gui.layers.LayerArea;
 import environmentSensing.gui.model.ILaserscannerFascadeListener;
 import environmentSensing.gui.model.LaserscannerException;
 import environmentSensing.gui.model.LaserscannerFascade;
-import environmentSensing.gui.operator.AdminArea;
-import environmentSensing.gui.operator.ZoomArea;
-import environmentSensing.gui.operator.OperatorArea;
-import environmentSensing.scandatahandling.coordinates.CoordinatesCalculater;
+import environmentSensing.gui.operator.OperatorGroup;
 import environmentSensing.scandatahandling.coordinates.CoordinatesScandata;
+import environmentSensing.scandatahandling.lineExtraction.ExtractedLine;
 import java.awt.BorderLayout;
-import java.awt.Dimension;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.List;
-import javax.swing.Box.Filler;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.BoxLayout;
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSplitPane;
 
@@ -23,60 +24,96 @@ import javax.swing.JSplitPane;
  *
  * @author Simon Bühlmann
  */
-public class GraphicalLaserscannerTester extends JFrame implements ILaserscannerFascadeListener
+public class GraphicalLaserscannerTester extends JFrame implements ILaserscannerFascadeListener, ActionListener
 {
-    // modell
-    private LaserscannerFascade laserscanner;
-    
-    // gui elements
-    private LayerArea layerArea;
-    private AdminArea adminArea;
-    private OperatorArea operatorArea;
-    private ZoomArea mapArea;
 
-    private JSplitPane horizontalSplit;   
+    // modell
+    private  LaserscannerFascade laserscanner;
+
+    // gui elements
+    private  LayerArea layerArea;
+
+    private OperatorGroup manager;
+    private OperatorGroup laserhandling;
+    private OperatorGroup lineExtraction;
+    private OperatorGroup maphandling;
+
+    private JSplitPane horizontalSplit;
     
-    // laser elements
-    private CoordinatesCalculater coordinatesCalculater;
-    
-    public GraphicalLaserscannerTester() throws LaserscannerException
+    private int zoomStep;
+    private double zoomFactor;
+
+    // action commands
+    private final static String ACTION_SETTINGS = "settings";
+    private final static String ACTION_CONNECT = "connect";
+    private final static String ACTION_DISCONNECT = "disconnect";
+
+    private final static String ACTION_RUN_SINGLE = "run single";
+    private final static String ACTION_START = "start";
+    private final static String ACTION_STOP = "stop";
+
+    private final static String ACTION_EXTRACT_LINES = "extract lines";
+
+    private final static String ACTION_ZOOM_PLUS = "zoom +";
+    private final static String ACTION_ZOOM_MINUS = "zoom -";
+
+    public GraphicalLaserscannerTester() throws Exception
     {
+        //UIManager.setLookAndFeel("com.sun.java.swing.plaf.gtk.GTKLookAndFeel");
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+
         this.laserscanner = new LaserscannerFascade();
         this.laserscanner.addListener(this);
-        
+        this.setTitle("Laserscanner Manager");
+        this.setSize(800, 500);
+
         // init gui objects
         this.horizontalSplit = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
         this.layerArea = new LayerArea();
-        this.adminArea = new AdminArea(this.laserscanner);
-        this.operatorArea = new OperatorArea(this.laserscanner);
-        this.mapArea = new ZoomArea(this.layerArea);
-        
+
         JPanel leftSplitPanel = new JPanel(new BorderLayout());
-        
+
         JPanel menuPanel = new JPanel();
         menuPanel.setLayout(new BoxLayout(menuPanel, BoxLayout.Y_AXIS));
-        menuPanel.add(this.adminArea);
-        Dimension dimension = new Dimension(200, 23);
-        menuPanel.add(new Filler(dimension, dimension, dimension));
-        menuPanel.add(this.operatorArea);
-        menuPanel.add(new Filler(dimension, dimension, dimension));
-        menuPanel.add(this.mapArea);
-        
+
+        // init operator groups
+        this.manager = new OperatorGroup("Manager");
+        this.manager.addButton(ACTION_SETTINGS, this);
+        this.manager.addButton(ACTION_CONNECT, this);
+        this.manager.addButton(ACTION_DISCONNECT, this);
+        menuPanel.add(this.manager);
+
+        this.laserhandling = new OperatorGroup("laserhandling");
+        this.laserhandling.addButton(ACTION_RUN_SINGLE, this);
+        this.laserhandling.addButton(ACTION_START, this);
+        this.laserhandling.addButton(ACTION_STOP, this);
+        menuPanel.add(this.laserhandling);
+
+        this.lineExtraction = new OperatorGroup("line extraction");
+        this.lineExtraction.addButton(ACTION_EXTRACT_LINES, this);
+        menuPanel.add(this.lineExtraction);
+
+        this.maphandling = new OperatorGroup("map handling");
+        this.maphandling.addButton(ACTION_ZOOM_PLUS, this);
+        this.maphandling.addButton(ACTION_ZOOM_MINUS, this);
+        menuPanel.add(this.maphandling);
+
         leftSplitPanel.add(menuPanel, BorderLayout.PAGE_START);
-        
+
         this.horizontalSplit.setLeftComponent(leftSplitPanel);
         this.horizontalSplit.setRightComponent(this.layerArea);
-        
-        this.operatorArea.setEnabled(false);
-        
+
         this.add(horizontalSplit);
-        this.setExtendedState(JFrame.MAXIMIZED_BOTH); 
+        this.setExtendedState(JFrame.MAXIMIZED_BOTH);
         this.setVisible(true);
-        
+
         // init other objects
-        this.coordinatesCalculater = new CoordinatesCalculater();
+        new Settings(this.laserscanner, true);
+        this.zoomStep = 200;
+        this.zoomFactor = 0.2;
+        this.laserConnectionChanged(false);
     }
-    
+
     @Override
     public void newMeasurementData(List<CoordinatesScandata> datas)
     {
@@ -87,11 +124,80 @@ public class GraphicalLaserscannerTester extends JFrame implements ILaserscanner
     @Override
     public void laserConnectionChanged(boolean isConnected)
     {
-        this.operatorArea.setEnabled(isConnected);
-        this.adminArea.setConnectionState(isConnected);
+        this.manager.setIsEnabledButton(ACTION_CONNECT, !isConnected);
+        this.manager.setIsEnabledButton(ACTION_DISCONNECT, isConnected);
+        
+        this.laserhandling.setIsEnabledAllButtons(isConnected);
+    }
+
+    @Override
+    public void newExtractedStraightsData(List<ExtractedLine> datas)
+    {
+        this.layerArea.getStraightLayer().setStraights(datas);
+        this.layerArea.repaint();
     }
     
-    public static void main(String[] args) throws LaserscannerException
+    @Override
+    public void actionPerformed(ActionEvent e)
+    {
+        switch (e.getActionCommand())
+        {
+            case ACTION_SETTINGS:
+                new Settings(this.laserscanner, !this.laserscanner.isConnected());
+                break;
+
+            case ACTION_CONNECT:
+                try
+                {
+                    this.laserscanner.connect();
+                }
+                catch (LaserscannerException ex)
+                {
+                    JOptionPane.showMessageDialog(null, "Can not connect", "Connection error", JOptionPane.ERROR_MESSAGE);
+                    Logger.getLogger(GraphicalLaserscannerTester.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                break;
+
+            case ACTION_DISCONNECT:
+                this.laserscanner.disconnect();
+                break;
+
+            case ACTION_RUN_SINGLE:
+                try
+                {
+                    this.laserscanner.runSingle();
+                }
+                catch (LaserscannerException ex)
+                {
+                    Logger.getLogger(GraphicalLaserscannerTester.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            break;
+                
+            case ACTION_START:
+                this.laserscanner.startCont();
+                break;
+                
+            case ACTION_STOP:
+                this.laserscanner.stopCont();
+                break;
+                
+            case ACTION_EXTRACT_LINES:
+                this.laserscanner.calculateStraights();
+                break;
+                
+            case ACTION_ZOOM_PLUS:
+                this.layerArea.getGUIReference().setScale((int)(((float)this.layerArea.getGUIReference().getGuiScale())*2));
+                this.layerArea.repaint();
+                break;
+                
+            case ACTION_ZOOM_MINUS:
+                this.layerArea.getGUIReference().setScale((int)(((float)this.layerArea.getGUIReference().getGuiScale())/2));
+                this.layerArea.repaint();
+                break;
+        }
+    }
+    
+    public static void main(String[] args) throws Exception
     {
         GraphicalLaserscannerTester graphicalLaserscannerTester = new GraphicalLaserscannerTester();
     }

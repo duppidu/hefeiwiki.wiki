@@ -1,11 +1,11 @@
 
 package environmentSensing.gui.layers;
 
-import references.AbsoluteReferencePoint;
-import references.view.GUIReference;
+import environmentSensing.gui.references.GUIReference;
 import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Point;
+import references.AbsoluteReferencePoint;
 
 /**
  *
@@ -26,11 +26,11 @@ public class MapLayer implements ILayer
     @Override
     public void draw(Graphics g)
     {
-        this.drawCircle(g, 200);
-        this.drawCircle(g, 400);
-        this.drawCircle(g, 600);
-        this.drawCircle(g, 800);
-        this.drawCircle(g, 1000);
+        this.drawCirclePixelDiameter(g, 200);
+        this.drawCirclePixelDiameter(g, 400);
+        this.drawCirclePixelDiameter(g, 600);
+        this.drawCirclePixelDiameter(g, 800);
+        this.drawCirclePixelDiameter(g, 1000);
     }
     
     // private methods
@@ -42,14 +42,29 @@ public class MapLayer implements ILayer
     private void drawCircle(Graphics g, int diameter)
     {
         Point guiReferencePoint = guiReference.calculatePointInGUI(AbsoluteReferencePoint.getInstance(), new Point(0, 0));
-        int tempDiameter = guiReference.calculateGuiDistance(diameter);
+        int tempDiameter = guiReference.calculateDistanceMMToGUIPx(diameter);
         
-        g.setColor(Color.GRAY);
+        g.setColor(Color.BLACK);
         g.drawOval(guiReferencePoint.x - tempDiameter/2, 
                 guiReferencePoint.y - tempDiameter/2, 
                 tempDiameter, 
                 tempDiameter);
+        int radius = diameter/2;
         
-        g.drawString(diameter + "mm", guiReferencePoint.x, guiReferencePoint.y - tempDiameter/2);
+        g.drawString(radius + "mm", guiReferencePoint.x, guiReferencePoint.y - tempDiameter/2);
+    }
+    
+    private void drawCirclePixelDiameter(Graphics g, int diameter)
+    {
+        Point guiReferencePoint = guiReference.calculatePointInGUI(AbsoluteReferencePoint.getInstance(), new Point(0, 0));
+        
+        g.setColor(Color.BLACK);
+        g.drawOval(guiReferencePoint.x - diameter/2, 
+                guiReferencePoint.y - diameter/2, 
+                diameter, 
+                diameter);
+        int radius = guiReference.calculateGUIPxToDistanceMM(diameter/2);
+        
+        g.drawString(radius + "mm", guiReferencePoint.x, guiReferencePoint.y - diameter/2);
     }
 }

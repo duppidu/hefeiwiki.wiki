@@ -2,7 +2,7 @@ package environmentSensing.scandatahandling.scandata;
 
 import environmentSensing.laserScanner.ILaserscannerMeasurementData;
 import environmentSensing.scandatahandling.IScanData;
-import environmentSensing.scandatahandling.IScanMeasurementData;
+import environmentSensing.scandatahandling.IScanReflectionData;
 
 /**
  *
@@ -10,7 +10,6 @@ import environmentSensing.scandatahandling.IScanMeasurementData;
  */
 public class ScandataFactory
 {
-
     public static IScanData create(ILaserscannerMeasurementData data)
     {
         IScanData tempScandata = new ScanData(
@@ -32,7 +31,7 @@ public class ScandataFactory
             {
                 tempScandata.getScanMeasurementData().add(
                         new ScanMeasurementData(
-                                allDistanceValues[cnt],
+                                (int)(allDistanceValues[cnt] * data.getScalingFactorDistanceDatas()),
                                 angleCalculator(cnt, data),
                                 allRSSIValues[cnt]
                         ));
@@ -46,7 +45,7 @@ public class ScandataFactory
 
     }
 
-    public static IScanMeasurementData create(int distance, int angle, int rssiValue)
+    public static IScanReflectionData create(int distance, int angle, int rssiValue)
     {
         return new ScanMeasurementData(distance, angle, rssiValue);
     }

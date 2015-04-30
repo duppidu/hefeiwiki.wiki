@@ -1,6 +1,6 @@
 package environmentSensing.scandatahandling.coordinates;
 
-import environmentSensing.scandatahandling.IScanMeasurementData;
+import environmentSensing.scandatahandling.IScanReflectionData;
 
 /**
  *
@@ -8,7 +8,7 @@ import environmentSensing.scandatahandling.IScanMeasurementData;
  */
 public class CoordinatesCalculater
 {
-    public static CoordinatesScandata calculateCoordinates(IScanMeasurementData scanMeasurementData)
+    public static CoordinatesScandata calculateCoordinates(IScanReflectionData scanMeasurementData)
     {
         return new CoordinatesScandata(calculateX(scanMeasurementData), calculateY(scanMeasurementData), scanMeasurementData.getRSSIValue());
     }
@@ -21,7 +21,7 @@ public class CoordinatesCalculater
      * @param refX
      * @return
      */
-    private static int calculateX(IScanMeasurementData scanMeasurementData)
+    private static int calculateX(IScanReflectionData scanMeasurementData)
     {
         double cos = Math.cos(Math.toRadians(scanMeasurementData.getAngle()));
         
@@ -37,7 +37,7 @@ public class CoordinatesCalculater
      * @param refY
      * @return
      */
-    private static int calculateY(IScanMeasurementData scanMeasurementData)
+    private static int calculateY(IScanReflectionData scanMeasurementData)
     {
         double sin = Math.sin(Math.toRadians(scanMeasurementData.getAngle()));
         

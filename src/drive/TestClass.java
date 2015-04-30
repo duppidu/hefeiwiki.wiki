@@ -6,28 +6,77 @@
 package drive;
 
 import comm.RobotCom;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 /**
  *
  * @author Bryan
  */
-public class TestClass
+public class TestClass implements Runnable
 {
 
     static RobotCom com;
     static PositionController pc;
     static Coord c;
     static Drive drive;
+    int cycle = 0;
+    
 
-    public static void main(String[] args)
+    public TestClass() throws InterruptedException
     {
         com = new RobotCom();
-        com.setAddress("192.168.1.100");
+        com.setAddress("192.168.0.201");
         com.connectToServer();
         pc = new PositionController();
-        pc.setPosition(new Coord(0, 0, 0));
-        
+        //pc.setPos(new Coord(0, 0, 90));
+        c = new Coord();
+
         drive = new Drive();
-        
+
+        Thread.sleep(1000);
+        ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
+        exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
+    }
+    private Coord next()
+    {
+       switch (cycle)
+       {
+           case 0:
+               c.setPosition(2, 1, 0);
+               cycle++;
+               break;
+           case 1:
+               c.setPosition(0, 0, 0);
+               cycle++;
+               break;
+           case 2:
+               c.setPosition(2, 0, 0);
+               cycle=0;
+               break;
+           default:
+               cycle=0;
+               break;
+       }
+       return c;
+    }
+
+    public static void main(String[] args) throws InterruptedException
+    {
+        TestClass tc = new TestClass();
+        drive.setTarget(new Coord(2, 0, 0));
+    }
+
+    @Override
+    public void run()
+    {
+        drive.goToTarget();
+
+        if (drive.goToTarget())
+        {
+            drive.setTarget(next());
+        }
+
     }
 }
