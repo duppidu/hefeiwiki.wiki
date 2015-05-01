@@ -9,7 +9,7 @@ import main.Cfg;
 public class ProductControll
 {
 
-    private int assignement;
+    private int assignment;
 
     public void initAssignement()
     {
@@ -20,8 +20,10 @@ public class ProductControll
 
         String Team=main.Main.cfg.teamColor;
         
-
-        switch (assignement)
+/**
+ * abarbeiten von einzelnen Schritten bi hin zum fertigen Produkt
+ */
+        switch (assignment)
         {
 
             case 0:
