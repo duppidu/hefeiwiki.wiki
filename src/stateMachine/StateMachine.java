@@ -109,7 +109,10 @@ public class StateMachine
                 break;
         }
     }
-
+/**
+ * Nur zu Testzwecken...
+ * @param args 
+ */
     public static void main(String[] args)
     {
         StateMachine sm = new StateMachine();
