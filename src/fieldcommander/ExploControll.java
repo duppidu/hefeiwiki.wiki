@@ -5,15 +5,16 @@
  */
 package fieldcommander;
 
-
-
 import comm.MqttCom;
 import drive.Coord;
+import drive.WayController;
 import drive.Drive;
 import java.io.ByteArrayInputStream;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
+import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
@@ -27,44 +28,48 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  */
 public class ExploControll implements MqttCallback
 {
+
     MqttCom mqtt;
     Coord actual = new Coord();
+    private String PfadMyMachineZone="robo/local/pos/actual";
+    private String PfadPosActual="robo/local/pos/actual";
+
     /**
-     * Mqtt Connection Section
-     * connects in the default Constructor to the MQTT Broker to pull
-     * the Important Messages
-     * messageArrived getts Called every time the Broker gests a Message
-     * 
+     * Mqtt Connection Section connects in the default Constructor to the MQTT
+     * Broker to pull the Important Messages messageArrived getts Called every
+     * time the Broker gests a Message
+     *
      */
     public ExploControll()
     {
         Coord actual;
-       
+
         mqtt = new MqttCom("tcp://147.87.112.238:1883", "ExploControll");
         try
         {
-            mqtt.setCallback(this, "robo/local/pos/actual");
+            mqtt.setCallback(this, PfadPosActual);
         } catch (MqttException ex)
         {
-            
+
             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
         }
-        
+
     }
+
     @Override
     public void messageArrived(String string, MqttMessage message) throws Exception
     {
-    ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
-    try
-    {
-      ObjectInputStream o = new ObjectInputStream(b);
-      Serializable d = (Serializable) o.readObject();
-      System.out.println(d);
-      actual = (Coord) d;
-    } catch (IOException | ClassNotFoundException ex)
-    {
-      System.out.println(ex);
-    }
+        ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
+        try
+        {
+            ObjectInputStream o = new ObjectInputStream(b);
+            Serializable d = (Serializable) o.readObject();
+            System.out.println(d);
+            actual = (Coord) d;
+        } catch (IOException | ClassNotFoundException ex)
+        {
+            System.out.println(ex);
+        }
     }
 
     @Override
@@ -73,31 +78,83 @@ public class ExploControll implements MqttCallback
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
-
-
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
     {
         //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
+
     public void act()
     {
         System.out.println(actual.toString());
     }
-    /*
+
+    /**
+     * Durchlaufen von geschpeicherten MaschinenCoords. Senden von nötigen
+     * MaschinenCoords an Broker
+     *
+     * @throws MqttException
+     */
+    public void ExploHandler() throws MqttException
+    {
+        ExploCoords ec = new ExploCoords();
+        WayController wc = new WayController();
+        Properties p1 = new Properties();
+
+        ec.ExploCoords();
+        MqttCom mqttc = new MqttCom("tcp://147.87.112.238:1883", "FcCoExpl");   //Verbindung Herstellen
+
+        /**
+         * Laden von ZonenDaten in denen sich unsere Maschinen befinden
+         */
+        if (main.Main.cfg.roboNr == 1)//für Robi 1
+        {
+            for (int i = 0; i <= 1;)//Durchlaufen von MaschinenCoords
+            {
+                if (wc.isRobotInWorkPosition() == true)
+                {
+                    mqttc.send(PfadMyMachineZone, ec.zones[i]);
+                    i++;
+                }
+            }
+        }
+         if (main.Main.cfg.roboNr == 2)//für Robi 2
+        {
+            for (int i = 2; i <= 3;)//Durchlaufen von MaschinenCoords
+            {
+                if (wc.isRobotInWorkPosition() == true)
+                {
+                    mqttc.send(PfadMyMachineZone, ec.zones[i]);
+                    i++;
+                }
+            }
+        }
+          if (main.Main.cfg.roboNr == 3)//für Robi 3
+        {
+            for (int i = 4; i <= 5;)//Durchlaufen von MaschinenCoords
+            {
+                if (wc.isRobotInWorkPosition() == true)
+                {
+                    mqttc.send(PfadMyMachineZone, ec.zones[i]);
+                    i++;
+                }
+            }
+        }
+    }
+
+    
+    
     public static void main(String[] args) throws MqttException
     {
         ExploControll ex = new ExploControll();
-   
-    MqttCom mqttc = new MqttCom("tcp://147.87.112.238:1883", "FcCoExpl");
-    long t1 = System.currentTimeMillis();
-    for (int i = 0; i < 10; i++)
-    {
-      mqttc.send("robo/local/pos/actual",new Coord(i,i,i));
+
+        MqttCom mqttc = new MqttCom("tcp://147.87.112.238:1883", "FcCoExpl");
+
+        for (int i = 0; i < 10; i++)
+        {
+            mqttc.send("robo/local/pos/actual", new Coord(i, i, i));
+        }
+
     }
-    long t2 = System.currentTimeMillis();
-    System.out.println("elapsed time:" + (t2 - t1));
-    }
-    */
-    
+
 }
