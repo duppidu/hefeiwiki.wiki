@@ -59,9 +59,17 @@ public class Coord implements Serializable
         return new Coord(this.x + pos.getX(), this.y + pos.getY(), this.phi + pos.getPhi());
     }
 
+    /**
+     * Die calcAngle Methode berechnet aus der Positionsdifferenz (Zielposition - aktuelle Position) den
+     * Ausrichtungswinkel und gibt diesen anschliessend zurueck. Diese wird für das Anfahren der neuen Position benoetigt.
+     * Dafuer wird das Winkelkoordinatensystem in folgende vier Quadranten aufgeteilt: Quadrant 1 (1° bis 89°), Quadrant 2 (91° bis 179°),
+     * Quadrant 3 (181° bis 269°) und Quadrant 4 (271° bis 359°) wobei die Fälle (0°, 90°, 180°, 270° und 360°) separat abgefangen sind.
+     * @return
+     */
+    
     public double calcAngle(Coord actaulPos)
     {
-        double angle =0;
+        double angle = 0;
         Coord diff = new Coord();
         diff = this.sub(actaulPos);
 
@@ -126,14 +134,14 @@ public class Coord implements Serializable
 
     public boolean inRangePhi(Coord actual, double toleranz)
     {
-        return (this.phi -actual.getPhi() < toleranz && this.phi -actual.getPhi() > -toleranz ||((actual.getPhi()- this.phi) < (-360+toleranz) || (actual.getPhi()- this.phi) > (360-toleranz)));
+        return (this.phi - actual.getPhi() < toleranz && this.phi - actual.getPhi() > -toleranz || ((actual.getPhi() - this.phi) < (-360 + toleranz) || (actual.getPhi() - this.phi) > (360 - toleranz)));
     }
 
     public boolean inRangePhi(Coord actual, double toleranz, double faktor)
     {
-        return (((actual.getPhi()- this.phi) < (toleranz*faktor) && (actual.getPhi()-this.phi) > - (toleranz*faktor))||(actual.getPhi()- this.phi) < (-360+toleranz*faktor) || (actual.getPhi()- this.phi) > (360-toleranz*faktor));
+        return (((actual.getPhi() - this.phi) < (toleranz * faktor) && (actual.getPhi() - this.phi) > -(toleranz * faktor)) || (actual.getPhi() - this.phi) < (-360 + toleranz * faktor) || (actual.getPhi() - this.phi) > (360 - toleranz * faktor));
     }
-    
+
     @Override
     public String toString()
     {
