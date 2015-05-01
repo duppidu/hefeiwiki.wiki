@@ -19,12 +19,13 @@ public class Machine
     /**
      * Neue HashMap fuer Cyan und Magenta
      */
+    
     Map<String,Coord> hmCyan = new HashMap<>();
     Map<String,Coord> hmMagenta = new HashMap<>();
 
 
 
-    private void initCoordMachine(int tagID, Coord coord)
+    public void initCoordMachine(int tagID, Coord coord)
     {
         
         

@@ -4,6 +4,9 @@
  */
 package fieldcommander;
 
+import drive.Coord;
+import java.awt.Point;
+
 /**
  *
  * @author Felix Baertschi
@@ -11,11 +14,16 @@ package fieldcommander;
 public class ZoneCommander
 {
 
-    private String ZoneDedector(double x, double y)
+    private int zoneDedector(Coord coord)
     {
-        if ((x >= 0 && x <= 2000) && (y >= 0 && y <= 1500))//Zone Z1
+        
+
+       
+        if ((coord.getX()>=zone[i].x && coord.getX() <= zone[i].x+zone.length)) && (y >= 0 && y <= 1500))//Zone Z1
         {
-            return "Z1";
+            return i;
+            
+            
         } else if ((x >= 0 && x <= 2000) && (y > 1500 && y <= 3000))// Zone Z2
         {
             return "Z2";

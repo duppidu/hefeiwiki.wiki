@@ -17,7 +17,7 @@ public class ProductAssembly
 
     List[] product = new List[4];
 
-    private int products;
+    int products;
 
     public void initProducts()
     {
@@ -36,9 +36,9 @@ public class ProductAssembly
              * Product "C0"
              */
             case 0:
-                product[0].add("BS");
-                product[0].add("CS2");//inc Cap holen
-                product[0].add("DS");
+                product[0].add("BSIn");
+                product[0].add("CS2In");//inc Cap holen
+                product[0].add("DSIn");
 
                 break;
             /**
