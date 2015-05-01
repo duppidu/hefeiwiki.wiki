@@ -28,13 +28,14 @@ public class Machine
     public void initCoordMachine(int tagID, Coord coord)
     {
         
-        
+       
         
         switch(tagID)
         {
             /**
              * Speichern der Koordianten von Maschine Cyan
              */
+            
             case 1: hmCyan.put("CS1In",coord); break;
             case 2: hmCyan.put("CS1Out", coord); break;
             case 17: hmCyan.put("CS2In", coord); break;
@@ -47,6 +48,9 @@ public class Machine
             case 66: hmCyan.put("BSOut", coord); break;
             case 81: hmCyan.put("DSIn", coord); break;
             case 82: hmCyan.put("DSOut", coord); break;
+       
+        
+        
             /**
              * Speichern von Maschine Magenta
              */
@@ -64,6 +68,7 @@ public class Machine
             case 50: hmMagenta.put("DSOut", coord); break;
             
         }
+                
 
         
         
