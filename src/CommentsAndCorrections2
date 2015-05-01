@@ -1,0 +1,27 @@
+________________________________________________________________________________
+
+drive
+|-Coord
+  |-setPos anstatt setPosition (kurze Namen)
+  |-was passiert bei diff und add falls Winkeladditionen gemacht werden mit Resultat >360Grad oder kleiner 0Grad ?
+|-PositionController
+  |-difference ev. auch wieder mit inRange und editierbarer Toleranz (Konstante)
+  |-topics von mqtt als Konstanten und in Hauptliste(Verwaltung) eintragen
+|-WayController
+  |-grafische Elemente löschen nicht nur auskommentieren
+  |-Gedanken über Threading machen. inkl. PositionController und Drive
+_______________________________________________________________________________
+
+fieldcommander
+|-Machine
+  |-anstatt so viele if else if --> switch case 
+  |-ProductAssembly
+    |-Array of products(0-3) of ArrayList
+    |-products() nicht aussagekräftiger Name --> initProdPlan()
+  |-ZoneCommander
+    |-hier könnte mit einer Methode gearbeitet werden, in ExploCoords sind ja die Zonen bekannt.
+      durchiterieren und bei Treffer aktuelle Zone zurückgeben (ev. ganzes. Obj)
+  |-ExploCoords könnte auch Zones heissen (zus. mit ZoneCommander)
+________________________________________________________________________________  
+|-stateMachine
+  |-sauberes State-Machine Diagramm, dies kann nicht im Code entwickelt werden.
