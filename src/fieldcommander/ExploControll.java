@@ -5,6 +5,7 @@
  */
 package fieldcommander;
 
+import main.Cfg;
 import comm.MqttCom;
 import drive.Coord;
 import drive.WayController;
@@ -34,6 +35,7 @@ public class ExploControll implements MqttCallback
     Coord[] actual = new Coord[6];
     private String PfadMyMachineZone = "robo/local/pos/actual";
     private String PfadPosActual = "robo/local/pos/actual";
+    
 
     /**
      * Mqtt Connection Section connects in the default Constructor to the MQTT
@@ -103,18 +105,18 @@ public class ExploControll implements MqttCallback
      */
     public void ExploHandler() throws MqttException
     {
-        WayController wc = new WayController();
+        
     
         MqttCom mqttc = new MqttCom("tcp://147.87.112.238:1883", "FcCoExpl");   //Verbindung Herstellen
 
         /**
          * Laden von ZonenDaten in denen sich unsere Maschinen befinden
          */
-        if (main.Main.cfg.roboNr == 1)//für Robi 1
+        if (main.Main.cfg.roboNr == 1 )//für Robi 1
         {
             for (int i = 0; i <= 1;)//Durchlaufen von MaschinenCoords
             {
-                if (/*wc.isRobotInWorkPosition() ==*/ true)
+                if (true)
                 {
 
                     mqttc.send(PfadMyMachineZone, actual[i]);
@@ -151,6 +153,9 @@ public class ExploControll implements MqttCallback
     public static void main(String[] args) throws MqttException
     {
         ExploControll ex = new ExploControll();
+        ex.ExploHandler();
+        
+        /*
 
         MqttCom mqttc = new MqttCom("tcp://147.87.112.238:1883", "FcCoExpl");
 
@@ -165,7 +170,7 @@ public class ExploControll implements MqttCallback
         
         ex.ExploHandler();
         
-        
+        */
         
 
     }
