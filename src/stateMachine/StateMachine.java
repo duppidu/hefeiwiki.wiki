@@ -53,14 +53,20 @@ public class StateMachine
 
                 switch (subState)
                 {
-                    case "Work":
+                    case "RefBoxConnect":
 
+                        break;
+                    case "SelfTest":
+
+                        break;
+                    case "SetCoords":
+
+                        break;
+                    case "WaitForExplo":
+                        
                         break;
                     case "Break":
-
-                        break;
-                    case "Error":
-
+                        
                         break;
                     default:
 
@@ -71,14 +77,29 @@ public class StateMachine
 
                 switch (subState)
                 {
-                    case "Work":
+                    case "WaitForStart":
 
+                        break;
+                    case "DriveToField":
+
+                        break;
+                    case "DriveToCoords":
+
+                        break;
+                    case "SearchTag":
+                        
+                        break;
+                    case "DriveToTag":
+                        
+                        break;
+                    case "DriveToOtherSide":
+                        
+                        break;
+                    case "RecognizeLamp":
+                        
                         break;
                     case "Break":
-
-                        break;
-                    case "Error":
-
+                        
                         break;
                     default:
 
