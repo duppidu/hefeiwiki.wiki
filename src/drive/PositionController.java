@@ -6,11 +6,6 @@
 package drive;
 
 import comm.MqttCom;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.util.Properties;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import main.Main;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import rec.robotino.api2.Odometry;
