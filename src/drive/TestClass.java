@@ -27,7 +27,7 @@ public class TestClass implements Runnable
     public TestClass() throws InterruptedException
     {
         com = new RobotCom();
-        com.setAddress("192.168.0.201");
+        com.setAddress("192.168.0.202");
         com.connectToServer();
         pc = new PositionController();
         //pc.setPos(new Coord(0, 0, 90));

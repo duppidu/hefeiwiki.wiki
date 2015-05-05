@@ -27,15 +27,13 @@ public class Praesentation implements Runnable
     public Praesentation() throws InterruptedException
     {
         com = new RobotCom();
-        com.setAddress("192.168.0.201");
+        com.setAddress("192.168.0.202");//Auf Robotino 2 verbinden
         com.connectToServer();
         pc = new PositionController();
-        pc.setPos(new Coord(0, 0, 90));
+        //pc.setPos(new Coord(0, 0, 90));//Aktuelle Position setzen
         c = new Coord();
 
         drive = new Drive();
-
-        Thread.sleep(1000);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
         exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
@@ -44,11 +42,11 @@ public class Praesentation implements Runnable
        switch (cycle)
        {
            case 0:
-               c.setPosition(1.5, 1, 0);
+               c.setPosition(1.5, 1, 0);//Zweiter Punkt geben
                cycle++;
                break;
            case 1:
-               c.setPosition(0, 0, 0);
+               c.setPosition(0, 0, 0);//Dritter Punkt geben
                cycle++;
                break;
            case 2:
@@ -63,8 +61,8 @@ public class Praesentation implements Runnable
 
     public static void main(String[] args) throws InterruptedException
     {
-        Praesentation tc = new Praesentation();
-        drive.setTarget(new Coord(1.5,0,0));
+        Praesentation p = new Praesentation();
+        drive.setTarget(new Coord(1.5,0,0));//Erster Punkt geben
     }
 
     @Override
