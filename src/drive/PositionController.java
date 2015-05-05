@@ -6,8 +6,12 @@
 package drive;
 
 import comm.MqttCom;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import main.Main;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import rec.robotino.api2.Odometry;
 
@@ -27,6 +31,7 @@ public class PositionController extends Odometry
     private Coord actualPos, lastcoords, difference;
     private Speed speed;
     public static final double tolerance = 0.001;
+    private String ip;
 
     public void setPos(Coord coords)
     {
@@ -35,12 +40,10 @@ public class PositionController extends Odometry
 
     public PositionController()
     {
-
         speed = new Speed();
         actualPos = new Coord();
         lastcoords = new Coord();
-        //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "PositionController");
-        mqtt = new MqttCom("tcp://192.168.0.202:1883", "PositionController");
+        mqtt = new MqttCom("tcp://"+Main.cfg.robotIp+":1883", "PositionController");
     }
 
     @Override

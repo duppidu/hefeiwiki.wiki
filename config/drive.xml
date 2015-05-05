@@ -9,4 +9,5 @@
 <entry key="drehtoleranz">1</entry>
 <entry key="drehtolfaktor">20</entry>
 <entry key="drehgesch">0.06</entry>
+<entry key="ip">192.168.0.202</entry>
 </properties>

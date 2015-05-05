@@ -9,6 +9,7 @@ import comm.RobotCom;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import main.Main;
 
 /**
  *
@@ -27,10 +28,10 @@ public class Praesentation implements Runnable
     public Praesentation() throws InterruptedException
     {
         com = new RobotCom();
-        com.setAddress("192.168.0.202");//Auf Robotino 2 verbinden
+        com.setAddress(Main.cfg.robotIp);//Auf Robotino 2 verbinden
         com.connectToServer();
         pc = new PositionController();
-        //pc.setPos(new Coord(0, 0, 90));//Aktuelle Position setzen
+        pc.setPos(new Coord(0, 0, 90));//Aktuelle Position setzen
         c = new Coord();
 
         drive = new Drive();

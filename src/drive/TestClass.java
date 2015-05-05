@@ -9,6 +9,7 @@ import comm.RobotCom;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import main.Main;
 
 /**
  *
@@ -27,10 +28,10 @@ public class TestClass implements Runnable
     public TestClass() throws InterruptedException
     {
         com = new RobotCom();
-        com.setAddress("192.168.0.202");
+        com.setAddress(Main.cfg.robotIp);
         com.connectToServer();
         pc = new PositionController();
-        //pc.setPos(new Coord(0, 0, 90));
+        pc.setPos(new Coord(0, 0, 90));
         c = new Coord();
 
         drive = new Drive();
@@ -44,7 +45,7 @@ public class TestClass implements Runnable
        switch (cycle)
        {
            case 0:
-               c.setPosition(2, 1, 0);
+               c.setPosition(1, 1, 0);
                cycle++;
                break;
            case 1:
@@ -52,7 +53,7 @@ public class TestClass implements Runnable
                cycle++;
                break;
            case 2:
-               c.setPosition(2, 0, 0);
+               c.setPosition(1, 0, 0);
                cycle=0;
                break;
            default:
@@ -65,7 +66,7 @@ public class TestClass implements Runnable
     public static void main(String[] args) throws InterruptedException
     {
         TestClass tc = new TestClass();
-        drive.setTarget(new Coord(2, 0, 0));
+        drive.setTarget(new Coord(1, 0, 0));
     }
 
     @Override

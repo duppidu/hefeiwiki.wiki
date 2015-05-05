@@ -13,6 +13,7 @@ import java.io.Serializable;
 import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import main.Main;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -27,11 +28,11 @@ public class Drive implements MqttCallback
 {
 
     private Coord target;
-    public Coord actual;
+    private Coord actual;
 
     private String schrittkette;
 
-    private double toleranz;
+    public static  double toleranz;
     private double drehtoleranz;
     private double drehtolfaktor;
     private double breakDistance;
@@ -57,15 +58,6 @@ public class Drive implements MqttCallback
     {
         actual = new Coord(0, 0, 0);
         od = new OmniDrive();
-        //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "Drive");
-        mqtt = new MqttCom("tcp://192.168.0.202:1883", "Drive");
-        try
-        {
-            mqtt.setCallback(this, "robo/local/pos/actual");
-        } catch (MqttException ex)
-        {
-            Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
-        }
         Properties prop = new Properties();
         try
         {
@@ -82,6 +74,14 @@ public class Drive implements MqttCallback
         } catch (IOException ex)
         {
             ex.printStackTrace();
+        }
+        mqtt = new MqttCom("tcp://"+Main.cfg.robotIp+"", "Drive");
+        try
+        {
+            mqtt.setCallback(this, "robo/local/pos/actual");
+        } catch (MqttException ex)
+        {
+            Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
 
