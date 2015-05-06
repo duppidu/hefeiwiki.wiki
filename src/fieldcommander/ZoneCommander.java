@@ -99,6 +99,6 @@ public class ZoneCommander
      public static void main(String[] args)
     {
         ZoneCommander zc=new ZoneCommander();
-        System.out.println(zc.zoneDedector(new Coord(6,3,1)));
+        System.out.println(zc.zoneDedector(new Coord(-3,3,1)));
     }
 }
