@@ -21,7 +21,7 @@ public class ProductControll
         String Team=main.Main.cfg.teamColor;
         
 /**
- * abarbeiten von einzelnen Schritten bi hin zum fertigen Produkt
+ * abarbeiten von einzelnen Schritten bis hin zum fertigen Produkt
  */
         switch (assignment)
         {
@@ -31,7 +31,9 @@ public class ProductControll
                 pa.initProducts();
                 for (int i = 0; i <pa.product[0].size()  ; i++)
                 {
-                    System.out.println(pa.product[0].get(i));
+                   // System.out.println(pa.product[0].get(i));
+                   // m.hm.get(pa.product[0].get(i));
+                    System.out.println(m.hmMagenta.get(pa.product[0].get(i)+""));
                     
                 }
 
@@ -42,10 +44,19 @@ public class ProductControll
                 pa.initProducts();
                 for (int i = 0; i < pa.product[1].size(); i++)
                 {
-                    //System.out.println(pa.product[1].get(i));
-                    Coord job=pa.products[]
+                    if(main.Main.cfg.teamColor.equalsIgnoreCase("Magenta"))
+                    {
+                        System.out.println("magena");
+                    }else//Cyan
+                    {
+                        System.out.println("cyan");
+                    }
+                   // System.out.println(pa.product[1].get(i));
                     
-                    System.out.println(job);
+                   
+               
+                    
+                
                 }
                 break;
 
@@ -79,6 +90,7 @@ public class ProductControll
     {
         ProductControll pc = new ProductControll();
         Machine m=new Machine();
+        ProductAssembly pa = new ProductAssembly();
         
         
 
@@ -96,10 +108,10 @@ public class ProductControll
         m.initCoordMachine(82, new Coord(2,42,5));
         
         
-        pc.assignement = 1;
-        pc.initAssignement();
+       pc.assignment=1;//case 3 auswählen
+       pc.initAssignement();
 
-      //  System.out.println(m.toString());
+      // System.out.println(m.toString());
         
         
 
