@@ -21,7 +21,7 @@ public class WayController implements Runnable
     
     Drive drive;
     Coord cd;
-    private int[] laserValues = new int[270];
+    
     private boolean robotInPosition;
     private boolean robotInWorkPosition;
 
