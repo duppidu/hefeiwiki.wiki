@@ -20,7 +20,7 @@ public class Machine
      * Neue HashMap fuer Cyan und Magenta
      */
     
-    Map<String,Coord> hmCyan = new HashMap<>();
+    Map<String,Coord>  hmCyan = new HashMap<>();
     Map<String,Coord> hmMagenta = new HashMap<>();
 
 
@@ -67,6 +67,7 @@ public class Machine
             case 49: hmMagenta.put("DSIn", coord); break;
             case 50: hmMagenta.put("DSOut", coord); break;
             
+                
         }
                 
 
@@ -88,9 +89,13 @@ public class Machine
         Machine m1=new Machine();
         m1.initCoordMachine(1, new Coord(23,23,22));
         
-        System.out.println(m1.hmCyan.toString());
+       /* System.out.println(m1.hmCyan.toString());
         Coord c=m1.hmCyan.get("CS1In");
-        System.out.println(c);
+        System.out.println(c);*/
+        
+        System.out.println(m1.hmCyan.get("CS1In"));
+        
+        
     }
 
 }
