@@ -32,7 +32,7 @@ public class Drive implements MqttCallback
 
     private String schrittkette;
 
-    public static  double toleranz;
+    private static  double toleranz;
     private double drehtoleranz;
     private double drehtolfaktor;
     private double breakDistance;
@@ -105,7 +105,7 @@ public class Drive implements MqttCallback
      *
      * @return
      */
-    public boolean align()
+    private boolean align()
     {
         boolean done;
 
@@ -211,7 +211,7 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    public boolean accelerate()
+    private boolean accelerate()
     {
         boolean done;
         if (xSpeed < maxSpeed)

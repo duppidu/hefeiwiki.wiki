@@ -26,7 +26,6 @@ public class PositionController extends Odometry
     private Coord actualPos, lastcoords, difference;
     private Speed speed;
     public static final double tolerance = 0.001;
-    private String ip;
 
     public void setPos(Coord coords)
     {
