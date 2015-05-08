@@ -32,7 +32,7 @@ public class Drive implements MqttCallback
 
     private String schrittkette;
 
-    private static  double toleranz;
+    private static double toleranz;
     private double drehtoleranz;
     private double drehtolfaktor;
     private double breakDistance;
@@ -75,7 +75,7 @@ public class Drive implements MqttCallback
         {
             ex.printStackTrace();
         }
-        mqtt = new MqttCom("tcp://"+Main.cfg.robotIp+"", "Drive");
+        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + "", "Drive");
         try
         {
             mqtt.setCallback(this, "robo/local/pos/actual");
@@ -105,7 +105,7 @@ public class Drive implements MqttCallback
      *
      * @return
      */
-    private boolean align()
+    private boolean targetAlign()
     {
         boolean done;
 
@@ -158,7 +158,7 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    public boolean align(Coord target) // Ist diese Methode nötig? Mit Team absprechen!
+    public boolean machineAlign(Coord target) // Ist diese Methode nötig? Mit Team absprechen!
     {
         boolean done;
 
@@ -271,8 +271,8 @@ public class Drive implements MqttCallback
         switch (schrittkette)
         {
             case "align":
-                align();
-                if (align())
+                targetAlign();
+                if (targetAlign())
                 {
                     schrittkette = "accelerate";
                 }
@@ -280,7 +280,7 @@ public class Drive implements MqttCallback
 
             case "accelerate":
                 accelerate();
-                align();
+                targetAlign();
                 if (accelerate())
                 {
                     schrittkette = "travel";
@@ -289,7 +289,7 @@ public class Drive implements MqttCallback
 
             case "travel":
                 travel();
-                align();
+                targetAlign();
                 if (travel())
                 {
                     schrittkette = "decelerate";
@@ -298,7 +298,7 @@ public class Drive implements MqttCallback
 
             case "decelerate":
                 decelerate();
-                align();
+                targetAlign();
                 if (decelerate())
                 {
                     done = true;
@@ -314,6 +314,47 @@ public class Drive implements MqttCallback
         }
 
         return done;
+    }
+/**
+ * Die Methode laserAlign lässt den Robotino so lange in die richtige Richtung
+ * drehen, bis der mittlere Laserpunkt der kürzeste eines bestimmten Ranges von 
+ * Punkten ist. Das heisst der Robotino steht gerade im rechten Winkel vor einer
+ * Wand.
+ * 
+ * @author michael johner
+ * @param laserDist
+ * @return 
+ */
+    private boolean laserAlign(int[] laserDist)
+    {
+        boolean done = false;
+        int center = 134;
+        int actangle = center;
+
+        for (int i = 109; i <= 159; i++)        //Schlaufe für die Abarbeitung des Ranges
+        {
+            if (laserDist[i] < laserDist[i + 1])
+            {
+                actangle = i;
+            }
+        }
+        if (actangle > center)
+        {
+            omega = drehgesch / 2;
+        } else
+        {
+            omega = -drehgesch / 2;
+        }
+        if (actangle == center)
+        {
+            done = true;
+        }
+        return done;
+    }
+
+    public void initPos(int[] laserDist)
+    {
+
     }
 
     @Override
