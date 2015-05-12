@@ -368,7 +368,7 @@ public class Drive implements MqttCallback
 
         if (laserAlign(laserDist))
         {
-            actual.setPosition(bandDistX - laserDist[134], bandDistY + laserDist[44], 180);
+            actual.setPosition(bandDistX + laserDist[134], bandDistY + laserDist[44], 180);     //Setzen der aktuell errechneten Werte
             done = true;
         }
 
