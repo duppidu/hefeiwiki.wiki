@@ -9,6 +9,7 @@ import comm.RobotCom;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import main.Main;
 
 /**
  *
@@ -27,13 +28,15 @@ public class Praesentation implements Runnable
     public Praesentation() throws InterruptedException
     {
         com = new RobotCom();
-        com.setAddress("192.168.0.202");//Auf Robotino 2 verbinden
+        com.setAddress(Main.cfg.robotIp);
         com.connectToServer();
         pc = new PositionController();
-        //pc.setPos(new Coord(0, 0, 90));//Aktuelle Position setzen
+        pc.setPos(new Coord(0, 0, 90));
         c = new Coord();
 
         drive = new Drive();
+
+        Thread.sleep(1000);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
         exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
@@ -42,16 +45,16 @@ public class Praesentation implements Runnable
        switch (cycle)
        {
            case 0:
-               c.setPosition(1.5, 1, 0);//Zweiter Punkt geben
+               c.setPosition(1, 1, 0);
                cycle++;
                break;
            case 1:
-               c.setPosition(0, 0, 0);//Dritter Punkt geben
+               c.setPosition(0, 0, 0);
                cycle++;
                break;
            case 2:
-               System.out.println("Fertig");;
-               break;
+               c.setPosition(1, 0, 0);
+               cycle=0;
            default:
                cycle=0;
                break;
@@ -61,8 +64,8 @@ public class Praesentation implements Runnable
 
     public static void main(String[] args) throws InterruptedException
     {
-        Praesentation p = new Praesentation();
-        drive.setTarget(new Coord(1.5,0,0));//Erster Punkt geben
+        Praesentation tc = new Praesentation();
+        drive.setTarget(new Coord(1, 0, 0));
     }
 
     @Override

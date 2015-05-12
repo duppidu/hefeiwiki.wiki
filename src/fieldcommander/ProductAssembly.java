@@ -5,6 +5,7 @@
  */
 package fieldcommander;
 
+import drive.Coord;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,39 +46,39 @@ public class ProductAssembly
              * Product "C1"
              */
             case 1:
-                product[1].add("BS");
-                product[1].add("RS1");
-                product[1].add("CS1");//inc Cap holen
-                product[1].add("DS");
+                product[1].add("BSIn");
+                product[1].add("RS1In");
+                product[1].add("CS1In");//inc Cap holen
+                product[1].add("DSIn");
 
                 break;
             /**
              * Product "C2"
              */
             case 2:
-                product[2].add("BS");
-                product[2].add("RS1");
-                product[2].add("RS2");
-                product[2].add("BS");//zusaetzliche BS
-                product[2].add("CS1");//inc Cap holen
-                product[2].add("DS");
+                product[2].add("BSIn");
+                product[2].add("RS1In");
+                product[2].add("RS2In");
+                product[2].add("BSIn");//zusaetzliche BS
+                product[2].add("CS1In");//inc Cap holen
+                product[2].add("DSIn");
 
                 break;
             /**
              * Product "C3"
              */
             case 3:
-                product[3].add("BS");
-                product[3].add("RS1");
-                product[3].add("RS2");
-                product[3].add("BS");//zusaetzliche BS
-                product[3].add("RS2");
-                product[3].add("BS");//zusaetzliche BS
-                product[3].add("RS2");
-                product[3].add("BS");//zusaetzliche BS
-                product[3].add("RS2");
-                product[3].add("CS2");//inc Cap holen
-                product[3].add("DS");
+                product[3].add("BSIn");
+                product[3].add("RS1In");
+                product[3].add("RS2In");
+                product[3].add("BSIn");//zusaetzliche BS
+                product[3].add("RS2In");
+                product[3].add("BSIn");//zusaetzliche BS
+                product[3].add("RS2In");
+                product[3].add("BSIn");//zusaetzliche BS
+                product[3].add("RS2In");
+                product[3].add("CS2In");//inc Cap holen
+                product[3].add("DSIn");
 
                 break;
 
@@ -89,14 +90,26 @@ public class ProductAssembly
     public static void main(String[] args)
     {
         ProductAssembly ph = new ProductAssembly();
+        Machine m1=new Machine();
+        
+         m1.initCoordMachine(97, new Coord(23,23,22));
+         m1.initCoordMachine(98, new Coord(243,23,22));
+         m1.initCoordMachine(133, new Coord(273,283,22));
+         m1.initCoordMachine(114, new Coord(223,23,2));
+         m1.initCoordMachine(129, new Coord(23,243,22));
+         m1.initCoordMachine(130, new Coord(23,3,22));
+         m1.initCoordMachine(145, new Coord(23,243,22));
+         m1.initCoordMachine(146, new Coord(23,223,232));
+         m1.initCoordMachine(161, new Coord(263,23,252));
+         m1.initCoordMachine(162, new Coord(213,243,242));
+         m1.initCoordMachine(49, new Coord(223,23,222));
+         m1.initCoordMachine(50, new Coord(3,233,212));
 
         ph.products = 2;
         ph.initProducts();
 
-        System.out.println(ph.product[0]);
-        System.out.println(ph.product[1]);
-        System.out.println(ph.product[2]);
-        System.out.println(ph.product[3]);
+      
+       
 
     }
 }

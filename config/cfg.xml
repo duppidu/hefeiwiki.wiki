@@ -3,7 +3,7 @@
   <teamColor>Magenta</teamColor>
   <teamName>Solidus</teamName>
   <mqttBrokerIp>localhost</mqttBrokerIp>
-  <robotIp>localhost</robotIp>
+  <robotIp>192.168.0.202</robotIp>
   <refBoxIp>172.26.255.255</refBoxIp>
   <encKey>randomkey</encKey>
 </main.Cfg>

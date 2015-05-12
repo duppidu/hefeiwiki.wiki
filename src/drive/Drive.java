@@ -13,6 +13,7 @@ import java.io.Serializable;
 import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import main.Main;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -27,11 +28,11 @@ public class Drive implements MqttCallback
 {
 
     private Coord target;
-    public Coord actual;
+    private Coord actual;
 
     private String schrittkette;
 
-    private double toleranz;
+    private static double toleranz;
     private double drehtoleranz;
     private double drehtolfaktor;
     private double breakDistance;
@@ -43,6 +44,9 @@ public class Drive implements MqttCallback
     private float beschleunigung;
     private float aproachSpeed;
     private float drehgesch;
+
+    private int bandDistX;            //Distanz der X Bande vom Nullpunkt
+    private int bandDistY;            //Distanz der Y Bande vom Nullpunkt
 
     MqttCom mqtt;
     OmniDrive od;
@@ -57,15 +61,6 @@ public class Drive implements MqttCallback
     {
         actual = new Coord(0, 0, 0);
         od = new OmniDrive();
-        //MqttCom mqttCom = new MqttCom("tcp://127.0.0.1:1883", "Drive");
-        mqtt = new MqttCom("tcp://192.168.0.202:1883", "Drive");
-        try
-        {
-            mqtt.setCallback(this, "robo/local/pos/actual");
-        } catch (MqttException ex)
-        {
-            Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
-        }
         Properties prop = new Properties();
         try
         {
@@ -79,9 +74,19 @@ public class Drive implements MqttCallback
             drehtoleranz = Float.valueOf(prop.getProperty("drehtoleranz"));
             drehtolfaktor = Float.valueOf(prop.getProperty("drehtolfaktor"));
             drehgesch = Float.valueOf(prop.getProperty("drehgesch"));
+            bandDistX = Integer.valueOf(prop.getProperty("bandDistX"));
+            bandDistY = Integer.valueOf(prop.getProperty("bandDistY"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
+        }
+        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + "", "Drive");
+        try
+        {
+            mqtt.setCallback(this, "robo/local/pos/actual");
+        } catch (MqttException ex)
+        {
+            Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
 
@@ -105,7 +110,7 @@ public class Drive implements MqttCallback
      *
      * @return
      */
-    public boolean align()
+    private boolean targetAlign()
     {
         boolean done;
 
@@ -158,7 +163,7 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    public boolean align(Coord target) // Ist diese Methode nötig? Mit Team absprechen!
+    public boolean machineAlign(Coord target) // Ist diese Methode nötig? Mit Team absprechen!
     {
         boolean done;
 
@@ -211,7 +216,7 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    public boolean accelerate()
+    private boolean accelerate()
     {
         boolean done;
         if (xSpeed < maxSpeed)
@@ -271,8 +276,8 @@ public class Drive implements MqttCallback
         switch (schrittkette)
         {
             case "align":
-                align();
-                if (align())
+                targetAlign();
+                if (targetAlign())
                 {
                     schrittkette = "accelerate";
                 }
@@ -280,7 +285,7 @@ public class Drive implements MqttCallback
 
             case "accelerate":
                 accelerate();
-                align();
+                targetAlign();
                 if (accelerate())
                 {
                     schrittkette = "travel";
@@ -289,7 +294,7 @@ public class Drive implements MqttCallback
 
             case "travel":
                 travel();
-                align();
+                targetAlign();
                 if (travel())
                 {
                     schrittkette = "decelerate";
@@ -298,14 +303,8 @@ public class Drive implements MqttCallback
 
             case "decelerate":
                 decelerate();
-                align();
-                if (decelerate())
-                {
-                    done = true;
-                } else
-                {
-                    done = false;
-                }
+                targetAlign();
+                done = decelerate();
                 break;
 
             default:
@@ -317,124 +316,65 @@ public class Drive implements MqttCallback
     }
 
     /**
-     * Veraltete Version
+     * Die Methode laserAlign lässt den Robotino so lange in die richtige
+     * Richtung drehen, bis der mittlere Laserpunkt der kürzeste eines
+     * bestimmten Ranges von Punkten ist. Das heisst der Robotino steht gerade
+     * im rechten Winkel vor einer Wand.
      *
-     * Vergleicht ob der Robotino sich in der geforderten Toleranz befindet.
-     * Wenn ja fährt er nicht an. Wenn nein beschleunigt der Robotino langsam
-     * auf die Reisegeschwindigkeit. Ist diese erreicht wird true ausgegeben.
-     *
-     * @author Bryan, Ramon
-     *
-     * public boolean accelerateX() { boolean finish; difference =
-     * target.diff(actual); if (difference.getX() > toleranz ||
-     * difference.getX() < -toleranz) { if (xSpeed < maxSpeed && xSpeed >
-     * -maxSpeed) { if (difference.getX() > 0) { xSpeed = xSpeed +
-     * beschleunigung; } else { xSpeed = xSpeed - beschleunigung; } finish =
-     * false; } else { finish = true; } } else { xSpeed = 0f; finish = true; }
-     * od.setVelocity(xSpeed, ySpeed, omega); return finish; }
-     *
-     * public boolean accelerateY() { boolean finish; difference =
-     * target.diff(actual); if (difference.getY() > toleranz ||
-     * difference.getY() < -toleranz) { if (ySpeed < maxSpeed && ySpeed >
-     * -maxSpeed) { if (difference.getY() > 0) { ySpeed = ySpeed +
-     * beschleunigung; } else { ySpeed = ySpeed - beschleunigung; } finish =
-     * false; } else { finish = true; } } else { ySpeed = 0f; finish = true; }
-     * od.setVelocity(xSpeed, ySpeed, omega); return finish; }
-     *
-     * public boolean acceleratePhi() { boolean finish; difference =
-     * target.diff(actual); if (difference.getPhi() > toleranz ||
-     * difference.getPhi() < -toleranz) { if (omega < maxSpeed && omega >
-     * -maxSpeed) { if (difference.getPhi() > 0) { omega = omega +
-     * beschleunigung; } else { omega = omega - beschleunigung; } finish =
-     * false; } else { finish = true; } } else { omega = 0f; finish = true; }
-     * od.setVelocity(xSpeed, ySpeed, omega); return finish; }
-     *
-     * /**
-     * Befindet sich der Roboter innerhalb des Bremsbereiches wird true
-     * ausgegeben. Befindet er sich jedoch nicht in diesem Bereich fährt der
-     * Robotino weiter.
-     *
-     * @author Bryan, Ramon
-     *
-     * public boolean travelX() { boolean finish; difference =
-     * target.diff(actual); if (difference.getX() > breakDistance ||
-     * difference.getX() < -breakDistance)
-     * {
-     * od.setVelocity(xSpeed, ySpeed, omega);
-     * finish = false;
-     * } else
-     * {
-     * finish = true;
-     * }
-     * return false;
-     * }
-     *
-     * public boolean travelY()
-     * {
-     * boolean finish;
-     * difference = target.diff(actual);
-     * if (difference.getY() > breakDistance || difference.getY() < -breakDistance)
-     * {
-     * od.setVelocity(xSpeed, ySpeed, omega);
-     * finish = false;
-     * } else
-     * {
-     * finish = true;
-     * }
-     * return false;
-     * }
-     *
-     * public boolean travelPhi()
-     * {
-     * boolean finish;
-     * difference = target.diff(actual);
-     * if (difference.getPhi() > breakDistance || difference.getPhi() <
-     * -breakDistance) { od.setVelocity(xSpeed, ySpeed, omega); finish = false;
-     * } else { finish = true; } return false; }
-     *
-     * /**
-     * Der Robotino bremst langsam ab bis er sich mit der Aproachgeschwindigkeit
-     * an den Zielpunkt heranfährt. ist der Zielpunkt erreicht stopt er und die
-     * Methode gibt ein true zurück.
-     *
-     * @author Bryan, Ramon
-     *
-     * public boolean decelerateX() { boolean finish; difference =
-     * target.diff(actual); if (difference.getX() > toleranz ||
-     * difference.getX()
-     * < -toleranz)
-     * {
-     * if (xSpeed > aproachSpeed || xSpeed
-     * < -aproachSpeed)
-     * {
-     * if (difference.getX() > 0) { xSpeed = xSpeed - beschleunigung; } else {
-     * xSpeed = xSpeed + beschleunigung; } finish = false; } else { finish =
-     * false; } } else { xSpeed = 0f; finish = true; } od.setVelocity(xSpeed,
-     * ySpeed, omega); return finish; }
-     *
-     * public boolean decelerateY() { boolean finish; difference =
-     * target.diff(actual); if (difference.getY() > toleranz ||
-     * difference.getY() < -toleranz)
-     * {
-     * if (ySpeed > aproachSpeed || ySpeed < -aproachSpeed)
-     * {
-     * if (difference.getY() > 0) { ySpeed = ySpeed - beschleunigung; } else {
-     * ySpeed = ySpeed + beschleunigung; } finish = false; } else { finish =
-     * false; } } else { ySpeed = 0f; finish = true; } od.setVelocity(xSpeed,
-     * ySpeed, omega); return finish; }
-     *
-     * public boolean deceleratePhi() { boolean finish; difference =
-     * target.diff(actual); if (difference.getPhi() > toleranz ||
-     * difference.getPhi() < -toleranz)
-     * {
-     * if (omega > aproachSpeed || omega < -aproachSpeed)
-     * {
-     * if (difference.getPhi() > 0) { omega = omega - beschleunigung; } else {
-     * omega = omega + beschleunigung; } finish = false; } else { finish =
-     * false; } } else { omega = 0f; finish = true; } od.setVelocity(xSpeed,
-     * ySpeed, omega); return finish; }
-     *
+     * @author michael johner
+     * @param laserDist
+     * @return
      */
+    private boolean laserAlign(int[] laserDist)
+    {
+        boolean done = false;
+        int center = 134;
+        int actangle = center;
+
+        for (int i = 109; i <= 159; i++)        //Schlaufe für die Abarbeitung des Ranges
+        {
+            if (laserDist[i] < laserDist[i + 1])    //Vergleichen zweier Arraywerte miteinander
+            {
+                actangle = i;
+            }
+        }
+        if (actangle > center)          //Bedingung für Linksdrehung
+        {
+            omega = drehgesch / 2;
+        } else                          //Bedingung für Rechtsdrehung
+        {
+            omega = -drehgesch / 2;
+        }
+        if (actangle == center)         //Setzen der done Variable
+        {
+            done = true;
+        }
+        return done;
+    }
+
+    /**
+     * Die Methode wird aufgerufen, um die genaue Position am Anfang der
+     * Setupphase zu bestimmen und zu setzen. Dazu muss der Robotino ungefähr
+     * gerade in die Entryzone, Blick richtung Nullpunkt des Feldes, gesetzt
+     * werden.
+     *
+     * @author michael johner
+     * @param laserDist
+     * @return
+     */
+    public boolean initPos(int[] laserDist)
+    {
+        boolean done = false;
+
+        if (laserAlign(laserDist))
+        {
+            actual.setPosition(bandDistX - laserDist[134], bandDistY + laserDist[44], 180);
+            done = true;
+        }
+
+        return done;
+    }
+
     @Override
     public void connectionLost(Throwable thrwbl)
     {
