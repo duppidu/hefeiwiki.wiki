@@ -29,8 +29,8 @@ public class LaserScanner implements ILaserscannerListener, ILaserscannerOperato
         {
             tim = new TiM55x(this, this, "192.168.137.2", 2112);
             System.out.println("Laser found and connected");
-          tim.runSingleMeas();
-            //tim.startContinuousMeas();
+         // tim.runSingleMeas();
+            tim.startContinuousMeas();
 
         } catch (CommunicationNotRunningException ex)
         {
@@ -50,25 +50,24 @@ public class LaserScanner implements ILaserscannerListener, ILaserscannerOperato
         this.data = data;
         
       
-         distances=  data.getAllDistanceValues();
-       
+        distances=  data.getAllDistanceValues();
+       /*
           for (int i : distances)
         {
             System.out.print(i + " ");
-        }
-        //System.out.println(data.getRSSIValue(135));
+        }*/
+        System.out.println(distances[4]);   
+       // System.out.println(data.getRSSIValue(135));
+        
+       //
     }
   
-  /*  public void getDistanceArray()
+  public int[] getDistances()
     {
+        return distances;
         
-        distances = data.getAllDistanceValues();
-         for (int i : distances)
-        {
-            System.out.print(i + " ");
-        }
-        System.out.println("");
-    }*/
+        
+    }
 
     @Override
     public void newStateActice(State state)
