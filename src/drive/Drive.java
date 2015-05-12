@@ -333,28 +333,47 @@ public class Drive implements MqttCallback
 
         for (int i = 109; i <= 159; i++)        //Schlaufe für die Abarbeitung des Ranges
         {
-            if (laserDist[i] < laserDist[i + 1])
+            if (laserDist[i] < laserDist[i + 1])    //Vergleichen zweier Arraywerte miteinander
             {
                 actangle = i;
             }
         }
-        if (actangle > center)
+        if (actangle > center)          //Bedingung für Linksdrehung
         {
             omega = drehgesch / 2;
-        } else
+        } else                          //Bedingung für Rechtsdrehung
         {
             omega = -drehgesch / 2;
         }
-        if (actangle == center)
+        if (actangle == center)         //Setzen der done Variable
         {
             done = true;
         }
         return done;
     }
 
-    public void initPos(int[] laserDist)
+    /**
+     * Die Methode wird aufgerufen, um die genaue Position am Anfang der Setupphase
+     * zu bestimmen und zu setzen. Dazu muss der Robotino ungefähr gerade in die 
+     * Entryzone, Blick richtung Nullpunkt des Feldes, gesetzt werden.
+     * 
+     * @author michael johner
+     * @param laserDist
+     * @return 
+     */
+    public boolean initPos(int[] laserDist)
     {
-
+        boolean done=false;
+        int bandDistX=-3000;            //Distanz der X Bande vom Nullpunkt
+        int bandDistY=-1000;            //Distanz der Y Bande vom Nullpunkt
+        
+        if (laserAlign(laserDist))
+        {
+            actual.setPosition(bandDistX-laserDist[134], bandDistY+laserDist[44], 180);
+            done=true;
+        }
+        
+        return done;
     }
 
     @Override
