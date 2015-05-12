@@ -22,7 +22,7 @@ public class Main extends Application
       primaryStage.setScene(scene);
       primaryStage.show();
 
-      //controller = loader.getController();
+     //controller = loader.getController();
       //controller.setRootElement(root);
     } catch (Exception e)
     {
