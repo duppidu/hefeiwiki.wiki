@@ -45,6 +45,9 @@ public class Drive implements MqttCallback
     private float aproachSpeed;
     private float drehgesch;
 
+    private int bandDistX;            //Distanz der X Bande vom Nullpunkt
+    private int bandDistY;            //Distanz der Y Bande vom Nullpunkt
+
     MqttCom mqtt;
     OmniDrive od;
 
@@ -71,6 +74,8 @@ public class Drive implements MqttCallback
             drehtoleranz = Float.valueOf(prop.getProperty("drehtoleranz"));
             drehtolfaktor = Float.valueOf(prop.getProperty("drehtolfaktor"));
             drehgesch = Float.valueOf(prop.getProperty("drehgesch"));
+            bandDistX = Integer.valueOf(prop.getProperty("bandDistX"));
+            bandDistY = Integer.valueOf(prop.getProperty("bandDistY"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
@@ -299,13 +304,7 @@ public class Drive implements MqttCallback
             case "decelerate":
                 decelerate();
                 targetAlign();
-                if (decelerate())
-                {
-                    done = true;
-                } else
-                {
-                    done = false;
-                }
+                done = decelerate();
                 break;
 
             default:
@@ -315,16 +314,17 @@ public class Drive implements MqttCallback
 
         return done;
     }
-/**
- * Die Methode laserAlign lässt den Robotino so lange in die richtige Richtung
- * drehen, bis der mittlere Laserpunkt der kürzeste eines bestimmten Ranges von 
- * Punkten ist. Das heisst der Robotino steht gerade im rechten Winkel vor einer
- * Wand.
- * 
- * @author michael johner
- * @param laserDist
- * @return 
- */
+
+    /**
+     * Die Methode laserAlign lässt den Robotino so lange in die richtige
+     * Richtung drehen, bis der mittlere Laserpunkt der kürzeste eines
+     * bestimmten Ranges von Punkten ist. Das heisst der Robotino steht gerade
+     * im rechten Winkel vor einer Wand.
+     *
+     * @author michael johner
+     * @param laserDist
+     * @return
+     */
     private boolean laserAlign(int[] laserDist)
     {
         boolean done = false;
@@ -353,26 +353,25 @@ public class Drive implements MqttCallback
     }
 
     /**
-     * Die Methode wird aufgerufen, um die genaue Position am Anfang der Setupphase
-     * zu bestimmen und zu setzen. Dazu muss der Robotino ungefähr gerade in die 
-     * Entryzone, Blick richtung Nullpunkt des Feldes, gesetzt werden.
-     * 
+     * Die Methode wird aufgerufen, um die genaue Position am Anfang der
+     * Setupphase zu bestimmen und zu setzen. Dazu muss der Robotino ungefähr
+     * gerade in die Entryzone, Blick richtung Nullpunkt des Feldes, gesetzt
+     * werden.
+     *
      * @author michael johner
      * @param laserDist
-     * @return 
+     * @return
      */
     public boolean initPos(int[] laserDist)
     {
-        boolean done=false;
-        int bandDistX=-3000;            //Distanz der X Bande vom Nullpunkt
-        int bandDistY=-1000;            //Distanz der Y Bande vom Nullpunkt
-        
+        boolean done = false;
+
         if (laserAlign(laserDist))
         {
-            actual.setPosition(bandDistX-laserDist[134], bandDistY+laserDist[44], 180);
-            done=true;
+            actual.setPosition(bandDistX - laserDist[134], bandDistY + laserDist[44], 180);
+            done = true;
         }
-        
+
         return done;
     }
 
