@@ -32,7 +32,7 @@ public class Drive implements MqttCallback
 
     private String schrittkette;
 
-    private static  double toleranz;
+    private static double toleranz;
     private double drehtoleranz;
     private double drehtolfaktor;
     private double breakDistance;
@@ -44,6 +44,9 @@ public class Drive implements MqttCallback
     private float beschleunigung;
     private float aproachSpeed;
     private float drehgesch;
+
+    private int bandDistX;            //Distanz der X Bande vom Nullpunkt
+    private int bandDistY;            //Distanz der Y Bande vom Nullpunkt
 
     MqttCom mqtt;
     OmniDrive od;
@@ -71,11 +74,13 @@ public class Drive implements MqttCallback
             drehtoleranz = Float.valueOf(prop.getProperty("drehtoleranz"));
             drehtolfaktor = Float.valueOf(prop.getProperty("drehtolfaktor"));
             drehgesch = Float.valueOf(prop.getProperty("drehgesch"));
+            bandDistX = Integer.valueOf(prop.getProperty("bandDistX"));
+            bandDistY = Integer.valueOf(prop.getProperty("bandDistY"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
         }
-        mqtt = new MqttCom("tcp://"+Main.cfg.robotIp+"", "Drive");
+        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + "", "Drive");
         try
         {
             mqtt.setCallback(this, "robo/local/pos/actual");
@@ -105,7 +110,7 @@ public class Drive implements MqttCallback
      *
      * @return
      */
-    private boolean align()
+    private boolean targetAlign()
     {
         boolean done;
 
@@ -158,7 +163,7 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    public boolean align(Coord target) // Ist diese Methode nötig? Mit Team absprechen!
+    public boolean machineAlign(Coord target) // Ist diese Methode nötig? Mit Team absprechen!
     {
         boolean done;
 
@@ -271,8 +276,8 @@ public class Drive implements MqttCallback
         switch (schrittkette)
         {
             case "align":
-                align();
-                if (align())
+                targetAlign();
+                if (targetAlign())
                 {
                     schrittkette = "accelerate";
                 }
@@ -280,7 +285,7 @@ public class Drive implements MqttCallback
 
             case "accelerate":
                 accelerate();
-                align();
+                targetAlign();
                 if (accelerate())
                 {
                     schrittkette = "travel";
@@ -289,7 +294,7 @@ public class Drive implements MqttCallback
 
             case "travel":
                 travel();
-                align();
+                targetAlign();
                 if (travel())
                 {
                     schrittkette = "decelerate";
@@ -298,19 +303,75 @@ public class Drive implements MqttCallback
 
             case "decelerate":
                 decelerate();
-                align();
-                if (decelerate())
-                {
-                    done = true;
-                } else
-                {
-                    done = false;
-                }
+                targetAlign();
+                done = decelerate();
                 break;
 
             default:
                 done = false;
                 break;
+        }
+
+        return done;
+    }
+
+    /**
+     * Die Methode laserAlign lässt den Robotino so lange in die richtige
+     * Richtung drehen, bis der mittlere Laserpunkt der kürzeste eines
+     * bestimmten Ranges von Punkten ist. Das heisst der Robotino steht gerade
+     * im rechten Winkel vor einer Wand.
+     *
+     * @author michael johner
+     * @param laserDist
+     * @return
+     */
+    private boolean laserAlign(int[] laserDist)
+    {
+        boolean done = false;
+        int center = 134;
+        int actangle = center;
+
+        for (int i = 109; i <= 159; i++)        //Schlaufe für die Abarbeitung des Ranges
+        {
+            if (laserDist[i] < laserDist[i + 1])    //Vergleichen zweier Arraywerte miteinander
+            {
+                actangle = i;
+            }
+        }
+        if (actangle > center)          //Bedingung für Linksdrehung
+        {
+            omega = drehgesch / 2;
+            System.out.println("Links");
+        } else                          //Bedingung für Rechtsdrehung
+        {
+            omega = -drehgesch / 2;
+            System.out.println("Rechts");
+        }
+        if (actangle == center)         //Setzen der done Variable
+        {
+            done = true;
+        }
+        return done;
+    }
+
+    /**
+     * Die Methode wird aufgerufen, um die genaue Position am Anfang der
+     * Setupphase zu bestimmen und zu setzen. Dazu muss der Robotino ungefähr
+     * gerade in die Entryzone, Blick richtung Nullpunkt des Feldes, gesetzt
+     * werden.
+     *
+     * @author michael johner
+     * @param laserDist
+     * @return
+     */
+    public boolean initPos(int[] laserDist)
+    {
+        boolean done = false;
+
+        if (laserAlign(laserDist))
+        {
+            actual.setPosition(bandDistX + laserDist[134], bandDistY + laserDist[44], 180);     //Setzen der aktuell errechneten Werte
+            done = true;
         }
 
         return done;
