@@ -6,6 +6,7 @@
 package drive;
 
 import comm.RobotCom;
+import environmentSensing.laserScanner.LaserScanner;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -66,7 +67,11 @@ public class TestClass implements Runnable
     public static void main(String[] args) throws InterruptedException
     {
         TestClass tc = new TestClass();
-        drive.setTarget(new Coord(1, 0, 0));
+        //drive.setTarget(new Coord(1, 0, 0));
+        
+        LaserScanner ls =new LaserScanner();
+        Drive d =new Drive();
+        d.initPos(ls.getDistances());
     }
 
     @Override

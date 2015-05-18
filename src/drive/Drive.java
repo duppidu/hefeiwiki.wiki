@@ -341,9 +341,11 @@ public class Drive implements MqttCallback
         if (actangle > center)          //Bedingung für Linksdrehung
         {
             omega = drehgesch / 2;
+            System.out.println("Links");
         } else                          //Bedingung für Rechtsdrehung
         {
             omega = -drehgesch / 2;
+            System.out.println("Rechts");
         }
         if (actangle == center)         //Setzen der done Variable
         {
