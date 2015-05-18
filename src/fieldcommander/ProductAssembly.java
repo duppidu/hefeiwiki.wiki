@@ -92,18 +92,7 @@ public class ProductAssembly
         ProductAssembly ph = new ProductAssembly();
         Machine m1=new Machine();
         
-         m1.initCoordMachine(97, new Coord(23,23,22));
-         m1.initCoordMachine(98, new Coord(243,23,22));
-         m1.initCoordMachine(133, new Coord(273,283,22));
-         m1.initCoordMachine(114, new Coord(223,23,2));
-         m1.initCoordMachine(129, new Coord(23,243,22));
-         m1.initCoordMachine(130, new Coord(23,3,22));
-         m1.initCoordMachine(145, new Coord(23,243,22));
-         m1.initCoordMachine(146, new Coord(23,223,232));
-         m1.initCoordMachine(161, new Coord(263,23,252));
-         m1.initCoordMachine(162, new Coord(213,243,242));
-         m1.initCoordMachine(49, new Coord(223,23,222));
-         m1.initCoordMachine(50, new Coord(3,233,212));
+         
 
         ph.products = 2;
         ph.initProducts();
