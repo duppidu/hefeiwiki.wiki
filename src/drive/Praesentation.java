@@ -6,6 +6,7 @@
 package drive;
 
 import comm.RobotCom;
+import environmentSensing.laserScanner.LaserScanner;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -53,8 +54,8 @@ public class Praesentation implements Runnable
                cycle++;
                break;
            case 2:
-               c.setPosition(1, 0, 0);
-               cycle=0;
+               System.out.println("fertig");
+               break;
            default:
                cycle=0;
                break;
@@ -66,6 +67,8 @@ public class Praesentation implements Runnable
     {
         Praesentation tc = new Praesentation();
         drive.setTarget(new Coord(1, 0, 0));
+        
+        Drive d =new Drive();
     }
 
     @Override

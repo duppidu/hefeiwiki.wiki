@@ -27,9 +27,9 @@ public class PositionController extends Odometry
     private Speed speed;
     public static final double tolerance = 0.001;
 
-    public void setPos(Coord coords)
+    public void setPos(Coord coord)
     {
-        set(coords.getX(), coords.getY(), (((coords.getPhi()) / 180) * Math.PI));
+        set(coord.getX(), coord.getY(), (((coord.getPhi()) / 180) * Math.PI));
     }
 
     public PositionController()
