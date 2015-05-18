@@ -81,10 +81,6 @@ public class LaserScanner implements ILaserscannerListener, ILaserscannerOperato
         System.out.println("Laser ERROR");
     }
     
-    public int[] getDistances()
-    {
-        return distances;
-    }
 
     /*public static void main(String[] args)
     {
