@@ -1,9 +1,9 @@
 <main.Cfg>
-  <roboNr>1</roboNr>
-  <teamColor>Magenta</teamColor>
-  <teamName>Solidus</teamName>
-  <mqttBrokerIp>localhost</mqttBrokerIp>
-  <robotIp>192.168.0.202</robotIp>
-  <refBoxIp>172.26.255.255</refBoxIp>
-  <encKey>randomkey</encKey>
+    <roboNr>1</roboNr>
+    <teamColor>Magenta</teamColor>
+    <teamName>Solidus</teamName>
+    <mqttBrokerIp>localhost</mqttBrokerIp>
+    <robotIp>172.26.1.1</robotIp>
+    <refBoxIp>172.26.255.255</refBoxIp>
+    <encKey>randomkey</encKey>
 </main.Cfg>

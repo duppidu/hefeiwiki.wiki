@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
 <properties>
-<entry key="toleranz">0.02</entry>
-<entry key="beschleunigung">0.1</entry>
-<entry key="maxSpeed">0.5</entry>
-<entry key="breakDistance">0.5</entry>
-<entry key="aproachSpeed">0.05</entry>
-<entry key="drehtoleranz">1</entry>
-<entry key="drehtolfaktor">20</entry>
-<entry key="drehgesch">0.06</entry>
-<entry key="bandDistX">-3000</entry>
-<entry key="bandDistY">-1000</entry>
+    <entry key="toleranz">0.02</entry>
+    <entry key="beschleunigung">0.1</entry>
+    <entry key="maxSpeed">0.5</entry>
+    <entry key="breakDistance">0.5</entry>
+    <entry key="aproachSpeed">0.05</entry>
+    <entry key="drehtoleranz">1</entry>
+    <entry key="drehtolfaktor">20</entry>
+    <entry key="drehgesch">0.06</entry>
+    <entry key="bandDistX">3000</entry>
+    <entry key="bandDistY">-1000</entry>
 </properties>
