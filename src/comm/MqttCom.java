@@ -31,7 +31,7 @@ public class MqttCom
         init(brokerAddr, clientId);
     }
 
-    private void init(String brokerAddr, String clientId)
+    private void init(String brokerAddr, String clientId) 
     {
         try
         {
@@ -40,7 +40,7 @@ public class MqttCom
             client.connect();
             try
             {
-                Thread.sleep(100);
+                Thread.sleep(1000);
             } catch (InterruptedException ex)
             {
             }

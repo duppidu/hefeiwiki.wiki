@@ -32,7 +32,7 @@ public class PositionController extends Odometry
         set(coord.getX(), coord.getY(), (((coord.getPhi()) / 180) * Math.PI));
     }
 
-    public PositionController()
+    public PositionController() throws InterruptedException
     {
         speed = new Speed();
         actualPos = new Coord();
