@@ -18,27 +18,29 @@ public class Wayanalyzer {
 
     public void avoidingDetector() {
         Wayanalyzer wa = new Wayanalyzer();
-        while (arrayposLeftside <= 226) {
-            if (laserValues[arrayposLeftside] * Math.sin(arrayposLeftside - 135) <= 350 && laserValues[arrayposLeftside + 1] * Math.sin(arrayposLeftside - 134) <= 350) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
-            {
-                wa.avoidRight();
+        if (laserValues[135] < 1000) {
+            while (arrayposLeftside <= 226) {
+                if (laserValues[arrayposLeftside] * Math.sin(arrayposLeftside - 135) <= 350 && laserValues[arrayposLeftside + 1] * Math.sin(arrayposLeftside - 134) <= 350) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
+                {
+                    wa.avoidRight(); //Vermerk benötigt noch while schlaufe bis ausgewichen
 
+                }
+                arrayposLeftside++;
             }
-            arrayposLeftside++;
-        }
 
-        arrayposLeftside = 136;
+            arrayposLeftside = 136;
 
-        while (arrayposLeftside <= 134) {
-            if (laserValues[arrayposRightside] * Math.sin(arrayposRightside - 135) <= 350 && laserValues[arrayposRightside +1] * Math.sin(arrayposRightside - 134) <= 350) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
-            {
+            while (arrayposLeftside <= 134) {
+                if (laserValues[arrayposRightside] * Math.sin(arrayposRightside - 135) <= 350 && laserValues[arrayposRightside + 1] * Math.sin(arrayposRightside - 134) <= 350) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
+                {
 
-                wa.avoidLeft();
+                    wa.avoidLeft(); //Vermerk benötigt noch while schlaufe bis ausgewichen
+                }
+                arrayposRightside++;
             }
-            arrayposRightside++;
-        }
 
-        arrayposLeftside = 44;
+            arrayposLeftside = 44;
+        }
     }
 
     public String avoidLeft() // Methode zur übergabe der Ausweichsgeschwindigkeit nach links wenn ein Hindernis detektiert wird
