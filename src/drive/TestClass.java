@@ -66,12 +66,15 @@ public class TestClass implements Runnable
 
     public static void main(String[] args) throws InterruptedException
     {
-        TestClass tc = new TestClass();
+        //TestClass tc = new TestClass();
         //drive.setTarget(new Coord(1, 0, 0));
         
         LaserScanner ls =new LaserScanner();
+        Thread.sleep(50);
         Drive d =new Drive();
-        d.initPos(ls.getDistances());
+        d.laserAlign(ls.getDistances());
+        //d.initPos(ls.getDistances());
+        //ls.getDistances();
     }
 
     @Override

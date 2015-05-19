@@ -317,39 +317,33 @@ public class Drive implements MqttCallback
 
     /**
      * Die Methode laserAlign lässt den Robotino so lange in die richtige
-     * Richtung drehen, bis der mittlere Laserpunkt der kürzeste eines
-     * bestimmten Ranges von Punkten ist. Das heisst der Robotino steht gerade
-     * im rechten Winkel vor einer Wand.
+     * Richtung drehen, bis zwei festgelegt Punkte die selbe Entfernung
+     * aufweisen. Das heisst der Robotino steht gerade im rechten Winkel vor
+     * einer Wand.
      *
      * @author michael johner
      * @param laserDist
      * @return
      */
-    private boolean laserAlign(int[] laserDist)
+    public boolean laserAlign(int[] laserDist)
     {
         boolean done = false;
-        int center = 134;
-        int actangle = center;
+        int startRange = 119;           //Rechter Wert
+        int endRange = 149;             //Linker Wert
 
-        for (int i = 109; i <= 159; i++)        //Schlaufe für die Abarbeitung des Ranges
-        {
-            if (laserDist[i] < laserDist[i + 1])    //Vergleichen zweier Arraywerte miteinander
-            {
-                actangle = i;
-            }
-        }
-        if (actangle > center)          //Bedingung für Linksdrehung
+        if (laserDist[startRange] > laserDist[endRange])        //Bedingung für Linksdrehung
         {
             omega = drehgesch / 2;
             System.out.println("Links");
-        } else                          //Bedingung für Rechtsdrehung
+        } else if (laserDist[startRange] < laserDist[endRange]) //Bedingung für Rechtsdrehung
         {
             omega = -drehgesch / 2;
             System.out.println("Rechts");
         }
-        if (actangle == center)         //Setzen der done Variable
+        if (laserDist[startRange] == laserDist[endRange])       //Setzen der done Variable
         {
             done = true;
+            System.out.println("Fertig");
         }
         return done;
     }
@@ -371,7 +365,7 @@ public class Drive implements MqttCallback
         if (laserAlign(laserDist))
         {
             actual.setPosition(bandDistX + laserDist[134], bandDistY + laserDist[44], 180);     //Setzen der aktuell errechneten Werte
-            System.out.println(bandDistX+"  "+ bandDistY);
+            System.out.println(bandDistX + "  " + bandDistY);
             done = true;
         }
 
