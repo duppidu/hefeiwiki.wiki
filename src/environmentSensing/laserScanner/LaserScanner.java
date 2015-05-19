@@ -51,12 +51,12 @@ public class LaserScanner implements ILaserscannerListener, ILaserscannerOperato
         
       
         distances=  data.getAllDistanceValues();
-       /*
+       
           for (int i : distances)
         {
             System.out.print(i + " ");
-        }*/
-        System.out.println(distances[4]);   
+        }
+        //System.out.println(distances[4]);   
        // System.out.println(data.getRSSIValue(135));
         
        //
