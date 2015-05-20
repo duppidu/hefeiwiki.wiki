@@ -330,18 +330,19 @@ public class Drive implements MqttCallback
         boolean done = false;
         int startRange = 119;           //Rechter Wert
         int endRange = 149;             //Linker Wert
+        int tol2=5;
 
-        if (laserDist[startRange] > laserDist[endRange]+3)        //Bedingung für Linksdrehung
+        if (laserDist[startRange] > laserDist[endRange]+tol2)        //Bedingung für Linksdrehung
         {
             omega = drehgesch / 2;
             System.out.println("Links");
         } 
-        if (laserDist[startRange] < laserDist[endRange]-3) //Bedingung für Rechtsdrehung
+        if (laserDist[startRange] < laserDist[endRange]-tol2) //Bedingung für Rechtsdrehung
         {
             omega = -drehgesch / 2;
             System.out.println("Rechts");
         }
-        if (laserDist[startRange] <= laserDist[endRange]+3 && laserDist[startRange] >=laserDist[endRange]-3)       //Setzen der done Variable
+        if (laserDist[startRange] <= laserDist[endRange]+tol2 && laserDist[startRange] >=laserDist[endRange]-tol2)       //Setzen der done Variable
         {
             omega=0;
             done = true;

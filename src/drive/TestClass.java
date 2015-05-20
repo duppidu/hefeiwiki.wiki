@@ -39,7 +39,7 @@ public class TestClass implements Runnable
         drive = new Drive();
         ls =new LaserScanner();
 
-        Thread.sleep(1000);
+        Thread.sleep(100);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
         exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
