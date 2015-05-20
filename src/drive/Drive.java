@@ -330,21 +330,25 @@ public class Drive implements MqttCallback
         boolean done = false;
         int startRange = 119;           //Rechter Wert
         int endRange = 149;             //Linker Wert
+        int tol2=5;
 
-        if (laserDist[startRange] > laserDist[endRange])        //Bedingung für Linksdrehung
+        if (laserDist[startRange] > laserDist[endRange]+tol2)        //Bedingung für Linksdrehung
         {
             omega = drehgesch / 2;
             System.out.println("Links");
-        } else if (laserDist[startRange] < laserDist[endRange]) //Bedingung für Rechtsdrehung
+        } 
+        if (laserDist[startRange] < laserDist[endRange]-tol2) //Bedingung für Rechtsdrehung
         {
             omega = -drehgesch / 2;
             System.out.println("Rechts");
         }
-        if (laserDist[startRange] == laserDist[endRange])       //Setzen der done Variable
+        if (laserDist[startRange] <= laserDist[endRange]+tol2 && laserDist[startRange] >=laserDist[endRange]-tol2)       //Setzen der done Variable
         {
+            omega=0;
             done = true;
             System.out.println("Fertig");
         }
+        od.setVelocity(xSpeed, ySpeed, omega);
         return done;
     }
 
@@ -365,7 +369,7 @@ public class Drive implements MqttCallback
         if (laserAlign(laserDist))
         {
             actual.setPosition(bandDistX + laserDist[134], bandDistY + laserDist[44], 180);     //Setzen der aktuell errechneten Werte
-            System.out.println(bandDistX + "  " + bandDistY);
+            System.out.println(bandDistX + laserDist[134]+"  " + bandDistY + laserDist[44]);
             done = true;
         }
 

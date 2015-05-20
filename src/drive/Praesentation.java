@@ -32,7 +32,7 @@ public class Praesentation implements Runnable
         com.setAddress(Main.cfg.robotIp);
         com.connectToServer();
         pc = new PositionController();
-        pc.setPos(new Coord(0, 0, 90));
+        //pc.setPos(new Coord(0, 0, 90));
         c = new Coord();
 
         drive = new Drive();
