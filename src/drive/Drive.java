@@ -48,6 +48,7 @@ public class Drive implements MqttCallback
 
     private int bandDistX;            //Distanz der X Bande vom Nullpunkt
     private int bandDistY;            //Distanz der Y Bande vom Nullpunkt
+    private int backcycle=0;
     private int laserTol;             //Toleranz zum Ausrichten mit dem Laser in mm
     private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
 
@@ -100,9 +101,21 @@ public class Drive implements MqttCallback
         schrittkette = "align";
     }
 
-    public void backwards()
+    public boolean backwards()
     {
-        od.setVelocity(-aproachSpeed, 0f, 0f);
+        boolean done;
+        if (backcycle <=10)
+        {
+          od.setVelocity(-aproachSpeed, 0f, 0f);  
+          backcycle++;
+          done = false;
+        }
+        else
+        {
+            done =true;
+            backcycle=0;
+        }
+        return done;
     }
 
     /**
@@ -272,6 +285,8 @@ public class Drive implements MqttCallback
     {
         return false;
     }
+    
+    
 
     public boolean goToTarget()
     {
