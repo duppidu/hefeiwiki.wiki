@@ -11,4 +11,5 @@
     <entry key="drehgesch">0.06</entry>
     <entry key="bandDistX">3000</entry>
     <entry key="bandDistY">-1000</entry>
+    <entry key="laserTol">3</entry>
 </properties>
