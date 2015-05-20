@@ -23,6 +23,7 @@ public class TestClass implements Runnable
     static PositionController pc;
     static Coord c;
     static Drive drive;
+    LaserScanner ls;
     int cycle = 0;
     
 
@@ -36,6 +37,7 @@ public class TestClass implements Runnable
         c = new Coord();
 
         drive = new Drive();
+        ls =new LaserScanner();
 
         Thread.sleep(1000);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
@@ -66,26 +68,25 @@ public class TestClass implements Runnable
 
     public static void main(String[] args) throws InterruptedException
     {
-        //TestClass tc = new TestClass();
+        TestClass tc = new TestClass();
         //drive.setTarget(new Coord(1, 0, 0));
         
-        LaserScanner ls =new LaserScanner();
-        Thread.sleep(50);
-        Drive d =new Drive();
-        d.laserAlign(ls.getDistances());
-        //d.initPos(ls.getDistances());
+        
+        Thread.sleep(100);
+        //d.laserAlign(ls.getDistances());
         //ls.getDistances();
     }
 
     @Override
     public void run()
     {
-        drive.goToTarget();
+        /*drive.goToTarget();
 
         if (drive.goToTarget())
         {
             drive.setTarget(next());
-        }
+        }*/
+        drive.initPos(ls.getDistances());
 
     }
 }

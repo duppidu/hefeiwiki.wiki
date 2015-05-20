@@ -54,10 +54,10 @@ public class LaserScanner implements ILaserscannerListener, ILaserscannerOperato
 
         for (int i=0; i<=distances.length-1; i++)
         {
-            System.out.print(distances[i]+" ");
+            //System.out.print(distances[i]+" ");
             if (i==distances.length-1)
             {
-                System.out.println("\n");
+                //System.out.println("\n");
             }
         }
         
