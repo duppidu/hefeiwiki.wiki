@@ -127,12 +127,7 @@ public class Coord implements Serializable
 
         return angle - actaulPos.getPhi();
     }
-/*
-    public double anglediff(Coord actual)
-    {
-        return this.calcAngle(actual) - actual.getPhi();
-    }
-*/
+    
     public boolean inRangeXY(Coord actual, double toleranz)
     {
         return (this.sub(actual).getX() < toleranz && this.sub(actual).getX() > -toleranz && this.sub(actual).getY() < toleranz && this.sub(actual).getY() > -toleranz);
