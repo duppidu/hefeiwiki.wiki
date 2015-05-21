@@ -5,25 +5,51 @@
  */
 package drive;
 
+import comm.MqttCom;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
+import org.eclipse.paho.client.mqttv3.MqttCallback;
+import org.eclipse.paho.client.mqttv3.MqttException;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
+
 
 /**
  *
  * @author Ken.Kaufmann
  */
-public class Wayanalyzer {
+public class Wayanalyzer implements MqttCallback {
 
     Speed speed = new Speed();      // Instanzierung der Übergabeklasse Speed für Auslesen der Geschwindigkeit
     private int[] laserValues = new int[270];
     private int arrayposLeftside = 135;
     private int arrayposRightside = 44;
     private float maxSpeed, wide, middlelong, middle, middlesmall, small;
+    Coord coord;
+   double gugus;
     
+    
+    public Wayanalyzer(){
+    
+   MqttCom mqtt = new MqttCom("tcp://147.87.112.238:1883", "hallo");
+   
+        try {
+            mqtt.setCallback(this, "/robo/local/pos/target");
+        } catch (MqttException ex) {
+            Logger.getLogger(Wayanalyzer.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        gugus = coord.getX();
+}
+
+
+   
+   
+   
+   
     Properties prop = new Properties();
 
     public void avoidingDetector() {
@@ -166,5 +192,24 @@ public class Wayanalyzer {
         return routeIsBlocked;
     }
 ;
+
+    @Override
+    public void connectionLost(Throwable thrwbl) {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
+    @Override
+    public void messageArrived(String string, MqttMessage mm) throws Exception {
+        
+        
+        
+        
+    }
+
+    @Override
+    public void deliveryComplete(IMqttDeliveryToken imdt) {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
 
 }
