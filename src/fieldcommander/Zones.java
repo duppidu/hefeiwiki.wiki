@@ -17,7 +17,7 @@ public class Zones
     private int numZone = 25;//Number of Zones on the field
     private double length = 2;
     private double height = 1.5;
-    private double offsetY = 0.75;
+    private double offsetY = 0.3;
     private double offsetX = 0.3;
 
     private Coord[] coord ;
@@ -29,27 +29,27 @@ public class Zones
         //Init the Array of coord for the Zone edge Points
         coord = new Coord[numZone];
         
-        coord[1] = new Coord(2, 0-offsetY, initPhy);
+        coord[1] = new Coord(2, 0+offsetY, initPhy);
         coord[2] = new Coord(2, 1.5, initPhy);
         coord[3] = new Coord(2, 3, initPhy);
         coord[4] = new Coord(2, 4.5, initPhy);
-        coord[5] = new Coord(4, 0-offsetY, initPhy);
+        coord[5] = new Coord(4, 0+offsetY, initPhy);
         coord[6] = new Coord(4, 1.5, initPhy);
         coord[7] = new Coord(4, 3, initPhy);
         coord[8] = new Coord(4, 4.5, initPhy);
-        coord[9] = new Coord(6-offsetX, 0-offsetY, initPhy);
+        coord[9] = new Coord(6-offsetX, 0+offsetY, initPhy);
         coord[10] = new Coord(6-offsetX, 1.5, initPhy);
         coord[11] = new Coord(6-offsetX, 3, initPhy);
         coord[12] = new Coord(6-offsetX, 4.5, initPhy);
-        coord[13] = new Coord(0, 0-offsetY, initPhy);
+        coord[13] = new Coord(0, 0+offsetY, initPhy);
         coord[14] = new Coord(0, 1.5, initPhy);
         coord[15] = new Coord(0, 3, initPhy);
         coord[16] = new Coord(0, 4.5, initPhy);
-        coord[17] = new Coord(-2, 0-offsetY, initPhy);
+        coord[17] = new Coord(-2, 0+offsetY, initPhy);
         coord[18] = new Coord(-2, 1.5, initPhy);
         coord[19] = new Coord(-2, 3, initPhy);
         coord[20] = new Coord(-2, 4.5, initPhy);
-        coord[21] = new Coord(-4, 0-offsetY, initPhy);
+        coord[21] = new Coord(-4, 0+offsetY, initPhy);
         coord[22] = new Coord(-4, 1.5, initPhy);
         coord[23] = new Coord(-4, 3, initPhy);
         coord[24] = new Coord(-4, 4.5, initPhy);
