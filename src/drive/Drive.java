@@ -37,6 +37,8 @@ public class Drive implements MqttCallback
     private double drehtoleranz;
     private double drehtolfaktor;
     private double breakDistance;
+    private double bandDistX;            //Distanz der X Bande vom Nullpunkt
+    private double bandDistY;            //Distanz der Y Bande vom Nullpunkt
 
     private float maxSpeed;
     private float xSpeed;
@@ -46,9 +48,7 @@ public class Drive implements MqttCallback
     private float aproachSpeed;
     private float drehgesch;
 
-    private int bandDistX;            //Distanz der X Bande vom Nullpunkt
-    private int bandDistY;            //Distanz der Y Bande vom Nullpunkt
-    private int backcycle=0;
+    private int backcycle = 0;
     private int laserTol;             //Toleranz zum Ausrichten mit dem Laser in mm
     private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
 
@@ -78,9 +78,9 @@ public class Drive implements MqttCallback
             drehtoleranz = Float.valueOf(prop.getProperty("drehtoleranz"));
             drehtolfaktor = Float.valueOf(prop.getProperty("drehtolfaktor"));
             drehgesch = Float.valueOf(prop.getProperty("drehgesch"));
-            bandDistX = Integer.valueOf(prop.getProperty("bandDistX"));
-            bandDistY = Integer.valueOf(prop.getProperty("bandDistY"));
-            laserTol=Integer.valueOf(prop.getProperty("laserTol"));
+            bandDistX = Double.valueOf(prop.getProperty("bandDistX"));
+            bandDistY = Double.valueOf(prop.getProperty("bandDistY"));
+            laserTol = Integer.valueOf(prop.getProperty("laserTol"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
@@ -104,16 +104,15 @@ public class Drive implements MqttCallback
     public boolean backwards()
     {
         boolean done;
-        if (backcycle <=10)
+        if (backcycle <= 10)
         {
-          od.setVelocity(-aproachSpeed, 0f, 0f);  
-          backcycle++;
-          done = false;
-        }
-        else
+            od.setVelocity(-aproachSpeed, 0f, 0f);
+            backcycle++;
+            done = false;
+        } else
         {
-            done =true;
-            backcycle=0;
+            done = true;
+            backcycle = 0;
         }
         return done;
     }
@@ -285,8 +284,6 @@ public class Drive implements MqttCallback
     {
         return false;
     }
-    
-    
 
     public boolean goToTarget()
     {
@@ -350,27 +347,27 @@ public class Drive implements MqttCallback
         int startRange = 119;           //Rechter Wert
         int endRange = 149;             //Linker Wert
 
-        if (laserDist[startRange] > laserDist[endRange]+laserTol)        //Bedingung für Linksdrehung
+        if (laserDist[startRange] > laserDist[endRange] + laserTol)        //Bedingung für Linksdrehung
         {
             omega = drehgesch / 2;
-            cntDone=0;
+            cntDone = 0;
             System.out.println("Turn left");
-        } 
-        if (laserDist[startRange] < laserDist[endRange]-laserTol) //Bedingung für Rechtsdrehung
+        }
+        if (laserDist[startRange] < laserDist[endRange] - laserTol) //Bedingung für Rechtsdrehung
         {
             omega = -drehgesch / 2;
-            cntDone=0;
+            cntDone = 0;
             System.out.println("Turn right");
         }
-        if (laserDist[startRange] <= laserDist[endRange]+laserTol && laserDist[startRange] >=laserDist[endRange]-laserTol)       //Setzen der done Variable
+        if (laserDist[startRange] <= laserDist[endRange] + laserTol && laserDist[startRange] >= laserDist[endRange] - laserTol)       //Setzen der done Variable
         {
-            omega=0;
+            omega = 0;
             cntDone++;
             System.out.println("InRange");
         }
-        if(cntDone==6)
+        if (cntDone == 6)
         {
-            done=true;
+            done = true;
         }
         od.setVelocity(0, 0, omega);
         return done;
@@ -389,21 +386,20 @@ public class Drive implements MqttCallback
     public boolean initPos(int[] laserDist)
     {
         boolean done = false;
-        
-        if (laserDist[134]>440)
+
+        if (laserDist[134] > 440)
         {
-            xSpeed=aproachSpeed;
+            xSpeed = aproachSpeed;
             od.setVelocity(xSpeed, 0, 0);
-        }
-        else
+        } else
         {
-        if (laserAlign(laserDist))
-        {
-            actual.setPosition(bandDistX + laserDist[134], bandDistY + laserDist[44], 180);     //Setzen der aktuell errechneten Werte
-            done = true;
-            System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-            Toolkit.getDefaultToolkit().beep();
-        }
+            if (laserAlign(laserDist))
+            {
+                actual.setPosition(bandDistX + (laserDist[134] / 1000), bandDistY + (laserDist[44] / 1000), 180);     //Setzen der aktuell errechneten Werte
+                done = true;
+                System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+                Toolkit.getDefaultToolkit().beep();
+            }
         }
 
         return done;
