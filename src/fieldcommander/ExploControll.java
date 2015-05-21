@@ -39,13 +39,14 @@ public class ExploControll implements MqttCallback
     Coord[] refbZone = new Coord[6];
     private int i = 0;
     private int j = 0;
-    private int workNr=0;//Act Arbeitsschritt
+    private int workNr=1;//Act Arbeitsschritt
 
     //MQTT Section
     MqttCom mqtt;
   
     private String PathRefbox = "/robo/local/refbox/zones";
     private String InPos = "/robo/local/pos/inpos";
+    private String NewTarget= "/robo/local/pos/target";
     private String ipMqttLocal = "tcp://147.87.112.238:1883";
     private String mqttUser = "ExploControll";
     
@@ -95,9 +96,8 @@ public class ExploControll implements MqttCallback
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 needWork = (String) d;
-                System.out.println(needWork);
-                workNr++;//Anzahl Arbeitsschritte
-                jobHandler();
+                mqtt.send(NewTarget, jobHandler());
+                
 
             } catch (IOException | ClassNotFoundException ex)
             {
@@ -109,7 +109,7 @@ public class ExploControll implements MqttCallback
 
         /**
          * IF Message Arrived from Path RefBox DO Erhalten von String mit
-         * Feldnamen bsp: "-Z1-Z2-Z3-Z4-Z5-Z6"
+         * FeldNamen bsp: "-Z1-Z2-Z3-Z4-Z5-Z6"
          */
         if (topic.equals(PathRefbox))
         {
@@ -118,10 +118,10 @@ public class ExploControll implements MqttCallback
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 actualRef = (String) d;
-                System.out.println("actual:" + actualRef);
+               // System.out.println("actual:" + actualRef);
                 String[] actParts = actualRef.split("-Z");//Ausschneiden von Z. Uebrig bleibt die Zahl als String. Speichern in Array
                 handleexploCoords(actParts);//Auszuführende Funktion
-                System.out.println(actParts[1]);
+               // System.out.println(actParts[1]);
 
             } catch (IOException | ClassNotFoundException ex)
             {
@@ -181,54 +181,75 @@ public class ExploControll implements MqttCallback
          */
         while (j < (string.length - 1))
         {
-            
             refbZone[j] = z.getCoord(Integer.parseInt(string[j]));
-            
-
             j++;
         }
-
         for (Coord c : refbZone)
         {
-            System.out.println("X:" + c.getX() + "  Y:" + c.getY() + " Phi:" + c.getPhi());
+         //   System.out.println("X:" + c.getX() + "  Y:" + c.getY() + " Phi:" + c.getPhi());
         }
 
     }
 
     /**
      * Verteilt die Koordinaten den jeweiligen Robis
+     * @return 
      */
-    public void jobHandler()
+    public Coord jobHandler()
     {
-        Coord newCoord;
-        System.out.println("Aktiv:");
+        Coord newCoord;//return Wert "Coord"
+       
         if (main.Main.cfg.roboNr == 1)//Robi 1
         {
-            System.out.println("Robi 1");
+           
             if(workNr==1)//Erster Arbeitsschritt
             {
-                System.out.println("Coord: "+refbZone[0].toString());
-              newCoord= z.getCoord(1);
+              newCoord= refbZone[0];
+              workNr++;//Anzahl Arbeitsschritte erhöhen
+              return newCoord;
              
             }else if(workNr==2)//Zweiter Arbeitsschritt
             {
-                System.out.println(workNr);
+              newCoord=refbZone[1];
+              return newCoord;
+                
             }
             
         } else if (main.Main.cfg.roboNr == 2)//Robi 2
         {
-            for (int i = 3; i <= 4; i++)
+            
+            if(workNr==1)//Erster Arbeitsschritt
             {
+              newCoord= refbZone[2];
+              workNr++;//Anzahl Arbeitsschritte erhöhen
+              return newCoord;
+             
+            }else if(workNr==2)//Zweiter Arbeitsschritt erhöhen
+            {
+              newCoord=refbZone[3];
+              return newCoord;
                 
             }
-        } else if (main.Main.cfg.roboNr == 3)// Robi 3
+        }else if (main.Main.cfg.roboNr == 3)//Robi 3
         {
-            for (int i = 5; i <= 6; i++)
+            
+            if(workNr==1)//Erster Arbeitsschritt
             {
+              newCoord= refbZone[4];
+              workNr++;//Anzahl Arbeitsschritte erhöhen
+              return newCoord;
+             
+            }else if(workNr==2)//Zweiter Arbeitsschritt
+            {
+              newCoord=refbZone[5];
+              return newCoord;
                 
             }
         }
-
+        
+        
+        
+return null;
     }
 
     public static void main(String[] args) throws MqttException
