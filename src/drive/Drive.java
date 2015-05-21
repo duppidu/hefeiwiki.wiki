@@ -5,6 +5,7 @@
 package drive;
 
 import comm.MqttCom;
+import java.awt.Toolkit;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -47,6 +48,9 @@ public class Drive implements MqttCallback
 
     private int bandDistX;            //Distanz der X Bande vom Nullpunkt
     private int bandDistY;            //Distanz der Y Bande vom Nullpunkt
+    private int backcycle=0;
+    private int laserTol;             //Toleranz zum Ausrichten mit dem Laser in mm
+    private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
 
     MqttCom mqtt;
     OmniDrive od;
@@ -76,6 +80,7 @@ public class Drive implements MqttCallback
             drehgesch = Float.valueOf(prop.getProperty("drehgesch"));
             bandDistX = Integer.valueOf(prop.getProperty("bandDistX"));
             bandDistY = Integer.valueOf(prop.getProperty("bandDistY"));
+            laserTol=Integer.valueOf(prop.getProperty("laserTol"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
@@ -96,9 +101,21 @@ public class Drive implements MqttCallback
         schrittkette = "align";
     }
 
-    public void backwards()
+    public boolean backwards()
     {
-        od.setVelocity(-aproachSpeed, 0f, 0f);
+        boolean done;
+        if (backcycle <=10)
+        {
+          od.setVelocity(-aproachSpeed, 0f, 0f);  
+          backcycle++;
+          done = false;
+        }
+        else
+        {
+            done =true;
+            backcycle=0;
+        }
+        return done;
     }
 
     /**
@@ -268,6 +285,8 @@ public class Drive implements MqttCallback
     {
         return false;
     }
+    
+    
 
     public boolean goToTarget()
     {
@@ -331,20 +350,29 @@ public class Drive implements MqttCallback
         int startRange = 119;           //Rechter Wert
         int endRange = 149;             //Linker Wert
 
-        if (laserDist[startRange] > laserDist[endRange])        //Bedingung für Linksdrehung
+        if (laserDist[startRange] > laserDist[endRange]+laserTol)        //Bedingung für Linksdrehung
         {
             omega = drehgesch / 2;
-            System.out.println("Links");
-        } else if (laserDist[startRange] < laserDist[endRange]) //Bedingung für Rechtsdrehung
+            cntDone=0;
+            System.out.println("Turn left");
+        } 
+        if (laserDist[startRange] < laserDist[endRange]-laserTol) //Bedingung für Rechtsdrehung
         {
             omega = -drehgesch / 2;
-            System.out.println("Rechts");
+            cntDone=0;
+            System.out.println("Turn right");
         }
-        if (laserDist[startRange] == laserDist[endRange])       //Setzen der done Variable
+        if (laserDist[startRange] <= laserDist[endRange]+laserTol && laserDist[startRange] >=laserDist[endRange]-laserTol)       //Setzen der done Variable
         {
-            done = true;
-            System.out.println("Fertig");
+            omega=0;
+            cntDone++;
+            System.out.println("InRange");
         }
+        if(cntDone==6)
+        {
+            done=true;
+        }
+        od.setVelocity(0, 0, omega);
         return done;
     }
 
@@ -361,12 +389,21 @@ public class Drive implements MqttCallback
     public boolean initPos(int[] laserDist)
     {
         boolean done = false;
-
+        
+        if (laserDist[134]>440)
+        {
+            xSpeed=aproachSpeed;
+            od.setVelocity(xSpeed, 0, 0);
+        }
+        else
+        {
         if (laserAlign(laserDist))
         {
             actual.setPosition(bandDistX + laserDist[134], bandDistY + laserDist[44], 180);     //Setzen der aktuell errechneten Werte
-            System.out.println(bandDistX + "  " + bandDistY);
             done = true;
+            System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+            Toolkit.getDefaultToolkit().beep();
+        }
         }
 
         return done;
