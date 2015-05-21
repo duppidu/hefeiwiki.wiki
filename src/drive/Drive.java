@@ -28,8 +28,8 @@ import rec.robotino.api2.*;
 public class Drive implements MqttCallback
 {
 
-    private Coord target;
-    private Coord actual;
+    private static Coord target;
+    private static Coord actual;
 
     private String schrittkette;
 
