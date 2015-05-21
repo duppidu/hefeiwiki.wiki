@@ -103,6 +103,7 @@ public class Machine
 
     /**
      * füllen von Map mit erkannten Machinen
+     * noch nicht fertig!
      */
     public void fill(int id)
     {
