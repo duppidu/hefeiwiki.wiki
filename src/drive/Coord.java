@@ -27,6 +27,12 @@ public class Coord implements Serializable
         setPosition(x, y, phi);
     }
 
+    /**
+     *
+     * @param x
+     * @param y
+     * @param phi
+     */
     public void setPosition(double x, double y, double phi)
     {
         this.x = x;
@@ -67,7 +73,7 @@ public class Coord implements Serializable
      * @return
      */
     
-    public double calcAngle(Coord actaulPos)
+    public double anglediff(Coord actaulPos)
     {
         double angle = 0;
         Coord diff = new Coord();
@@ -119,14 +125,14 @@ public class Coord implements Serializable
             angle = 360 - angle;
         }
 
-        return angle;
+        return angle - actaulPos.getPhi();
     }
-
+/*
     public double anglediff(Coord actual)
     {
         return this.calcAngle(actual) - actual.getPhi();
     }
-
+*/
     public boolean inRangeXY(Coord actual, double toleranz)
     {
         return (this.sub(actual).getX() < toleranz && this.sub(actual).getX() > -toleranz && this.sub(actual).getY() < toleranz && this.sub(actual).getY() > -toleranz);
