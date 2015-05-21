@@ -68,7 +68,6 @@ public class Praesentation implements Runnable
         Praesentation tc = new Praesentation();
         drive.setTarget(new Coord(1, 0, 0));
         
-        Drive d =new Drive();
     }
 
     @Override
