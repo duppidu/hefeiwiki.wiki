@@ -92,9 +92,9 @@ public class ProductControll
         ProductAssembly pa= new ProductAssembly();
         Machine m = new Machine();
 
-        m.hmMachine.put("BSIn", (new Machine(new Coord(322, 392, 352), "blue", 1)));//Test
-        m.hmMachine.put("CS2In", (new Machine(new Coord(372, 332, 32), "yellow", 2)));//Test
-        m.hmMachine.put("DSIn", (new Machine(new Coord(325, 32, 332), "ret", 3)));//Test
+      //  m.hmMachine.put("BSIn", (new Machine(new Coord(322, 392, 352), "blue", 1)));//Test
+       // m.hmMachine.put("CS2In", (new Machine(new Coord(372, 332, 32), "yellow", 2)));//Test
+        //m.hmMachine.put("DSIn", (new Machine(new Coord(325, 32, 332), "ret", 3)));//Test
 
       //  System.out.println(m.hmMachine.get(pa.product[0].get(1)).getCoord());
       //  pa.initProducts();
