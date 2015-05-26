@@ -46,11 +46,11 @@ public class Praesentation implements Runnable
        switch (cycle)
        {
            case 0:
-               c.setPosition(1, 1, 0);
+               c.setPosition(1, 1, 270);
                cycle++;
                break;
            case 1:
-               c.setPosition(0, 0, 0);
+               c.setPosition(0, 0, 90);
                cycle++;
                break;
            case 2:
@@ -66,7 +66,7 @@ public class Praesentation implements Runnable
     public static void main(String[] args) throws InterruptedException
     {
         Praesentation tc = new Praesentation();
-        drive.setTarget(new Coord(1, 0, 0));
+        drive.setTarget(new Coord(1, 0, 270));
         
     }
 
