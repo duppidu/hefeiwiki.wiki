@@ -33,13 +33,14 @@ public class MarkerDetection implements Runnable
     private int machineTagID;
     private boolean foundMarker = false;
     private Process proc;
+     File f = new File(DataName);
     private ScheduledExecutorService scheduler; //Unschön, kann das anders gelöst werden? Sprich Scheduler an anderem Ort einpflanzen?
 
     //MQTT Section
     MqttCom mqtt;
 
     private String pathMqtt = "/robo/local/cam/MachineId";
-    private String ipMqttLocal = "tcp://127.0.0.1:1883";
+    private String ipMqttLocal = "tcp://192.168.0.201:1883";
     private String mqttUser = "MachineTagDetection";
 
     //Constructor with Init Method
@@ -69,8 +70,10 @@ public class MarkerDetection implements Runnable
       {
 
         System.out.println("terminate MarkerDetection");
-        proc.destroy();
-        scheduler.shutdownNow();
+        proc.destroy(); //Shut down the C++ Programm
+        f.delete(); //Deletes the file with the ID
+        System.out.println("Shutdown Scheduler");
+        scheduler.shutdownNow();//Shuts down the scheduler of the Java program
 
       }
 
@@ -79,7 +82,7 @@ public class MarkerDetection implements Runnable
       {
 
         System.out.println("Looking for Marker...");
-        File f = new File(DataName);
+       
 
         if (f.exists() == true)
           {
@@ -111,13 +114,16 @@ public class MarkerDetection implements Runnable
             if (foundMarker == true)
               {
 
-                try {
-                    f.delete();
-                    mqttCom();
-                    Thread.sleep(500);
+                try
+                  {
+                    
+                    //mqttCom();
+                    Thread.sleep(1000);
+                    mqtt=null;
                     terminateDetection();
-                  } catch (InterruptedException ex) {
-                    Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
+                  } catch (InterruptedException ex)
+                  {
+                      System.out.println("Exception mqtt marker detect");
                   }
 
               }
@@ -141,7 +147,7 @@ public class MarkerDetection implements Runnable
           } catch (IOException ex)
           {
 
-            Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
+            System.out.println("Detection exception");
           }
 
       }
@@ -160,17 +166,18 @@ public class MarkerDetection implements Runnable
       {
         machineTagID = Integer.parseInt(machine);
       }
-
+/*
     public void mqttCom()
       {
-          System.out.println("Send Tag ID to MQTT Brooker...");
+        System.out.println("Send Tag ID to MQTT Brooker...");
         try
           {
             mqtt = new MqttCom(ipMqttLocal, mqttUser);
             mqtt.send(pathMqtt, machineTagID);
           } catch (MqttException ex)
           {
-            Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
+            System.out.println("exception");
           }
       }
+    */
   }

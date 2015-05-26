@@ -13,59 +13,85 @@ import java.io.Serializable;
  */
 public class Lamps implements Serializable
 {
-    boolean redShine,redBlink,orangeShine,greenShine;
+    boolean redOn,redFlashing,orangeOn,orangeFlashing,greenOn,greenFlashing;
 
-    public Lamps(boolean redShine, boolean redBlink, boolean orangeShine, boolean greenShine)
+    public Lamps(boolean redOn, boolean redFlashing, boolean orangeOn, boolean orangeFlashing, boolean greenOn, boolean greenFlashing)
     {
-        this.redShine = redShine;
-        this.redBlink = redBlink;
-        this.orangeShine = orangeShine;
-        this.greenShine = greenShine;
+        this.redOn = redOn;
+        this.redFlashing = redFlashing;
+        this.orangeOn = orangeOn;
+        this.orangeFlashing = orangeFlashing;
+        this.greenOn = greenOn;
+        this.greenFlashing = greenFlashing;
     }
+
+   
     
     public Lamps()
     {
         
     }
 
-    public boolean isRedShine()
+    public void setRedOn(boolean redOn)
     {
-        return redShine;
+        this.redOn = redOn;
     }
 
-    public boolean isRedBlink()
+    public void setRedFlashing(boolean redFlashing)
     {
-        return redBlink;
+        this.redFlashing = redFlashing;
     }
 
-    public boolean isOrangeShine()
+    public void setOrangeOn(boolean orangeOn)
     {
-        return orangeShine;
+        this.orangeOn = orangeOn;
     }
 
-    public boolean isGreenShine()
+    public void setOrangeFlashing(boolean orangeFlashing)
     {
-        return greenShine;
+        this.orangeFlashing = orangeFlashing;
     }
 
-    public void setRedShine(boolean redShine)
+    public void setGreenOn(boolean greenOn)
     {
-        this.redShine = redShine;
+        this.greenOn = greenOn;
     }
 
-    public void setRedBlink(boolean redBlink)
+    public void setGreenFlashing(boolean greenFlashing)
     {
-        this.redBlink = redBlink;
+        this.greenFlashing = greenFlashing;
     }
 
-    public void setOrangeShine(boolean orangeShine)
+    public boolean isRedOn()
     {
-        this.orangeShine = orangeShine;
+        return redOn;
     }
 
-    public void setGreenShine(boolean greenShine)
+    public boolean isRedFlashing()
     {
-        this.greenShine = greenShine;
+        return redFlashing;
     }
+
+    public boolean isOrangeOn()
+    {
+        return orangeOn;
+    }
+
+    public boolean isOrangeFlashing()
+    {
+        return orangeFlashing;
+    }
+
+    public boolean isGreenOn()
+    {
+        return greenOn;
+    }
+
+    public boolean isGreenFlashing()
+    {
+        return greenFlashing;
+    }
+
+   
     
 }
