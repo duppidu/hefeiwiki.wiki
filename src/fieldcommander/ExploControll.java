@@ -23,6 +23,7 @@ import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import java.lang.String;
+import java.util.Arrays;
 
 /**
  *
@@ -34,20 +35,28 @@ public class ExploControll implements MqttCallback
     //Variable Section
     String actualRef;
     Coord actualCor;
-    Coord[] send = new Coord[6];
-    
+    String needWork;
+    Coord[] refbZone = new Coord[6];
+    private int i = 0;
+    private int j = 0;
+    private int workNr=0;//Act Arbeitsschritt
+
     //MQTT Section
     MqttCom mqtt;
-    private String PathActualPos = "robo/local/pos/actual";
-    private String PathRefbox = "robo/local/refbox/zones";
+  
+    private String PathRefbox = "/robo/local/refbox/zones";
+    private String InPos = "/robo/local/pos/inpos";
     private String ipMqttLocal = "tcp://147.87.112.238:1883";
     private String mqttUser = "ExploControll";
+    
+    Zones z = new Zones();
 
     /**
-     * ExploControll Class Lisents to different Topics on a MQTT Brocker
-     * each time a message arrives messageArrived(String topic, MqttMessage message) gets Callet
-     * with if (topic.equals("Topic")) you can check on witch topic the Message arrived
-     * 
+     * ExploControll Class Lisents to different Topics on a MQTT Brocker each
+     * time a message arrives messageArrived(String topic, MqttMessage message)
+     * gets Callet with if (topic.equals("Topic")) you can check on witch topic
+     * the Message arrived
+     *
      * then the different Messages ar followed by different Actions
      *
      */
@@ -58,9 +67,12 @@ public class ExploControll implements MqttCallback
         try
         {
             //Subscribe to Each Topc needed
+            /**
+             * Auf diese Topics wirde "gehört"
+             */
             mqtt.setCallback(this, PathRefbox);
-            mqtt.setCallback(this, PathActualPos);
-            
+            mqtt.setCallback(this, InPos);
+
         } catch (MqttException ex)
         {
 
@@ -74,8 +86,31 @@ public class ExploControll implements MqttCallback
     {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
         System.out.printf("von Topic:(%s) Meldung:%s.\n", topic, message.toString());
-        
+
         //IF Message Arrived from Path RefBox DO
+        if (topic.equals(InPos))
+        {
+            try
+            {
+                ObjectInputStream o = new ObjectInputStream(b);
+                Serializable d = (Serializable) o.readObject();
+                needWork = (String) d;
+                System.out.println(needWork);
+                workNr++;//Anzahl Arbeitsschritte
+                jobHandler();
+
+            } catch (IOException | ClassNotFoundException ex)
+            {
+                System.out.println(ex);
+                
+            }
+
+        }
+
+        /**
+         * IF Message Arrived from Path RefBox DO Erhalten von String mit
+         * Feldnamen bsp: "-Z1-Z2-Z3-Z4-Z5-Z6"
+         */
         if (topic.equals(PathRefbox))
         {
             try
@@ -84,30 +119,17 @@ public class ExploControll implements MqttCallback
                 Serializable d = (Serializable) o.readObject();
                 actualRef = (String) d;
                 System.out.println("actual:" + actualRef);
-                String[] actParts = actualRef.split("-Z");
-                handleexploCoords(actParts);
+                String[] actParts = actualRef.split("-Z");//Ausschneiden von Z. Uebrig bleibt die Zahl als String. Speichern in Array
+                handleexploCoords(actParts);//Auszuführende Funktion
+                System.out.println(actParts[1]);
 
             } catch (IOException | ClassNotFoundException ex)
             {
                 System.out.println(ex);
             }
         }
-        
-        //IF Message Arrived from Path Actual Pos DO
-        if (topic.equals(PathActualPos))
-        {
-            try
-            {
-                ObjectInputStream o = new ObjectInputStream(b);
-                Serializable d = (Serializable) o.readObject();
-                actualCor = (Coord) d;
-                System.out.println("actual Coord x:" + actualCor.getX());
 
-            } catch (IOException | ClassNotFoundException ex)
-            {
-                System.out.println(ex);
-            }
-        }
+
 
     }
 
@@ -127,22 +149,87 @@ public class ExploControll implements MqttCallback
     {
         System.out.println(actualRef.toString());
     }
-    
+
     /**
-     * get info from Refbox via MQTT communicated
-     * sendexploCoords(String[] string) Class gets an array of Strings withch get
-     * converted to a bunch of int. These ints displays the Fields occupyed with our machines
-     * further we communicate with the Drive where to go
+     * get info from Refbox via MQTT communicated sendexploCoords(String[]
+     * string) Class gets an array of Strings withch get converted to a bunch of
+     * int. These ints displays the Fields occupyed with our machines further we
+     * communicate with the Drive where to go
      */
     public void handleexploCoords(String[] string)
     {
+        i = 0;
+        j = 0;
+        String temp;
         
-        
+        /**
+         * hochschieben von allen werten in Array um 1Platz
+         */
+        if (string[i].contains(""))
+        {
+            while (i < (string.length - 1))
+            {
+                temp = string[i + 1];
+                string[i] = temp;
+                i++;
+            }
+
+        }
+
+        /**
+         * holen von Explokoordinaten & Ausgabe
+         */
+        while (j < (string.length - 1))
+        {
+            
+            refbZone[j] = z.getCoord(Integer.parseInt(string[j]));
+            
+
+            j++;
+        }
+
+        for (Coord c : refbZone)
+        {
+            System.out.println("X:" + c.getX() + "  Y:" + c.getY() + " Phi:" + c.getPhi());
+        }
+
     }
 
-    
-    
-    
+    /**
+     * Verteilt die Koordinaten den jeweiligen Robis
+     */
+    public void jobHandler()
+    {
+        Coord newCoord;
+        System.out.println("Aktiv:");
+        if (main.Main.cfg.roboNr == 1)//Robi 1
+        {
+            System.out.println("Robi 1");
+            if(workNr==1)//Erster Arbeitsschritt
+            {
+                System.out.println("Coord: "+refbZone[0].toString());
+              newCoord= z.getCoord(1);
+             
+            }else if(workNr==2)//Zweiter Arbeitsschritt
+            {
+                System.out.println(workNr);
+            }
+            
+        } else if (main.Main.cfg.roboNr == 2)//Robi 2
+        {
+            for (int i = 3; i <= 4; i++)
+            {
+                
+            }
+        } else if (main.Main.cfg.roboNr == 3)// Robi 3
+        {
+            for (int i = 5; i <= 6; i++)
+            {
+                
+            }
+        }
+
+    }
 
     public static void main(String[] args) throws MqttException
     {
@@ -150,8 +237,9 @@ public class ExploControll implements MqttCallback
         ExploControll ex = new ExploControll();
 
         MqttCom mqttc = new MqttCom("tcp://147.87.112.238:1883", "FcCoExpl");
-        mqttc.send("robo/local/refbox/zones", "-Z1-Z2-Z3-Z4-Z5");
-        mqttc.send("robo/local/pos/actual", new Coord(1, 2, 3));
+        mqttc.send("/robo/local/refbox/zones", "-Z6-Z2-Z3-Z4-Z5-Z7");
+        //mqttc.send("robo/local/pos/actual", new Coord(1, 2, 3));
+        mqttc.send("/robo/local/pos/inpos", "test");
 
     }
 

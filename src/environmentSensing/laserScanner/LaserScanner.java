@@ -21,6 +21,7 @@ public class LaserScanner implements ILaserscannerListener, ILaserscannerOperato
     private int cnt;
     private ILaserscannerMeasurementData data;
     private int[] distances;
+
     public LaserScanner()
     {
         cnt = 0;
@@ -29,7 +30,7 @@ public class LaserScanner implements ILaserscannerListener, ILaserscannerOperato
         {
             tim = new TiM55x(this, this, "192.168.137.2", 2112);
             System.out.println("Laser found and connected");
-          //tim.runSingleMeas();
+            //tim.runSingleMeas();
             tim.startContinuousMeas();
 
         } catch (CommunicationNotRunningException ex)
@@ -48,18 +49,24 @@ public class LaserScanner implements ILaserscannerListener, ILaserscannerOperato
     public void newMeasurementData(ILaserscannerMeasurementData data)
     {
         this.data = data;
-        
-      
-        distances=  data.getAllDistanceValues();
-       /*
-          for (int i : distances)
+
+        distances = data.getAllDistanceValues();
+
+        for (int i=0; i<=distances.length-1; i++)
         {
-            System.out.print(i + " ");
-        }*/
-        System.out.println(distances[4]);   
-       // System.out.println(data.getRSSIValue(135));
+            //System.out.print(distances[i]+" ");
+            if (i==distances.length-1)
+            {
+                //System.out.println("\n");
+            }
+        }
         
-       //
+    }
+
+    public int[] getDistances()
+    {
+        return distances;
+
     }
   
   
@@ -75,17 +82,12 @@ public class LaserScanner implements ILaserscannerListener, ILaserscannerOperato
     {
         System.out.println("Laser ERROR");
     }
-    
-    public int[] getDistances()
-    {
-        return distances;
-    }
+
 
     /*public static void main(String[] args)
-    {
-        LaserScanner LSc = new LaserScanner();
+     {
+     LaserScanner LSc = new LaserScanner();
         
 
-    }*/
-
+     }*/
 }

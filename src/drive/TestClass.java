@@ -23,6 +23,7 @@ public class TestClass implements Runnable
     static PositionController pc;
     static Coord c;
     static Drive drive;
+    LaserScanner ls;
     int cycle = 0;
     
 
@@ -36,8 +37,9 @@ public class TestClass implements Runnable
         c = new Coord();
 
         drive = new Drive();
+        ls =new LaserScanner();
 
-        Thread.sleep(1000);
+        Thread.sleep(100);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
         exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
@@ -69,20 +71,22 @@ public class TestClass implements Runnable
         TestClass tc = new TestClass();
         //drive.setTarget(new Coord(1, 0, 0));
         
-        LaserScanner ls =new LaserScanner();
-        Drive d =new Drive();
-        d.initPos(ls.getDistances());
+        
+        Thread.sleep(100);
+        //d.laserAlign(ls.getDistances());
+        //ls.getDistances();
     }
 
     @Override
     public void run()
     {
-        drive.goToTarget();
+        /*drive.goToTarget();
 
         if (drive.goToTarget())
         {
             drive.setTarget(next());
-        }
+        }*/
+        drive.initPos(ls.getDistances());
 
     }
 }

@@ -5,6 +5,7 @@
 package drive;
 
 import comm.MqttCom;
+import java.awt.Toolkit;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -27,8 +28,8 @@ import rec.robotino.api2.*;
 public class Drive implements MqttCallback
 {
 
-    private Coord target;
-    private Coord actual;
+    private static Coord target;
+    private static Coord actual;
 
     private String schrittkette;
 
@@ -36,6 +37,8 @@ public class Drive implements MqttCallback
     private double drehtoleranz;
     private double drehtolfaktor;
     private double breakDistance;
+    private double bandDistX;            //Distanz der X Bande vom Nullpunkt
+    private double bandDistY;            //Distanz der Y Bande vom Nullpunkt
 
     private float maxSpeed;
     private float xSpeed;
@@ -45,8 +48,9 @@ public class Drive implements MqttCallback
     private float aproachSpeed;
     private float drehgesch;
 
-    private int bandDistX;            //Distanz der X Bande vom Nullpunkt
-    private int bandDistY;            //Distanz der Y Bande vom Nullpunkt
+    private int backcycle = 0;
+    private int laserTol;             //Toleranz zum Ausrichten mit dem Laser in mm
+    private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
 
     MqttCom mqtt;
     OmniDrive od;
@@ -74,8 +78,9 @@ public class Drive implements MqttCallback
             drehtoleranz = Float.valueOf(prop.getProperty("drehtoleranz"));
             drehtolfaktor = Float.valueOf(prop.getProperty("drehtolfaktor"));
             drehgesch = Float.valueOf(prop.getProperty("drehgesch"));
-            bandDistX = Integer.valueOf(prop.getProperty("bandDistX"));
-            bandDistY = Integer.valueOf(prop.getProperty("bandDistY"));
+            bandDistX = Double.valueOf(prop.getProperty("bandDistX"));
+            bandDistY = Double.valueOf(prop.getProperty("bandDistY"));
+            laserTol = Integer.valueOf(prop.getProperty("laserTol"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
@@ -96,9 +101,20 @@ public class Drive implements MqttCallback
         schrittkette = "align";
     }
 
-    public void backwards()
+    public boolean backwards()
     {
-        od.setVelocity(-aproachSpeed, 0f, 0f);
+        boolean done;
+        if (backcycle <= 10)
+        {
+            od.setVelocity(-aproachSpeed, 0f, 0f);
+            backcycle++;
+            done = false;
+        } else
+        {
+            done = true;
+            backcycle = 0;
+        }
+        return done;
     }
 
     /**
@@ -317,40 +333,43 @@ public class Drive implements MqttCallback
 
     /**
      * Die Methode laserAlign lässt den Robotino so lange in die richtige
-     * Richtung drehen, bis der mittlere Laserpunkt der kürzeste eines
-     * bestimmten Ranges von Punkten ist. Das heisst der Robotino steht gerade
-     * im rechten Winkel vor einer Wand.
+     * Richtung drehen, bis zwei festgelegt Punkte die selbe Entfernung
+     * aufweisen. Das heisst der Robotino steht gerade im rechten Winkel vor
+     * einer Wand.
      *
      * @author michael johner
      * @param laserDist
      * @return
      */
-    private boolean laserAlign(int[] laserDist)
+    public boolean laserAlign(int[] laserDist)
     {
         boolean done = false;
-        int center = 134;
-        int actangle = center;
+        int startRange = 119;           //Rechter Wert
+        int endRange = 149;             //Linker Wert
 
-        for (int i = 109; i <= 159; i++)        //Schlaufe für die Abarbeitung des Ranges
-        {
-            if (laserDist[i] < laserDist[i + 1])    //Vergleichen zweier Arraywerte miteinander
-            {
-                actangle = i;
-            }
-        }
-        if (actangle > center)          //Bedingung für Linksdrehung
+        if (laserDist[startRange] > laserDist[endRange] + laserTol)        //Bedingung für Linksdrehung
         {
             omega = drehgesch / 2;
-            System.out.println("Links");
-        } else                          //Bedingung für Rechtsdrehung
+            cntDone = 0;
+            System.out.println("Turn left");
+        }
+        if (laserDist[startRange] < laserDist[endRange] - laserTol) //Bedingung für Rechtsdrehung
         {
             omega = -drehgesch / 2;
-            System.out.println("Rechts");
+            cntDone = 0;
+            System.out.println("Turn right");
         }
-        if (actangle == center)         //Setzen der done Variable
+        if (laserDist[startRange] <= laserDist[endRange] + laserTol && laserDist[startRange] >= laserDist[endRange] - laserTol)       //Setzen der done Variable
+        {
+            omega = 0;
+            cntDone++;
+            System.out.println("InRange");
+        }
+        if (cntDone == 6)
         {
             done = true;
         }
+        od.setVelocity(0, 0, omega);
         return done;
     }
 
@@ -368,10 +387,19 @@ public class Drive implements MqttCallback
     {
         boolean done = false;
 
-        if (laserAlign(laserDist))
+        if (laserDist[134] > 440)
         {
-            actual.setPosition(bandDistX + laserDist[134], bandDistY + laserDist[44], 180);     //Setzen der aktuell errechneten Werte
-            done = true;
+            xSpeed = aproachSpeed;
+            od.setVelocity(xSpeed, 0, 0);
+        } else
+        {
+            if (laserAlign(laserDist))
+            {
+                actual.setPosition(bandDistX + (laserDist[134] / 1000), bandDistY + (laserDist[44] / 1000), 180);     //Setzen der aktuell errechneten Werte
+                done = true;
+                System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+                Toolkit.getDefaultToolkit().beep();
+            }
         }
 
         return done;

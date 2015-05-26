@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="long">350</entry>
+    <entry key="middlelong">300</entry>
+    <entry key="middle">250</entry>
+    <entry key="middlesmall">180</entry>
+    <entry key="small">100</entry>
+
+</properties>
