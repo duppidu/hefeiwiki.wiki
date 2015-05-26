@@ -65,7 +65,7 @@ public class SettingsView extends javax.swing.JFrame
         jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         jLabel2.setText("Port: ");
 
-        textFieldIPAddress.setText("192.168.2.2");
+        textFieldIPAddress.setText("192.168.137.2");
 
         textFieldPort.setText("2112");
 

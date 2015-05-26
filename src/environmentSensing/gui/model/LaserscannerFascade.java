@@ -283,4 +283,10 @@ public class LaserscannerFascade implements ILaserscannerOperator, ILaserscanner
     {
         return this.thresholdValueFilter.getThresholdValue();
     }
+    
+    public static void main(String[] args)
+    {
+        LaserscannerFascade lsf = new LaserscannerFascade();
+        lsf.calculateStraights();
+    }
 }

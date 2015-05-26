@@ -123,7 +123,7 @@
         </Component>
         <Component class="javax.swing.JTextField" name="textFieldIPAddress">
           <Properties>
-            <Property name="text" type="java.lang.String" value="192.168.2.2"/>
+            <Property name="text" type="java.lang.String" value="192.168.137.2"/>
           </Properties>
           <AuxValues>
             <AuxValue name="JavaCodeGenerator_VariableModifier" type="java.lang.Integer" value="1"/>

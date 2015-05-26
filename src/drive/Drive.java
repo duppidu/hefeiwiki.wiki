@@ -54,6 +54,8 @@ public class Drive implements MqttCallback
 
     MqttCom mqtt;
     OmniDrive od;
+    
+    int test=0;
 
     /**
      * Omnidrive wird instanziert und Drivedaten werden aus der config Datei
@@ -399,17 +401,32 @@ public class Drive implements MqttCallback
         {
             xSpeed = aproachSpeed;
             od.setVelocity(xSpeed, 0, 0);
+            test=1;
         } else
         {
+            switch (test)
+            {
+                case 1:
             if (laserAlign(laserDist))
             {
                 actual.setPosition(bandDistX + (laserDist[134] / 1000), bandDistY + (laserDist[44] / 1000), 180);     //Setzen der aktuell errechneten Werte
                 done = true;
                 System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
                 Toolkit.getDefaultToolkit().beep();
+                test=2;
+            }
+                break;
             }
         }
 
+        return done;
+    }
+    
+    public boolean recognizeMachine()
+    {
+        boolean done=false;
+        
+        
         return done;
     }
 
