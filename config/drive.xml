@@ -8,7 +8,7 @@
     <entry key="aproachSpeed">0.05</entry>
     <entry key="drehtoleranz">1</entry>
     <entry key="drehtolfaktor">20</entry>
-    <entry key="drehgesch">0.06</entry>
+    <entry key="drehgesch">0.05</entry>
     <entry key="bandDistX">3</entry>
     <entry key="bandDistY">-1</entry>
     <entry key="laserTol">3</entry>
