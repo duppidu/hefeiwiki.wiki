@@ -5,13 +5,7 @@
  */
 package cam;
 
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-
-
+import comm.MqttCom;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -23,6 +17,7 @@ import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import org.eclipse.paho.client.mqttv3.MqttException;
 
 /**
  *
@@ -38,6 +33,14 @@ public class MarkerDetection implements Runnable
     private int machineTagID;
     private boolean foundMarker = false;
     private Process proc;
+    private ScheduledExecutorService scheduler; //Unschön, kann das anders gelöst werden? Sprich Scheduler an anderem Ort einpflanzen?
+
+    //MQTT Section
+    MqttCom mqtt;
+
+    private String pathMqtt = "/robo/local/cam/MachineId";
+    private String ipMqttLocal = "tcp://127.0.0.1:1883";
+    private String mqttUser = "MachineTagDetection";
 
     //Constructor with Init Method
     public MarkerDetection() throws IOException
@@ -50,76 +53,60 @@ public class MarkerDetection implements Runnable
     public void startDetection() throws IOException
       {
 
-        try
-          {
-            ProcessBuilder builder = new ProcessBuilder("./samplemarkerdetector");
-            builder.directory(new File(PathToProgram));
-            //System.out.println(builder.command());
-            //System.out.println(builder.directory());
-            proc = builder.start();
-
-            System.out.println("Robotino ALVAR MarkerDetection started...");
-            Thread.sleep(3000);
-          } catch (InterruptedException ex)
-          {
-            Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
-          }
+        ProcessBuilder builder = new ProcessBuilder("./samplemarkerdetector");
+        builder.directory(new File(PathToProgram));
+        proc = builder.start();
       }
 
-    public void killDetection()
+    public void terminateDetection()
       {
-        Thread.currentThread().interrupt();// Achtung könnte sein, dass falscher Thread interupptet wird! Je nach dem welcher aktuell ist.
 
+        System.out.println("terminate MarkerDetection");
         proc.destroy();
+        scheduler.shutdownNow();
 
       }
 
     //Reads the file which is created by the cpp program and saves the files input to the variable result
     public void detection() throws IOException
       {
+
+        System.out.println("Looking for Marker...");
         File f = new File(DataName);
 
-        if (foundMarker == false)
+        if (f.exists() == true)
           {
-
-            if (f.exists() == true)
+            BufferedReader br = null;
+            try
               {
-                BufferedReader br = null;
+                br = new BufferedReader(new FileReader(DataName));
+                machineID = br.readLine();
+                if (machineID.length() > 0)
+                  {
+                    convertStringToInt(machineID);
+                    System.out.println("Found Tag: " + machineTagID);
+                    foundMarker = true;
+                  }
+              } catch (FileNotFoundException ex)
+              {
+                Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
+              } finally
+              {
                 try
                   {
-                    br = new BufferedReader(new FileReader(DataName));
-                    machineID = br.readLine();
-                    if (machineID.length() > 0)
-                      {
-                        convertStringToInt(machineID);
-                        System.out.println("Found Tag: " + machineTagID);
-                        foundMarker = true;
-                      }
-                  } catch (FileNotFoundException ex)
+                    br.close();
+                  } catch (IOException ex)
                   {
                     Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
-                  } finally
-                  {
-                    try
-                      {
-                        br.close();
-                      } catch (IOException ex)
-                      {
-                        Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
-                      }
                   }
+
               }
             if (foundMarker == true)
               {
-                try
-                  {
-                    Thread.sleep(200);
 
-                    killDetection();
-                  } catch (InterruptedException ex)
-                  {
-                    Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
-                  }
+                f.delete();
+                terminateDetection();
+
               }
           }
 
@@ -129,30 +116,30 @@ public class MarkerDetection implements Runnable
       {
         MarkerDetection md = new MarkerDetection();
 
-        ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(1);
-        scheduler.scheduleAtFixedRate(md, 3000, 200, TimeUnit.MILLISECONDS);
-
       }
 
     @Override
     public void run()
       {
-        while (!Thread.interrupted())
+        try
           {
-            try
-              {
+            detection();
 
-                detection();
-              } catch (IOException ex)
-              {
-                Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
-              }
+          } catch (IOException ex)
+          {
+
+            Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
           }
+
       }
 
     public void init() throws IOException
       {
-        System.out.println("Looking for Marker...");
+        System.out.println("Robotino ALVAR MarkerDetection started...");
+
+        scheduler = Executors.newScheduledThreadPool(1);
+        scheduler.scheduleAtFixedRate(this, 1000, 1000, TimeUnit.MILLISECONDS);
+
         startDetection();
       }
 
@@ -161,5 +148,15 @@ public class MarkerDetection implements Runnable
         machineTagID = Integer.parseInt(machine);
       }
 
+    public void mqttCom()
+      {
+        try
+          {
+            mqtt = new MqttCom(ipMqttLocal, mqttUser);
+            mqtt.send(pathMqtt, machineTagID);
+          } catch (MqttException ex)
+          {
+            Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
+          }
+      }
   }
-
