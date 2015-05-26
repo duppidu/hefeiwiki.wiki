@@ -21,7 +21,10 @@ public class Lamps
         this.greenShine = greenShine;
     }
     
-    
+    public Lamps()
+    {
+        
+    }
 
     public boolean isRedShine()
     {
