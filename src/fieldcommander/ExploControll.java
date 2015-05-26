@@ -316,10 +316,10 @@ public class ExploControll implements MqttCallback
         MqttCom mqttc = new MqttCom("tcp://147.87.112.238:1883", "FcCoExpl");
         mqttc.send("/robo/local/refbox/zones", "-Z6-Z2-Z3-Z4-Z5-Z7");
      
-        mqttc.send("/robo/local/pos/inpos", "test");
-        mqttc.send("/robo/local/pos/actual",  new Coord(32,32,32));
-        mqttc.send("/robo/local/cam/color/",  new Lamps(true, true, false, true));
-        mqttc.send("/robo/local/cam/tag/",  1);
+        //mqttc.send("/robo/local/pos/inpos", "test");
+        //mqttc.send("/robo/local/pos/actual",  new Coord(32,32,32));
+       // mqttc.send("/robo/local/cam/color/",  new Lamps(true, true, false, true));
+       // mqttc.send("/robo/local/cam/tag/",  1);
         
         System.out.println(Machine.hmMachine.get("CS1In").toString());
         
