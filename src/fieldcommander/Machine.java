@@ -7,6 +7,7 @@ package fieldcommander;
 import java.util.HashMap;
 import java.util.Map;
 import drive.Coord;
+import cam.colorDetection.Lamps;
 
 /**
  *
@@ -14,33 +15,25 @@ import drive.Coord;
  */
 public class Machine
 {
-
-    /**
-     * Neue HashMap fuer Cyan und Magenta
-     */
-    private String Lampe;
+    
     private Coord coord;
     private int id;
+    private Lamps lamps;
 
-    // Map<String, Coord> hmCyan = new HashMap<>();
-    // Map<String, Coord> hmMagenta = new HashMap<>();
+
     static Map<String, Machine> hmMachine = new HashMap<>();
 
     public Machine()
     {
     }
 
-    public Machine(Coord coord, String Lampe, int id)
+    public Machine(Coord coord, Lamps lamps, int id)
     {
         this.coord = coord;
-        this.Lampe = Lampe;
         this.id = id;
+        this.lamps=lamps;
     }
 
-    public String getLampe()
-    {
-        return Lampe;
-    }
 
     public Coord getCoord()
     {
@@ -103,123 +96,31 @@ public class Machine
 
     /**
      * füllen von Map mit erkannten Machinen
-     * noch nicht fertig!
+     * Coord/Lampe/ID
+     * Key=MaschineName
+     * @param id
+     * @param coord
+     * @param lamps
      */
-    public void fill(int id)
+    public void fill(int id,Coord coord,Lamps lamps)
     {
-        String Name;
-        Coord coord;
-        String Collor=null;
-        Name=idToName(id);//Wechseln von ID zu MaschinenName
-
-        hmMachine.put(Name, (new Machine(new Coord(32,32,32), Collor, id)));//Test
-
+        String Name=idToName(id);//Wechseln von ID zu MaschinenName
+        hmMachine.put(Name, (new Machine(coord,lamps, id)));
     }
-    /*
-     public void initCoordMachine(int tagID, Coord coord)
-     {
 
-     switch (tagID)
-     {
-     /**
-     * Speichern der Koordianten von Maschine Cyan
-     */
+    @Override
+    public String toString()
+    {
+        return "Machine{" + "coord=" + coord + ", id=" + id + ", lamps=" + lamps + '}';
+    }
+   
+   
 
-    /*        case 1:
-     hmCyan.put("CS1In", coord);
-     break;
-     case 2:
-     hmCyan.put("CS1Out", coord);
-     break;
-     case 17:
-     hmCyan.put("CS2In", coord);
-     break;
-     case 18:
-     hmCyan.put("CS2Out", coord);
-     break;
-     case 33:
-     hmCyan.put("RS1In", coord);
-     break;
-     case 34:
-     hmCyan.put("RS1Out", coord);
-     break;
-     case 177:
-     hmCyan.put("RS2In", coord);
-     break;
-     case 178:
-     hmCyan.put("RS2Out", coord);
-     break;
-     case 65:
-     hmCyan.put("BSIn", coord);
-     break;
-     case 66:
-     hmCyan.put("BSOut", coord);
-     break;
-     case 81:
-     hmCyan.put("DSIn", coord);
-     break;
-     case 82:
-     hmCyan.put("DSOut", coord);
-     break;
-     */
-    /**
-     * Speichern von Maschine Magenta
-     */
-    /*       case 97:
-     hmMagenta.put("CS1In", coord);
-     break;
-     case 98:
-     hmMagenta.put("CS1Out", coord);
-     break;
-     case 133:
-     hmMagenta.put("CS2In", coord);
-     break;
-     case 114:
-     hmMagenta.put("CS2Out", coord);
-     break;
-     case 129:
-     hmMagenta.put("RS1In", coord);
-     break;
-     case 130:
-     hmMagenta.put("RS1Out", coord);
-     break;
-     case 145:
-     hmMagenta.put("RS2In", coord);
-     break;
-     case 146:
-     hmMagenta.put("RS2Out", coord);
-     break;
-     case 161:
-     hmMagenta.put("BSIn", coord);
-     break;
-     case 162:
-     hmMagenta.put("BSOut", coord);
-     break;
-     case 49:
-     hmMagenta.put("DSIn", coord);
-     break;
-     case 50:
-     hmMagenta.put("DSOut", coord);
-     break;
 
-     }
-
-     }
-     */
     public static void main(String[] args)
     {
-        Machine m1 = new Machine();
-       // m1.initCoordMachine(1, new Coord(23, 23, 22));
-
-        /* System.out.println(m1.hmCyan.toString());
-         Coord c=m1.hmCyan.get("CS1In");
-         System.out.println(c);*/
-        //  System.out.println(m1.hmCyan.get("CS1In"));
-        m1.fill(1);
-
-        System.out.println(m1.hmMachine.get("CS1In").coord);
-        System.out.println(m1.hmMachine.get("CS1In").Lampe);
-        System.out.println(m1.hmMachine.get("CS1In").id);
+     
+        System.out.println(hmMachine.toString());
 
         System.out.println(idToName(130));
 

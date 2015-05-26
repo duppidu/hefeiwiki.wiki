@@ -98,7 +98,7 @@ public class Drive implements MqttCallback
     public void setTarget(Coord target)
     {
         this.target = target;
-        schrittkette = "align";
+        schrittkette = "targetAlign";
     }
 
     public boolean backwards()
@@ -179,7 +179,7 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    public boolean machineAlign(Coord target) // Ist diese Methode nötig? Mit Team absprechen!
+    public boolean machineAlign() // Ist diese Methode nötig? Mit Team absprechen!
     {
         boolean done;
 
@@ -291,7 +291,7 @@ public class Drive implements MqttCallback
 
         switch (schrittkette)
         {
-            case "align":
+            case "targetAlign":
                 targetAlign();
                 if (targetAlign())
                 {
@@ -320,7 +320,15 @@ public class Drive implements MqttCallback
             case "decelerate":
                 decelerate();
                 targetAlign();
-                done = decelerate();
+                if (decelerate())
+                {
+                    schrittkette = "machineAlign";
+                }
+                break;
+            
+            case "machineAlign":
+                machineAlign();
+                done = machineAlign();
                 break;
 
             default:

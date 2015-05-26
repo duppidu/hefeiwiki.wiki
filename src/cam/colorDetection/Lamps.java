@@ -5,11 +5,13 @@
  */
 package cam.colorDetection;
 
+import java.io.Serializable;
+
 /**
  *
  * @author thomas.duppenthaler
  */
-public class Lamps
+public class Lamps implements Serializable
 {
     boolean redOn,redFlashing,orangeOn,orangeFlashing,greenOn,greenFlashing;
 

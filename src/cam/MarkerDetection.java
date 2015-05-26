@@ -53,9 +53,16 @@ public class MarkerDetection implements Runnable
     public void startDetection() throws IOException
       {
 
-        ProcessBuilder builder = new ProcessBuilder("./samplemarkerdetector");
-        builder.directory(new File(PathToProgram));
-        proc = builder.start();
+        try
+          {
+            ProcessBuilder builder = new ProcessBuilder("./samplemarkerdetector");
+            builder.directory(new File(PathToProgram));
+            proc = builder.start();
+            Thread.sleep(3000);
+          } catch (InterruptedException ex)
+          {
+            Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
+          }
       }
 
     public void terminateDetection()
@@ -104,8 +111,14 @@ public class MarkerDetection implements Runnable
             if (foundMarker == true)
               {
 
-                f.delete();
-                terminateDetection();
+                try {
+                    f.delete();
+                    mqttCom();
+                    Thread.sleep(500);
+                    terminateDetection();
+                  } catch (InterruptedException ex) {
+                    Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
+                  }
 
               }
           }
@@ -150,6 +163,7 @@ public class MarkerDetection implements Runnable
 
     public void mqttCom()
       {
+          System.out.println("Send Tag ID to MQTT Brooker...");
         try
           {
             mqtt = new MqttCom(ipMqttLocal, mqttUser);
