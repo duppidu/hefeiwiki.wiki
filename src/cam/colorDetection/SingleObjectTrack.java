@@ -227,8 +227,7 @@ public class SingleObjectTrack implements Observer, Runnable
                         // sucht nach linien im Bild
                 switch (colorToTrack)
                 {
-                    case "red":
-                        System.out.println("asdf");
+                    case "red":          
                         surchRed();
                         break;
                     case "orange":
@@ -431,6 +430,7 @@ public class SingleObjectTrack implements Observer, Runnable
 
         } else if (trackCount >= 61)
         {
+            colorAnalyze();
             Thread.currentThread().interrupt();
             t1.interrupt();
             t1.destroy();
@@ -460,21 +460,46 @@ public class SingleObjectTrack implements Observer, Runnable
 
     public void colorAnalyze()
     {
+        //Rot überprüfung
         if (countRed >= 16)
         {
-            l1.setRedShine(false);
-            l1.setRedBlink(false);
+            l1.setRedOn(false);
+            l1.setRedFlashing(false);
         } else if (countRed >= 10 && countRed <= 16)
         {
-            l1.setRedShine(false);
-            l1.setRedBlink(true);
+            l1.setRedOn(false);
+            l1.setRedFlashing(true);
         } else if (countRed <= 5)
         {
-            l1.setRedShine(true);
-            l1.setRedBlink(false);
+            l1.setRedOn(true);
+            l1.setRedFlashing(false);
         }
         
+        //Orange überprüfung
+        if (countOrange >=16)
+        {
+            l1.setOrangeOn(false);
+            
+        }
+        else if (countOrange < 10)
+        {
+            l1.setOrangeOn(true);
+        }
         
+        //Grün überprüfung
+        if (countGreen >= 16)
+        {
+            l1.setGreenOn(false);
+        }
+        else if (countGreen< 10)
+        {
+            l1.setGreenOn(true);
+        }
+        
+        System.out.println("Green shine  "+l1.isGreenOn());
+        System.out.println("Orange shine  "+l1.isOrangeOn());
+        System.out.println("Red shine  "+ l1.isRedOn());
+        System.out.println("Red blink  "+ l1.isRedFlashing());
 
     }
 
