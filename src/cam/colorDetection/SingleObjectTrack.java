@@ -111,7 +111,7 @@ public class SingleObjectTrack implements Observer, Runnable
     Mat distance;
     double[] data = new double[3];
     Lamps l1 = new Lamps();
-    
+
     JFrame frame1, frame2;
     Sliders sliders;
     Panel panel1, panel2;
@@ -120,7 +120,7 @@ public class SingleObjectTrack implements Observer, Runnable
     int startXMin, startXMax, startYMin, startYMax;
     int endXMin, endXMax, endYMin, endYMax;
     boolean redDetected, orangeDetected, greenDetected;
-    String colorToTrack="red";
+    String colorToTrack = "red";
     boolean startTracking = false;
     int trackCount = 0;
     int countRed, countOrange, countGreen;
@@ -223,19 +223,18 @@ public class SingleObjectTrack implements Observer, Runnable
                 Imgproc.findContours(thresholded, contours, thresholded2, Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE);
                 Imgproc.drawContours(webcam_image, contours, -1, new Scalar(255, 0, 0), 2);
                 drawHelpLines();
-              
+
                         // sucht nach linien im Bild
-                
                 switch (colorToTrack)
                 {
-                    case "red" :
+                    case "red":
                         System.out.println("asdf");
                         surchRed();
                         break;
-                    case "orange" :
+                    case "orange":
                         surchOrange();
                         break;
-                    case "green" :
+                    case "green":
                         surchGreen();
                         break;
 
@@ -408,26 +407,26 @@ public class SingleObjectTrack implements Observer, Runnable
         if (trackCount <= 20)
         {
             colorToTrack = "red";
-            if(redDetected)
+            if (redDetected)
             {
-               countRed++; 
+                countRed++;
             }
 
         } else if (trackCount >= 21 && trackCount <= 40)
         {
             colorToTrack = "orange";
-            if(orangeDetected)
+            if (orangeDetected)
             {
-               countOrange++; 
+                countOrange++;
             }
 
         } else if (trackCount >= 41 && trackCount <= 60)
         {
             colorToTrack = "green";
-            
-            if(greenDetected)
+
+            if (greenDetected)
             {
-               countGreen++; 
+                countGreen++;
             }
 
         } else if (trackCount >= 61)
@@ -446,7 +445,7 @@ public class SingleObjectTrack implements Observer, Runnable
         Core.line(webcam_image, new Point(0, 160), new Point(640, 160), new Scalar(0, 180, 0), 1);
         Core.line(webcam_image, new Point(0, 240), new Point(640, 240), new Scalar(0, 180, 0), 1);
         Core.line(webcam_image, new Point(0, 320), new Point(640, 320), new Scalar(0, 180, 0), 1);
-         Core.line(webcam_image, new Point(0, 400), new Point(640, 400), new Scalar(0, 180, 0), 1);
+        Core.line(webcam_image, new Point(0, 400), new Point(640, 400), new Scalar(0, 180, 0), 1);
 
         //Lines in Y
         Core.line(webcam_image, new Point(80, 0), new Point(80, 480), new Scalar(0, 180, 0), 1);
@@ -458,25 +457,25 @@ public class SingleObjectTrack implements Observer, Runnable
         Core.line(webcam_image, new Point(560, 0), new Point(560, 480), new Scalar(0, 180, 0), 1);
 
     }
-    
+
     public void colorAnalyze()
     {
         if (countRed >= 16)
         {
             l1.setRedShine(false);
             l1.setRedBlink(false);
-        }
-        else if (countRed >= 10 && countRed <= 16)
+        } else if (countRed >= 10 && countRed <= 16)
         {
             l1.setRedShine(false);
             l1.setRedBlink(true);
-        }
-        else if (countRed <= 5)
+        } else if (countRed <= 5)
         {
             l1.setRedShine(true);
             l1.setRedBlink(false);
-                    }
-       
+        }
+        
+        
+
     }
 
     @Override

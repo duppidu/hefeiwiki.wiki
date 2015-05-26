@@ -13,6 +13,16 @@ public class Lamps
 {
     boolean redShine,redBlink,orangeShine,greenShine;
 
+    public Lamps(boolean redShine, boolean redBlink, boolean orangeShine, boolean greenShine)
+    {
+        this.redShine = redShine;
+        this.redBlink = redBlink;
+        this.orangeShine = orangeShine;
+        this.greenShine = greenShine;
+    }
+    
+    
+
     public boolean isRedShine()
     {
         return redShine;
