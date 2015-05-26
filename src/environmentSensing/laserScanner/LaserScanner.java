@@ -68,6 +68,8 @@ public class LaserScanner implements ILaserscannerListener, ILaserscannerOperato
         return distances;
 
     }
+  
+  
 
     @Override
     public void newStateActice(State state)
