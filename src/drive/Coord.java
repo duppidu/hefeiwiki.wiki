@@ -73,7 +73,7 @@ public class Coord implements Serializable
      * @return
      */
     
-    public double anglediff(Coord actaulPos)
+    public double calcAngle(Coord actaulPos)
     {
         double angle = 0;
         Coord diff = new Coord();
@@ -124,7 +124,6 @@ public class Coord implements Serializable
 
             angle = 360 - angle;
         }
-
         return angle - actaulPos.getPhi();
     }
     
@@ -137,10 +136,17 @@ public class Coord implements Serializable
     {
         return (this.phi - actual.getPhi() < toleranz && this.phi - actual.getPhi() > -toleranz || ((actual.getPhi() - this.phi) < (-360 + toleranz) || (actual.getPhi() - this.phi) > (360 - toleranz)));
     }
-
+    
     public boolean inRangePhi(Coord actual, double toleranz, double faktor)
     {
+        //return (((actual.getPhi()) < (toleranz * faktor) && (actual.getPhi()) > -(toleranz * faktor)) || (actual.getPhi()) < (-360 + toleranz * faktor) || (actual.getPhi()) > (360 - toleranz * faktor));
         return (((actual.getPhi() - this.phi) < (toleranz * faktor) && (actual.getPhi() - this.phi) > -(toleranz * faktor)) || (actual.getPhi() - this.phi) < (-360 + toleranz * faktor) || (actual.getPhi() - this.phi) > (360 - toleranz * faktor));
+    }
+
+    public boolean inTargetRangePhi(Coord actual, double toleranz, double faktor)
+    {
+        return (((actual.getPhi()) < (toleranz * faktor) && (actual.getPhi()) > -(toleranz * faktor)) || (actual.getPhi()) < (-360 + toleranz * faktor) || (actual.getPhi()) > (360 - toleranz * faktor));
+        //return (((actual.getPhi() - this.phi) < (toleranz * faktor) && (actual.getPhi() - this.phi) > -(toleranz * faktor)) || (actual.getPhi() - this.phi) < (-360 + toleranz * faktor) || (actual.getPhi() - this.phi) > (360 - toleranz * faktor));
     }
 
     @Override

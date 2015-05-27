@@ -28,8 +28,8 @@ import rec.robotino.api2.*;
 public class Drive implements MqttCallback
 {
 
-    private static Coord target;
-    private static Coord actual;
+    public static Coord target;
+    public static Coord actual;
 
     private String schrittkette;
 
@@ -54,6 +54,8 @@ public class Drive implements MqttCallback
 
     MqttCom mqtt;
     OmniDrive od;
+    
+    int test=0;
 
     /**
      * Omnidrive wird instanziert und Drivedaten werden aus der config Datei
@@ -137,9 +139,9 @@ public class Drive implements MqttCallback
          * Richtung sich der Robotino bewegen muss damit er einen möglichst
          * kleinen Weg hinterlegt.
          */
-        if (target.inRangePhi(new Coord(0, 0, target.anglediff(actual)), drehtoleranz, drehtolfaktor) == false)
+        if (target.inTargetRangePhi(new Coord(0, 0, target.calcAngle(actual)), drehtoleranz, drehtolfaktor) == false)
         {
-            if ((target.anglediff(actual) > 0 && target.anglediff(actual) < 180) || target.anglediff(actual) < -180)
+            if ((target.calcAngle(actual) > 0 && target.calcAngle(actual) < 180) || target.calcAngle(actual) < -180)
             {
                 omega = drehgesch * 10;
             } else
@@ -154,9 +156,9 @@ public class Drive implements MqttCallback
              * befindet, wenn nicht dreht sich der Robotino in die entsprechende
              * Richtung um die Position zu erreichen.
              */
-            if (target.inRangePhi(new Coord(0, 0, target.anglediff(actual)), drehtoleranz) == false)
+            if (target.inRangePhi(new Coord(0, 0, target.calcAngle(actual)), drehtoleranz) == false)
             {
-                if ((target.anglediff(actual) > 0 && target.anglediff(actual) < 180) || target.anglediff(actual) < -180)
+                if ((target.calcAngle(actual) > 0 && target.calcAngle(actual) < 180) || target.calcAngle(actual) < -180)
                 {
                     omega = drehgesch;
                 } else
@@ -190,7 +192,7 @@ public class Drive implements MqttCallback
          * Richtung sich der Robotino bewegen muss damit er einen möglichst
          * kleinen Weg hinterlegt.
          */
-        if (target.inRangePhi(target, drehtoleranz, drehtolfaktor) == false)
+        if (target.inRangePhi(actual, drehtoleranz, drehtolfaktor) == false)
         {
             if ((target.getPhi() - actual.getPhi() > 0 && target.getPhi() - actual.getPhi() < 180) || target.getPhi() - actual.getPhi() < -180)
             {
@@ -207,7 +209,7 @@ public class Drive implements MqttCallback
              * befindet, wenn nicht dreht sich der Robotino in die entsprechende
              * Richtung um die Position zu erreichen.
              */
-            if (target.inRangePhi(target, drehtoleranz) == false)
+            if (target.inRangePhi(actual, drehtoleranz) == false)
             {
                 if ((target.getPhi() - actual.getPhi() > 0 && target.getPhi() - actual.getPhi() < 180) || target.getPhi() - actual.getPhi() < -180)
                 {
@@ -222,10 +224,6 @@ public class Drive implements MqttCallback
                 omega = 0f;
                 done = true;
             }
-        }
-        if (target.inRangeXY(actual, 0.05)) // Damit der Robotino gegen Schluss nicht schwenkt.
-        {
-            omega = 0f;
         }
         od.setVelocity(xSpeed, ySpeed, omega);
 
@@ -292,7 +290,6 @@ public class Drive implements MqttCallback
         switch (schrittkette)
         {
             case "targetAlign":
-                targetAlign();
                 if (targetAlign())
                 {
                     schrittkette = "accelerate";
@@ -300,7 +297,6 @@ public class Drive implements MqttCallback
                 break;
 
             case "accelerate":
-                accelerate();
                 targetAlign();
                 if (accelerate())
                 {
@@ -309,7 +305,6 @@ public class Drive implements MqttCallback
                 break;
 
             case "travel":
-                travel();
                 targetAlign();
                 if (travel())
                 {
@@ -318,7 +313,6 @@ public class Drive implements MqttCallback
                 break;
 
             case "decelerate":
-                decelerate();
                 targetAlign();
                 if (decelerate())
                 {
@@ -327,7 +321,6 @@ public class Drive implements MqttCallback
                 break;
             
             case "machineAlign":
-                machineAlign();
                 done = machineAlign();
                 break;
 
@@ -399,17 +392,32 @@ public class Drive implements MqttCallback
         {
             xSpeed = aproachSpeed;
             od.setVelocity(xSpeed, 0, 0);
+            test=1;
         } else
         {
+            switch (test)
+            {
+                case 1:
             if (laserAlign(laserDist))
             {
                 actual.setPosition(bandDistX + (laserDist[134] / 1000), bandDistY + (laserDist[44] / 1000), 180);     //Setzen der aktuell errechneten Werte
                 done = true;
                 System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
                 Toolkit.getDefaultToolkit().beep();
+                test=2;
+            }
+                break;
             }
         }
 
+        return done;
+    }
+    
+    public boolean recognizeMachine()
+    {
+        boolean done=false;
+        
+        
         return done;
     }
 

@@ -7,6 +7,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import org.eclipse.paho.client.mqttv3.MqttException;
 import stateMachine.PoeStateMachine;
 
 /**
@@ -65,15 +66,13 @@ public class Main
         }
     }
 
-    public static void main(String[] args)
+    public static void main(String[] args) throws MqttException
     {
-        ScheduledExecutorService scheduler;
         System.out.println(Main.cfg.teamColor);
         System.out.println("Starting Statemachine Handle Method ");
-        //Scheduling State Machine
+
         PoeStateMachine sm = new PoeStateMachine();
-        scheduler = Executors.newScheduledThreadPool(1);
-        scheduler.scheduleAtFixedRate(sm, 1000, 1000, TimeUnit.MILLISECONDS);
+        sm.handle();
 
     }
 }

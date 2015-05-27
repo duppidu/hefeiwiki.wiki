@@ -119,10 +119,9 @@ public class Machine
 
     public static void main(String[] args)
     {
-     
-        System.out.println(hmMachine.toString());
-
-        System.out.println(idToName(130));
+     Machine m=new Machine();
+     m.fill(1, new Coord(32,32,90), new Lamps(false,false,false,true,true,true));
+        System.out.println(hmMachine.get("CS1In"));
 
     }
 
