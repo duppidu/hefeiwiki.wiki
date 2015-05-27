@@ -41,9 +41,9 @@ public class Drive implements MqttCallback
     private double bandDistY;            //Distanz der Y Bande vom Nullpunkt
 
     private float maxSpeed;
-    private float xSpeed;
-    private float ySpeed;
-    private float omega;
+    public static float xSpeed;
+    public static float ySpeed;
+    public static float omega;
     private float beschleunigung;
     private float aproachSpeed;
     private float drehgesch;
@@ -362,11 +362,11 @@ public class Drive implements MqttCallback
         }
         if (laserDist[startRange] <= laserDist[endRange] + laserTol && laserDist[startRange] >= laserDist[endRange] - laserTol)       //Setzen der done Variable
         {
-            omega = 0;
+            omega = 0f;
             cntDone++;
             System.out.println("InRange");
         }
-        if (cntDone == 6)
+        if (cntDone == 20)
         {
             done = true;
         }
@@ -419,6 +419,15 @@ public class Drive implements MqttCallback
         
         
         return done;
+    }
+    
+    public void stop()
+    {
+         schrittkette="targetAlign";
+         xSpeed=0f;
+         ySpeed=0f;
+         omega=0f;
+         od.setVelocity(xSpeed, ySpeed, omega);
     }
 
     @Override
