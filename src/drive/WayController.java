@@ -37,7 +37,7 @@ public class WayController implements Runnable, MqttCallback {
     Coord coord = new Coord();
     Laser laser = new Laser();
     WayAnalyzer wa = new WayAnalyzer();
-
+    
     MqttCom mqtt = new MqttCom("tcp://147.87.112.238:1883", "hallo");
 
     public WayController() {
@@ -61,17 +61,22 @@ public class WayController implements Runnable, MqttCallback {
 
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(3);
         exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
-
+        
+        
+        
         drive.setTarget(coordTarget);
     }
 
     @Override
     public void run() {
 
+        
         drive.goToTarget();
 
         if (drive.goToTarget() == true && enableExploring) {
-
+            
+            
+            
             enableExploring = false;
         }
 

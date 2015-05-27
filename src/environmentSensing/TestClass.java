@@ -70,7 +70,7 @@ public class TestClass implements ILaserscannerListener, ILaserscannerOperator
         {
             System.out.println(cnt + ". Distance:  " + data.getDistanceValue(cnt) + "      RSSI:  " + data.getRSSIValue(cnt));
             List<CoordinatesScandata> datas = new ArrayList<>();
-        datas.add(new CoordinatesScandata(new CoordinatesCalculater(data.)));
+        //datas.add(new CoordinatesScandata(new CoordinatesCalculater(data.)));
         new LineExtracter(10).extractLines(datas);
         }
         
