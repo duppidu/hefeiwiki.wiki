@@ -41,22 +41,22 @@ public class TestClass implements Runnable
 
         Thread.sleep(100);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
+        exSrv.scheduleAtFixedRate(this, 0, 100, TimeUnit.MILLISECONDS);
     }
     private Coord next()
     {
        switch (cycle)
        {
            case 0:
-               c.setPosition(1, 1, 0);
+               c.setPos(1, 1, 0);
                cycle++;
                break;
            case 1:
-               c.setPosition(0, 0, 0);
+               c.setPos(0, 0, 0);
                cycle++;
                break;
            case 2:
-               c.setPosition(1, 0, 0);
+               c.setPos(1, 0, 0);
                cycle=0;
                break;
            default:

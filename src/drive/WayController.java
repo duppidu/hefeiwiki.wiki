@@ -32,12 +32,13 @@ public class WayController implements Runnable, MqttCallback {
     Coord machineOutputCoord;
     double target;
     boolean enableExploring = false;
+    String quest;
 
     Drive drive = new Drive();
     Coord coord = new Coord();
     Laser laser = new Laser();
     WayAnalyzer wa = new WayAnalyzer();
-    
+
     MqttCom mqtt = new MqttCom("tcp://147.87.112.238:1883", "hallo");
 
     public WayController() {
@@ -59,25 +60,69 @@ public class WayController implements Runnable, MqttCallback {
 
     public void enableWayController() {
 
-        ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(3);
+        ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
         exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
-        
-        
-        
-        drive.setTarget(coordTarget);
+
     }
 
     @Override
     public void run() {
 
-        
-        drive.goToTarget();
+        drive.setTarget(coordTarget);
 
-        if (drive.goToTarget() == true && enableExploring) {
-            
-            
-            
-            enableExploring = false;
+        switch (quest) {
+            case "goToTarget":
+                
+                if (drive.goToTarget() == false)
+                {
+                drive.goToTarget();
+                }
+                else{
+                   //Rückgabewert? 
+                }
+                
+                break;
+
+            case "explore":
+
+                if (drive.recognizeMachine() == false)
+                {
+                drive.recognizeMachine();
+                }
+                else if (drive.recognizeMachine() == true){
+                   //Rückgabewert? 
+                }
+                
+                break;
+
+            case "stop":
+
+                drive.stop();
+                
+                break;
+
+            case "setFirstPosition":
+                
+             /*   if (drive.initPos(laserDist) == false)
+                {
+                drive.initPos(laserDist);
+                }
+                else{
+                   //Rückgabewert? 
+                }*/
+                break;
+
+            case "":
+
+                break;
+
+            case "1":
+
+                break;
+
+            default:
+
+                break;
         }
 
     }
@@ -109,9 +154,7 @@ public class WayController implements Runnable, MqttCallback {
             try {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
-                if (((String) d).equals("explore")) {
-                    enableExploring = true;
-                }
+                quest = (String) d;
 
             } catch (IOException | ClassNotFoundException ex) {
                 System.out.println(ex);

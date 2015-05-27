@@ -92,6 +92,12 @@ public class Lamps implements Serializable
         return greenFlashing;
     }
 
+    @Override
+    public String toString()
+    {
+        return "Lamps{" + "redOn=" + redOn + ", redFlashing=" + redFlashing + ", orangeOn=" + orangeOn + ", orangeFlashing=" + orangeFlashing + ", greenOn=" + greenOn + ", greenFlashing=" + greenFlashing + '}';
+    }
+
    
     
 }

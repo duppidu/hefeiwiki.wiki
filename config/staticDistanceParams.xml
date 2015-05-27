@@ -6,5 +6,6 @@
     <entry key="middle">250</entry>
     <entry key="middlesmall">180</entry>
     <entry key="small">100</entry>
+    <entry key="spareDistance">200</entry>
 
 </properties>
