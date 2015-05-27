@@ -223,11 +223,11 @@ public class SingleObjectTrack implements Observer, Runnable
                 Imgproc.findContours(thresholded, contours, thresholded2, Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE);
                 Imgproc.drawContours(webcam_image, contours, -1, new Scalar(255, 0, 0), 2);
                 drawHelpLines();
-
-                        // sucht nach linien im Bild
+                  
+                // sucht nach linien im Bild
                 switch (colorToTrack)
                 {
-                    case "red":          
+                    case "red":
                         surchRed();
                         break;
                     case "orange":
@@ -256,7 +256,7 @@ public class SingleObjectTrack implements Observer, Runnable
                 System.out.println(" --(!) No captured frame -- Break!");
 
             }
-
+            
         }
     }
 
@@ -267,19 +267,19 @@ public class SingleObjectTrack implements Observer, Runnable
         hsv_min2 = new Scalar(175, 180, 14, 0);
         hsv_max2 = new Scalar(179, 255, 235, 0);
 
-        startXMin = 320;
-        startXMax = 360;
-        startYMin = 220;
-        startYMax = 260;
-        endXMin = 300;
-        endXMax = 500;
-        endYMin = 280;
-        endYMax = 310;
+        startXMin = 400;
+        startXMax = 480;
+        startYMin = 200;
+        startYMax = 240;
+        endXMin = 400;
+        endXMax = 480;
+        endYMin = 200;
+        endYMax = 240;
 
         // suchen der Linien
         Mat lines = new Mat();
-        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 50, 5, 8);
-
+        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 8);
+        redDetected = false;
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
         {
@@ -289,99 +289,7 @@ public class SingleObjectTrack implements Observer, Runnable
             if (val[0] > startXMin && val[0] < startXMax && val[1] > startYMin && val[1] < startYMax && val[2] > endXMin && val[2] < endXMax && val[3] > endYMin && val[3] < endYMax)
 
             {
-                //Linien gefundene Linien werden gezeichnet
-                Core.line(webcam_image, new Point(val[0], val[1]), new Point(val[2], val[3]), new Scalar(0, 0, 0), 2);
-
-                //System.out.println("Color detected");
-                //ausgabe des Startpunktes (X,Y) in die konsolo
-                System.out.println("Anfang X:" + val[0] + "  " + "Y:" + val[1] + "    Ende X:" + val[2] + "  " + "Y:" + val[3]);
-
                 redDetected = true;
-
-            } else
-            {
-                redDetected = false;
-            }
-
-        }
-
-    }
-
-    public void surchOrange()
-    {
-        hsv_min = new Scalar(8, 140, 150, 0);
-        hsv_max = new Scalar(14, 255, 255, 0);
-        hsv_min2 = new Scalar(22, 100, 100, 0);
-        hsv_max2 = new Scalar(30, 255, 255, 0);
-
-        startXMin = 320;
-        startXMax = 360;
-        startYMin = 220;
-        startYMax = 260;
-        endXMin = 300;
-        endXMax = 500;
-        endYMin = 280;
-        endYMax = 310;
-
-        // suchen der Linien
-        Mat lines = new Mat();
-        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 50, 5, 8);
-
-        //zeichne Linien auf das Bild
-        for (int i = 0; i < lines.cols(); i++)
-        {
-            double[] val = lines.get(0, i);
-
-            //eingrenzung der Lampen Position
-            if (val[0] > startXMin && val[0] < startXMax && val[1] > startYMin && val[1] < startYMax && val[2] > endXMin && val[2] < endXMax && val[3] > endYMin && val[3] < endYMax)
-
-            {
-                //Linien gefundene Linien werden gezeichnet
-                Core.line(webcam_image, new Point(val[0], val[1]), new Point(val[2], val[3]), new Scalar(0, 0, 0), 2);
-
-                //System.out.println("Color detected");
-                //ausgabe des Startpunktes (X,Y) in die konsolo
-                System.out.println("Anfang X:" + val[0] + "  " + "Y:" + val[1] + "    Ende X:" + val[2] + "  " + "Y:" + val[3]);
-
-                orangeDetected = true;
-
-            } else
-            {
-                orangeDetected = false;
-            }
-
-        }
-    }
-
-    public void surchGreen()
-    {
-        hsv_min = new Scalar(60, 74, 33, 0);
-        hsv_max = new Scalar(95, 165, 85, 0);
-        hsv_min2 = new Scalar(50, 84, 41, 0);
-        hsv_max2 = new Scalar(90, 255, 111, 0);
-
-        startXMin = 320;
-        startXMax = 360;
-        startYMin = 220;
-        startYMax = 260;
-        endXMin = 300;
-        endXMax = 500;
-        endYMin = 280;
-        endYMax = 310;
-
-        // suchen der Linien
-        Mat lines = new Mat();
-        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 50, 5, 8);
-
-        //zeichne Linien auf das Bild
-        for (int i = 0; i < lines.cols(); i++)
-        {
-            double[] val = lines.get(0, i);
-
-            //eingrenzung der Lampen Position
-            if (val[0] > startXMin && val[0] < startXMax && val[1] > startYMin && val[1] < startYMax && val[2] > endXMin && val[2] < endXMax && val[3] > endYMin && val[3] < endYMax)
-
-            {
                 //Linien gefundene Linien werden gezeichnet
                 Core.line(webcam_image, new Point(val[0], val[1]), new Point(val[2], val[3]), new Scalar(0, 0, 0), 1);
 
@@ -389,12 +297,98 @@ public class SingleObjectTrack implements Observer, Runnable
                 //ausgabe des Startpunktes (X,Y) in die konsolo
                 System.out.println("Anfang X:" + val[0] + "  " + "Y:" + val[1] + "    Ende X:" + val[2] + "  " + "Y:" + val[3]);
 
-                greenDetected = true;
+            } 
+          
+        }
 
-            } else
+    }
+
+    public void surchOrange()
+    {
+        hsv_min = new Scalar(3, 140, 100, 0);
+        hsv_max = new Scalar(20, 255, 255, 0);
+        hsv_min2 = new Scalar(22, 100, 100, 0);
+        hsv_max2 = new Scalar(33, 255, 255, 0);
+
+        startXMin = 400;
+        startXMax = 480;
+        startYMin = 200;
+        startYMax = 280;
+        endXMin = 400;
+        endXMax = 480;
+        endYMin = 240;
+        endYMax = 280;
+
+        // suchen der Linien
+        Mat lines = new Mat();
+        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 8);
+  orangeDetected = false;
+        //zeichne Linien auf das Bild
+        for (int i = 0; i < lines.cols(); i++)
+        {
+            double[] val = lines.get(0, i);
+
+            //eingrenzung der Lampen Position
+            if (val[0] > startXMin && val[0] < startXMax && val[1] > startYMin && val[1] < startYMax && val[2] > endXMin && val[2] < endXMax && val[3] > endYMin && val[3] < endYMax)
+
             {
-                greenDetected = false;
-            }
+                orangeDetected = true;
+                //Linien gefundene Linien werden gezeichnet
+                Core.line(webcam_image, new Point(val[0], val[1]), new Point(val[2], val[3]), new Scalar(0, 0, 0), 1);
+
+                //System.out.println("Color detected");
+                //ausgabe des Startpunktes (X,Y) in die konsolo
+                System.out.println("Anfang X:" + val[0] + "  " + "Y:" + val[1] + "    Ende X:" + val[2] + "  " + "Y:" + val[3]);
+
+            }/* else
+            {
+                orangeDetected = false;
+            }*/
+           
+        }
+    }
+
+    public void surchGreen()
+    {
+        hsv_min = new Scalar(52, 62, 43, 0);
+        hsv_max = new Scalar(95, 146, 174, 0);
+        hsv_min2 = new Scalar(38, 11, 0, 0);
+        hsv_max2 = new Scalar(79, 255, 103, 0);
+
+        startXMin = 400;
+        startXMax = 480;
+        startYMin = 250;
+        startYMax = 300;
+        endXMin = 400;
+        endXMax = 480;
+        endYMin = 250;
+        endYMax = 300;
+
+        // suchen der Linien
+        Mat lines = new Mat();
+        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 8);
+         greenDetected = false;
+        //zeichne Linien auf das Bild
+        for (int i = 0; i < lines.cols(); i++)
+        {
+            double[] val = lines.get(0, i);
+
+            //eingrenzung der Lampen Position
+            if (val[0] > startXMin && val[0] < startXMax && val[1] > startYMin && val[1] < startYMax && val[2] > endXMin && val[2] < endXMax && val[3] > endYMin && val[3] < endYMax)
+
+            {
+                greenDetected = true;
+                //Linien gefundene Linien werden gezeichnet
+                Core.line(webcam_image, new Point(val[0], val[1]), new Point(val[2], val[3]), new Scalar(0, 0, 0), 1);
+
+                //System.out.println("Color detected");
+                //ausgabe des Startpunktes (X,Y) in die konsolo
+                System.out.println("Anfang X:" + val[0] + "  " + "Y:" + val[1] + "    Ende X:" + val[2] + "  " + "Y:" + val[3]);
+
+            }/* else
+            {
+               greenDetected = false;
+            }*/
 
         }
     }
@@ -443,7 +437,7 @@ public class SingleObjectTrack implements Observer, Runnable
         //Lines in X
         Core.line(webcam_image, new Point(0, 80), new Point(640, 80), new Scalar(0, 180, 0), 1);
         Core.line(webcam_image, new Point(0, 160), new Point(640, 160), new Scalar(0, 180, 0), 1);
-        Core.line(webcam_image, new Point(0, 240), new Point(640, 240), new Scalar(0, 180, 0), 1);
+        Core.line(webcam_image, new Point(0, 240), new Point(640, 240), new Scalar(0, 180, 0), 2);
         Core.line(webcam_image, new Point(0, 320), new Point(640, 320), new Scalar(0, 180, 0), 1);
         Core.line(webcam_image, new Point(0, 400), new Point(640, 400), new Scalar(0, 180, 0), 1);
 
@@ -451,7 +445,7 @@ public class SingleObjectTrack implements Observer, Runnable
         Core.line(webcam_image, new Point(80, 0), new Point(80, 480), new Scalar(0, 180, 0), 1);
         Core.line(webcam_image, new Point(160, 0), new Point(160, 480), new Scalar(0, 180, 0), 1);
         Core.line(webcam_image, new Point(240, 0), new Point(240, 480), new Scalar(0, 180, 0), 1);
-        Core.line(webcam_image, new Point(320, 0), new Point(320, 480), new Scalar(0, 180, 0), 1);
+        Core.line(webcam_image, new Point(320, 0), new Point(320, 480), new Scalar(0, 180, 0), 2);
         Core.line(webcam_image, new Point(400, 0), new Point(400, 480), new Scalar(0, 180, 0), 1);
         Core.line(webcam_image, new Point(480, 0), new Point(480, 480), new Scalar(0, 180, 0), 1);
         Core.line(webcam_image, new Point(560, 0), new Point(560, 480), new Scalar(0, 180, 0), 1);
@@ -474,33 +468,43 @@ public class SingleObjectTrack implements Observer, Runnable
             l1.setRedOn(true);
             l1.setRedFlashing(false);
         }
-        
+
         //Orange überprüfung
-        if (countOrange >=16)
+        if (countOrange >= 16)
         {
             l1.setOrangeOn(false);
-            
-        }
-        else if (countOrange < 10)
+            l1.setOrangeFlashing(false);
+
+        } else if (countOrange >= 10 && countOrange <= 16)
+        {
+            l1.setOrangeOn(false);
+            l1.setOrangeFlashing(true);
+        } else if (countOrange < 10)
         {
             l1.setOrangeOn(true);
+            l1.setOrangeFlashing(false);
         }
-        
+
         //Grün überprüfung
         if (countGreen >= 16)
         {
             l1.setGreenOn(false);
-        }
-        else if (countGreen< 10)
+            l1.setGreenFlashing(false);
+        } else if (countGreen >= 10 && countGreen <= 16)
+        {
+            l1.setGreenOn(false);
+            l1.setGreenFlashing(true);
+        } else if (countGreen < 10)
         {
             l1.setGreenOn(true);
+            l1.setGreenFlashing(false);
         }
-        
-        System.out.println("Green shine  "+l1.isGreenOn());
-        System.out.println("Orange shine  "+l1.isOrangeOn());
-        System.out.println("Red shine  "+ l1.isRedOn());
-        System.out.println("Red blink  "+ l1.isRedFlashing());
 
+        System.out.println("Green shine  " + l1.isGreenOn());
+        System.out.println("Orange shine  " + l1.isOrangeOn());
+        System.out.println("Red shine  " + l1.isRedOn());
+        System.out.println("Red blink  " + l1.isRedFlashing());
+        System.out.println(countRed + "  " + countOrange + "  " + countGreen + "  ");
     }
 
     @Override

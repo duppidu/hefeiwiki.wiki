@@ -362,11 +362,11 @@ public class Drive implements MqttCallback
         }
         if (laserDist[startRange] <= laserDist[endRange] + laserTol && laserDist[startRange] >= laserDist[endRange] - laserTol)       //Setzen der done Variable
         {
-            omega = 0;
+            omega = 0f;
             cntDone++;
             System.out.println("InRange");
         }
-        if (cntDone == 6)
+        if (cntDone == 20)
         {
             done = true;
         }
@@ -419,6 +419,15 @@ public class Drive implements MqttCallback
         
         
         return done;
+    }
+    
+    public void stop()
+    {
+         schrittkette="targetAlign";
+         xSpeed=0f;
+         ySpeed=0f;
+         omega=0f;
+         od.setVelocity(xSpeed, ySpeed, omega);
     }
 
     @Override
