@@ -34,6 +34,7 @@ public class MqttDemo implements MqttCallback
       client.connect();
       client.setCallback(this);
       client.subscribe(topic);
+      
     } catch (MqttException ex)
     {
     }
