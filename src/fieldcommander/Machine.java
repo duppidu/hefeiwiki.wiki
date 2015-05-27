@@ -15,11 +15,10 @@ import cam.colorDetection.Lamps;
  */
 public class Machine
 {
-    
+
     private Coord coord;
     private int id;
     private Lamps lamps;
-
 
     static Map<String, Machine> hmMachine = new HashMap<>();
 
@@ -31,9 +30,8 @@ public class Machine
     {
         this.coord = coord;
         this.id = id;
-        this.lamps=lamps;
+        this.lamps = lamps;
     }
-
 
     public Coord getCoord()
     {
@@ -54,58 +52,66 @@ public class Machine
     public static String idToName(int id)
     {
 
-        if ((id == 1)||(id==97))
+        if ((id == 1) || (id == 97))
         {
             return "CS1In";
-        } else if ((id == 2)||(id==98))
+        } else if ((id == 2) || (id == 98))
         {
             return "CS1Out";
-        } else if ((id == 17)||(id==113))
+        } else if ((id == 17) || (id == 113))
         {
             return "CS2In";
-        } else if ((id == 18)||(id==114))
+        } else if ((id == 18) || (id == 114))
         {
             return "CS2Out";
-        } else if ((id == 33)||(id==129))
+        } else if ((id == 33) || (id == 129))
         {
             return "RS1In";
-        } else if ((id == 34)||(id==130))
+        } else if ((id == 34) || (id == 130))
         {
             return "RS1Out";
-        } else if ((id == 177)||(id==145))
+        } else if ((id == 177) || (id == 145))
         {
             return "RS2In";
-        } else if ((id == 178)||(id==146))
+        } else if ((id == 178) || (id == 146))
         {
             return "RS2Out";
-        } else if ((id == 65)||(id==161))
+        } else if ((id == 65) || (id == 161))
         {
             return "BSIn";
-        } else if ((id == 66)||(id==162))
+        } else if ((id == 66) || (id == 162))
         {
             return "BSOut";
-        } else if ((id == 81)||(id==49))
+        } else if ((id == 81) || (id == 49))
         {
             return "DSIn";
-        }else if((id==82)||(id==50))
+        } else if ((id == 82) || (id == 50))
         {
-        return "DSOut";
+            return "DSOut";
         }
         return null;
     }
 
     /**
-     * füllen von Map mit erkannten Machinen
-     * Coord/Lampe/ID
-     * Key=MaschineName
+     * füllen von Map mit erkannten Machinen Coord/Lampe/ID Key=MaschineName
+     *
      * @param id
      * @param coord
      * @param lamps
      */
-    public void fill(int id,Coord coord,Lamps lamps)
+    public void fill(int id, Coord coord, Lamps lamps)
     {
-        String Name=idToName(id);//Wechseln von ID zu MaschinenName
-        hmMachine.put(Name, (new Machine(coord,lamps, id)));
+        String Name = idToName(id);//Wechseln von ID zu MaschinenName
+
+        if (!hmMachine.containsKey(Name))//Testen ob MAschine vorhanden ist
+        {
+            hmMachine.put(Name, (new Machine(coord, lamps, id)));//neue Maschine erstellen
+            System.out.println("neu");
+        } else
+        {
+            hmMachine.replace(Name, (new Machine(coord, lamps, id)));//ersetzen von alter Maschine
+            System.out.println("vou");
+        }
     }
 
     @Override
@@ -113,16 +119,15 @@ public class Machine
     {
         return "Machine{" + "coord=" + coord + ", id=" + id + ", lamps=" + lamps + '}';
     }
-   
-   
-
 
     public static void main(String[] args)
     {
-     Machine m=new Machine();
-     m.fill(1, new Coord(32,32,90), new Lamps(false,false,false,true,true,true));
-        System.out.println(hmMachine.get("CS1In"));
+        Machine m = new Machine();
+        m.fill(1, new Coord(32, 32, 90), new Lamps(false, false, false, true, true, true));
+        System.out.println(hmMachine.get("CS1In").toString());
 
+        m.fill(1, new Coord(3442, 44, 90), new Lamps(true, true, false, false, true, true));
+        System.out.println(hmMachine.get("CS1In").toString());
     }
 
 }

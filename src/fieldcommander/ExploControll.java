@@ -106,14 +106,14 @@ public class ExploControll implements MqttCallback
                 InPos = (String) d;
                 System.out.println(".........................TEST...........................");
                 
-                Coord c=new Coord();
-                c=jobHandler();
-                mqtt.send(PathNewTarget,c);
+               
+             
+               // mqtt.send(PathNewTarget,jobHandler());//JobHandler Return=Coord
             
                 System.out.println("............................................NeedWork............................................." + InPos);
-                /*
+                
                 saveMachine(idNr, actualCor, lamps);
-                System.out.println(".........................34324342...............");*/
+                System.out.println(".........................34324342...............");
                 
             } catch (IOException | ClassNotFoundException ex)
             {
@@ -172,7 +172,7 @@ public class ExploControll implements MqttCallback
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 lamps = (Lamps) d;
-                System.out.println("Lamps" + lamps);
+                System.out.println(lamps);
                 
             } catch (IOException | ClassNotFoundException ex)
             {
@@ -271,19 +271,23 @@ public class ExploControll implements MqttCallback
         Coord newCoord;//return Wert "Coord"
         /**
          * Robi 1
+         * Fixe Arbeitszuweisung
          */
         if (main.Main.cfg.roboNr == 1)//Robi 1
         {
             
             if (workNr == 1)//Erster Arbeitsschritt
             {
+               
                 newCoord = refbZone[0];
-                workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work"+workNr+": "+newCoord.toString());//Test
+                workNr++;//Anzahl Arbeitsschritte erhöhen  
                 return newCoord;
                 
             } else if (workNr == 2)//Zweiter Arbeitsschritt
             {
                 newCoord = refbZone[1];
+                System.out.println("Work"+workNr+": "+newCoord.toString()); //Test
                 return newCoord;
             }
             
@@ -316,7 +320,7 @@ public class ExploControll implements MqttCallback
                 return newCoord;
             }
         }
-        
+       
         return null;
     }
 
@@ -355,7 +359,7 @@ public class ExploControll implements MqttCallback
         mqttc.send("/robo/local/cam/tag", 1);
         
         mqttc.send("/robo/local/pos/inpos", "test");
-       // System.out.println(Machine.hmMachine.get("CS1In").getCoord());
+//        System.out.println(Machine.hmMachine.get("CS1In").getCoord());
 
        // ex.jobHandler();
     }
