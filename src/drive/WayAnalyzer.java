@@ -62,7 +62,7 @@ public class WayAnalyzer implements Runnable, MqttCallback {
         }
 
     }
-// bsakjdbqaiu
+// bsakjd
     @Override
     public void run() {
         avoidingDetector();
