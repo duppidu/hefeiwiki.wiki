@@ -191,7 +191,9 @@ public class LaserscannerFascade implements ILaserscannerOperator, ILaserscanner
     {
         if(this.lastPrintedReflectionData != null)
         {
-            List<ExtractedLine> extractVectors = this.minNumberReflectionsFilter.filter(this.lineExtracter.extractLines(this.lastPrintedReflectionData));
+            List<ExtractedLine> extractVectors = this.lineExtracter.extractLines(this.lastPrintedReflectionData); // extrahiert Linien aus gebufferten Reflektionen
+            extractVectors = this.minNumberReflectionsFilter.filter(extractVectors); // filtert extrahierte Linien auf Grund der Anzahl der Reflektionen, welche die Linie definieren
+            
             this.informListenersNewExtractedStraightsData(extractVectors);
         }
     }
@@ -282,5 +284,11 @@ public class LaserscannerFascade implements ILaserscannerOperator, ILaserscanner
     public int getThresholdValue()
     {
         return this.thresholdValueFilter.getThresholdValue();
+    }
+    
+    public static void main(String[] args)
+    {
+        LaserscannerFascade lsf = new LaserscannerFascade();
+        lsf.calculateStraights();
     }
 }

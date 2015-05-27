@@ -73,8 +73,7 @@ public class Praesentation implements Runnable
     @Override
     public void run()
     {
-        drive.goToTarget();
-
+        //System.out.println(drive.goToTarget());
         if (drive.goToTarget())
         {
             drive.setTarget(next());
