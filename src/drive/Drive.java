@@ -30,6 +30,8 @@ public class Drive implements MqttCallback
 
     public static Coord target;
     public static Coord actual;
+    
+    private Speed avoidSpeed;
 
     private String schrittkette;
 
@@ -54,8 +56,9 @@ public class Drive implements MqttCallback
 
     MqttCom mqtt;
     OmniDrive od;
-    
-    int test=0;
+    PositionController pc;
+
+    int test = 0;
 
     /**
      * Omnidrive wird instanziert und Drivedaten werden aus der config Datei
@@ -67,6 +70,8 @@ public class Drive implements MqttCallback
     {
         actual = new Coord(0, 0, 0);
         od = new OmniDrive();
+        pc = new PositionController();
+
         Properties prop = new Properties();
         try
         {
@@ -91,6 +96,7 @@ public class Drive implements MqttCallback
         try
         {
             mqtt.setCallback(this, "robo/local/pos/actual");
+            mqtt.setCallback(this, "robo/local/pos/avoidingSpeed");
         } catch (MqttException ex)
         {
             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
@@ -156,7 +162,7 @@ public class Drive implements MqttCallback
              * befindet, wenn nicht dreht sich der Robotino in die entsprechende
              * Richtung um die Position zu erreichen.
              */
-            if (target.inRangePhi(new Coord(0, 0, target.calcAngle(actual)), drehtoleranz) == false)
+            if (target.inTargetRangePhi(new Coord(0, 0, target.calcAngle(actual)), drehtoleranz, 1) == false)
             {
                 if ((target.calcAngle(actual) > 0 && target.calcAngle(actual) < 180) || target.calcAngle(actual) < -180)
                 {
@@ -319,7 +325,7 @@ public class Drive implements MqttCallback
                     schrittkette = "machineAlign";
                 }
                 break;
-            
+
             case "machineAlign":
                 done = machineAlign();
                 break;
@@ -348,7 +354,7 @@ public class Drive implements MqttCallback
         int startRange = 119;           //Rechter Wert
         int endRange = 149;             //Linker Wert
 
-        if (laserDist[startRange] > laserDist[endRange] + laserTol)        //Bedingung für Linksdrehung
+        if (laserDist[startRange] > laserDist[endRange] + laserTol) //Bedingung für Linksdrehung
         {
             omega = drehgesch / 2;
             cntDone = 0;
@@ -360,7 +366,7 @@ public class Drive implements MqttCallback
             cntDone = 0;
             System.out.println("Turn right");
         }
-        if (laserDist[startRange] <= laserDist[endRange] + laserTol && laserDist[startRange] >= laserDist[endRange] - laserTol)       //Setzen der done Variable
+        if (laserDist[startRange] <= laserDist[endRange] + laserTol && laserDist[startRange] >= laserDist[endRange] - laserTol) //Setzen der done Variable
         {
             omega = 0f;
             cntDone++;
@@ -392,42 +398,41 @@ public class Drive implements MqttCallback
         {
             xSpeed = aproachSpeed;
             od.setVelocity(xSpeed, 0, 0);
-            test=1;
+            test = 1;
         } else
         {
             switch (test)
             {
                 case 1:
-            if (laserAlign(laserDist))
-            {
-                actual.setPosition(bandDistX + (laserDist[134] / 1000), bandDistY + (laserDist[44] / 1000), 180);     //Setzen der aktuell errechneten Werte
-                done = true;
-                System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-                Toolkit.getDefaultToolkit().beep();
-                test=2;
-            }
-                break;
+                    if (laserAlign(laserDist))
+                    {
+                        actual.setPosition(bandDistX + (laserDist[134] / 1000), bandDistY + (laserDist[44] / 1000), 180);     //Setzen der aktuell errechneten Werte
+                        done = true;
+                        System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+                        Toolkit.getDefaultToolkit().beep();
+                        test = 2;
+                    }
+                    break;
             }
         }
 
         return done;
     }
-    
+
     public boolean recognizeMachine()
     {
-        boolean done=false;
-        
-        
+        boolean done = false;
+
         return done;
     }
-    
+
     public void stop()
     {
-         schrittkette="targetAlign";
-         xSpeed=0f;
-         ySpeed=0f;
-         omega=0f;
-         od.setVelocity(xSpeed, ySpeed, omega);
+        schrittkette = "targetAlign";
+        xSpeed = 0f;
+        ySpeed = 0f;
+        omega = 0f;
+        od.setVelocity(xSpeed, ySpeed, omega);
     }
 
     @Override
@@ -437,17 +442,35 @@ public class Drive implements MqttCallback
     }
 
     @Override
-    public void messageArrived(String string, MqttMessage message) throws Exception
+    public void messageArrived(String topic, MqttMessage message) throws Exception
     {
-        ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
-        try
+        if (topic.equals("actual"))
         {
-            ObjectInputStream o = new ObjectInputStream(b);
-            Serializable d = (Serializable) o.readObject();
-            actual = (Coord) d;
-        } catch (IOException | ClassNotFoundException ex)
+            ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
+            try
+            {
+                ObjectInputStream o = new ObjectInputStream(b);
+                Serializable d = (Serializable) o.readObject();
+                actual = (Coord) d;
+            } catch (IOException | ClassNotFoundException ex)
+            {
+                System.out.println(ex);
+            }
+        }
+        if (topic.equals("avoidSpeed") && !schrittkette.equals("approache"))
         {
-            System.out.println(ex);
+            ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
+            try
+            {
+                ObjectInputStream o = new ObjectInputStream(b);
+                Serializable d = (Serializable) o.readObject();
+                avoidSpeed = (Speed) d;
+                xSpeed = avoidSpeed.getVx();
+                ySpeed = avoidSpeed.getVy();
+            } catch (IOException | ClassNotFoundException ex)
+            {
+                System.out.println(ex);
+            }
         }
     }
 
@@ -455,5 +478,10 @@ public class Drive implements MqttCallback
     public void deliveryComplete(IMqttDeliveryToken imdt)
     {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
+    public void test()
+    {
+        pc.setPos(new Coord(0, 0, 90));
     }
 }

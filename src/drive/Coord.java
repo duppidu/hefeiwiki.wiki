@@ -139,14 +139,12 @@ public class Coord implements Serializable
     
     public boolean inRangePhi(Coord actual, double toleranz, double faktor)
     {
-        //return (((actual.getPhi()) < (toleranz * faktor) && (actual.getPhi()) > -(toleranz * faktor)) || (actual.getPhi()) < (-360 + toleranz * faktor) || (actual.getPhi()) > (360 - toleranz * faktor));
         return (((actual.getPhi() - this.phi) < (toleranz * faktor) && (actual.getPhi() - this.phi) > -(toleranz * faktor)) || (actual.getPhi() - this.phi) < (-360 + toleranz * faktor) || (actual.getPhi() - this.phi) > (360 - toleranz * faktor));
     }
 
     public boolean inTargetRangePhi(Coord actual, double toleranz, double faktor)
     {
         return (((actual.getPhi()) < (toleranz * faktor) && (actual.getPhi()) > -(toleranz * faktor)) || (actual.getPhi()) < (-360 + toleranz * faktor) || (actual.getPhi()) > (360 - toleranz * faktor));
-        //return (((actual.getPhi() - this.phi) < (toleranz * faktor) && (actual.getPhi() - this.phi) > -(toleranz * faktor)) || (actual.getPhi() - this.phi) < (-360 + toleranz * faktor) || (actual.getPhi() - this.phi) > (360 - toleranz * faktor));
     }
 
     @Override

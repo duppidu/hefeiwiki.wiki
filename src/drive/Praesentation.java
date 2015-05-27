@@ -31,15 +31,14 @@ public class Praesentation implements Runnable
         com = new RobotCom();
         com.setAddress(Main.cfg.robotIp);
         com.connectToServer();
-        pc = new PositionController();
-        pc.setPos(new Coord(0, 0, 90));
         c = new Coord();
 
         drive = new Drive();
+        drive.test();
 
         Thread.sleep(1000);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
+        exSrv.scheduleAtFixedRate(this, 0, 25, TimeUnit.MILLISECONDS);
     }
     private Coord next()
     {
@@ -66,7 +65,7 @@ public class Praesentation implements Runnable
     public static void main(String[] args) throws InterruptedException
     {
         Praesentation tc = new Praesentation();
-        drive.setTarget(new Coord(1, 0, 270));
+        drive.setTarget(new Coord(0.1, 0, 270));
         
     }
 
