@@ -41,9 +41,9 @@ public class Drive implements MqttCallback
     private double bandDistY;            //Distanz der Y Bande vom Nullpunkt
 
     private float maxSpeed;
-    private float xSpeed;
-    private float ySpeed;
-    private float omega;
+    public static float xSpeed;
+    public static float ySpeed;
+    public static float omega;
     private float beschleunigung;
     private float aproachSpeed;
     private float drehgesch;
