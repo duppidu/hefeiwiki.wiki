@@ -45,11 +45,11 @@ public class Praesentation implements Runnable
        switch (cycle)
        {
            case 0:
-               c.setPosition(1, 1, 270);
+               c.setPos(1, 1, 270);
                cycle++;
                break;
            case 1:
-               c.setPosition(0, 0, 90);
+               c.setPos(0, 0, 90);
                cycle++;
                break;
            case 2:

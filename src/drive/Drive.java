@@ -406,7 +406,7 @@ public class Drive implements MqttCallback
                 case 1:
                     if (laserAlign(laserDist))
                     {
-                        actual.setPosition(bandDistX + (laserDist[134] / 1000), bandDistY + (laserDist[44] / 1000), 180);     //Setzen der aktuell errechneten Werte
+                        actual.setPos(bandDistX + (laserDist[134] / 1000), bandDistY + (laserDist[44] / 1000), 180);     //Setzen der aktuell errechneten Werte
                         done = true;
                         System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
                         Toolkit.getDefaultToolkit().beep();

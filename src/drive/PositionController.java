@@ -45,10 +45,10 @@ public class PositionController extends Odometry
     {
         if (phi > 0)
         {
-            actualPos.setPosition(x, y, ((phi / Math.PI) * 180));
+            actualPos.setPos(x, y, ((phi / Math.PI) * 180));
         } else
         {
-            actualPos.setPosition(x, y, (360 + (phi / Math.PI) * 180));
+            actualPos.setPos(x, y, (360 + (phi / Math.PI) * 180));
         }
         speed.setSpeed(vx, vy, (float) ((omega / Math.PI) * 180));
         difference = actualPos.sub(lastcoords);
@@ -58,7 +58,7 @@ public class PositionController extends Odometry
             {
                 mqtt.send("robo/local/pos/actual", actualPos, 1, true);
                 mqtt.send("robo/local/pos/speed", speed, 1, true);
-                lastcoords.setPosition(actualPos.getX(), actualPos.getY(), actualPos.getPhi());
+                lastcoords.setPos(actualPos.getX(), actualPos.getY(), actualPos.getPhi());
             } catch (MqttException ex)
             {
             }
