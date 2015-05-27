@@ -187,7 +187,7 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    public boolean machineAlign() // Ist diese Methode nötig? Mit Team absprechen!
+    private boolean machineAlign() // Ist diese Methode nötig? Mit Team absprechen!
     {
         boolean done;
 
@@ -265,7 +265,7 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    public boolean decelerate()
+    private boolean decelerate()
     {
         boolean done;
 
@@ -284,7 +284,7 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    private boolean approache() //Wird durch die Kamera gesteuert. Laser Testen ob bei kurtzen Distanzen noch genau.
+    public boolean approache() //Wird durch die Kamera gesteuert. Laser Testen ob bei kurtzen Distanzen noch genau.
     {
         return false;
     }
