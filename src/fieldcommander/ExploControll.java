@@ -153,7 +153,7 @@ public class ExploControll implements MqttCallback
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 idNr = (int) d;
-                System.out.println("idNr" + idNr);
+                System.out.println("idNr " + idNr);
                 
             } catch (IOException | ClassNotFoundException ex)
             {
@@ -330,9 +330,9 @@ public class ExploControll implements MqttCallback
      */
     public void saveMachine(int idNr, Coord actualCor, Lamps lamps)
     {
-        int oldId = 0;
+        int oldId = 2;//Zum testen nicht "0"
         
-        if (oldId != idNr)//ueberprueft ob es wirklich eine neue Maschine ist
+        if ((oldId != idNr)&&(oldId != 0))//ueberprueft ob es wirklich eine neue Maschine ist
         {
             m.fill(idNr, actualCor, lamps);
             oldId = idNr;
