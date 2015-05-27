@@ -62,7 +62,7 @@ public class WayAnalyzer implements Runnable, MqttCallback {
         }
 
     }
-// bsakjd
+
     @Override
     public void run() {
         avoidingDetector();
@@ -163,7 +163,7 @@ public class WayAnalyzer implements Runnable, MqttCallback {
 
  public void routeBlocked() {
         boolean routeIsBlocked = false;
-
+//Wird Später gebraucht um koordinaten zu überprüfen, ob si zu Nahe an einem Objekt sind.
         if (laserValues[135] < (targetDistance + spareDistance)) //Wenn Distanz grösser als 2000mm wird  Nächste Prüfbedingung eingeleitet
         {
 
