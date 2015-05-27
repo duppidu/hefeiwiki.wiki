@@ -116,7 +116,7 @@ public class LineExtracter
     }
     
     
-    public static void main(String[] args)
+    /*public static void main(String[] args)
     {
         List<CoordinatesScandata> datas = new ArrayList<>();
         datas.add(new CoordinatesScandata(-200, 200, 0));
@@ -127,5 +127,5 @@ public class LineExtracter
         
         new LineExtracter(10).extractLines(datas);
         
-    }
+    }*/
 }

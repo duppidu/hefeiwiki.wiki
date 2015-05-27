@@ -152,6 +152,10 @@ public class LaserscannerFascade implements ILaserscannerOperator, ILaserscanner
              throw new LaserscannerException();
          }
     }
+    public List<CoordinatesScandata> getData()
+    {
+        return lastPrintedReflectionData;
+    }
     
     public void startCont()
     {

@@ -5,6 +5,8 @@
  */
 package environmentSensing;
 
+import environmentSensing.gui.model.LaserscannerFascade;
+import environmentSensing.gui.settings.DefaultSettingsManager;
 import environmentSensing.laserScanner.ILaserscanner;
 import environmentSensing.laserScanner.ILaserscannerListener;
 import environmentSensing.laserScanner.ILaserscannerMeasurementData;
@@ -12,12 +14,22 @@ import environmentSensing.laserScanner.ILaserscannerOperator;
 import environmentSensing.laserScanner.LaserscannerStateException;
 import environmentSensing.laserScanner.tim55x.TiM55x;
 import environmentSensing.laserScanner.tim55x.communication.CommunicationNotRunningException;
+import environmentSensing.scandatahandling.IScanData;
+import environmentSensing.scandatahandling.IScanReflectionData;
 import environmentSensing.scandatahandling.coordinates.CoordinatesCalculater;
 import environmentSensing.scandatahandling.coordinates.CoordinatesScandata;
+import environmentSensing.scandatahandling.filters.AverageFilter;
+import environmentSensing.scandatahandling.filters.MinNumberReflectionsFilter;
+import environmentSensing.scandatahandling.filters.ThresholdValueFilter;
+import environmentSensing.scandatahandling.lineExtraction.ExtractedLine;
 import environmentSensing.scandatahandling.lineExtraction.LineExtracter;
+import environmentSensing.scandatahandling.scandata.ScandataFactory;
+import java.awt.Point;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  *
@@ -25,59 +37,171 @@ import java.util.List;
  */
 public class TestClass implements ILaserscannerListener, ILaserscannerOperator
 {
+    CoordinatesScandata cs;
+    LineExtracter le = new LineExtracter(50);
+    private AverageFilter averageFilter;
+    private ThresholdValueFilter thresholdValueFilter;
+
+    private LineExtracter lineExtracter;
+    private MinNumberReflectionsFilter minNumberReflectionsFilter;
+    private DefaultSettingsManager defaultSettingsManager;
+
+    List<CoordinatesScandata> coordinates = new ArrayList<>();
+
     private ILaserscanner tim;
-    private int cnt;
-    
+
+    private List<ExtractedLine> vectors;
+    private Point point;
+
     public TestClass()
     {
-        cnt = 0;
-        
+        this.defaultSettingsManager = new DefaultSettingsManager();
+        this.averageFilter = new AverageFilter(this.defaultSettingsManager.getBufferSizeAverageFilter(), true);
+
         try
         {
             tim = new TiM55x(this, this, "192.168.137.2", 2112);
             System.out.println("Laser found and connected");
-            
+
             //tim.startContinuousMeas();
             tim.runSingleMeas();
-        } 
-        catch (CommunicationNotRunningException ex)
+        } catch (CommunicationNotRunningException ex)
         {
             System.out.println("Lasercommunication not running");
-        } 
-        catch (LaserscannerStateException ex)
+        } catch (LaserscannerStateException ex)
         {
             System.out.println("Laser in invalid state");
-        } 
-        catch (IOException ex)
+        } catch (IOException ex)
         {
             System.out.println("Can not reach laser. Exception: " + ex.getMessage());
         }
     }
 
+    public void filter()
+    {
+        List<ExtractedLine> extractVectors = le.extractLines(coordinates);
+        MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(25);
+        extractVectors = mn.filter(extractVectors);
+        this.vectors = extractVectors;
+        boolean[] tmp = new boolean[vectors.size()];
+        int cnt = 0;
+
+        for (ExtractedLine line : vectors)
+        {
+            int x, y;
+            double lenght = 0;
+            x = line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x;
+            y = line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y;
+            x = (int) Math.pow(x, 2);
+            y = (int) Math.pow(y, 2);
+            System.out.println(x + "|||" + y);
+            lenght = Math.sqrt(x + y);
+            System.out.println("Länge: " + lenght);
+            if (lenght < 600 || lenght > 750)
+            {
+                tmp[cnt] = true;
+            }
+            cnt++;
+
+        }
+        int ii = 0;
+        int i = 0;
+        while (ii <= tmp.length - 1)
+        {
+            if (tmp[ii])
+            {
+                this.vectors.remove(i);
+                i--;
+            }
+            ii++;
+            i++;
+        }
+
+    }
+
+    public void write()
+    {
+        for (ExtractedLine line : vectors)
+        {
+            System.out.println("From X:" + line.getStartReflection().getPoint().x + " Y:" + line.getStartReflection().getPoint().y + " to X:" + line.getEndReflection().getPoint().x + " Y:" + line.getEndReflection().getPoint().y);
+        }
+    }
+
+    public void calcpoint()
+    {
+        int tmpx, tmpy, x, y, tmp;
+        tmpx = (vectors.get(0).getEndReflection().getPoint().x - vectors.get(0).getStartReflection().getPoint().x) / 2;
+        tmpy = (vectors.get(0).getEndReflection().getPoint().y - vectors.get(0).getStartReflection().getPoint().y) / 2;
+        tmpx = vectors.get(0).getStartReflection().getPoint().x + tmpx;
+        tmpy = vectors.get(0).getStartReflection().getPoint().y + tmpy;
+
+        System.out.println("middle: " + tmpx + " " + tmpy);
+
+        //Vektor von Mitte zu Rand
+        x = tmpx - vectors.get(0).getEndReflection().getPoint().x;
+        y = tmpy - vectors.get(0).getEndReflection().getPoint().y;
+
+        tmp = -x;
+        x = y;
+        y = tmp;
+
+        x = tmpx + x;
+        y = tmpy + y;
+        
+        point.x=x;
+        point.y=y;
+
+        System.out.println("Point: " + x + " " + y);
+    }
+    
+    public Point getPoint()
+    {
+        filter();
+        calcpoint();
+        
+        return point;
+    }
+
+    /*public static void main(String[] args) throws Exception
+    {
+        TestClass tc = new TestClass();
+        Thread.sleep(1000);
+        tc.filter();
+        tc.write();
+        tc.calcpoint();
+
+    }*/
+
     @Override
     public void newMeasurementData(ILaserscannerMeasurementData data)
     {
-        cnt++;
-        
-        System.out.println("Measurement data arrived!");
-        System.out.println("Scanfrequency: " + data.getScanFrequency());
-        System.out.println("Scan startangle: " + data.getScanStartAngle());
-        System.out.println("Scan nr distance datas: " + data.getNrDistanceDatas());
-        System.out.println("Distance datas scale factor: " + data.getScalingFactorDistanceDatas());
-        System.out.println("Scan nr rssi datas: " + data.getNrRSSIValues());
-        
-        for(int cnt = 0; cnt < data.getNrDistanceDatas() && cnt < data.getNrRSSIValues(); cnt++)
+        List<CoordinatesScandata> coordinates = new ArrayList<>();
+
+        IScanData scanData = ScandataFactory.create(data);
+
+        // filter data
+        List<IScanReflectionData> calculatedAverage = this.averageFilter.calculateAverage(scanData);
+        try
         {
-            System.out.println(cnt + ". Distance:  " + data.getDistanceValue(cnt) + "      RSSI:  " + data.getRSSIValue(cnt));
-            List<CoordinatesScandata> datas = new ArrayList<>();
-        //datas.add(new CoordinatesScandata(new CoordinatesCalculater(data.)));
-        new LineExtracter(10).extractLines(datas);
-        }
-        
-        if(cnt > 50)
+            calculatedAverage = this.thresholdValueFilter.filter(calculatedAverage);
+        } catch (Exception ex)
         {
-            this.tim.stopLaser();
+            Logger.getLogger(LaserscannerFascade.class.getName()).log(Level.SEVERE, null, ex);
         }
+
+        // calculate coordinates
+        for (IScanReflectionData measurementData : calculatedAverage)
+        {
+            coordinates.add(CoordinatesCalculater.calculateCoordinates(measurementData));
+        }
+
+        this.coordinates = coordinates;
+    }
+
+    @Override
+    public void newStateActice(State state)
+    {
+        System.out.println("New laser state active: " + state);
     }
 
     @Override
@@ -85,17 +209,4 @@ public class TestClass implements ILaserscannerListener, ILaserscannerOperator
     {
         System.out.println("Laser ERROR");
     }
-    
-    public static void main(String[] args)
-    {
-        TestClass testClass = new TestClass();
-    }
-
-    @Override
-    public void newStateActice(ILaserscannerOperator.State state)
-    {
-        System.out.println("New laser state active: " + state);
-    }
 }
-    
-

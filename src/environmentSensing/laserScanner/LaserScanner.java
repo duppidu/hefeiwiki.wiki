@@ -69,6 +69,10 @@ public class LaserScanner implements ILaserscannerListener, ILaserscannerOperato
 
     }
   
+    public ILaserscannerMeasurementData getData()
+    {
+        return data;
+    }
   
 
     @Override
