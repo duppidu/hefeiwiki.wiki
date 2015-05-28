@@ -1,5 +1,6 @@
 package cam.colorDetection;
 
+import comm.MqttCom;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -9,6 +10,8 @@ import java.util.Observer;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
+import main.Main;
+import org.eclipse.paho.client.mqttv3.MqttException;
 
 import org.opencv.core.Core;
 import org.opencv.core.Mat;
@@ -104,25 +107,39 @@ public class SingleObjectTrack implements Observer, Runnable
 {
 
     Thread t1 = new Thread(this);
-
+    MqttCom mqtt;
     VideoCapture capture;
+
     Mat array255;
     List<Mat> lhsv = new ArrayList<>(3);
     Mat distance;
     double[] data = new double[3];
-    Lamps l1 = new Lamps();
 
     JFrame frame1, frame2;
     Sliders sliders;
     Panel panel1, panel2;
+
+    //Matrixen der verschiedenen Bilder
     Mat webcam_image, hsv_image, thresholded, thresholded2;
+    //Farbwerte in HSV
     Scalar hsv_min, hsv_max, hsv_min2, hsv_max2;
+    //Objekt der Lampensäule die dan an den Broker geschickt wird
+    Lamps l1 = new Lamps();
+    //Startwerte der Position der gesuchten Farbe
     int startXMin, startXMax, startYMin, startYMax;
+    //Schlusswerte der Position der gesuchten Farbe
     int endXMin, endXMax, endYMin, endYMax;
+    //wird True wenn eine Farbe erkannt wird
     boolean redDetected, orangeDetected, greenDetected;
+    //Farbe die gesucht wird
     String colorToTrack = "red";
-    boolean startTracking = false;
+    //zählt die anzahl Suchen 
     int trackCount = 0;
+    //Anzahl wie oft jede Farbe gesucht wird
+    int ANZCOUNTS = 20;
+    //Tolleranz wie oft die Farbe nicht erkannt werden darf so dass sie immernoch als nicht leuchtend zählt
+    int COUNTTOLLERANZ = 4;
+    //Zähler wie oft eine Farbe nicht gefunden wird
     int countRed, countOrange, countGreen;
 
     public SingleObjectTrack()
@@ -147,6 +164,7 @@ public class SingleObjectTrack implements Observer, Runnable
         sliders.setSize(600, 200);
         sliders.setVisible(true);
 
+        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "ColorTracking");
         //-- 2. Read the video stream  
         capture = new VideoCapture(0);
         //capture.set(15, 30);
@@ -176,6 +194,10 @@ public class SingleObjectTrack implements Observer, Runnable
         hsv_max2 = new Scalar(0, 0, 0, 0);
     }
 
+    /**
+     * Es wird immer nach nichtleuchtenden Farben gesucht da diese einfacher
+     * einzustellen sind
+     */
     private void trackColor()
     {
         if (capture.isOpened())
@@ -188,9 +210,9 @@ public class SingleObjectTrack implements Observer, Runnable
                 // =====nimmt die Slider Values=============================
                 //sliders.getValues(hsv_min, hsv_max, hsv_min2, hsv_max2);
                 //===========================================================
-                //  (hsv_min,hsv_max,hsv_min2,hsv_max2);
-                // One way to select a range of colors by Hue  
+                //Konvertiert das normale Webcamp-Bild von BGR in ein HSV Bild und schreibt dieses in die hsv_image matrix
                 Imgproc.cvtColor(webcam_image, hsv_image, Imgproc.COLOR_BGR2HSV);
+
                 Core.inRange(hsv_image, hsv_min, hsv_max, thresholded);
                 Core.inRange(hsv_image, hsv_min2, hsv_max2, thresholded2);
                 Core.bitwise_or(thresholded, thresholded2, thresholded);
@@ -215,7 +237,6 @@ public class SingleObjectTrack implements Observer, Runnable
                 Core.inRange(distance, new Scalar(0.0), new Scalar(200.0), thresholded2);
                 Core.bitwise_and(thresholded, thresholded2, thresholded);
 
-                // Apply the Hough Transform to find the circles  
                 Imgproc.GaussianBlur(thresholded, thresholded, new Size(9, 9), 0, 0);
                 List<MatOfPoint> contours = new ArrayList<>();
 
@@ -223,8 +244,8 @@ public class SingleObjectTrack implements Observer, Runnable
                 Imgproc.findContours(thresholded, contours, thresholded2, Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE);
                 Imgproc.drawContours(webcam_image, contours, -1, new Scalar(255, 0, 0), 2);
                 drawHelpLines();
-                  
-                // sucht nach linien im Bild
+
+                // wählt aus welche Farbe gesucht werden soll und startet danach die jeweilige suche
                 switch (colorToTrack)
                 {
                     case "red":
@@ -238,6 +259,7 @@ public class SingleObjectTrack implements Observer, Runnable
                         break;
 
                     default:
+                        //Werte bei denen keine Farbe gefunden werden kann
                         hsv_min = new Scalar(1, 1, 1, 0);
                         hsv_max = new Scalar(0, 0, 0, 0);
                         hsv_min2 = new Scalar(1, 1, 1, 0);
@@ -245,6 +267,7 @@ public class SingleObjectTrack implements Observer, Runnable
                         break;
 
                 }
+                //Legt das Die Matrixen auf die jeweiligen AWT Bildramen
                 panel1.setimagewithMat(webcam_image);
                 panel2.setimagewithMat(hsv_image);
                 distance.convertTo(distance, CvType.CV_8UC1);
@@ -256,10 +279,14 @@ public class SingleObjectTrack implements Observer, Runnable
                 System.out.println(" --(!) No captured frame -- Break!");
 
             }
-            
+
         }
     }
 
+    /**
+     * Verändert die hsv Variablen so das sie auf die Rotefabe zutreffen grenzt
+     * mit X und Y den suchbereich auf dem Bild ein
+     */
     public void surchRed()
     {
         hsv_min = new Scalar(0, 80, 62, 0);
@@ -297,12 +324,16 @@ public class SingleObjectTrack implements Observer, Runnable
                 //ausgabe des Startpunktes (X,Y) in die konsolo
                 System.out.println("Anfang X:" + val[0] + "  " + "Y:" + val[1] + "    Ende X:" + val[2] + "  " + "Y:" + val[3]);
 
-            } 
-          
+            }
+
         }
 
     }
 
+    /**
+     * Verändert die hsv Variablen so das sie auf die Orangefabe zutreffen
+     * grenzt mit X und Y den suchbereich auf dem Bild ein
+     */
     public void surchOrange()
     {
         hsv_min = new Scalar(3, 140, 100, 0);
@@ -322,7 +353,7 @@ public class SingleObjectTrack implements Observer, Runnable
         // suchen der Linien
         Mat lines = new Mat();
         Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 8);
-  orangeDetected = false;
+        orangeDetected = false;
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
         {
@@ -340,14 +371,15 @@ public class SingleObjectTrack implements Observer, Runnable
                 //ausgabe des Startpunktes (X,Y) in die konsolo
                 System.out.println("Anfang X:" + val[0] + "  " + "Y:" + val[1] + "    Ende X:" + val[2] + "  " + "Y:" + val[3]);
 
-            }/* else
-            {
-                orangeDetected = false;
-            }*/
-           
+            }
+
         }
     }
 
+    /**
+     * Verändert die hsv Variablen so das sie auf die Grünefabe zutreffen grenzt
+     * mit X und Y den suchbereich auf dem Bild ein
+     */
     public void surchGreen()
     {
         hsv_min = new Scalar(52, 62, 43, 0);
@@ -367,7 +399,7 @@ public class SingleObjectTrack implements Observer, Runnable
         // suchen der Linien
         Mat lines = new Mat();
         Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 8);
-         greenDetected = false;
+        greenDetected = false;
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
         {
@@ -385,19 +417,21 @@ public class SingleObjectTrack implements Observer, Runnable
                 //ausgabe des Startpunktes (X,Y) in die konsolo
                 System.out.println("Anfang X:" + val[0] + "  " + "Y:" + val[1] + "    Ende X:" + val[2] + "  " + "Y:" + val[3]);
 
-            }/* else
-            {
-               greenDetected = false;
-            }*/
+            }
 
         }
     }
 
+    /**
+     * In dieser Methode wird die anzahl der zu überprüfenden Bilder gehandhabt
+     * Jede Farbe wird gleich oft überprüft Der Vorgang des überprüfens läuft
+     * nacheinender ab
+     */
     public void controll()
     {
-        startTracking = true;
+        //Rot überprüfen
 
-        if (trackCount <= 20)
+        if (trackCount <= ANZCOUNTS)
         {
             colorToTrack = "red";
             if (redDetected)
@@ -405,7 +439,8 @@ public class SingleObjectTrack implements Observer, Runnable
                 countRed++;
             }
 
-        } else if (trackCount >= 21 && trackCount <= 40)
+        } //Orange überprüfen
+        else if (trackCount >= ANZCOUNTS + 1 && trackCount <= 2 * ANZCOUNTS)
         {
             colorToTrack = "orange";
             if (orangeDetected)
@@ -413,7 +448,8 @@ public class SingleObjectTrack implements Observer, Runnable
                 countOrange++;
             }
 
-        } else if (trackCount >= 41 && trackCount <= 60)
+        } //Grün überprüfen
+        else if (trackCount >= 2 * ANZCOUNTS + 1 && trackCount <= 3 * ANZCOUNTS)
         {
             colorToTrack = "green";
 
@@ -422,16 +458,23 @@ public class SingleObjectTrack implements Observer, Runnable
                 countGreen++;
             }
 
-        } else if (trackCount >= 61)
+        } else if (trackCount >= 3 * ANZCOUNTS + 1)
         {
+            //auswertung der erfassten Resultate
             colorAnalyze();
+            mqttSend();
+            //schliessen des Threads
             Thread.currentThread().interrupt();
             t1.interrupt();
-            t1.destroy();
+            t1.stop();
         }
 
     }
 
+    /**
+     * Hilfslinien zum einfachern ermitteln der genauen Position der zu
+     * ermittelnden Farbe
+     */
     public void drawHelpLines()
     {
         //Lines in X
@@ -452,49 +495,54 @@ public class SingleObjectTrack implements Observer, Runnable
 
     }
 
+    /**
+     * Auswertung der Gefundenen Farben Je nach anzahl kann ermittelt werden ob
+     * die Lampe Leuchtet, Blinkt oder aus ist Ist kein Licht an so wird die
+     * Variabel hochgezählt
+     */
     public void colorAnalyze()
     {
         //Rot überprüfung
-        if (countRed >= 16)
+        if (countRed >= ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setRedOn(false);
             l1.setRedFlashing(false);
-        } else if (countRed >= 10 && countRed <= 16)
+        } else if (countRed >= ANZCOUNTS / 2 && countRed < ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setRedOn(false);
             l1.setRedFlashing(true);
-        } else if (countRed <= 5)
+        } else if (countRed < ANZCOUNTS / 2)
         {
             l1.setRedOn(true);
             l1.setRedFlashing(false);
         }
 
         //Orange überprüfung
-        if (countOrange >= 16)
+        if (countOrange >= ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setOrangeOn(false);
             l1.setOrangeFlashing(false);
 
-        } else if (countOrange >= 10 && countOrange <= 16)
+        } else if (countOrange >= ANZCOUNTS / 2 && countOrange < ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setOrangeOn(false);
             l1.setOrangeFlashing(true);
-        } else if (countOrange < 10)
+        } else if (countOrange < ANZCOUNTS / 2)
         {
             l1.setOrangeOn(true);
             l1.setOrangeFlashing(false);
         }
 
         //Grün überprüfung
-        if (countGreen >= 16)
+        if (countGreen >= ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setGreenOn(false);
             l1.setGreenFlashing(false);
-        } else if (countGreen >= 10 && countGreen <= 16)
+        } else if (countGreen >= ANZCOUNTS / 2 && countGreen < ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setGreenOn(false);
             l1.setGreenFlashing(true);
-        } else if (countGreen < 10)
+        } else if (countGreen < ANZCOUNTS / 2)
         {
             l1.setGreenOn(true);
             l1.setGreenFlashing(false);
@@ -505,6 +553,17 @@ public class SingleObjectTrack implements Observer, Runnable
         System.out.println("Red shine  " + l1.isRedOn());
         System.out.println("Red blink  " + l1.isRedFlashing());
         System.out.println(countRed + "  " + countOrange + "  " + countGreen + "  ");
+    }
+
+    public void mqttSend()
+    {
+        try
+        {
+            mqtt.send("/robo/local/cam/ColorTracking", l1);
+        } catch (MqttException ex)
+        {
+
+        }
     }
 
     @Override

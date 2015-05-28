@@ -21,6 +21,7 @@ public class LaserScanner implements ILaserscannerListener, ILaserscannerOperato
     private int cnt;
     private ILaserscannerMeasurementData data;
     private int[] distances;
+    private static final LaserScanner INSTANCE = new LaserScanner();
 
     public LaserScanner()
     {
@@ -44,7 +45,10 @@ public class LaserScanner implements ILaserscannerListener, ILaserscannerOperato
             System.out.println("Can not reach laser. Exception: " + ex.getMessage());
         }
     }
-
+  public static LaserScanner getINSTANCE()
+    {
+        return INSTANCE;
+    }
     @Override
     public void newMeasurementData(ILaserscannerMeasurementData data)
     {
