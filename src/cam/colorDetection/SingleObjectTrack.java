@@ -7,8 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Observable;
 import java.util.Observer;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -111,24 +109,37 @@ public class SingleObjectTrack implements Observer, Runnable
     Thread t1 = new Thread(this);
     MqttCom mqtt;
     VideoCapture capture;
+
     Mat array255;
     List<Mat> lhsv = new ArrayList<>(3);
     Mat distance;
     double[] data = new double[3];
-    Lamps l1 = new Lamps();
 
     JFrame frame1, frame2;
     Sliders sliders;
     Panel panel1, panel2;
+
+    //Matrixen der verschiedenen Bilder
     Mat webcam_image, hsv_image, thresholded, thresholded2;
+    //Farbwerte in HSV
     Scalar hsv_min, hsv_max, hsv_min2, hsv_max2;
+    //Objekt der Lampensäule die dan an den Broker geschickt wird
+    Lamps l1 = new Lamps();
+    //Startwerte der Position der gesuchten Farbe
     int startXMin, startXMax, startYMin, startYMax;
+    //Schlusswerte der Position der gesuchten Farbe
     int endXMin, endXMax, endYMin, endYMax;
+    //wird True wenn eine Farbe erkannt wird
     boolean redDetected, orangeDetected, greenDetected;
+    //Farbe die gesucht wird
     String colorToTrack = "red";
+    //zählt die anzahl Suchen 
     int trackCount = 0;
+    //Anzahl wie oft jede Farbe gesucht wird
     int ANZCOUNTS = 20;
+    //Tolleranz wie oft die Farbe nicht erkannt werden darf so dass sie immernoch als nicht leuchtend zählt
     int COUNTTOLLERANZ = 4;
+    //Zähler wie oft eine Farbe nicht gefunden wird
     int countRed, countOrange, countGreen;
 
     public SingleObjectTrack()
@@ -183,6 +194,10 @@ public class SingleObjectTrack implements Observer, Runnable
         hsv_max2 = new Scalar(0, 0, 0, 0);
     }
 
+    /**
+     * Es wird immer nach nichtleuchtenden Farben gesucht da diese einfacher
+     * einzustellen sind
+     */
     private void trackColor()
     {
         if (capture.isOpened())
@@ -540,7 +555,6 @@ public class SingleObjectTrack implements Observer, Runnable
         System.out.println(countRed + "  " + countOrange + "  " + countGreen + "  ");
     }
 
-    
     public void mqttSend()
     {
         try
@@ -548,9 +562,10 @@ public class SingleObjectTrack implements Observer, Runnable
             mqtt.send("/robo/local/cam/ColorTracking", l1);
         } catch (MqttException ex)
         {
-            
+
         }
     }
+
     @Override
     public void update(Observable o, Object arg)
     {
