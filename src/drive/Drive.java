@@ -462,7 +462,7 @@ public class Drive implements MqttCallback
         
         phi=Math.toDegrees(Math.atan((mY-tY)/(mX-tX)));
         
-        setTarget(new Coord(tX, tY, phi));
+        setTarget(new Coord(tX, tY, -phi));
         
         return done;
     }
