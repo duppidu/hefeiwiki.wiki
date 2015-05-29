@@ -25,6 +25,7 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import java.lang.String;
 import java.util.Arrays;
+import main.Main;
 
 public class ExploControll implements MqttCallback
 {
@@ -41,6 +42,14 @@ public class ExploControll implements MqttCallback
 
     //MQTT Section
     MqttCom mqtt;
+    
+    public String PathRefbox = "/robo/local/refbox/zones";
+    public String PathInPos = "/robo/local/pos/inpos";
+    public String PathNewTarget = "/robo/local/pos/target";
+    public String PathTag = "/robo/local/cam/tag";
+    public String PathColor = "/robo/local/cam/color";
+    public String PathPosAct = "/robo/local/pos/actual";
+    
     
   
     private String PathMqttUser = "ExploControll";
@@ -60,19 +69,22 @@ public class ExploControll implements MqttCallback
     public ExploControll()
     {
         
-        mqtt = new MqttCom(main.Main.cfg.PathIpMqttLocal, PathMqttUser);
+        mqtt = new MqttCom("tcp://"+Main.cfg.robotIp+":1883", PathMqttUser);
         try
         {
             //Subscribe to Each Topc needed
             /**
              * Auf diese Topics wirde "gehört"
              */
-            mqtt.setCallback(this, main.Main.cfg.PathRefbox);
-            mqtt.setCallback(this, main.Main.cfg.PathInPos);
-            mqtt.setCallback(this, main.Main.cfg.PathPosAct);
-            mqtt.setCallback(this, main.Main.cfg.PathTag);
-            mqtt.setCallback(this, main.Main.cfg.PathColor);
-            mqtt.setCallback(this, main.Main.cfg.PathNewTarget);
+            mqtt.setCallback(this, PathInPos);
+            mqtt.setCallback(this, PathRefbox);
+            mqtt.setCallback(this, PathNewTarget);
+            mqtt.setCallback(this, PathTag);
+            mqtt.setCallback(this, PathColor);
+            mqtt.setCallback(this, PathPosAct);
+            
+  
+            
             
         } catch (MqttException ex)
         {
@@ -92,7 +104,7 @@ public class ExploControll implements MqttCallback
          * IF Message Arrived from Path RefBox DO Input Signal wen Robi in
          * Position ist
          */
-        if (topic.equals(main.Main.cfg.PathInPos))
+        if (topic.equals("/robo/local/pos/inpos"))
         {
           
            try
@@ -105,7 +117,7 @@ public class ExploControll implements MqttCallback
                 
                  saveMachine(idNr, actualCor, lamps);//Speichern der Maschine
                
-                mqtt.send(main.Main.cfg.PathNewTarget,jobHandler());//JobHandler Return=Coord
+              //  mqtt.send(main.Main.cfg.PathNewTarget,jobHandler());//JobHandler Return=Coord
                
                 System.out.println("............................................NeedWork............................................." + InPos);
                 
@@ -124,7 +136,7 @@ public class ExploControll implements MqttCallback
          * IF Message Arrived from Path RefBox DO Erhalten von String mit
          * FeldNamen bsp: "-Z1-Z2-Z3-Z4-Z5-Z6"
          */
-        if (topic.equals(main.Main.cfg.PathRefbox))
+        if (topic.equals(PathRefbox))
         {
             try
             {
@@ -143,28 +155,16 @@ public class ExploControll implements MqttCallback
         /**
          * IF Message Arrived from Path cam/tag Abfragen der Tag ID
          */
-        if (topic.equals(main.Main.cfg.PathTag))
+        if (topic.equals(PathTag))
         {
             String IdNr;
-            try
-            {
-                ObjectInputStream o = new ObjectInputStream(b);
-                Serializable d = (Serializable) o.readObject();
-                IdNr = (String) d;//speichern von Tag ID als String
-                idNr=Integer.parseInt(IdNr);//Ankommendes Tag(String) in Int wandeln
-                System.out.println("idNr " + idNr);
-                
-            } catch (IOException | ClassNotFoundException ex)
-            {
-                System.out.println(ex);
-                
-            }
+            System.out.println(message);
             
         }
         /**
          * IF Message Arrived from Path cam/color Abfragen von Farben der Lampe
          */
-        if (topic.equals(main.Main.cfg.PathColor))
+        if (topic.equals(PathColor))
         {
             try
             {
@@ -183,7 +183,7 @@ public class ExploControll implements MqttCallback
         /**
          * Abfragen von Actueller Position
          */
-        if (topic.equals(main.Main.cfg.PathPosAct))
+        if (topic.equals(PathPosAct))
         {
             try
             {
@@ -353,20 +353,22 @@ public class ExploControll implements MqttCallback
     public static void main(String[] args) throws MqttException,Exception
     {
         //erhalten Zonen ab Brocker
-        ExploControll ex = new ExploControll();
+      ExploControll ex = new ExploControll();
+      
+       // ex.messageArrived(main.Main.cfg.PathTag, null);
+        MqttCom mqttc = new MqttCom("tcp://"+Main.cfg.robotIp+":1883", "FcCoExpl");
         
-        MqttCom mqttc = new MqttCom("tcp://147.87.112.238:1883", "FcCoExpl");
         
-        mqttc.send("/robo/local/refbox/zones", "-Z6-Z2-Z3-Z4-Z5-Z7");
-        mqttc.send("/robo/local/pos/actual", new Coord(32, 32, 90));
-        Thread.sleep(1000);
-        mqttc.send("/robo/local/cam/color", new Lamps(true, true, false, true, false, true));
-        mqttc.send("/robo/local/cam/tag", "1");
-        
-        mqttc.send("/robo/local/pos/inpos", "test");
+       //mqttc.send("/robo/local/refbox/zones", "-Z6-Z2-Z3-Z4-Z5-Z7");
+       // mqttc.send("/robo/local/pos/actual", new Coord(32, 32, 90));
+        //Thread.sleep(1000);
+        //mqttc.send("/robo/local/cam/color", new Lamps(true, true, false, true, false, true));
+      //  mqttc.send("/robo/local/cam/tag", "1");
+                
+        //mqttc.send("/robo/local/pos/inpos", "test");
 //        System.out.println(Machine.hmMachine.get("CS1In").getCoord());
 
-       // ex.jobHandler();
+       // ex.jobHandler();*/
     }
     
 }
