@@ -12,4 +12,5 @@
     <entry key="bandDistX">3</entry>
     <entry key="bandDistY">-1</entry>
     <entry key="laserTol">3</entry>
+    <entry key="OffsetMaschinIn">500</entry>
 </properties>
