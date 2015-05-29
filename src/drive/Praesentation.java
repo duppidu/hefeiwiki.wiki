@@ -36,9 +36,9 @@ public class Praesentation implements Runnable
         drive = new Drive();
         drive.test();
 
-        Thread.sleep(1000);
+        Thread.sleep(100);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 0, 25, TimeUnit.MILLISECONDS);
+        exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
     private Coord next()
     {
@@ -65,7 +65,7 @@ public class Praesentation implements Runnable
     public static void main(String[] args) throws InterruptedException
     {
         Praesentation tc = new Praesentation();
-        drive.setTarget(new Coord(0.1, 0, 270));
+        drive.setTarget(new Coord(0.5, 0, 270));
         
     }
 
@@ -73,10 +73,13 @@ public class Praesentation implements Runnable
     public void run()
     {
         //System.out.println(drive.goToTarget());
+        /*
         if (drive.goToTarget())
         {
             drive.setTarget(next());
         }
-
+*/
+        drive.goToTarget();
+        
     }
 }

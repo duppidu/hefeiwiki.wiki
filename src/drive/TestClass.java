@@ -37,9 +37,10 @@ public class TestClass implements Runnable
         c = new Coord();
 
         drive = new Drive();
+        drive.test();
         //ls =new LaserScanner();
 
-        Thread.sleep(100);
+        Thread.sleep(1000);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
         exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
@@ -70,8 +71,8 @@ public class TestClass implements Runnable
     {
         TestClass tc = new TestClass();
         //drive.setTarget(new Coord(1, 0, 0));
-        drive.test();
-        drive.recognizeMachine();
+        //Thread.sleep(1000);
+        //drive.explore();
         
         Thread.sleep(100);
         //d.laserAlign(ls.getDistances());
@@ -88,7 +89,7 @@ public class TestClass implements Runnable
             drive.setTarget(next());
         }*/
        // drive.initPos(ls.getDistances());
-        //drive.explore();
+        drive.explore();
         //System.out.println(drive.target);
 
     }

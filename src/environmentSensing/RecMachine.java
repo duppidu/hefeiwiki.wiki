@@ -51,11 +51,12 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     private ILaserscanner tim;
 
     private List<ExtractedLine> vectors;
-    private Point targetPoint;
-    private Point middlePoint;
+    private Point targetPoint, middlePoint;
 
     public RecMachine()
     {
+        targetPoint=new Point();
+        middlePoint=new Point();
         this.defaultSettingsManager = new DefaultSettingsManager();
         this.averageFilter = new AverageFilter(this.defaultSettingsManager.getBufferSizeAverageFilter(), true);
 
@@ -81,7 +82,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     public void filter()
     {
         List<ExtractedLine> extractVectors = le.extractLines(coordinates);
-        MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(25);
+        MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(20);
         extractVectors = mn.filter(extractVectors);
         this.vectors = extractVectors;
         boolean[] tmp = new boolean[vectors.size()];

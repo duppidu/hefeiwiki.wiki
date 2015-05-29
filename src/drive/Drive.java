@@ -35,7 +35,7 @@ public class Drive implements MqttCallback
     private Speed avoidSpeed;
 
     private String goToTargetCase;
-    private String exploreCase;
+    private String exploreCase = "recMachine";
 
     private static double toleranz;
     private double drehtoleranz;
@@ -110,6 +110,8 @@ public class Drive implements MqttCallback
     public void setTarget(Coord target)
     {
         this.target = target;
+        //System.out.println(this.target);
+        //System.out.println(actual);
         goToTargetCase = "targetAlign";
     }
 
@@ -433,7 +435,7 @@ public class Drive implements MqttCallback
         double tY;
         double mX;
         double mY;
-        double phi;
+        double phi =0;
         
         actX=actual.getX();
         actY=actual.getY();
@@ -450,22 +452,43 @@ public class Drive implements MqttCallback
         else
         { 
         //Drehung (Rotation) der Koordinaten
-        tX=targetPoint.x*Math.cos(Math.toRadians(actPhi))+targetPoint.y*Math.sin(Math.toRadians(actPhi));
-        tY=-targetPoint.x*Math.sin(Math.toRadians(actPhi))+targetPoint.y*Math.cos(Math.toRadians(actPhi));
+        tY=-targetPoint.x*Math.cos(Math.toRadians(actPhi))-targetPoint.y*Math.sin(Math.toRadians(actPhi));
+        tX=targetPoint.x*Math.sin(Math.toRadians(actPhi))-targetPoint.y*Math.cos(Math.toRadians(actPhi));
         
-        mX=middlePoint.x*Math.cos(Math.toRadians(actPhi))+middlePoint.y*Math.sin(Math.toRadians(actPhi));
-        mY=-middlePoint.x*Math.sin(Math.toRadians(actPhi))+middlePoint.y*Math.cos(Math.toRadians(actPhi));
+        mY=-middlePoint.x*Math.cos(Math.toRadians(actPhi))-middlePoint.y*Math.sin(Math.toRadians(actPhi));
+        mX=middlePoint.x*Math.sin(Math.toRadians(actPhi))-middlePoint.y*Math.cos(Math.toRadians(actPhi));
         
         //Verschiebung (Translation) der Koordinaten
         tX=actX+(tX/1000);
-        tY=actY+(tY/1000);
+        tY=actY+(-tY/1000);
         
         mX=actX+(mX/1000);
-        mY=actY+(mY/1000);
+        mY=actY+(-mY/1000);
         
-        phi=Math.toDegrees(Math.atan((mY-tY)/(mX-tX)));
-        
-        setTarget(new Coord(tX, tY, -phi));
+        if (mX>tX && mY>tY)
+        {
+            phi=Math.toDegrees(Math.atan((mY-tY)/(mX-tX)));
+            System.out.println("1");
+        }
+        if (mX<tX && mY>tY)
+        {
+            phi=180+Math.toDegrees(Math.atan((mY-tY)/(mX-tX)));
+            System.out.println("2");
+        }
+        if (mX<tX && mY<tY)
+        {
+            phi=180+Math.toDegrees(Math.atan((mY-tY)/(mX-tX)));
+            System.out.println("3");
+        }
+        if (mX>tX && mY<tY)
+        {
+            phi=360+Math.toDegrees(Math.atan((mY-tY)/(mX-tX)));
+            System.out.println("4");
+        }
+        //phi=-phi+actPhi;
+        //System.out.println(mX+" "+mY+"");
+        System.out.println(phi);
+        setTarget(new Coord(tX, tY, phi));
         done="detected";
         }
         return done;
@@ -534,7 +557,7 @@ public class Drive implements MqttCallback
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception
     {
-        if (topic.equals("actual"))
+        if (topic.equals("robo/local/pos/actual"))
         {
             ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
             try
@@ -547,7 +570,7 @@ public class Drive implements MqttCallback
                 System.out.println(ex);
             }
         }
-        if (topic.equals("avoidSpeed") && !goToTargetCase.equals("approache"))
+        if (topic.equals("robo/local/pos/avoidSpeed") && !goToTargetCase.equals("approache"))
         {
             ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
             try
@@ -572,6 +595,6 @@ public class Drive implements MqttCallback
 
     public void test()
     {
-        pc.setPos(new Coord(0, 0, 90));
+        pc.setPos(new Coord(0, 0, 270));
     }
 }

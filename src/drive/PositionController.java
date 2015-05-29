@@ -27,17 +27,18 @@ public class PositionController extends Odometry
     private Speed speed;
     public static final double tolerance = 0.001;
 
-    public void setPos(Coord coord)
-    {
-        set(coord.getX(), coord.getY(), (((coord.getPhi()) / 180) * Math.PI));
-    }
-
     public PositionController()
     {
         speed = new Speed();
         actualPos = new Coord();
         lastcoords = new Coord();
-        mqtt = new MqttCom("tcp://"+Main.cfg.robotIp+":1883", "PositionController");
+        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "PositionController");
+    }
+
+    public void setPos(Coord coord)
+    {
+        System.out.println(coord);
+        set(coord.getX(), coord.getY(), (((coord.getPhi()) / 180) * Math.PI));
     }
 
     @Override
