@@ -5,6 +5,8 @@
 package drive;
 
 import comm.MqttCom;
+import environmentSensing.RecMachine;
+import java.awt.Point;
 import java.awt.Toolkit;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
@@ -33,7 +35,8 @@ public class Drive implements MqttCallback
 
     private Speed avoidSpeed;
 
-    private String schrittkette;
+    private String goToTargetCase;
+    private String exploreCase;
 
     private static double toleranz;
     private double drehtoleranz;
@@ -111,7 +114,7 @@ public class Drive implements MqttCallback
     public void setTarget(Coord target)
     {
         this.target = target;
-        schrittkette = "targetAlign";
+        goToTargetCase = "targetAlign";
     }
 
     public boolean backwards()
@@ -298,12 +301,12 @@ public class Drive implements MqttCallback
     {
         boolean done = false;
 
-        switch (schrittkette)
+        switch (goToTargetCase)
         {
             case "targetAlign":
                 if (targetAlign())
                 {
-                    schrittkette = "accelerate";
+                    goToTargetCase = "accelerate";
                 }
                 break;
 
@@ -311,7 +314,7 @@ public class Drive implements MqttCallback
                 targetAlign();
                 if (accelerate())
                 {
-                    schrittkette = "travel";
+                    goToTargetCase = "travel";
                 }
                 break;
 
@@ -319,7 +322,7 @@ public class Drive implements MqttCallback
                 targetAlign();
                 if (travel())
                 {
-                    schrittkette = "decelerate";
+                    goToTargetCase = "decelerate";
                 }
                 break;
 
@@ -327,7 +330,7 @@ public class Drive implements MqttCallback
                 targetAlign();
                 if (decelerate())
                 {
-                    schrittkette = "machineAlign";
+                    goToTargetCase = "machineAlign";
                 }
                 break;
 
@@ -424,16 +427,101 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    public boolean recognizeMachine()
+    public String recognizeMachine()
+    {
+        String done = null;
+        double actX;
+        double actY;
+        double actPhi;
+        double tX;
+        double tY;
+        double mX;
+        double mY;
+        double phi;
+        
+        actX=actual.getX();
+        actY=actual.getY();
+        actPhi=actual.getPhi();
+        
+        RecMachine rm=new RecMachine();
+        Point targetPoint = rm.getTargetPoint();
+        Point middlePoint = rm.getMiddlePoint();
+        
+        if (middlePoint.x==0 && middlePoint.y==0)
+        {
+            done="notDetected";
+        }
+        else
+        { 
+        //Drehung (Rotation) der Koordinaten
+        tX=targetPoint.x*Math.cos(Math.toRadians(actPhi))+targetPoint.y*Math.sin(Math.toRadians(actPhi));
+        tY=-targetPoint.x*Math.sin(Math.toRadians(actPhi))+targetPoint.y*Math.cos(Math.toRadians(actPhi));
+        
+        mX=middlePoint.x*Math.cos(Math.toRadians(actPhi))+middlePoint.y*Math.sin(Math.toRadians(actPhi));
+        mY=-middlePoint.x*Math.sin(Math.toRadians(actPhi))+middlePoint.y*Math.cos(Math.toRadians(actPhi));
+        
+        //Verschiebung (Translation) der Koordinaten
+        tX=actX+(tX/1000);
+        tY=actY+(tY/1000);
+        
+        mX=actX+(mX/1000);
+        mY=actY+(mY/1000);
+        
+        phi=Math.toDegrees(Math.atan((mY-tY)/(mX-tX)));
+        
+        setTarget(new Coord(tX, tY, -phi));
+        done="detected";
+        }
+        return done;
+    }
+    
+    public boolean explore()
     {
         boolean done = false;
+
+        switch (exploreCase)
+        {
+            case "recMachine":
+                if (recognizeMachine().equals("detected"))
+                {
+                    exploreCase = "goToMPS";
+                }
+                else if (recognizeMachine().equals("notDetected"))
+                {
+                    exploreCase = "setTarget";
+                }
+                break;
+
+            case "goToMPS":
+                if (goToTarget())
+                {
+                    done = true;
+                }
+                break;
+
+            case "setTarget":
+                setTarget(new Coord(actual.getX(), actual.getY()+1, 225));
+                exploreCase="goToCorner";
+                break;
+
+            case "goToCorner":
+                if (goToTarget())
+                {
+                    exploreCase="recMachine";
+                }
+                break;
+
+            default:
+                done = false;
+                break;
+        }
 
         return done;
     }
 
     public void stop()
     {
-        schrittkette = "targetAlign";
+        goToTargetCase = "targetAlign";
         xSpeed = 0f;
         ySpeed = 0f;
         omega = 0f;
@@ -462,7 +550,7 @@ public class Drive implements MqttCallback
                 System.out.println(ex);
             }
         }
-        if (topic.equals("avoidSpeed") && !schrittkette.equals("approache"))
+        if (topic.equals("avoidSpeed") && !goToTargetCase.equals("approache"))
         {
             ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
             try

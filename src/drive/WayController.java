@@ -30,9 +30,11 @@ public class WayController implements Runnable, MqttCallback {
     Coord coordTarget;
     Coord machineInputCoord;
     Coord machineOutputCoord;
+    Coord actualRobotCoord;
     double target;
     boolean enableExploring = false;
     String quest;
+    String responseToStateMachine;
 
     Drive drive = new Drive();
     Coord coord = new Coord();
@@ -46,6 +48,8 @@ public class WayController implements Runnable, MqttCallback {
         try {
             mqtt.setCallback(this, "/robo/local/pos/target");
             mqtt.setCallback(this, "/robo/local/pos/explore");
+            mqtt.setCallback(this, "/robo/local/pos/actions");
+            mqtt.setCallback(this, "/robo/local/pos/inpos");
         } catch (MqttException ex) {
             Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
         }
@@ -62,66 +66,89 @@ public class WayController implements Runnable, MqttCallback {
 
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
         exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
-
+        drive.setTarget(coordTarget);
     }
 
     @Override
     public void run() {
 
-        drive.setTarget(coordTarget);
-
         switch (quest) {
             case "goToTarget":
-                
-                if (drive.goToTarget() == false)
-                {
-                drive.goToTarget();
+
+                if (drive.goToTarget() == false) {
+                    drive.goToTarget();
+                } else {
+
+                    try {
+                        mqtt.send("/robo/local/pos/inpos", "field");
+                    } catch (MqttException ex) {
+                        Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+
                 }
-                else{
-                   //Rückgabewert? 
-                }
-                
+
                 break;
 
             case "explore":
 
-                if (drive.recognizeMachine() == false)
-                {
-                drive.recognizeMachine();
+                if (drive.explore() == false) {
+                    drive.explore();
+                } else {
+                    try {
+                        mqtt.send("/robo/local/pos/actions", "mps");
+                    } catch (MqttException ex) {
+                        Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
                 }
-                else if (drive.recognizeMachine() == true){
-                   //Rückgabewert? 
-                }
-                
+
                 break;
 
             case "stop":
 
                 drive.stop();
-                
+
                 break;
 
-            case "setFirstPosition":
-                
-             /*   if (drive.initPos(laserDist) == false)
-                {
-                drive.initPos(laserDist);
+            case "round":
+
+                /* Maschinenseite wechseln Methode  */
+                break;
+
+            case "approach":
+
+                if (drive.approache() == false) {
+                    drive.approache();
+                } else {
+                    try {
+                        mqtt.send("/robo/local/pos/inpos", "belt");
+                    } catch (MqttException ex) {
+                        Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    
+                   actualRobotCoord = drive.actual;
+                    
                 }
-                else{
-                   //Rückgabewert? 
-                }*/
                 break;
-
-            case "":
+            case "approa":
 
                 break;
+            case "approac":
 
-            case "1":
+                break;
+            case "apprh":
+
+                break;
+            case "backwards":
 
                 break;
 
             default:
 
+                try {
+                    mqtt.send("/robo/local/pos/actions", "fail");
+                } catch (MqttException ex) {
+                    Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                }
                 break;
         }
 
@@ -150,7 +177,7 @@ public class WayController implements Runnable, MqttCallback {
             }
         }
 
-        if (topic.equals("/robo/local/pos/explore")) {
+        if (topic.equals("/robo/local/pos/actions")) {
             try {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();

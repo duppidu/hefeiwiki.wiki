@@ -17,7 +17,6 @@ import org.opencv.core.Scalar;
 import org.opencv.core.Size;
 import org.opencv.highgui.*;
 import org.opencv.imgproc.*;
-import org.opencv.core.CvType;
 
 
 
@@ -28,13 +27,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
     MqttCom mqtt;
     VideoCapture capture;
 
-    Mat array255;
-    List<Mat> lhsv = new ArrayList<>(3);
-    Mat distance;
-    double[] data = new double[3];
-
-   
-
+     
     //Matrixen der verschiedenen Bilder
     Mat webcam_image, hsv_image, thresholded, thresholded2;
     //Farbwerte in HSV
@@ -61,10 +54,11 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
     public ColorDetectionRobiRdy()
     {
        
-
-        mqtt = new MqttCom("tcp://"+Main.cfg.robotIp+":1883", "ColorTracking");
+        //Einschreiben auf Broker
+       // mqtt = new MqttCom("tcp://"+Main.cfg.robotIp+":1883", "ColorTracking");
         
-        //-- 2. Read the video stream  
+         mqtt = new MqttCom("tcp://147.87.112.238:1883", "ColorTracking");
+        //nehem des Video Streams
         capture = new VideoCapture(0);
         //capture.set(15, 30);
         webcam_image = new Mat();
@@ -74,15 +68,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         capture.read(webcam_image);
        
 
-        array255 = new Mat(webcam_image.height(), webcam_image.width(), CvType.CV_8UC1);
-        array255.setTo(new Scalar(255));
-        Mat s = new Mat();
-        s.ones(new Size(hsv_image.width(), hsv_image.height()), CvType.CV_8UC1);
-        Mat v = new Mat();
-        v.ones(new Size(hsv_image.width(), hsv_image.height()), CvType.CV_8UC1);
-        Mat h = new Mat();
-        h.ones(new Size(hsv_image.width(), hsv_image.height()), CvType.CV_8UC1);
-        distance = new Mat(webcam_image.height(), webcam_image.width(), CvType.CV_8UC1);
+        
 
         // The function later will do it... (to a 1*N*CV_32FC3)  
         // Schieber werte in anderem Frame    
@@ -108,6 +94,8 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
                 // =====nimmt die Slider Values=============================
                 //sliders.getValues(hsv_min, hsv_max, hsv_min2, hsv_max2);
                 //===========================================================
+                
+                
                 //Konvertiert das normale Webcamp-Bild von BGR in ein HSV Bild und schreibt dieses in die hsv_image matrix
                 Imgproc.cvtColor(webcam_image, hsv_image, Imgproc.COLOR_BGR2HSV);
 
@@ -117,23 +105,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
                 Imgproc.erode(thresholded, thresholded, Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(8, 8)));
                 Imgproc.dilate(thresholded, thresholded, Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(8, 8)));
 
-                // Notice that the thresholds don't really work as a "distance"  
-                // Ideally we would like to cut the image by hue and then pick just  
-                // the area where S combined V are largest.  
-                // Strictly speaking, this would be something like sqrt((255-S)^2+(255-V)^2)>Range  
-                // But if we want to be "faster" we can do just (255-S)+(255-V)>Range  
-                // Or otherwise 510-S-V>Range  
-                // Anyhow, we do the following... Will see how fast it goes...  
-                Core.split(hsv_image, lhsv); // We get 3 2D one channel Mats  
-                Mat s = lhsv.get(1);
-                Mat v = lhsv.get(2);
-                Core.subtract(array255, s, s);
-                Core.subtract(array255, v, v);
-                s.convertTo(s, CvType.CV_32F);
-                v.convertTo(v, CvType.CV_32F);
-                Core.magnitude(s, v, distance);
-                Core.inRange(distance, new Scalar(0.0), new Scalar(200.0), thresholded2);
-                Core.bitwise_and(thresholded, thresholded2, thresholded);
+                
 
                 Imgproc.GaussianBlur(thresholded, thresholded, new Size(9, 9), 0, 0);
                 List<MatOfPoint> contours = new ArrayList<>();
@@ -413,7 +385,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
     {
         try
         {
-            mqtt.send("/robo/local/cam/ColorTracking", l1);
+            mqtt.send("/robo/local/cam/color", l1);
         } catch (MqttException ex)
         {
 
@@ -448,7 +420,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
         ColorDetectionRobiRdy s1 = new ColorDetectionRobiRdy();
         s1.t1.start();
-        return;
+       
     }
 
 }

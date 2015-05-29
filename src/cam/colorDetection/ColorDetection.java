@@ -165,7 +165,7 @@ public class ColorDetection implements Observer, Runnable
         sliders.setSize(600, 200);
         sliders.setVisible(true);
 
-        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "ColorTracking");
+        //mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "ColorTracking");
         //-- 2. Read the video stream  
         capture = new VideoCapture(0);
         //capture.set(15, 30);
@@ -211,6 +211,8 @@ public class ColorDetection implements Observer, Runnable
                 // =====nimmt die Slider Values=============================
                 //sliders.getValues(hsv_min, hsv_max, hsv_min2, hsv_max2);
                 //===========================================================
+                
+                
                 //Konvertiert das normale Webcamp-Bild von BGR in ein HSV Bild und schreibt dieses in die hsv_image matrix
                 Imgproc.cvtColor(webcam_image, hsv_image, Imgproc.COLOR_BGR2HSV);
 
@@ -463,7 +465,7 @@ public class ColorDetection implements Observer, Runnable
         {
             //auswertung der erfassten Resultate
             colorAnalyze();
-            mqttSend();
+            //mqttSend();
             //schliessen des Threads
             Thread.currentThread().interrupt();
             t1.interrupt();

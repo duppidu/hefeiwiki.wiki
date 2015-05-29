@@ -35,7 +35,7 @@ import java.util.logging.Logger;
  *
  * @author Michael Johner
  */
-public class TestClass implements ILaserscannerListener, ILaserscannerOperator
+public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
 {
     CoordinatesScandata cs;
     LineExtracter le = new LineExtracter(50);
@@ -51,9 +51,9 @@ public class TestClass implements ILaserscannerListener, ILaserscannerOperator
     private ILaserscanner tim;
 
     private List<ExtractedLine> vectors;
-    private Point point;
+    private Point targetPoint, middlePoint;
 
-    public TestClass()
+    public RecMachine()
     {
         this.defaultSettingsManager = new DefaultSettingsManager();
         this.averageFilter = new AverageFilter(this.defaultSettingsManager.getBufferSizeAverageFilter(), true);
@@ -136,6 +136,9 @@ public class TestClass implements ILaserscannerListener, ILaserscannerOperator
         tmpy = vectors.get(0).getStartReflection().getPoint().y + tmpy;
 
         System.out.println("middle: " + tmpx + " " + tmpy);
+        
+        middlePoint.x=tmpx;
+        middlePoint.y=tmpy;
 
         //Vektor von Mitte zu Rand
         x = tmpx - vectors.get(0).getEndReflection().getPoint().x;
@@ -148,18 +151,23 @@ public class TestClass implements ILaserscannerListener, ILaserscannerOperator
         x = tmpx + x;
         y = tmpy + y;
         
-        point.x=x;
-        point.y=y;
+        targetPoint.x=x;
+        targetPoint.y=y;
 
         System.out.println("Point: " + x + " " + y);
     }
     
-    public Point getPoint()
+    public Point getTargetPoint()
     {
         filter();
         calcpoint();
         
-        return point;
+        return targetPoint;
+    }
+    
+    public Point getMiddlePoint()
+    {
+        return middlePoint;
     }
 
     /*public static void main(String[] args) throws Exception
