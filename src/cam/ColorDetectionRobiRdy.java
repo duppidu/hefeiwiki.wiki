@@ -27,10 +27,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
     MqttCom mqtt;
     VideoCapture capture;
 
-   
-
-   
-
+     
     //Matrixen der verschiedenen Bilder
     Mat webcam_image, hsv_image, thresholded, thresholded2;
     //Farbwerte in HSV
@@ -57,10 +54,11 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
     public ColorDetectionRobiRdy()
     {
        
-
-        mqtt = new MqttCom("tcp://"+Main.cfg.robotIp+":1883", "ColorTracking");
+        //Einschreiben auf Broker
+       // mqtt = new MqttCom("tcp://"+Main.cfg.robotIp+":1883", "ColorTracking");
         
-        //-- 2. Read the video stream  
+         mqtt = new MqttCom("tcp://147.87.112.238:1883", "ColorTracking");
+        //nehem des Video Streams
         capture = new VideoCapture(0);
         //capture.set(15, 30);
         webcam_image = new Mat();
@@ -387,7 +385,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
     {
         try
         {
-            mqtt.send("/robo/local/cam/ColorTracking", l1);
+            mqtt.send("/robo/local/cam/color", l1);
         } catch (MqttException ex)
         {
 
