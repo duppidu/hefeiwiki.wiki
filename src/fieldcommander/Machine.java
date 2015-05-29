@@ -20,7 +20,7 @@ public class Machine
     private int id;
     private Lamps lamps;
 
-    static Map<String, Machine> hmMachine = new HashMap<>();
+    static Map<String, Machine> hmMachine = new HashMap<>();//Map mit unseren Maschinen
 
     public Machine()
     {
@@ -106,11 +106,11 @@ public class Machine
         if (!hmMachine.containsKey(Name))//Testen ob MAschine vorhanden ist
         {
             hmMachine.put(Name, (new Machine(coord, lamps, id)));//neue Maschine erstellen
-            System.out.println("neu");
+           
         } else
         {
             hmMachine.replace(Name, (new Machine(coord, lamps, id)));//ersetzen von alter Maschine
-            System.out.println("vou");
+            
         }
     }
 
