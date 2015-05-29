@@ -426,9 +426,9 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    public boolean recognizeMachine()
+    public String recognizeMachine()
     {
-        boolean done = false;
+        String done = null;
         double actX;
         double actY;
         double actPhi;
@@ -446,6 +446,12 @@ public class Drive implements MqttCallback
         Point targetPoint = rm.getTargetPoint();
         Point middlePoint = rm.getMiddlePoint();
         
+        if (middlePoint.x==0 && middlePoint.y==0)
+        {
+            done="notDetected";
+        }
+        else
+        { 
         //Drehung (Rotation) der Koordinaten
         tX=targetPoint.x*Math.cos(Math.toRadians(actPhi))+targetPoint.y*Math.sin(Math.toRadians(actPhi));
         tY=-targetPoint.x*Math.sin(Math.toRadians(actPhi))+targetPoint.y*Math.cos(Math.toRadians(actPhi));
@@ -463,7 +469,8 @@ public class Drive implements MqttCallback
         phi=Math.toDegrees(Math.atan((mY-tY)/(mX-tX)));
         
         setTarget(new Coord(tX, tY, -phi));
-        
+        done="detected";
+        }
         return done;
     }
 
