@@ -33,7 +33,8 @@ public class Drive implements MqttCallback
 
     private Speed avoidSpeed;
 
-    private String schrittkette;
+    private String goToTargetCase;
+    private String exploreCase;
 
     private static double toleranz;
     private double drehtoleranz;
@@ -111,7 +112,7 @@ public class Drive implements MqttCallback
     public void setTarget(Coord target)
     {
         this.target = target;
-        schrittkette = "targetAlign";
+        goToTargetCase = "targetAlign";
     }
 
     public boolean backwards()
@@ -298,12 +299,12 @@ public class Drive implements MqttCallback
     {
         boolean done = false;
 
-        switch (schrittkette)
+        switch (goToTargetCase)
         {
             case "targetAlign":
                 if (targetAlign())
                 {
-                    schrittkette = "accelerate";
+                    goToTargetCase = "accelerate";
                 }
                 break;
 
@@ -311,7 +312,7 @@ public class Drive implements MqttCallback
                 targetAlign();
                 if (accelerate())
                 {
-                    schrittkette = "travel";
+                    goToTargetCase = "travel";
                 }
                 break;
 
@@ -319,7 +320,7 @@ public class Drive implements MqttCallback
                 targetAlign();
                 if (travel())
                 {
-                    schrittkette = "decelerate";
+                    goToTargetCase = "decelerate";
                 }
                 break;
 
@@ -327,7 +328,7 @@ public class Drive implements MqttCallback
                 targetAlign();
                 if (decelerate())
                 {
-                    schrittkette = "machineAlign";
+                    goToTargetCase = "machineAlign";
                 }
                 break;
 
@@ -430,10 +431,54 @@ public class Drive implements MqttCallback
 
         return done;
     }
+    
+    public boolean explore()
+    {
+        boolean done = false;
+
+        switch (exploreCase)
+        {
+            case "recMachine":
+                if (recognizeMachine().equals("detected"))
+                {
+                    exploreCase = "goToMPS";
+                }
+                else if (recognizeMachine().equals("notDetected"))
+                {
+                    exploreCase = "setTarget";
+                }
+                break;
+
+            case "goToMPS":
+                if (goToTarget())
+                {
+                    done = true;
+                }
+                break;
+
+            case "setTarget":
+                setTarget(new Coord(actual.getX(), actual.getY()+1, 225));
+                exploreCase="goToCorner";
+                break;
+
+            case "goToCorner":
+                if (goToTarget())
+                {
+                    exploreCase="recMachine";
+                }
+                break;
+
+            default:
+                done = false;
+                break;
+        }
+
+        return done;
+    }
 
     public void stop()
     {
-        schrittkette = "targetAlign";
+        goToTargetCase = "targetAlign";
         xSpeed = 0f;
         ySpeed = 0f;
         omega = 0f;
@@ -462,7 +507,7 @@ public class Drive implements MqttCallback
                 System.out.println(ex);
             }
         }
-        if (topic.equals("avoidSpeed") && !schrittkette.equals("approache"))
+        if (topic.equals("avoidSpeed") && !goToTargetCase.equals("approache"))
         {
             ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
             try
