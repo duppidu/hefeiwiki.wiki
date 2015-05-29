@@ -30,7 +30,7 @@ public class Drive implements MqttCallback
 
     public static Coord target;
     public static Coord actual;
-    
+
     private Speed avoidSpeed;
 
     private String schrittkette;
@@ -54,11 +54,11 @@ public class Drive implements MqttCallback
     private int laserTol;             //Toleranz zum Ausrichten mit dem Laser in mm
     private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
 
+    private String team;
+
     MqttCom mqtt;
     OmniDrive od;
     PositionController pc;
-
-    int test = 0;
 
     /**
      * Omnidrive wird instanziert und Drivedaten werden aus der config Datei
@@ -75,8 +75,8 @@ public class Drive implements MqttCallback
         Properties prop = new Properties();
         try
         {
-            FileInputStream fis = new FileInputStream("./config/drive.xml");
-            prop.loadFromXML(fis);
+            FileInputStream fis1 = new FileInputStream("./config/drive.xml");
+            prop.loadFromXML(fis1);
             toleranz = Double.valueOf(prop.getProperty("toleranz"));
             breakDistance = Double.valueOf(prop.getProperty("breakDistance"));
             maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));
@@ -88,6 +88,11 @@ public class Drive implements MqttCallback
             bandDistX = Double.valueOf(prop.getProperty("bandDistX"));
             bandDistY = Double.valueOf(prop.getProperty("bandDistY"));
             laserTol = Integer.valueOf(prop.getProperty("laserTol"));
+
+            FileInputStream fis2 = new FileInputStream("./config/cfg.xml");
+            prop.loadFromXML(fis2);
+            team = String.valueOf(prop.getProperty("teamColor"));
+
         } catch (IOException ex)
         {
             ex.printStackTrace();
@@ -398,21 +403,21 @@ public class Drive implements MqttCallback
         {
             xSpeed = aproachSpeed;
             od.setVelocity(xSpeed, 0, 0);
-            test = 1;
         } else
         {
-            switch (test)
+            if (laserAlign(laserDist))
             {
-                case 1:
-                    if (laserAlign(laserDist))
-                    {
-                        actual.setPos(bandDistX + (laserDist[134] / 1000), bandDistY + (laserDist[44] / 1000), 180);     //Setzen der aktuell errechneten Werte
-                        done = true;
-                        System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-                        Toolkit.getDefaultToolkit().beep();
-                        test = 2;
-                    }
-                    break;
+                if (team.equals("Cyan"))
+                {
+                    pc.setPos(new Coord(bandDistX + (laserDist[134] / 1000), bandDistY + (laserDist[224] / 1000), 180));     //Setzen der aktuell errechneten Werte
+                    done = true;
+                    System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+                } else if (team.equals("Magenta"))
+                {
+                    pc.setPos(new Coord(bandDistX - (laserDist[134] / 1000), bandDistY + (laserDist[44] / 1000), 0));     //Setzen der aktuell errechneten Werte
+                    done = true;
+                    System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+                }
             }
         }
 
