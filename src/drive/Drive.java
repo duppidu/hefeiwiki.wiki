@@ -5,6 +5,8 @@
 package drive;
 
 import comm.MqttCom;
+import environmentSensing.RecMachine;
+import java.awt.Point;
 import java.awt.Toolkit;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
@@ -428,7 +430,41 @@ public class Drive implements MqttCallback
     public boolean recognizeMachine()
     {
         boolean done = false;
-
+        double actX;
+        double actY;
+        double actPhi;
+        double tX;
+        double tY;
+        double mX;
+        double mY;
+        double phi;
+        
+        actX=actual.getX();
+        actY=actual.getY();
+        actPhi=actual.getPhi();
+        
+        RecMachine rm=new RecMachine();
+        Point targetPoint = rm.getTargetPoint();
+        Point middlePoint = rm.getMiddlePoint();
+        
+        //Drehung (Rotation) der Koordinaten
+        tX=targetPoint.x*Math.cos(Math.toRadians(actPhi))+targetPoint.y*Math.sin(Math.toRadians(actPhi));
+        tY=-targetPoint.x*Math.sin(Math.toRadians(actPhi))+targetPoint.y*Math.cos(Math.toRadians(actPhi));
+        
+        mX=middlePoint.x*Math.cos(Math.toRadians(actPhi))+middlePoint.y*Math.sin(Math.toRadians(actPhi));
+        mY=-middlePoint.x*Math.sin(Math.toRadians(actPhi))+middlePoint.y*Math.cos(Math.toRadians(actPhi));
+        
+        //Verschiebung (Translation) der Koordinaten
+        tX=actX+(tX/1000);
+        tY=actY+(tY/1000);
+        
+        mX=actX+(mX/1000);
+        mY=actY+(mY/1000);
+        
+        phi=Math.toDegrees(Math.atan((mY-tY)/(mX-tX)));
+        
+        setTarget(new Coord(tX, tY, -phi));
+        
         return done;
     }
     
