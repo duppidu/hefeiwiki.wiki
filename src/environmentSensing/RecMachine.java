@@ -51,7 +51,8 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     private ILaserscanner tim;
 
     private List<ExtractedLine> vectors;
-    private Point targetPoint, middlePoint;
+    private Point targetPoint;
+    private Point middlePoint;
 
     public RecMachine()
     {
@@ -140,10 +141,11 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         middlePoint.x=tmpx;
         middlePoint.y=tmpy;
 
+        
         //Vektor von Mitte zu Rand
         x = tmpx - vectors.get(0).getEndReflection().getPoint().x;
         y = tmpy - vectors.get(0).getEndReflection().getPoint().y;
-
+        
         tmp = -x;
         x = y;
         y = tmp;

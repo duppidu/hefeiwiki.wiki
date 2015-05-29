@@ -7,7 +7,6 @@ package drive;
 import comm.MqttCom;
 import environmentSensing.RecMachine;
 import java.awt.Point;
-import java.awt.Toolkit;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -57,11 +56,11 @@ public class Drive implements MqttCallback
     private int laserTol;             //Toleranz zum Ausrichten mit dem Laser in mm
     private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
 
-    private String team;
 
     MqttCom mqtt;
     OmniDrive od;
     PositionController pc;
+    RecMachine rm;
 
     /**
      * Omnidrive wird instanziert und Drivedaten werden aus der config Datei
@@ -74,7 +73,8 @@ public class Drive implements MqttCallback
         actual = new Coord(0, 0, 0);
         od = new OmniDrive();
         pc = new PositionController();
-
+        rm=new RecMachine();
+        
         Properties prop = new Properties();
         try
         {
@@ -91,10 +91,6 @@ public class Drive implements MqttCallback
             bandDistX = Double.valueOf(prop.getProperty("bandDistX"));
             bandDistY = Double.valueOf(prop.getProperty("bandDistY"));
             laserTol = Integer.valueOf(prop.getProperty("laserTol"));
-
-            FileInputStream fis2 = new FileInputStream("./config/cfg.xml");
-            prop.loadFromXML(fis2);
-            team = String.valueOf(prop.getProperty("teamColor"));
 
         } catch (IOException ex)
         {
@@ -410,12 +406,12 @@ public class Drive implements MqttCallback
         {
             if (laserAlign(laserDist))
             {
-                if (team.equals("Cyan"))
+                if (Main.cfg.teamColor.equals("Cyan"))
                 {
                     pc.setPos(new Coord(bandDistX + (laserDist[134] / 1000), bandDistY + (laserDist[224] / 1000), 180));     //Setzen der aktuell errechneten Werte
                     done = true;
                     System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-                } else if (team.equals("Magenta"))
+                } else if (Main.cfg.teamColor.equals("Magenta"))
                 {
                     pc.setPos(new Coord(bandDistX - (laserDist[134] / 1000), bandDistY + (laserDist[44] / 1000), 0));     //Setzen der aktuell errechneten Werte
                     done = true;
@@ -443,7 +439,7 @@ public class Drive implements MqttCallback
         actY=actual.getY();
         actPhi=actual.getPhi();
         
-        RecMachine rm=new RecMachine();
+        
         Point targetPoint = rm.getTargetPoint();
         Point middlePoint = rm.getMiddlePoint();
         
@@ -512,6 +508,7 @@ public class Drive implements MqttCallback
                 break;
 
             default:
+                exploreCase="recMachine";
                 done = false;
                 break;
         }

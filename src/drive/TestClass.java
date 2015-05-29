@@ -32,16 +32,16 @@ public class TestClass implements Runnable
         com = new RobotCom();
         com.setAddress(Main.cfg.robotIp);
         com.connectToServer();
-        pc = new PositionController();
-        pc.setPos(new Coord(0, 0, 90));
+        //pc = new PositionController();
+        //pc.setPos(new Coord(0, 0, 90));
         c = new Coord();
 
         drive = new Drive();
-        ls =new LaserScanner();
+        //ls =new LaserScanner();
 
         Thread.sleep(100);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 0, 100, TimeUnit.MILLISECONDS);
+        exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
     private Coord next()
     {
@@ -70,7 +70,8 @@ public class TestClass implements Runnable
     {
         TestClass tc = new TestClass();
         //drive.setTarget(new Coord(1, 0, 0));
-        
+        drive.test();
+        drive.recognizeMachine();
         
         Thread.sleep(100);
         //d.laserAlign(ls.getDistances());
@@ -86,7 +87,9 @@ public class TestClass implements Runnable
         {
             drive.setTarget(next());
         }*/
-        drive.initPos(ls.getDistances());
+       // drive.initPos(ls.getDistances());
+        //drive.explore();
+        //System.out.println(drive.target);
 
     }
 }
