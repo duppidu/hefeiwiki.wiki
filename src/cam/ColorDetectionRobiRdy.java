@@ -1,109 +1,27 @@
-package cam.colorDetection;
+package cam;
 
+import cam.colorDetection.Lamps;
 import comm.MqttCom;
-import java.awt.Graphics;
-import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Observable;
 import java.util.Observer;
-
-import javax.swing.JFrame;
-import javax.swing.JPanel;
 import main.Main;
+
 import org.eclipse.paho.client.mqttv3.MqttException;
 
 import org.opencv.core.Core;
 import org.opencv.core.Mat;
 import org.opencv.core.MatOfPoint;
-import org.opencv.core.Point;
 import org.opencv.core.Scalar;
 import org.opencv.core.Size;
 import org.opencv.highgui.*;
 import org.opencv.imgproc.*;
 import org.opencv.core.CvType;
 
-class Panel extends JPanel
-{
-    private static final long serialVersionUID = 1L;
-    private BufferedImage image;
 
-    // Create a constructor method  
-    public Panel()
-    {
-        super();
-    }
 
-    private BufferedImage getimage()
-    {
-        return image;
-    }
-
-    public void setimage(BufferedImage newimage)
-    {
-        image = newimage;
-        return;
-    }
-
-    public void setimagewithMat(Mat newimage)
-    {
-        image = this.matToBufferedImage(newimage);
-        return;
-    }
-
-    /**
-     * Converts/writes a Mat into a BufferedImage.
-     *
-     * @param matrix Mat of type CV_8UC3 or CV_8UC1
-     * @return BufferedImage of type TYPE_3BYTE_BGR or TYPE_BYTE_GRAY
-     */
-    public BufferedImage matToBufferedImage(Mat matrix)
-    {
-        int cols = matrix.cols();
-        int rows = matrix.rows();
-        int elemSize = (int) matrix.elemSize();
-        byte[] data = new byte[cols * rows * elemSize];
-        int type;
-        matrix.get(0, 0, data);
-        switch (matrix.channels())
-        {
-            case 1:
-                type = BufferedImage.TYPE_BYTE_GRAY;
-                break;
-            case 3:
-                type = BufferedImage.TYPE_3BYTE_BGR;
-                // bgr to rgb  
-                byte b;
-                for (int i = 0; i < data.length; i = i + 3)
-                {
-                    b = data[i];
-                    data[i] = data[i + 2];
-                    data[i + 2] = b;
-                }
-                break;
-            default:
-                return null;
-        }
-        BufferedImage image2 = new BufferedImage(cols, rows, type);
-        image2.getRaster().setDataElements(0, 0, cols, rows, data);
-        return image2;
-    }
-
-    @Override
-    protected void paintComponent(Graphics g)
-    {
-        super.paintComponent(g);
-        //BufferedImage temp=new BufferedImage(640, 480, BufferedImage.TYPE_3BYTE_BGR);  
-        BufferedImage temp = getimage();
-        //Graphics2D g2 = (Graphics2D)g;
-        if (temp != null)
-        {
-            g.drawImage(temp, 10, 10, temp.getWidth(), temp.getHeight(), this);
-        }
-    }
-}
-
-public class SingleObjectTrack implements Observer, Runnable
+public class ColorDetectionRobiRdy implements Observer, Runnable
 {
 
     Thread t1 = new Thread(this);
@@ -115,9 +33,7 @@ public class SingleObjectTrack implements Observer, Runnable
     Mat distance;
     double[] data = new double[3];
 
-    JFrame frame1, frame2;
-    Sliders sliders;
-    Panel panel1, panel2;
+   
 
     //Matrixen der verschiedenen Bilder
     Mat webcam_image, hsv_image, thresholded, thresholded2;
@@ -142,29 +58,12 @@ public class SingleObjectTrack implements Observer, Runnable
     //Zähler wie oft eine Farbe nicht gefunden wird
     int countRed, countOrange, countGreen;
 
-    public SingleObjectTrack()
+    public ColorDetectionRobiRdy()
     {
-        frame1 = new JFrame("Camera");
-        frame1.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame1.setSize(1366, 768);
-        frame1.setBounds(0, 0, frame1.getWidth(), frame1.getHeight());
-        panel1 = new Panel();
-        frame1.setContentPane(panel1);
-        frame1.setVisible(true);
-        frame2 = new JFrame("HSV");
-        frame2.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame2.setSize(1366, 768);
-        frame2.setBounds(300, 100, frame2.getWidth() + 300, 100 + frame2.getHeight());
-        panel2 = new Panel();
-        frame2.setContentPane(panel2);
-        frame2.setVisible(true);
+       
 
-        sliders = new Sliders();
-        sliders.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        sliders.setSize(600, 200);
-        sliders.setVisible(true);
-
-        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "ColorTracking");
+        mqtt = new MqttCom("tcp://"+Main.cfg.robotIp+":1883", "ColorTracking");
+        
         //-- 2. Read the video stream  
         capture = new VideoCapture(0);
         //capture.set(15, 30);
@@ -173,8 +72,7 @@ public class SingleObjectTrack implements Observer, Runnable
         thresholded = new Mat();
         thresholded2 = new Mat();
         capture.read(webcam_image);
-        frame1.setSize(webcam_image.width() + 40, webcam_image.height() + 60);
-        frame2.setSize(webcam_image.width() + 40, webcam_image.height() + 60);
+       
 
         array255 = new Mat(webcam_image.height(), webcam_image.width(), CvType.CV_8UC1);
         array255.setTo(new Scalar(255));
@@ -242,8 +140,8 @@ public class SingleObjectTrack implements Observer, Runnable
 
                 //Findet und zeigt die Konturen der jeweiligen Farbe an
                 Imgproc.findContours(thresholded, contours, thresholded2, Imgproc.RETR_LIST, Imgproc.CHAIN_APPROX_SIMPLE);
-                Imgproc.drawContours(webcam_image, contours, -1, new Scalar(255, 0, 0), 2);
-                drawHelpLines();
+                
+               
 
                 // wählt aus welche Farbe gesucht werden soll und startet danach die jeweilige suche
                 switch (colorToTrack)
@@ -268,11 +166,7 @@ public class SingleObjectTrack implements Observer, Runnable
 
                 }
                 //Legt das Die Matrixen auf die jeweiligen AWT Bildramen
-                panel1.setimagewithMat(webcam_image);
-                panel2.setimagewithMat(hsv_image);
-                distance.convertTo(distance, CvType.CV_8UC1);
-                frame1.repaint();
-                frame2.repaint();
+                
 
             } else
             {
@@ -317,13 +211,7 @@ public class SingleObjectTrack implements Observer, Runnable
 
             {
                 redDetected = true;
-                //Linien gefundene Linien werden gezeichnet
-                Core.line(webcam_image, new Point(val[0], val[1]), new Point(val[2], val[3]), new Scalar(0, 0, 0), 1);
-
-                //System.out.println("Color detected");
-                //ausgabe des Startpunktes (X,Y) in die konsolo
-                System.out.println("Anfang X:" + val[0] + "  " + "Y:" + val[1] + "    Ende X:" + val[2] + "  " + "Y:" + val[3]);
-
+                
             }
 
         }
@@ -364,13 +252,7 @@ public class SingleObjectTrack implements Observer, Runnable
 
             {
                 orangeDetected = true;
-                //Linien gefundene Linien werden gezeichnet
-                Core.line(webcam_image, new Point(val[0], val[1]), new Point(val[2], val[3]), new Scalar(0, 0, 0), 1);
-
-                //System.out.println("Color detected");
-                //ausgabe des Startpunktes (X,Y) in die konsolo
-                System.out.println("Anfang X:" + val[0] + "  " + "Y:" + val[1] + "    Ende X:" + val[2] + "  " + "Y:" + val[3]);
-
+                
             }
 
         }
@@ -410,13 +292,7 @@ public class SingleObjectTrack implements Observer, Runnable
 
             {
                 greenDetected = true;
-                //Linien gefundene Linien werden gezeichnet
-                Core.line(webcam_image, new Point(val[0], val[1]), new Point(val[2], val[3]), new Scalar(0, 0, 0), 1);
-
-                //System.out.println("Color detected");
-                //ausgabe des Startpunktes (X,Y) in die konsolo
-                System.out.println("Anfang X:" + val[0] + "  " + "Y:" + val[1] + "    Ende X:" + val[2] + "  " + "Y:" + val[3]);
-
+               
             }
 
         }
@@ -462,7 +338,7 @@ public class SingleObjectTrack implements Observer, Runnable
         {
             //auswertung der erfassten Resultate
             colorAnalyze();
-            mqttSend();
+           mqttSend();
             //schliessen des Threads
             Thread.currentThread().interrupt();
             t1.interrupt();
@@ -471,29 +347,7 @@ public class SingleObjectTrack implements Observer, Runnable
 
     }
 
-    /**
-     * Hilfslinien zum einfachern ermitteln der genauen Position der zu
-     * ermittelnden Farbe
-     */
-    public void drawHelpLines()
-    {
-        //Lines in X
-        Core.line(webcam_image, new Point(0, 80), new Point(640, 80), new Scalar(0, 180, 0), 1);
-        Core.line(webcam_image, new Point(0, 160), new Point(640, 160), new Scalar(0, 180, 0), 1);
-        Core.line(webcam_image, new Point(0, 240), new Point(640, 240), new Scalar(0, 180, 0), 2);
-        Core.line(webcam_image, new Point(0, 320), new Point(640, 320), new Scalar(0, 180, 0), 1);
-        Core.line(webcam_image, new Point(0, 400), new Point(640, 400), new Scalar(0, 180, 0), 1);
-
-        //Lines in Y
-        Core.line(webcam_image, new Point(80, 0), new Point(80, 480), new Scalar(0, 180, 0), 1);
-        Core.line(webcam_image, new Point(160, 0), new Point(160, 480), new Scalar(0, 180, 0), 1);
-        Core.line(webcam_image, new Point(240, 0), new Point(240, 480), new Scalar(0, 180, 0), 1);
-        Core.line(webcam_image, new Point(320, 0), new Point(320, 480), new Scalar(0, 180, 0), 2);
-        Core.line(webcam_image, new Point(400, 0), new Point(400, 480), new Scalar(0, 180, 0), 1);
-        Core.line(webcam_image, new Point(480, 0), new Point(480, 480), new Scalar(0, 180, 0), 1);
-        Core.line(webcam_image, new Point(560, 0), new Point(560, 480), new Scalar(0, 180, 0), 1);
-
-    }
+    
 
     /**
      * Auswertung der Gefundenen Farben Je nach anzahl kann ermittelt werden ob
@@ -578,7 +432,7 @@ public class SingleObjectTrack implements Observer, Runnable
         {
             try
             {
-                Thread.sleep(250);
+                Thread.sleep(25);
             } catch (InterruptedException ex)
             {
 
@@ -592,7 +446,7 @@ public class SingleObjectTrack implements Observer, Runnable
     public static void main(String arg[])
     {
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
-        SingleObjectTrack s1 = new SingleObjectTrack();
+        ColorDetectionRobiRdy s1 = new ColorDetectionRobiRdy();
         s1.t1.start();
         return;
     }
