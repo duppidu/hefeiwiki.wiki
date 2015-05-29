@@ -15,14 +15,6 @@ public class Cfg
   public String refBoxIp = "172.26.255.255";
   public String encKey = "randomkey";
   
-  /*
-  *MQTT
-  */
-    public String PathRefbox = "/robo/local/refbox/zones";
-    public String PathInPos = "/robo/local/pos/inpos";
-    public String PathNewTarget = "/robo/local/pos/target";
-    public String PathTag = "/robo/local/cam/tag";
-    public String PathColor = "/robo/local/cam/color";
-    public String PathPosAct = "/robo/local/pos/actual";
-    public String PathIpMqttLocal = "tcp://147.87.112.238:1883";
+
+
 }
