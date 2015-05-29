@@ -7,9 +7,12 @@ package drive;
 
 import comm.MqttCom;
 import java.io.ByteArrayInputStream;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
+import java.util.Properties;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -52,12 +55,6 @@ public class WayController implements Runnable, MqttCallback {
             mqtt.setCallback(this, "/robo/local/pos/inpos");
         } catch (MqttException ex) {
             Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        try {
-            mqtt.send("/robo/local/pos/input", machineInputCoord);
-            mqtt.send("/robo/local/pos/output", machineOutputCoord);
-        } catch (MqttException ex) {
-            Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
         }
 
     }
@@ -124,9 +121,7 @@ public class WayController implements Runnable, MqttCallback {
                     } catch (MqttException ex) {
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     }
-                    
-                   actualRobotCoord = drive.actual;
-                    
+
                 }
                 break;
             case "approa":
@@ -152,6 +147,89 @@ public class WayController implements Runnable, MqttCallback {
                 break;
         }
 
+    }
+
+    public void calcMaschinInOutCoord() throws IOException {
+        double x = 0;
+        double y = 0;
+        double xOnField;
+        double yOnField;
+        double phi = actualRobotCoord.getPhi();
+        double phiRad = Math.toRadians(phi);
+        float distanceFromFile = 0, InToOutLenghtFromFile = 0;
+        double distance;
+        double lengthInToOut = 135;
+
+        Properties prop = new Properties();
+
+        try {
+            FileInputStream fis;
+            fis = new FileInputStream("./config/drive.xml");
+            prop.loadFromXML(fis);
+            distanceFromFile = Float.valueOf(prop.getProperty("OffsetMaschinIn"));
+            InToOutLenghtFromFile = Float.valueOf(prop.getProperty("InToOutLenghtFromFile"));
+        } catch (FileNotFoundException ex) {
+            Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+        }
+
+        distance = (double) distanceFromFile;
+        actualRobotCoord = drive.actual;
+        phi = actualRobotCoord.getPhi();
+        xOnField = actualRobotCoord.getX();
+        yOnField = actualRobotCoord.getY();
+        if (phi <= 90 && phi >= 0) {
+            y = (Math.sin(phiRad) * distance);
+            x = (Math.cos(phiRad) * distance);
+            machineInputCoord.setX((xOnField - x));
+            machineInputCoord.setY((yOnField - y));
+        } else if (phi <= 180 && phi >= 90) {
+            y = (Math.sin(phiRad) * distance);
+            x = (Math.cos(phiRad) * distance);
+            machineInputCoord.setX((xOnField - x));
+            machineInputCoord.setY((yOnField - y));
+        } else if (phi <= 270 && phi >= 180) {
+            x = (Math.sin(phiRad) * distance);
+            y = (Math.cos(phiRad) * distance);
+            machineInputCoord.setX((xOnField - x));
+            machineInputCoord.setY((yOnField - y));
+        } else if (phi <= 360 && phi >= 270) {
+            x = (Math.sin(phiRad) * distance);
+            y = (Math.cos(phiRad) * distance);
+            machineInputCoord.setX((xOnField + x));
+            machineInputCoord.setY((yOnField + y));
+        }
+
+        machineInputCoord.setPhi(phi);
+
+        if (phi <= 90 && phi >= 0) {
+            y = (Math.sin(phiRad) * lengthInToOut);
+            x = (Math.cos(phiRad) * lengthInToOut);
+            machineOutputCoord.setX((machineInputCoord.getX() + x));
+            machineOutputCoord.setY((machineInputCoord.getY() + y));
+        } else if (phi <= 180 && phi >= 90) {
+            y = (Math.sin(phiRad) * lengthInToOut);
+            x = (Math.cos(phiRad) * lengthInToOut);
+            machineOutputCoord.setX((machineInputCoord.getX() + x));
+            machineOutputCoord.setY((machineInputCoord.getY() + y));
+        } else if (phi <= 270 && phi >= 180) {
+            x = (Math.sin(phiRad) * lengthInToOut);
+            y = (Math.cos(phiRad) * lengthInToOut);
+            machineOutputCoord.setX((machineInputCoord.getX() + x));
+            machineOutputCoord.setY((machineInputCoord.getY() + y));
+        } else if (phi <= 360 && phi >= 270) {
+            x = (Math.sin(phiRad) * lengthInToOut);
+            y = (Math.cos(phiRad) * lengthInToOut);
+            machineOutputCoord.setX((machineInputCoord.getX() - x));
+            machineOutputCoord.setY((machineInputCoord.getY() - y));
+        }
+        machineOutputCoord.setPhi(phi);
+
+        try {
+            mqtt.send("/robo/local/pos/input", machineInputCoord);
+            mqtt.send("/robo/local/pos/output", machineOutputCoord);
+        } catch (MqttException ex) {
+            Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+        }
     }
 
     @Override

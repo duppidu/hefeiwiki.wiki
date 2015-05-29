@@ -55,6 +55,18 @@ public class Coord implements Serializable
         return phi;
     }
 
+    public void setX(double x) {
+        this.x = x;
+    }
+
+    public void setY(double y) {
+        this.y = y;
+    }
+
+    public void setPhi(double phi) {
+        this.phi = phi;
+    }
+
     public Coord sub(Coord pos)
     {
         return new Coord(this.x - pos.getX(), this.y - pos.getY(), this.phi - pos.getPhi());
