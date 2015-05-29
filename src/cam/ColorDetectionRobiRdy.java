@@ -55,9 +55,9 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
     {
        
         //Einschreiben auf Broker
-       // mqtt = new MqttCom("tcp://"+Main.cfg.robotIp+":1883", "ColorTracking");
+       mqtt = new MqttCom("tcp://"+Main.cfg.robotIp+":1883", "ColorTracking");
         
-         mqtt = new MqttCom("tcp://147.87.112.238:1883", "ColorTracking");
+        // mqtt = new MqttCom("tcp://147.87.112.238:1883", "ColorTracking");
         //nehem des Video Streams
         capture = new VideoCapture(0);
         //capture.set(15, 30);
@@ -417,7 +417,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
     public static void main(String arg[])
     {
-        System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
+        System.setProperty("java.libary.path", "/home/robotion/DuppiCam/lib");
         ColorDetectionRobiRdy s1 = new ColorDetectionRobiRdy();
         s1.t1.start();
        
