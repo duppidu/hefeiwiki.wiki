@@ -6,6 +6,7 @@
 package drive;
 
 import comm.MqttCom;
+import environmentSensing.RecMachine;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -39,6 +40,7 @@ public class WayAnalyzer implements Runnable, MqttCallback {
     Properties prop = new Properties();
     Speed speed = new Speed();      // Instanzierung der Übergabeklasse Speed für Auslesen der Geschwindigkeit
     Coord coord = new Coord();
+    RecMachine rm = new RecMachine();
     
     public WayAnalyzer() {
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
@@ -72,6 +74,7 @@ public class WayAnalyzer implements Runnable, MqttCallback {
 
         coord = Drive.target.sub(Drive.actual);
         targetDistance = Math.sqrt(Math.pow(coord.getX(), 2) + Math.pow(coord.getY(), 2));
+        laserValues = rm.getDistances();
     }
 
     public void avoidingDetector() {

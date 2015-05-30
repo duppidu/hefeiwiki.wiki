@@ -6,6 +6,7 @@
 package drive;
 
 import comm.MqttCom;
+import environmentSensing.RecMachine;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -43,7 +44,9 @@ public class WayController implements Runnable, MqttCallback {
     Coord coord = new Coord();
     Laser laser = new Laser();
     WayAnalyzer wa = new WayAnalyzer();
+    
 
+    
     MqttCom mqtt = new MqttCom("tcp://147.87.112.238:1883", "hallo");
 
     public WayController() {
@@ -56,7 +59,7 @@ public class WayController implements Runnable, MqttCallback {
         } catch (MqttException ex) {
             Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
         }
-
+        
     }
 
     public void enableWayController() {

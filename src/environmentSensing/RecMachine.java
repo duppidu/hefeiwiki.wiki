@@ -36,6 +36,15 @@ import java.util.logging.Logger;
  */
 public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
 {
+    private static final RecMachine INSTANCE = new RecMachine();
+    
+    
+    
+    public static RecMachine getINSTANCE()
+    {
+        return INSTANCE;
+    }
+    
     CoordinatesScandata cs;
     LineExtracter le = new LineExtracter(50);
     private AverageFilter averageFilter;
