@@ -52,9 +52,10 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     private MinNumberReflectionsFilter minNumberReflectionsFilter;
     private DefaultSettingsManager defaultSettingsManager;
     private ILaserscannerMeasurementData data;
+    List<IScanReflectionData> calculatedAverage;
     private int[] distances;
 
-    List<CoordinatesScandata> coordinates = new ArrayList<>();
+    List<CoordinatesScandata> coordinates;
 
     private ILaserscanner tim;
 
@@ -126,6 +127,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     public String filter()
     {
         String status = null;
+        singleScan();
         List<ExtractedLine> extractVectors = le.extractLines(coordinates);
         MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(20);
         extractVectors = mn.filter(extractVectors);
@@ -221,7 +223,6 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
 
     public Point getTargetPoint()
     {
-        System.out.println("dada");
         if (filter().equals("noLine"))
         {
             targetPoint.x = 0;
@@ -231,7 +232,8 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         {
             calcpoint();
         }
-
+        System.out.println(vectors.size());
+        vectors.removeAll(vectors);
         return targetPoint;
     }
 
@@ -243,12 +245,12 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     @Override
     public void newMeasurementData(ILaserscannerMeasurementData data)
     {
-        List<CoordinatesScandata> coordinates = new ArrayList<>();
+        coordinates = new ArrayList<>();
 
         IScanData scanData = ScandataFactory.create(data);
 
         // filter data
-        List<IScanReflectionData> calculatedAverage = this.averageFilter.calculateAverage(scanData);
+        calculatedAverage = this.averageFilter.calculateAverage(scanData);
         try
         {
             calculatedAverage = this.thresholdValueFilter.filter(calculatedAverage);
@@ -262,7 +264,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         {
             coordinates.add(CoordinatesCalculater.calculateCoordinates(measurementData));
         }
-        this.coordinates = coordinates;
+        //this.coordinates = coordinates;
 
         //Array mit Distanzen
         this.data = data;

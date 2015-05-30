@@ -31,11 +31,11 @@ public class MinNumberReflectionsFilter
             }
             else
             {
-                System.out.println("Extracted line filtered. Reason: Not enough related reflections." 
+                /*System.out.println("Extracted line filtered. Reason: Not enough related reflections." 
                         + " Min reflections: " 
                         + this.minNrReflections 
                         + " Related reflections: " 
-                        + extractedLine.getAllRelatedReflections().size());
+                        + extractedLine.getAllRelatedReflections().size());*/
             }
         }
         
