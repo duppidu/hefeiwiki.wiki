@@ -58,12 +58,11 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     {
         try
         {
-            targetPoint=new Point();
-            middlePoint=new Point();
+            targetPoint = new Point();
+            middlePoint = new Point();
             this.defaultSettingsManager = new DefaultSettingsManager();
             this.averageFilter = new AverageFilter(this.defaultSettingsManager.getBufferSizeAverageFilter(), true);
-            
-            
+
             tim = new TiM55x(this, this, "192.168.137.2", 2112);
             System.out.println("Laser found and connected");
 
@@ -71,8 +70,9 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         {
             Logger.getLogger(RecMachine.class.getName()).log(Level.SEVERE, null, ex);
         }
-        
+
     }
+
     public void singleScan()
     {
         try
@@ -92,11 +92,10 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         {
             Logger.getLogger(RecMachine.class.getName()).log(Level.SEVERE, null, ex);
         }
-        
-            
+
     }
-    
-    public void continiusScan()
+
+    public void continiousScan()
     {
         try
         {
@@ -117,105 +116,112 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         }
     }
 
-    public void filter()
+    public String filter()
     {
+        String status = null;
         List<ExtractedLine> extractVectors = le.extractLines(coordinates);
         MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(20);
         extractVectors = mn.filter(extractVectors);
         this.vectors = extractVectors;
         boolean[] tmp = new boolean[vectors.size()];
         int cnt = 0;
-
-        for (ExtractedLine line : vectors)
+        if (vectors.isEmpty())
         {
-            int x, y;
-            double lenght = 0;
-            //Aufhebung der Laserverschiebung vom Mittelpunkt
-            line.getEndReflection().getPoint().y = line.getEndReflection().getPoint().y+103;
-            line.getStartReflection().getPoint().y=line.getStartReflection().getPoint().y+103;
-            
-            x = line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x;
-            y = line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y;
-            x = (int) Math.pow(x, 2);
-            y = (int) Math.pow(y, 2);
-            
-            lenght = Math.sqrt(x + y);
-            System.out.println("Länge: " + lenght);
-            
-            if (lenght < 600 || lenght > 750)
-            {
-                tmp[cnt] = true;
-            }
-            cnt++;
-
-        }
-        int ii = 0;
-        int i = 0;
-        while (ii <= tmp.length - 1)
+            System.out.println("No relevant Line detected!");
+            status = "noLine";
+        } else
         {
-            if (tmp[ii])
+            for (ExtractedLine line : vectors)
             {
-                this.vectors.remove(i);
-                i--;
-            }
-            ii++;
-            i++;
-        }
+                int x, y;
+                double lenght = 0;
+                //Aufhebung der Laserverschiebung vom Mittelpunkt
+                line.getEndReflection().getPoint().y = line.getEndReflection().getPoint().y + 103;
+                line.getStartReflection().getPoint().y = line.getStartReflection().getPoint().y + 103;
 
+                x = line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x;
+                y = line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y;
+                x = (int) Math.pow(x, 2);
+                y = (int) Math.pow(y, 2);
+
+                lenght = Math.sqrt(x + y);
+                System.out.println("Länge: " + lenght);
+
+                if (lenght < 600 || lenght > 750)
+                {
+                    tmp[cnt] = true;
+                }
+                cnt++;
+
+            }
+            int ii = 0;
+            int i = 0;
+            while (ii <= tmp.length - 1)
+            {
+                if (tmp[ii])
+                {
+                    this.vectors.remove(i);
+                    i--;
+                }
+                ii++;
+                i++;
+                status = vectors.size() + " relevant Lines detected!";
+            }
+        }
+        System.out.println(status);
+        return status;
     }
 
-    public void write()
-    {
-        for (ExtractedLine line : vectors)
-        {
-            System.out.println("From X:" + line.getStartReflection().getPoint().x + " Y:" + line.getStartReflection().getPoint().y + " to X:" + line.getEndReflection().getPoint().x + " Y:" + line.getEndReflection().getPoint().y);
-        }
-    }
 
     public void calcpoint()
     {
         int tmpx, tmpy, x, y, tmp;
+        
         tmpx = (vectors.get(0).getEndReflection().getPoint().x - vectors.get(0).getStartReflection().getPoint().x) / 2;
         tmpy = (vectors.get(0).getEndReflection().getPoint().y - vectors.get(0).getStartReflection().getPoint().y) / 2;
         tmpx = vectors.get(0).getStartReflection().getPoint().x + tmpx;
         tmpy = vectors.get(0).getStartReflection().getPoint().y + tmpy;
 
         System.out.println("middle: " + tmpx + " " + tmpy);
-        
-        middlePoint.x=tmpx;
-        middlePoint.y=tmpy;
 
-        
+        middlePoint.x = tmpx;
+        middlePoint.y = tmpy;
+
         //Vektor von Mitte zu Rand
         x = tmpx - vectors.get(0).getEndReflection().getPoint().x;
         y = tmpy - vectors.get(0).getEndReflection().getPoint().y;
-        
+
         tmp = -x;
         x = y;
         y = tmp;
 
         x = tmpx + x;
         y = tmpy + y;
-        
-        targetPoint.x=x;
-        targetPoint.y=y;
+
+        targetPoint.x = x;
+        targetPoint.y = y;
 
         System.out.println("Point: " + x + " " + y);
     }
-    
+
     public Point getTargetPoint()
     {
-        filter();
-        calcpoint();
-        
+        if (filter().equals("noLine"))
+        {
+            targetPoint.x = 0;
+            targetPoint.y = 0;
+        } else
+        {
+            calcpoint();
+        }
+
         return targetPoint;
     }
-    
+
     public Point getMiddlePoint()
     {
         return middlePoint;
     }
-
 
     @Override
     public void newMeasurementData(ILaserscannerMeasurementData data)
@@ -240,7 +246,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
             coordinates.add(CoordinatesCalculater.calculateCoordinates(measurementData));
         }
         this.coordinates = coordinates;
-        
+
         //Array mit Distanzen
         this.data = data;
 
@@ -258,7 +264,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     {
         System.out.println("Laser ERROR");
     }
-    
+
     public int[] getDistances()
     {
         return distances;
