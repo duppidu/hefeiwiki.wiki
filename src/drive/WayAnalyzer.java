@@ -27,17 +27,19 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  */
 public class WayAnalyzer implements Runnable, MqttCallback {
 
-    Speed speed = new Speed();      // Instanzierung der Übergabeklasse Speed für Auslesen der Geschwindigkeit
-    Coord coord = new Coord();
-    // Speed actualSpeed = new Speed();
+
+
     private int[] laserValues = new int[270];
     private int arrayposLeftside = 135;
     private int arrayposRightside = 44;
     private float maxSpeed, wide, middlelong, middle, middlesmall, small, spareDistance;
     double targetDistance;
+    double angleLeftRad, angleRightRad, secangleLeftRad, secangleRightRad;
     MqttCom mqtt = new MqttCom("tcp://147.87.112.238:1883", "hallo");
     Properties prop = new Properties();
-
+    Speed speed = new Speed();      // Instanzierung der Übergabeklasse Speed für Auslesen der Geschwindigkeit
+    Coord coord = new Coord();
+    
     public WayAnalyzer() {
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
         exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
@@ -73,10 +75,13 @@ public class WayAnalyzer implements Runnable, MqttCallback {
     }
 
     public void avoidingDetector() {
-
+        
         // if (laserValues[134] < ((int)targetDistance + (int)spareDistance)) {
         while (arrayposLeftside <= 225) {
-            if (laserValues[arrayposLeftside] * Math.sin(arrayposLeftside - 135) <= 350 && laserValues[arrayposLeftside + 1] * Math.sin(arrayposLeftside - 134) <= 350) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
+            angleLeftRad = Math.toRadians((arrayposLeftside - 135));
+            secangleLeftRad = Math.toRadians((arrayposLeftside - 134));
+            
+            if (laserValues[arrayposLeftside] * Math.sin(angleLeftRad) <= 350 && laserValues[arrayposLeftside + 1] * Math.sin(secangleLeftRad) <= 350) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
                 avoidRight();
 
@@ -84,10 +89,13 @@ public class WayAnalyzer implements Runnable, MqttCallback {
             arrayposLeftside++;
         }
 
-        arrayposLeftside = 135;
+        arrayposLeftside = 136;
 
         while (arrayposRightside <= 133) {
-            if (laserValues[arrayposRightside] * Math.sin(arrayposRightside - 135) <= 350 && laserValues[arrayposRightside + 1] * Math.sin(arrayposRightside - 134) <= 350) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
+            angleRightRad = Math.toRadians(arrayposRightside - 135);
+            angleRightRad = Math.toRadians(arrayposRightside - 134);
+            
+            if (laserValues[arrayposRightside] * Math.sin(angleRightRad) <= 350 && laserValues[arrayposRightside + 1] * Math.sin(secangleRightRad) <= 350) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
 
                 avoidLeft();
@@ -95,7 +103,7 @@ public class WayAnalyzer implements Runnable, MqttCallback {
             arrayposRightside++;
         }
 
-        arrayposRightside = 43;
+        arrayposRightside = 45;
        // } else {
 
         //}
@@ -105,15 +113,19 @@ public class WayAnalyzer implements Runnable, MqttCallback {
     {
 
         while (arrayposRightside <= 133) {
-            if (laserValues[arrayposRightside] * Math.sin(arrayposRightside - 135) <= wide && laserValues[arrayposRightside] * Math.sin(arrayposRightside - 135) >= middlelong) {
+            angleRightRad = Math.toRadians(arrayposRightside - 135);
+            secangleRightRad = Math.toRadians(arrayposRightside - 134);
+            
+            
+            if (laserValues[arrayposRightside] * Math.sin(angleRightRad) <= wide && laserValues[arrayposRightside +1] * Math.sin(secangleRightRad) >= middlelong) {
                 speed.setSpeed((maxSpeed / 1), (maxSpeed / 5), Drive.omega);
-            } else if (laserValues[arrayposRightside] * Math.sin(arrayposRightside - 135) <= middlelong && laserValues[arrayposRightside] * Math.sin(arrayposRightside - 135) >= middle) {
+            } else if (laserValues[arrayposRightside] * Math.sin(angleRightRad) <= middlelong && laserValues[arrayposRightside +1] * Math.sin(secangleRightRad) >= middle) {
                 speed.setSpeed((maxSpeed / 1), (maxSpeed / 4), Drive.omega);
-            } else if (laserValues[arrayposRightside] * Math.sin(arrayposRightside - 135) <= middle && laserValues[arrayposRightside] * Math.sin(arrayposRightside - 135) >= middlesmall) {
+            } else if (laserValues[arrayposRightside] * Math.sin(angleRightRad) <= middle && laserValues[arrayposRightside +1] * Math.sin(secangleRightRad) >= middlesmall) {
                 speed.setSpeed((maxSpeed / 2), (maxSpeed / 3), Drive.omega);
-            } else if (laserValues[arrayposRightside] * Math.sin(arrayposRightside - 135) <= middlesmall && laserValues[arrayposRightside] * Math.sin(arrayposRightside - 135) >= small) {
+            } else if (laserValues[arrayposRightside] * Math.sin(angleRightRad) <= middlesmall && laserValues[arrayposRightside +1] * Math.sin(secangleRightRad) >= small) {
                 speed.setSpeed((maxSpeed / 3), (maxSpeed / 2), Drive.omega);
-            } else if (laserValues[arrayposRightside] * Math.sin(arrayposRightside - 135) <= small) {
+            } else if (laserValues[arrayposRightside] * Math.sin(angleRightRad) <= small) {
                 speed.setSpeed((maxSpeed / 4), (maxSpeed / 1), Drive.omega);
             } else {
                 speed.setSpeed(Drive.xSpeed, Drive.ySpeed, Drive.omega);
@@ -137,15 +149,18 @@ public class WayAnalyzer implements Runnable, MqttCallback {
         maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));
 
         while (arrayposLeftside <= 225) {
-            if (laserValues[arrayposLeftside] * Math.sin(arrayposLeftside - 135) <= wide && laserValues[arrayposLeftside] * Math.sin(arrayposLeftside - 135) >= middlelong) {
+            angleLeftRad = Math.toRadians(arrayposLeftside - 135);
+            secangleLeftRad = Math.toRadians(arrayposLeftside - 134);
+            
+            if (laserValues[arrayposLeftside] * Math.sin(angleLeftRad) <= wide && laserValues[arrayposLeftside +1] * Math.sin(secangleLeftRad) >= middlelong) {
                 speed.setSpeed((maxSpeed / 1), (maxSpeed / -5), Drive.omega);
-            } else if (laserValues[arrayposLeftside] * Math.sin(arrayposLeftside - 135) <= middlelong && laserValues[arrayposLeftside] * Math.sin(arrayposLeftside - 135) >= middle) {
+            } else if (laserValues[arrayposLeftside] * Math.sin(angleLeftRad) <= middlelong && laserValues[arrayposLeftside +1] * Math.sin(secangleLeftRad) >= middle) {
                 speed.setSpeed((maxSpeed / 1), (maxSpeed / -4), Drive.omega);
-            } else if (laserValues[arrayposLeftside] * Math.sin(arrayposLeftside - 135) <= middle && laserValues[arrayposLeftside] * Math.sin(arrayposLeftside - 135) >= middlesmall) {
+            } else if (laserValues[arrayposLeftside] * Math.sin(angleLeftRad) <= middle && laserValues[arrayposLeftside +1] * Math.sin(secangleLeftRad) >= middlesmall) {
                 speed.setSpeed((maxSpeed / 2), (maxSpeed / -3), Drive.omega);
-            } else if (laserValues[arrayposLeftside] * Math.sin(arrayposLeftside - 135) <= middlesmall && laserValues[arrayposLeftside] * Math.sin(arrayposLeftside - 135) >= small) {
+            } else if (laserValues[arrayposLeftside] * Math.sin(angleLeftRad) <= middlesmall && laserValues[arrayposLeftside +1] * Math.sin(secangleLeftRad) >= small) {
                 speed.setSpeed((maxSpeed / 3), (maxSpeed / -2), Drive.omega);
-            } else if (laserValues[arrayposLeftside] * Math.sin(arrayposLeftside - 135) <= small) {
+            } else if (laserValues[arrayposLeftside] * Math.sin(angleLeftRad) <= small) {
                 speed.setSpeed((maxSpeed / 4), (maxSpeed / -1), Drive.omega);
             } else {
                 speed.setSpeed(Drive.xSpeed, Drive.ySpeed, Drive.omega);
