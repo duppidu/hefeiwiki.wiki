@@ -20,10 +20,8 @@ public class TestClass implements Runnable
 {
 
     static RobotCom com;
-    static PositionController pc;
     static Coord c;
     static Drive drive;
-    LaserScanner ls;
     int cycle = 0;
     
 
@@ -32,17 +30,14 @@ public class TestClass implements Runnable
         com = new RobotCom();
         com.setAddress(Main.cfg.robotIp);
         com.connectToServer();
-        //pc = new PositionController();
-        //pc.setPos(new Coord(0, 0, 90));
         c = new Coord();
 
         drive = new Drive();
         drive.test();
-        //ls =new LaserScanner();
 
         Thread.sleep(1000);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
+        exSrv.scheduleAtFixedRate(this, 0, 25, TimeUnit.MILLISECONDS);
     }
     private Coord next()
     {
@@ -70,13 +65,6 @@ public class TestClass implements Runnable
     public static void main(String[] args) throws InterruptedException
     {
         TestClass tc = new TestClass();
-        //drive.setTarget(new Coord(1, 0, 0));
-        //Thread.sleep(1000);
-        //drive.explore();
-        
-        Thread.sleep(100);
-        //d.laserAlign(ls.getDistances());
-        //ls.getDistances();
     }
 
     @Override
@@ -89,7 +77,8 @@ public class TestClass implements Runnable
             drive.setTarget(next());
         }*/
        // drive.initPos(ls.getDistances());
-        drive.explore();
+        //drive.explore();
+        drive.approache("In");
         //System.out.println(drive.target);
 
     }

@@ -293,92 +293,72 @@ public class Drive implements MqttCallback
     public boolean approache(String inOut) //Lasergesteuert recMachine gibt middlepint
     {
         boolean done = false;
+        boolean approache = false;
         String tmp = recognizeMachine();
-        rm.singleScan();
-        recognizeMachine();
         laserAlign(rm.getDistances());
 
         switch (inOut)
         {
-            case "In":
-                if (middlePoint.x > beltversatz)
-                {
-                    ySpeed = -aproachSpeed;
-                }
-                if (middlePoint.x < beltversatz)
-                {
-                    ySpeed = aproachSpeed;
-                }
-                if (middlePoint.x < beltversatz + toleranz && middlePoint.x > beltversatz - toleranz)
-                {
-                    ySpeed = 0f;
-                    inOut = "AproachIn";
-                }
-                break;
-            case "AproachIn":
-                if (middlePoint.x > beltversatz)
-                {
-                    ySpeed = -aproachSpeed;
-                }
-                if (middlePoint.x < beltversatz)
-                {
-                    ySpeed = aproachSpeed;
-                }
-                if (middlePoint.x < beltversatz + toleranz && middlePoint.x > beltversatz - toleranz)
-                {
-                    ySpeed = 0f;
-                }
-                if (middlePoint.y > distToMachine)
-                {
-                    xSpeed = aproachSpeed;
-                }
-                if (middlePoint.y < distToMachine)
-                {
-                    xSpeed = -aproachSpeed;
-                }
-                if (middlePoint.y < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
-                {
-                    xSpeed = 0f;
-                }
-                break;
             case "Out":
-                if (middlePoint.x > -beltversatz)
+                if (middlePoint.x > beltversatz)
                 {
                     ySpeed = -aproachSpeed;
                 }
-                if (middlePoint.x < -beltversatz)
+                if (middlePoint.x < beltversatz)
                 {
                     ySpeed = aproachSpeed;
                 }
-                if (middlePoint.x < -beltversatz + toleranz && middlePoint.x > -beltversatz - toleranz)
+                if (middlePoint.x < beltversatz + toleranz && middlePoint.x > beltversatz - toleranz)
                 {
                     ySpeed = 0f;
+                    approache = true;
                 }
-                break;
-            case "AproachOut":
-                if (middlePoint.x > -beltversatz)
-                {
-                    ySpeed = -aproachSpeed;
-                }
-                if (middlePoint.x < -beltversatz)
-                {
-                    ySpeed = aproachSpeed;
-                }
-                if (middlePoint.x < -beltversatz + toleranz && middlePoint.x > -beltversatz - toleranz)
-                {
-                    ySpeed = 0f;
-                }
-                if (middlePoint.y > distToMachine)
+                if (middlePoint.y > distToMachine && approache)
                 {
                     xSpeed = aproachSpeed;
                 }
-                if (middlePoint.y < distToMachine)
+                if (middlePoint.y < distToMachine && approache)
                 {
                     xSpeed = -aproachSpeed;
                 }
                 if (middlePoint.y < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
                 {
                     xSpeed = 0f;
+                    if (approache)
+                    {
+                        done = true;
+                    }
+                }
+                break;
+            case "In":
+                if (middlePoint.x > -beltversatz)
+                {
+                    ySpeed = -aproachSpeed;
+                }
+                if (middlePoint.x < -beltversatz)
+                {
+                    ySpeed = aproachSpeed;
+                }
+                if (middlePoint.x < -beltversatz + toleranz && middlePoint.x > -beltversatz - toleranz)
+                {
+                    ySpeed = 0f;
+                    approache = true;
+                }
+                if (middlePoint.y > distToMachine && approache)
+                {
+                    xSpeed = aproachSpeed;
+                }
+                if (middlePoint.y < distToMachine && approache)
+                {
+                    xSpeed = -aproachSpeed;
+                }
+                if (middlePoint.y < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
+                {
+                    xSpeed = 0f;
+                    if (approache)
+                    {
+                        done = true;
+                    }
                 }
                 break;
             default:
