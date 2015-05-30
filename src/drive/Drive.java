@@ -43,6 +43,7 @@ public class Drive implements MqttCallback
     private double breakDistance;
     private double bandDistX;            //Distanz der X Bande vom Nullpunkt
     private double bandDistY;            //Distanz der Y Bande vom Nullpunkt
+    private double distToMachine;
 
     private float maxSpeed;
     public static float xSpeed;
@@ -56,12 +57,12 @@ public class Drive implements MqttCallback
     private int laserTol;             //Toleranz zum Ausrichten mit dem Laser in mm
     private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
     private int beltversatz;
-    private int distToMachine;
 
     MqttCom mqtt;
     OmniDrive od;
     PositionController pc;
     RecMachine rm;
+    DistanceSensor ds;
 
     /**
      * Omnidrive wird instanziert und Drivedaten werden aus der config Datei
@@ -75,6 +76,8 @@ public class Drive implements MqttCallback
         od = new OmniDrive();
         pc = new PositionController();
         rm = new RecMachine();
+        ds = new DistanceSensor();
+        ds.setSensorNumber(0);
 
         Properties prop = new Properties();
         try
@@ -93,7 +96,7 @@ public class Drive implements MqttCallback
             bandDistY = Double.valueOf(prop.getProperty("bandDistY"));
             laserTol = Integer.valueOf(prop.getProperty("laserTol"));
             beltversatz = Integer.valueOf(prop.getProperty("beltversatz"));
-            distToMachine = Integer.valueOf(prop.getProperty("distToMachine"));
+            distToMachine = Double.valueOf(prop.getProperty("distToMachine"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
@@ -294,70 +297,78 @@ public class Drive implements MqttCallback
     {
         boolean done = false;
         boolean approache = false;
+        int i=0;
+        double durchschnitt=0;
+        while (i<1)
+        {
         String tmp = recognizeMachine();
+        durchschnitt = durchschnitt+middlePoint.x;
         laserAlign(rm.getDistances());
+        i++;
+        }
+        durchschnitt=durchschnitt/i;
 
         switch (inOut)
         {
             case "Out":
-                if (middlePoint.x > beltversatz)
+                if (durchschnitt > beltversatz)
                 {
                     ySpeed = -aproachSpeed;
                 }
-                if (middlePoint.x < beltversatz)
+                if (durchschnitt < beltversatz)
                 {
                     ySpeed = aproachSpeed;
                 }
-                if (middlePoint.x < beltversatz + toleranz && middlePoint.x > beltversatz - toleranz)
+                if (durchschnitt < beltversatz + toleranz && durchschnitt > beltversatz - toleranz)
                 {
                     ySpeed = 0f;
                     approache = true;
                 }
-                if (middlePoint.y > distToMachine && approache)
+                if (ds.distance() > distToMachine && approache)
                 {
                     xSpeed = aproachSpeed;
                 }
-                if (middlePoint.y < distToMachine && approache)
+                if (ds.distance() < distToMachine && approache)
                 {
                     xSpeed = -aproachSpeed;
                 }
-                if (middlePoint.y < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
+                if (ds.distance() < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
                 {
                     xSpeed = 0f;
                     if (approache)
                     {
-                        done = true;
+                        done = laserAlign(rm.getDistances());
                     }
                 }
                 break;
             case "In":
-                if (middlePoint.x > -beltversatz)
+                if (durchschnitt > -beltversatz)
                 {
                     ySpeed = -aproachSpeed;
                 }
-                if (middlePoint.x < -beltversatz)
+                if (durchschnitt < -beltversatz)
                 {
                     ySpeed = aproachSpeed;
                 }
-                if (middlePoint.x < -beltversatz + toleranz && middlePoint.x > -beltversatz - toleranz)
+                if (durchschnitt < -beltversatz + toleranz && durchschnitt > -beltversatz - toleranz)
                 {
                     ySpeed = 0f;
                     approache = true;
                 }
-                if (middlePoint.y > distToMachine && approache)
+                if (ds.distance() > distToMachine && approache)
                 {
                     xSpeed = aproachSpeed;
                 }
-                if (middlePoint.y < distToMachine && approache)
+                if (ds.distance() < distToMachine && approache)
                 {
                     xSpeed = -aproachSpeed;
                 }
-                if (middlePoint.y < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
+                if (ds.distance() < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
                 {
                     xSpeed = 0f;
                     if (approache)
                     {
-                        done = true;
+                        done = laserAlign(rm.getDistances());
                     }
                 }
                 break;
@@ -515,7 +526,6 @@ public class Drive implements MqttCallback
         actX = actual.getX();
         actY = actual.getY();
         actPhi = actual.getPhi();
-        rm.singleScan();
 
         Point targetPoint = rm.getTargetPoint();
         middlePoint = rm.getMiddlePoint();
@@ -523,21 +533,19 @@ public class Drive implements MqttCallback
         if (targetPoint.x == 0 && targetPoint.y == 0)
         {
             done = "notDetected";
-        } else
+        }
+        if (targetPoint.x !=0 && targetPoint.y != 0)
         {
-            //Drehung (Rotation) der Koordinaten
-            //tY = -targetPoint.x * Math.cos(Math.toRadians(actPhi)) - targetPoint.y * Math.sin(Math.toRadians(actPhi));
-            //tX = targetPoint.x * Math.sin(Math.toRadians(actPhi)) - targetPoint.y * Math.cos(Math.toRadians(actPhi));
-            
+
             tY = targetPoint.x * Math.cos(Math.toRadians(90)) + targetPoint.y * Math.sin(Math.toRadians(90));
             tX = -targetPoint.x * Math.sin(Math.toRadians(90)) + targetPoint.y * Math.cos(Math.toRadians(90));
-            
+
             tY = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
             tX = -tX * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
-            //tY=-tY;
+
             mY = middlePoint.x * Math.cos(Math.toRadians(90)) + middlePoint.y * Math.sin(Math.toRadians(90));
             mX = -middlePoint.x * Math.sin(Math.toRadians(90)) + middlePoint.y * Math.cos(Math.toRadians(90));
-            
+
             mY = mX * Math.cos(Math.toRadians(actPhi)) + mY * Math.sin(Math.toRadians(actPhi));
             mX = -mX * Math.sin(Math.toRadians(actPhi)) + mY * Math.cos(Math.toRadians(actPhi));
 
@@ -568,7 +576,7 @@ public class Drive implements MqttCallback
                 phi = 360 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
                 System.out.println("4");
             }
-            System.out.println("Absolut X:"+tX+" Y:"+tY+" Phi:"+phi);
+            System.out.println("Absolut X:" + tX + " Y:" + tY + " Phi:" + phi);
             setTarget(new Coord(tX, tY, phi));
             done = "detected";
         }
@@ -578,22 +586,27 @@ public class Drive implements MqttCallback
     public boolean explore()
     {
         boolean done = false;
-
+        String machine;
         switch (exploreCase)
         {
             case "recMachine":
-                if (recognizeMachine().equals("detected"))
-                {
-                    exploreCase = "goToMPS";
-                } else if (recognizeMachine().equals("notDetected"))
-                {
-                    exploreCase = "setTarget";
-                }
+                
+                    if (recognizeMachine().equals("detected"))
+                    {
+                        
+                        exploreCase = "goToMPS";
+                    } else if (recognizeMachine().equals("notDetected"))
+                    {
+                        
+                        exploreCase = "setTarget";
+                    }
+                
                 break;
 
             case "goToMPS":
                 if (goToTarget())
                 {
+                    exploreCase = "recMachine";
                     done = true;
                 }
                 break;
@@ -676,6 +689,6 @@ public class Drive implements MqttCallback
 
     public void test()
     {
-        pc.setPos(new Coord(0, 0, 135));
+        pc.setPos(new Coord(0, 0, 270));
     }
 }

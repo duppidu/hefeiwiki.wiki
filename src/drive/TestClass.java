@@ -37,7 +37,7 @@ public class TestClass implements Runnable
 
         Thread.sleep(1000);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 0, 25, TimeUnit.MILLISECONDS);
+        exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
     }
     private Coord next()
     {
@@ -77,8 +77,9 @@ public class TestClass implements Runnable
             drive.setTarget(next());
         }*/
        // drive.initPos(ls.getDistances());
-        drive.explore();
-        //drive.approache("In");
+        //drive.explore();
+        drive.approache("In");
+        //System.out.println(drive.approache("Out"));
         //System.out.println(drive.target);
 
     }

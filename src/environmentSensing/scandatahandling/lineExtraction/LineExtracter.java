@@ -78,14 +78,14 @@ public class LineExtracter
         }
         else
         {
-            System.out.println("Straight found! Support vector"
+            /*System.out.println("Straight found! Support vector"
                     + " X: " + straight.getSupportVector().getX() 
                     + " Y: " + straight.getSupportVector().getY() 
                     + " Z: " + straight.getSupportVector().getZ() 
                     + " Direction vector"
                     + " X: " + straight.getDirectionVector().getX()
                     + " Y: " + straight.getDirectionVector().getY()
-                    + " Z: " + straight.getDirectionVector().getZ());
+                    + " Z: " + straight.getDirectionVector().getZ());*/
             tempResults.add(new ExtractedLine(scandatas));
         }
 
