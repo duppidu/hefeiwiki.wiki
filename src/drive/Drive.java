@@ -578,7 +578,6 @@ public class Drive implements MqttCallback
         String machine;
         switch (exploreCase)
         {
-
             case "recMachine":
                 
                     if (recognizeMachine().equals("detected"))
@@ -596,6 +595,7 @@ public class Drive implements MqttCallback
             case "goToMPS":
                 if (goToTarget())
                 {
+                    exploreCase = "recMachine";
                     done = true;
                 }
                 break;
@@ -678,6 +678,6 @@ public class Drive implements MqttCallback
 
     public void test()
     {
-        pc.setPos(new Coord(0, 0, 135));
+        pc.setPos(new Coord(0, 0, 270));
     }
 }
