@@ -407,12 +407,12 @@ public class Drive implements MqttCallback
             {
                 if (Main.cfg.teamColor.equals("Cyan"))
                 {
-                    pc.setPos(new Coord(bandDistX + (laserDist[134] / 1000)+102.66, bandDistY + (laserDist[224] / 1000), 180));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
+                    pc.setPos(new Coord(bandDistX + (laserDist[134]+102.66 / 1000), bandDistY + (laserDist[224] / 1000), 180));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
                     done = true;
                     System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
                 } else if (Main.cfg.teamColor.equals("Magenta"))
                 {
-                    pc.setPos(new Coord(bandDistX - (laserDist[134] / 1000)-102.66, bandDistY + (laserDist[44] / 1000), 0));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
+                    pc.setPos(new Coord(bandDistX - (laserDist[134]-102.66 / 1000), bandDistY + (laserDist[44] / 1000), 0));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
                     done = true;
                     System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
                 }
