@@ -5,7 +5,6 @@
  */
 package environmentSensing;
 
-import environmentSensing.gui.model.LaserscannerFascade;
 import environmentSensing.gui.settings.DefaultSettingsManager;
 import environmentSensing.laserScanner.ILaserscanner;
 import environmentSensing.laserScanner.ILaserscannerListener;
@@ -45,6 +44,8 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     private LineExtracter lineExtracter;
     private MinNumberReflectionsFilter minNumberReflectionsFilter;
     private DefaultSettingsManager defaultSettingsManager;
+    private ILaserscannerMeasurementData data;
+    private int[] distances;
 
     List<CoordinatesScandata> coordinates = new ArrayList<>();
 
@@ -55,18 +56,29 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
 
     public RecMachine()
     {
-        targetPoint=new Point();
-        middlePoint=new Point();
-        this.defaultSettingsManager = new DefaultSettingsManager();
-        this.averageFilter = new AverageFilter(this.defaultSettingsManager.getBufferSizeAverageFilter(), true);
-
         try
         {
+            targetPoint=new Point();
+            middlePoint=new Point();
+            this.defaultSettingsManager = new DefaultSettingsManager();
+            this.averageFilter = new AverageFilter(this.defaultSettingsManager.getBufferSizeAverageFilter(), true);
+            
+            
             tim = new TiM55x(this, this, "192.168.137.2", 2112);
             System.out.println("Laser found and connected");
 
-            //tim.startContinuousMeas();
+        } catch (IOException ex)
+        {
+            Logger.getLogger(RecMachine.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        
+    }
+    public void singleScan()
+    {
+        try
+        {
             tim.runSingleMeas();
+            Thread.sleep(50);
         } catch (CommunicationNotRunningException ex)
         {
             System.out.println("Lasercommunication not running");
@@ -76,6 +88,32 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         } catch (IOException ex)
         {
             System.out.println("Can not reach laser. Exception: " + ex.getMessage());
+        } catch (InterruptedException ex)
+        {
+            Logger.getLogger(RecMachine.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        
+            
+    }
+    
+    public void continiusScan()
+    {
+        try
+        {
+            tim.startContinuousMeas();
+            Thread.sleep(50);
+        } catch (CommunicationNotRunningException ex)
+        {
+            System.out.println("Lasercommunication not running");
+        } catch (LaserscannerStateException ex)
+        {
+            System.out.println("Laser in invalid state");
+        } catch (IOException ex)
+        {
+            System.out.println("Can not reach laser. Exception: " + ex.getMessage());
+        } catch (InterruptedException ex)
+        {
+            Logger.getLogger(RecMachine.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
 
@@ -92,13 +130,18 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         {
             int x, y;
             double lenght = 0;
+            //Aufhebung der Laserverschiebung vom Mittelpunkt
+            line.getEndReflection().getPoint().y = line.getEndReflection().getPoint().y+103;
+            line.getStartReflection().getPoint().y=line.getStartReflection().getPoint().y+103;
+            
             x = line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x;
             y = line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y;
             x = (int) Math.pow(x, 2);
             y = (int) Math.pow(y, 2);
-            System.out.println(x + "|||" + y);
+            
             lenght = Math.sqrt(x + y);
             System.out.println("Länge: " + lenght);
+            
             if (lenght < 600 || lenght > 750)
             {
                 tmp[cnt] = true;
@@ -173,15 +216,6 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         return middlePoint;
     }
 
-    /*public static void main(String[] args) throws Exception
-    {
-        TestClass tc = new TestClass();
-        Thread.sleep(1000);
-        tc.filter();
-        tc.write();
-        tc.calcpoint();
-
-    }*/
 
     @Override
     public void newMeasurementData(ILaserscannerMeasurementData data)
@@ -197,7 +231,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
             calculatedAverage = this.thresholdValueFilter.filter(calculatedAverage);
         } catch (Exception ex)
         {
-            Logger.getLogger(LaserscannerFascade.class.getName()).log(Level.SEVERE, null, ex);
+            //Logger.getLogger(LaserscannerFascade.class.getName()).log(Level.SEVERE, null, ex);// Auskommentiert weil nervt.
         }
 
         // calculate coordinates
@@ -205,8 +239,12 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         {
             coordinates.add(CoordinatesCalculater.calculateCoordinates(measurementData));
         }
-
         this.coordinates = coordinates;
+        
+        //Array mit Distanzen
+        this.data = data;
+
+        distances = data.getAllDistanceValues();
     }
 
     @Override
@@ -219,5 +257,11 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     public void errorOccured()
     {
         System.out.println("Laser ERROR");
+    }
+    
+    public int[] getDistances()
+    {
+        return distances;
+
     }
 }
