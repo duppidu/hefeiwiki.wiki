@@ -287,9 +287,19 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    public boolean approache() //Wird durch die Kamera gesteuert. Laser Testen ob bei kurtzen Distanzen noch genau.
+    public boolean approache(String inOut) //Lasergesteuert recMachine gibt middlepint
     {
-        return false;
+        boolean done= false;
+        String tmp = recognizeMachine();
+        
+        switch (inOut)
+        {
+            case "In":
+                break;
+            case "Out":
+                break;
+        }
+        return done;
     }
 
     public boolean goToTarget()
@@ -351,7 +361,7 @@ public class Drive implements MqttCallback
      * @param laserDist
      * @return
      */
-    public boolean laserAlign(int[] laserDist)
+    private boolean laserAlign(int[] laserDist)
     {
         boolean done = false;
         int startRange = 119;           //Rechter Wert
@@ -407,12 +417,12 @@ public class Drive implements MqttCallback
             {
                 if (Main.cfg.teamColor.equals("Cyan"))
                 {
-                    pc.setPos(new Coord(bandDistX + (laserDist[134]+102.66 / 1000), bandDistY + (laserDist[224] / 1000), 180));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
+                    pc.setPos(new Coord(bandDistX + (laserDist[134] + 102.66 / 1000), bandDistY + (laserDist[224] / 1000), 180));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
                     done = true;
                     System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
                 } else if (Main.cfg.teamColor.equals("Magenta"))
                 {
-                    pc.setPos(new Coord(bandDistX - (laserDist[134]-102.66 / 1000), bandDistY + (laserDist[44] / 1000), 0));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
+                    pc.setPos(new Coord(bandDistX - (laserDist[134] - 102.66 / 1000), bandDistY + (laserDist[44] / 1000), 0));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
                     done = true;
                     System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
                 }
@@ -421,6 +431,8 @@ public class Drive implements MqttCallback
 
         return done;
     }
+    
+    private Point middlePoint;
 
     public String recognizeMachine()
     {
@@ -438,12 +450,11 @@ public class Drive implements MqttCallback
         actY = actual.getY();
         actPhi = actual.getPhi();
         rm.singleScan();
-        
 
         Point targetPoint = rm.getTargetPoint();
-        Point middlePoint = rm.getMiddlePoint();
-        
-        if (middlePoint.x == 0 && middlePoint.y == 0)
+        middlePoint = rm.getMiddlePoint();
+
+        if (targetPoint.x == 0 && targetPoint.y == 0)
         {
             done = "notDetected";
         } else
@@ -482,9 +493,7 @@ public class Drive implements MqttCallback
                 phi = 360 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
                 System.out.println("4");
             }
-            //phi=-phi+actPhi;
-            //System.out.println(mX+" "+mY+"");
-            //System.out.println(phi);
+
             setTarget(new Coord(tX, tY, phi));
             done = "detected";
         }
