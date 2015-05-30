@@ -447,7 +447,7 @@ public class Drive implements MqttCallback
      * @param laserDist
      * @return
      */
-    public boolean laserAlign(int[] laserDist)
+    private boolean laserAlign(int[] laserDist)
     {
         boolean done = false;
         int startRange = 119;           //Rechter Wert
@@ -540,7 +540,7 @@ public class Drive implements MqttCallback
         Point targetPoint = rm.getTargetPoint();
         middlePoint = rm.getMiddlePoint();
 
-        if (middlePoint.x == 0 && middlePoint.y == 0)
+        if (targetPoint.x == 0 && targetPoint.y == 0)
         {
             done = "notDetected";
         } else
@@ -579,9 +579,7 @@ public class Drive implements MqttCallback
                 phi = 360 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
                 System.out.println("4");
             }
-            //phi=-phi+actPhi;
-            //System.out.println(mX+" "+mY+"");
-            //System.out.println(phi);
+
             setTarget(new Coord(tX, tY, phi));
             done = "detected";
         }

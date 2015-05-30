@@ -114,10 +114,10 @@ public class WayController implements Runnable, MqttCallback {
                 /* Maschinenseite wechseln Methode  */
                 break;
 
-            case "approach":
+            case "approachIn":
 
-                if (drive.approache() == false) {
-                    drive.approache();
+                if (drive.approache("in") == false) {
+                    drive.approache("in");
                 } else {
                     try {
                         mqtt.send("/robo/local/pos/inpos", "belt");
@@ -128,8 +128,19 @@ public class WayController implements Runnable, MqttCallback {
 
                 }
                 break;
-            case "approa":
+            case "approachOut":     // Nicht für ExplorationPhase
 
+                if (drive.approache("out") == false) {
+                    drive.approache("out");
+                } else {
+                    try {
+                        mqtt.send("/robo/local/pos/inpos", "belt");
+                    } catch (MqttException ex) {
+                        Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+
+                }
+                
                 break;
             case "approac":
 
