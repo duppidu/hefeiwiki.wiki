@@ -77,8 +77,8 @@ public class TestClass implements Runnable
             drive.setTarget(next());
         }*/
        // drive.initPos(ls.getDistances());
-        //drive.explore();
-        drive.approache("In");
+        drive.explore();
+        //drive.approache("In");
         //System.out.println(drive.target);
 
     }
