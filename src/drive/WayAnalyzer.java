@@ -16,6 +16,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import main.Main;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -24,7 +25,10 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 /**
  * @author Ken.Kaufmann
  * 
- * Der WayAnalyzer wertet die Sensordaten aus und 
+ * Der WayAnalyzer wertet die Sensordaten aus und berechnet so eine befahrbare Schneise
+ * welche keine Hindernisse haben darf. Die Schneise ist die Luftlinie plus ein parametrierbarer Offset
+ * zum nächsten Zielpunkt. Sobald Ein Hindernis an mehr als zwei Positionen des Sensors 
+ * detektiert werden, wird eine Ausweichsgeschwindig auf den Broker gesendet.
  */
 public class WayAnalyzer implements Runnable, MqttCallback {
 
@@ -36,24 +40,32 @@ public class WayAnalyzer implements Runnable, MqttCallback {
     private float maxSpeed, wide, middlelong, middle, middlesmall, small, spareDistance;
     double targetDistance;
     double angleLeftRad, angleRightRad, secangleLeftRad, secangleRightRad;
-    MqttCom mqtt = new MqttCom("tcp://147.87.112.238:1883", "hallo");
+    
+    MqttCom mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayAnalyzer");   // Anmelden auf Broker über hinterlegte IP und Benutzername
     Properties prop = new Properties();
     Speed speed = new Speed();      // Instanzierung der Übergabeklasse Speed für Auslesen der Geschwindigkeit
-    Coord coord = new Coord();
-    RecMachine rm = new RecMachine();
+    Coord coord = new Coord();      // Instanzierung der Coord-Klasse um das aktuelle Ziel zu berechnen
+    RecMachine rm = new RecMachine();// Instanzierung der aktuellen Laserdaten
+    
+    
+ /**
+ * 
+ * Im Konstruktor wird der Scheduler instanziert und definiert. Zudem werden die konfigurierbaren
+ * Werte aus den Entsprechenden Files ausgelesen und in die lokalen Variabeln geschrieben
+ */
     
     public WayAnalyzer() {
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
         exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
 
-        Speed speed = new Speed();
+        
         try {
             FileInputStream fis = new FileInputStream("./config/drive.xml");
             prop.loadFromXML(fis);
-            maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));
+            maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));     //Auslesen der Roboter Höchstgeschwindigkeit
             FileInputStream gis = new FileInputStream("./config/staticDistanceParams.xml");
             prop.loadFromXML(gis);
-            wide = Float.valueOf(prop.getProperty("long"));
+            wide = Float.valueOf(prop.getProperty("long"));             //Auslesen der Distanzwerte um Ausweichsgeschwindigkeit zu definieren
             middlelong = Float.valueOf(prop.getProperty("middlesmall"));
             middle = Float.valueOf(prop.getProperty("middle"));
             middlesmall = Float.valueOf(prop.getProperty("middlesmall"));
@@ -67,6 +79,11 @@ public class WayAnalyzer implements Runnable, MqttCallback {
 
     }
 
+    /**
+ * 
+ * Run-Methode
+ */
+    
     @Override
     public void run() {
         avoidingDetector();
