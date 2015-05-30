@@ -37,14 +37,12 @@ import java.util.logging.Logger;
 public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
 {
     private static final RecMachine INSTANCE = new RecMachine();
-    
-    
-    
+
     public static RecMachine getINSTANCE()
     {
         return INSTANCE;
     }
-    
+
     CoordinatesScandata cs;
     LineExtracter le = new LineExtracter(50);
     private AverageFilter averageFilter;
@@ -136,7 +134,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         int cnt = 0;
         if (vectors.isEmpty())
         {
-            System.out.println("No relevant Line detected!");
+            System.out.println("No Line detected!");
             status = "noLine";
         } else
         {
@@ -174,18 +172,26 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
                 }
                 ii++;
                 i++;
+
+            }
+            if (vectors.isEmpty())
+            {
+                System.out.println("No relevant Line detected!");
+                status = "noLine";
+            } else
+            {
                 status = vectors.size() + " relevant Lines detected!";
             }
+            System.out.println(status);
         }
-        System.out.println(status);
         return status;
-    }
 
+    }
 
     public void calcpoint()
     {
         int tmpx, tmpy, x, y, tmp;
-        
+
         tmpx = (vectors.get(0).getEndReflection().getPoint().x - vectors.get(0).getStartReflection().getPoint().x) / 2;
         tmpy = (vectors.get(0).getEndReflection().getPoint().y - vectors.get(0).getStartReflection().getPoint().y) / 2;
         tmpx = vectors.get(0).getStartReflection().getPoint().x + tmpx;
@@ -215,10 +221,12 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
 
     public Point getTargetPoint()
     {
+        System.out.println("dada");
         if (filter().equals("noLine"))
         {
             targetPoint.x = 0;
             targetPoint.y = 0;
+            System.out.println("gugus");
         } else
         {
             calcpoint();

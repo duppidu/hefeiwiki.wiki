@@ -460,8 +460,12 @@ public class Drive implements MqttCallback
         } else
         {
             //Drehung (Rotation) der Koordinaten
-            tY = -targetPoint.x * Math.cos(Math.toRadians(actPhi)) - targetPoint.y * Math.sin(Math.toRadians(actPhi));
-            tX = targetPoint.x * Math.sin(Math.toRadians(actPhi)) - targetPoint.y * Math.cos(Math.toRadians(actPhi));
+            //tY = -targetPoint.x * Math.cos(Math.toRadians(actPhi)) - targetPoint.y * Math.sin(Math.toRadians(actPhi));
+            //tX = targetPoint.x * Math.sin(Math.toRadians(actPhi)) - targetPoint.y * Math.cos(Math.toRadians(actPhi));
+            actPhi=actPhi+90;
+            tX = targetPoint.x * Math.cos(Math.toRadians(actPhi)) + targetPoint.y * Math.sin(Math.toRadians(actPhi));
+            tY = -targetPoint.x * Math.sin(Math.toRadians(actPhi)) + targetPoint.y * Math.cos(Math.toRadians(actPhi));
+            //tY=-tY;
 
             mY = -middlePoint.x * Math.cos(Math.toRadians(actPhi)) - middlePoint.y * Math.sin(Math.toRadians(actPhi));
             mX = middlePoint.x * Math.sin(Math.toRadians(actPhi)) - middlePoint.y * Math.cos(Math.toRadians(actPhi));
@@ -494,6 +498,7 @@ public class Drive implements MqttCallback
                 System.out.println("4");
             }
 
+            System.out.println("Absolut X:"+tX+" Y:"+tY+" Phi:"+phi);
             setTarget(new Coord(tX, tY, phi));
             done = "detected";
         }
@@ -600,6 +605,6 @@ public class Drive implements MqttCallback
 
     public void test()
     {
-        pc.setPos(new Coord(0, 0, 270));
+        pc.setPos(new Coord(0, 0, 90));
     }
 }
