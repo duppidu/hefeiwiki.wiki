@@ -22,9 +22,9 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
 /**
- * Test
- *
  * @author Ken.Kaufmann
+ * 
+ * Der WayAnalyzer wertet die Sensordaten aus und 
  */
 public class WayAnalyzer implements Runnable, MqttCallback {
 
@@ -74,6 +74,7 @@ public class WayAnalyzer implements Runnable, MqttCallback {
 
         coord = Drive.target.sub(Drive.actual);
         targetDistance = Math.sqrt(Math.pow(coord.getX(), 2) + Math.pow(coord.getY(), 2));
+        rm.singleScan();
         laserValues = rm.getDistances();
     }
 

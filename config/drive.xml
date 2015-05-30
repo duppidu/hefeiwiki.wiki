@@ -12,6 +12,6 @@
     <entry key="bandDistX">3</entry>
     <entry key="bandDistY">-1</entry>
     <entry key="laserTol">3</entry>
-    <entry key="">500</entry>
-    <entry key="InToOutLenghtFromFile">135</entry>
+    <entry key="OffsetMaschinIn">0.5</entry>
+    <entry key="InToOutLenghtFromFile">1.35</entry>
 </properties>
