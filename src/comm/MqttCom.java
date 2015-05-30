@@ -104,6 +104,13 @@ public class MqttCom
             }
         }
     }
+    
+    public void sendString(String topic, String msg) throws MqttException
+    {
+
+        message.setPayload(msg.getBytes());
+        client.publish(topic, message);
+    }
 
     /**
      * Send serializeable object on spezified topic and with quality of service

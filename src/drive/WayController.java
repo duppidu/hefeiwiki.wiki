@@ -6,7 +6,7 @@
 package drive;
 
 import comm.MqttCom;
-import environmentSensing.RecMachine;
+
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -24,6 +24,9 @@ import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
+import rec.robotino.api2.Bumper;
+import rec.robotino.api2.DistanceSensor;
+import rec.robotino.api2.DistanceSensorArray;
 
 /**
  *
@@ -35,6 +38,7 @@ public class WayController implements Runnable, MqttCallback {
     Coord machineInputCoord;
     Coord machineOutputCoord;
     Coord actualRobotCoord;
+
     double target;
     boolean enableExploring = false;
     String quest;
@@ -44,9 +48,10 @@ public class WayController implements Runnable, MqttCallback {
     Coord coord = new Coord();
     Laser laser = new Laser();
     WayAnalyzer wa = new WayAnalyzer();
-    
+    Bumper bumper = new Bumper();
+    //  DistanceSensorArray infrared = new DistanceSensorArray();
+    DistanceSensor infrared = new DistanceSensor();
 
-    
     MqttCom mqtt = new MqttCom("tcp://147.87.112.238:1883", "hallo");
 
     public WayController() {
@@ -59,7 +64,7 @@ public class WayController implements Runnable, MqttCallback {
         } catch (MqttException ex) {
             Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
         }
-        
+
     }
 
     public void enableWayController() {
@@ -71,6 +76,8 @@ public class WayController implements Runnable, MqttCallback {
 
     @Override
     public void run() {
+
+        bumperControl();
 
         switch (quest) {
             case "goToTarget":
@@ -140,14 +147,9 @@ public class WayController implements Runnable, MqttCallback {
                     }
 
                 }
-                
-                break;
-            case "approac":
 
                 break;
-            case "apprh":
-
-                break;
+            
             case "backwards":
 
                 if (drive.backwards() == false) {
@@ -160,7 +162,7 @@ public class WayController implements Runnable, MqttCallback {
                     }
 
                 }
-                
+
                 break;
 
             default:
@@ -199,7 +201,7 @@ public class WayController implements Runnable, MqttCallback {
         }
 
         distance = (double) distanceFromFile;
-        actualRobotCoord = drive.actual;       
+        actualRobotCoord = drive.actual;
         phi = actualRobotCoord.getPhi();
         phiRad = Math.toRadians(phi);
         xOnField = actualRobotCoord.getX();
@@ -265,22 +267,19 @@ public class WayController implements Runnable, MqttCallback {
             machineOutputCoord.setX((machineInputCoord.getX() - x));
             machineOutputCoord.setY((machineInputCoord.getY() - y));
             machineOutputCoord.setPhi((phi - 180));
-        }else if (phi == 0) {
+        } else if (phi == 0) {
             machineOutputCoord.setX((machineInputCoord.getX() + lengthInToOut));
             machineOutputCoord.setY((machineInputCoord.getY()));
             machineOutputCoord.setPhi((phi + 180));
-        }
-        else if (phi == 90) {
+        } else if (phi == 90) {
             machineOutputCoord.setX((machineInputCoord.getX()));
             machineOutputCoord.setY((machineInputCoord.getY() + lengthInToOut));
             machineOutputCoord.setPhi((phi + 180));
-        }
-        else if (phi == 180) {
+        } else if (phi == 180) {
             machineOutputCoord.setX((machineInputCoord.getX() - lengthInToOut));
             machineOutputCoord.setY((machineInputCoord.getY()));
             machineOutputCoord.setPhi((phi - 180));
-        }
-        else if (phi == 270) {
+        } else if (phi == 270) {
             machineOutputCoord.setX((machineInputCoord.getX()));
             machineOutputCoord.setY((machineInputCoord.getY() - lengthInToOut));
             machineOutputCoord.setPhi((phi - 180));
@@ -291,6 +290,47 @@ public class WayController implements Runnable, MqttCallback {
             mqtt.send("/robo/local/pos/output", machineOutputCoord);
         } catch (MqttException ex) {
             Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+
+    public void bumperControl() {
+        if (bumper.value() == true) {
+            drive.stop();
+            System.out.println(bumper.value());
+
+        }
+    }
+
+    public void infraredSensoring() {
+        
+        long numInfraredSensor = 1;
+        float infraredSafetyDistance = 0f;
+        
+        Properties prop = new Properties();
+        try {
+            FileInputStream fis;
+            fis = new FileInputStream("./config/drive.xml");
+            prop.loadFromXML(fis);
+            infraredSafetyDistance = Float.valueOf(prop.getProperty("infraredSafetyDistance"));
+            
+        } catch (FileNotFoundException ex) {
+            Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (IOException ex) {
+            Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        
+        
+        
+
+        // if ( infrared.distances(numInfraredSensor))
+        while (numInfraredSensor <= 8) {
+            infrared.setSensorNumber(numInfraredSensor);
+            if (infrared.distance() < infraredSafetyDistance) {
+
+                drive.stop();
+
+            }
+            numInfraredSensor++;
         }
     }
 

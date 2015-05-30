@@ -72,7 +72,7 @@ public class Main
         System.out.println("Starting Statemachine Handle Method ");
 
         PoeStateMachine sm = new PoeStateMachine();
-        sm.handle();
+        sm.handleState();
 
     }
 }
