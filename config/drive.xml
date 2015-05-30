@@ -14,4 +14,6 @@
     <entry key="laserTol">3</entry>
     <entry key="">500</entry>
     <entry key="InToOutLenghtFromFile">135</entry>
+    <entry key="beltversatz">100</entry>
+    <entry key="distToMachine">150</entry>
 </properties>
