@@ -452,7 +452,7 @@ public class Drive implements MqttCallback
         rm.singleScan();
 
         Point targetPoint = rm.getTargetPoint();
-        Point middlePoint = rm.getMiddlePoint();
+        middlePoint = rm.getMiddlePoint();
 
         if (targetPoint.x == 0 && targetPoint.y == 0)
         {
