@@ -118,7 +118,8 @@ public class WayController implements Runnable, MqttCallback {
                 } else {
                     try {
                         mqtt.send("/robo/local/pos/inpos", "belt");
-                    } catch (MqttException ex) {
+                        calcMaschineInOutCoord();
+                    } catch (MqttException | IOException ex) {
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     }
 
@@ -135,6 +136,17 @@ public class WayController implements Runnable, MqttCallback {
                 break;
             case "backwards":
 
+                if (drive.backwards() == false) {
+                    drive.backwards();
+                } else {
+                    try {
+                        mqtt.send("/robo/local/pos/inpos", "backwards");
+                    } catch (MqttException ex) {
+                        Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+
+                }
+                
                 break;
 
             default:
@@ -149,16 +161,16 @@ public class WayController implements Runnable, MqttCallback {
 
     }
 
-    public void calcMaschinInOutCoord() throws IOException {
-        double x = 0;
-        double y = 0;
+    public void calcMaschineInOutCoord() throws IOException {
+        double x;
+        double y;
         double xOnField;
         double yOnField;
-        double phi = actualRobotCoord.getPhi();
-        double phiRad = Math.toRadians(phi);
+        double phi;
+        double phiRad;
         float distanceFromFile = 0, InToOutLenghtFromFile = 0;
         double distance;
-        double lengthInToOut = 135;
+        double lengthInToOut;
 
         Properties prop = new Properties();
 
@@ -173,8 +185,9 @@ public class WayController implements Runnable, MqttCallback {
         }
 
         distance = (double) distanceFromFile;
-        actualRobotCoord = drive.actual;
+        actualRobotCoord = drive.actual;       
         phi = actualRobotCoord.getPhi();
+        phiRad = Math.toRadians(phi);
         xOnField = actualRobotCoord.getX();
         yOnField = actualRobotCoord.getY();
         if (phi <= 90 && phi >= 0) {
@@ -197,32 +210,67 @@ public class WayController implements Runnable, MqttCallback {
             y = (Math.cos(phiRad) * distance);
             machineInputCoord.setX((xOnField + x));
             machineInputCoord.setY((yOnField + y));
+        } else if (phi == 0) {
+            machineInputCoord.setX((xOnField - distance));
+            machineInputCoord.setY((yOnField));
+        } else if (phi == 90) {
+            machineInputCoord.setX((xOnField));
+            machineInputCoord.setY((yOnField + distance));
+        } else if (phi == 180) {
+            machineInputCoord.setX((xOnField + distance));
+            machineInputCoord.setY((yOnField));
+        } else if (phi == 270) {
+            machineInputCoord.setX((xOnField));
+            machineInputCoord.setY((yOnField - distance));
         }
 
         machineInputCoord.setPhi(phi);
+        lengthInToOut = (double) InToOutLenghtFromFile;
 
         if (phi <= 90 && phi >= 0) {
             y = (Math.sin(phiRad) * lengthInToOut);
             x = (Math.cos(phiRad) * lengthInToOut);
             machineOutputCoord.setX((machineInputCoord.getX() + x));
             machineOutputCoord.setY((machineInputCoord.getY() + y));
+            machineOutputCoord.setPhi((phi + 180));
         } else if (phi <= 180 && phi >= 90) {
             y = (Math.sin(phiRad) * lengthInToOut);
             x = (Math.cos(phiRad) * lengthInToOut);
             machineOutputCoord.setX((machineInputCoord.getX() + x));
             machineOutputCoord.setY((machineInputCoord.getY() + y));
+            machineOutputCoord.setPhi((phi + 180));
         } else if (phi <= 270 && phi >= 180) {
             x = (Math.sin(phiRad) * lengthInToOut);
             y = (Math.cos(phiRad) * lengthInToOut);
             machineOutputCoord.setX((machineInputCoord.getX() + x));
             machineOutputCoord.setY((machineInputCoord.getY() + y));
+            machineOutputCoord.setPhi((phi - 180));
         } else if (phi <= 360 && phi >= 270) {
             x = (Math.sin(phiRad) * lengthInToOut);
             y = (Math.cos(phiRad) * lengthInToOut);
             machineOutputCoord.setX((machineInputCoord.getX() - x));
             machineOutputCoord.setY((machineInputCoord.getY() - y));
+            machineOutputCoord.setPhi((phi - 180));
+        }else if (phi == 0) {
+            machineOutputCoord.setX((machineInputCoord.getX() + lengthInToOut));
+            machineOutputCoord.setY((machineInputCoord.getY()));
+            machineOutputCoord.setPhi((phi + 180));
         }
-        machineOutputCoord.setPhi(phi);
+        else if (phi == 90) {
+            machineOutputCoord.setX((machineInputCoord.getX()));
+            machineOutputCoord.setY((machineInputCoord.getY() + lengthInToOut));
+            machineOutputCoord.setPhi((phi + 180));
+        }
+        else if (phi == 180) {
+            machineOutputCoord.setX((machineInputCoord.getX() - lengthInToOut));
+            machineOutputCoord.setY((machineInputCoord.getY()));
+            machineOutputCoord.setPhi((phi - 180));
+        }
+        else if (phi == 270) {
+            machineOutputCoord.setX((machineInputCoord.getX()));
+            machineOutputCoord.setY((machineInputCoord.getY() - lengthInToOut));
+            machineOutputCoord.setPhi((phi - 180));
+        }
 
         try {
             mqtt.send("/robo/local/pos/input", machineInputCoord);
@@ -256,15 +304,8 @@ public class WayController implements Runnable, MqttCallback {
         }
 
         if (topic.equals("/robo/local/pos/actions")) {
-            try {
-                ObjectInputStream o = new ObjectInputStream(b);
-                Serializable d = (Serializable) o.readObject();
-                quest = (String) d;
 
-            } catch (IOException | ClassNotFoundException ex) {
-                System.out.println(ex);
-
-            }
+            quest = message.toString();
 
         }
 
