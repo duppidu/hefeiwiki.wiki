@@ -287,9 +287,19 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    public boolean approache() //Wird durch die Kamera gesteuert. Laser Testen ob bei kurtzen Distanzen noch genau.
+    public boolean approache(String inOut) //Lasergesteuert recMachine gibt middlepint
     {
-        return false;
+        boolean done= false;
+        String tmp = recognizeMachine();
+        
+        switch (inOut)
+        {
+            case "In":
+                break;
+            case "Out":
+                break;
+        }
+        return done;
     }
 
     public boolean goToTarget()
@@ -421,6 +431,8 @@ public class Drive implements MqttCallback
 
         return done;
     }
+    
+    private Point middlePoint;
 
     public String recognizeMachine()
     {
