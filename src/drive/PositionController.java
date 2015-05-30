@@ -37,7 +37,6 @@ public class PositionController extends Odometry
 
     public void setPos(Coord coord)
     {
-        System.out.println(coord);
         set(coord.getX(), coord.getY(), (((coord.getPhi()) / 180) * Math.PI));
     }
 

@@ -56,7 +56,6 @@ public class Drive implements MqttCallback
     private int laserTol;             //Toleranz zum Ausrichten mit dem Laser in mm
     private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
 
-
     MqttCom mqtt;
     OmniDrive od;
     PositionController pc;
@@ -73,8 +72,8 @@ public class Drive implements MqttCallback
         actual = new Coord(0, 0, 0);
         od = new OmniDrive();
         pc = new PositionController();
-        rm=new RecMachine();
-        
+        rm = new RecMachine();
+
         Properties prop = new Properties();
         try
         {
@@ -110,8 +109,6 @@ public class Drive implements MqttCallback
     public void setTarget(Coord target)
     {
         this.target = target;
-        //System.out.println(this.target);
-        //System.out.println(actual);
         goToTargetCase = "targetAlign";
     }
 
@@ -410,12 +407,12 @@ public class Drive implements MqttCallback
             {
                 if (Main.cfg.teamColor.equals("Cyan"))
                 {
-                    pc.setPos(new Coord(bandDistX + (laserDist[134] / 1000), bandDistY + (laserDist[224] / 1000), 180));     //Setzen der aktuell errechneten Werte
+                    pc.setPos(new Coord(bandDistX + (laserDist[134] / 1000)+102.66, bandDistY + (laserDist[224] / 1000), 180));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
                     done = true;
                     System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
                 } else if (Main.cfg.teamColor.equals("Magenta"))
                 {
-                    pc.setPos(new Coord(bandDistX - (laserDist[134] / 1000), bandDistY + (laserDist[44] / 1000), 0));     //Setzen der aktuell errechneten Werte
+                    pc.setPos(new Coord(bandDistX - (laserDist[134] / 1000)-102.66, bandDistY + (laserDist[44] / 1000), 0));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
                     done = true;
                     System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
                 }
@@ -435,65 +432,65 @@ public class Drive implements MqttCallback
         double tY;
         double mX;
         double mY;
-        double phi =0;
+        double phi = 0;
+
+        actX = actual.getX();
+        actY = actual.getY();
+        actPhi = actual.getPhi();
+        rm.singleScan();
         
-        actX=actual.getX();
-        actY=actual.getY();
-        actPhi=actual.getPhi();
-        
-        
+
         Point targetPoint = rm.getTargetPoint();
         Point middlePoint = rm.getMiddlePoint();
         
-        if (middlePoint.x==0 && middlePoint.y==0)
+        if (middlePoint.x == 0 && middlePoint.y == 0)
         {
-            done="notDetected";
-        }
-        else
-        { 
-        //Drehung (Rotation) der Koordinaten
-        tY=-targetPoint.x*Math.cos(Math.toRadians(actPhi))-targetPoint.y*Math.sin(Math.toRadians(actPhi));
-        tX=targetPoint.x*Math.sin(Math.toRadians(actPhi))-targetPoint.y*Math.cos(Math.toRadians(actPhi));
-        
-        mY=-middlePoint.x*Math.cos(Math.toRadians(actPhi))-middlePoint.y*Math.sin(Math.toRadians(actPhi));
-        mX=middlePoint.x*Math.sin(Math.toRadians(actPhi))-middlePoint.y*Math.cos(Math.toRadians(actPhi));
-        
-        //Verschiebung (Translation) der Koordinaten
-        tX=actX+(tX/1000);
-        tY=actY+(-tY/1000);
-        
-        mX=actX+(mX/1000);
-        mY=actY+(-mY/1000);
-        
-        if (mX>tX && mY>tY)
+            done = "notDetected";
+        } else
         {
-            phi=Math.toDegrees(Math.atan((mY-tY)/(mX-tX)));
-            System.out.println("1");
-        }
-        if (mX<tX && mY>tY)
-        {
-            phi=180+Math.toDegrees(Math.atan((mY-tY)/(mX-tX)));
-            System.out.println("2");
-        }
-        if (mX<tX && mY<tY)
-        {
-            phi=180+Math.toDegrees(Math.atan((mY-tY)/(mX-tX)));
-            System.out.println("3");
-        }
-        if (mX>tX && mY<tY)
-        {
-            phi=360+Math.toDegrees(Math.atan((mY-tY)/(mX-tX)));
-            System.out.println("4");
-        }
-        //phi=-phi+actPhi;
-        //System.out.println(mX+" "+mY+"");
-        System.out.println(phi);
-        setTarget(new Coord(tX, tY, phi));
-        done="detected";
+            //Drehung (Rotation) der Koordinaten
+            tY = -targetPoint.x * Math.cos(Math.toRadians(actPhi)) - targetPoint.y * Math.sin(Math.toRadians(actPhi));
+            tX = targetPoint.x * Math.sin(Math.toRadians(actPhi)) - targetPoint.y * Math.cos(Math.toRadians(actPhi));
+
+            mY = -middlePoint.x * Math.cos(Math.toRadians(actPhi)) - middlePoint.y * Math.sin(Math.toRadians(actPhi));
+            mX = middlePoint.x * Math.sin(Math.toRadians(actPhi)) - middlePoint.y * Math.cos(Math.toRadians(actPhi));
+
+            //Verschiebung (Translation) der Koordinaten
+            tX = actX + (tX / 1000);
+            tY = actY + (-tY / 1000);
+
+            mX = actX + (mX / 1000);
+            mY = actY + (-mY / 1000);
+
+            if (mX > tX && mY > tY)
+            {
+                phi = Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
+                System.out.println("1");
+            }
+            if (mX < tX && mY > tY)
+            {
+                phi = 180 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
+                System.out.println("2");
+            }
+            if (mX < tX && mY < tY)
+            {
+                phi = 180 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
+                System.out.println("3");
+            }
+            if (mX > tX && mY < tY)
+            {
+                phi = 360 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
+                System.out.println("4");
+            }
+            //phi=-phi+actPhi;
+            //System.out.println(mX+" "+mY+"");
+            //System.out.println(phi);
+            setTarget(new Coord(tX, tY, phi));
+            done = "detected";
         }
         return done;
     }
-    
+
     public boolean explore()
     {
         boolean done = false;
@@ -504,8 +501,7 @@ public class Drive implements MqttCallback
                 if (recognizeMachine().equals("detected"))
                 {
                     exploreCase = "goToMPS";
-                }
-                else if (recognizeMachine().equals("notDetected"))
+                } else if (recognizeMachine().equals("notDetected"))
                 {
                     exploreCase = "setTarget";
                 }
@@ -519,19 +515,19 @@ public class Drive implements MqttCallback
                 break;
 
             case "setTarget":
-                setTarget(new Coord(actual.getX(), actual.getY()+1, 225));
-                exploreCase="goToCorner";
+                setTarget(new Coord(actual.getX(), actual.getY() + 1, 225));
+                exploreCase = "goToCorner";
                 break;
 
             case "goToCorner":
                 if (goToTarget())
                 {
-                    exploreCase="recMachine";
+                    exploreCase = "recMachine";
                 }
                 break;
 
             default:
-                exploreCase="recMachine";
+                exploreCase = "recMachine";
                 done = false;
                 break;
         }

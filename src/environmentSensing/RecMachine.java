@@ -55,18 +55,29 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
 
     public RecMachine()
     {
-        targetPoint=new Point();
-        middlePoint=new Point();
-        this.defaultSettingsManager = new DefaultSettingsManager();
-        this.averageFilter = new AverageFilter(this.defaultSettingsManager.getBufferSizeAverageFilter(), true);
-
         try
         {
+            targetPoint=new Point();
+            middlePoint=new Point();
+            this.defaultSettingsManager = new DefaultSettingsManager();
+            this.averageFilter = new AverageFilter(this.defaultSettingsManager.getBufferSizeAverageFilter(), true);
+            
+            
             tim = new TiM55x(this, this, "192.168.137.2", 2112);
             System.out.println("Laser found and connected");
 
-            //tim.startContinuousMeas();
+        } catch (IOException ex)
+        {
+            Logger.getLogger(RecMachine.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        
+    }
+    public void singleScan()
+    {
+        try
+        {
             tim.runSingleMeas();
+            Thread.sleep(50);
         } catch (CommunicationNotRunningException ex)
         {
             System.out.println("Lasercommunication not running");
@@ -76,6 +87,32 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         } catch (IOException ex)
         {
             System.out.println("Can not reach laser. Exception: " + ex.getMessage());
+        } catch (InterruptedException ex)
+        {
+            Logger.getLogger(RecMachine.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        
+            
+    }
+    
+    public void continiusScan()
+    {
+        try
+        {
+            tim.startContinuousMeas();
+            Thread.sleep(50);
+        } catch (CommunicationNotRunningException ex)
+        {
+            System.out.println("Lasercommunication not running");
+        } catch (LaserscannerStateException ex)
+        {
+            System.out.println("Laser in invalid state");
+        } catch (IOException ex)
+        {
+            System.out.println("Can not reach laser. Exception: " + ex.getMessage());
+        } catch (InterruptedException ex)
+        {
+            Logger.getLogger(RecMachine.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
 
@@ -197,7 +234,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
             calculatedAverage = this.thresholdValueFilter.filter(calculatedAverage);
         } catch (Exception ex)
         {
-            Logger.getLogger(LaserscannerFascade.class.getName()).log(Level.SEVERE, null, ex);
+            //Logger.getLogger(LaserscannerFascade.class.getName()).log(Level.SEVERE, null, ex);// Auskommentiert weil nervt.
         }
 
         // calculate coordinates
