@@ -32,8 +32,7 @@ public class ProductControll
                 for (int i = 0; i < pa.product[0].size(); i++)
                 {
                       
-                        coord = m.hmMachine.get(pa.product[0].get(i)).getCoord();
-                        
+                        //coord = m.hmMachine.get(pa.product[0].get(i)).getCoord();
                         System.out.println(pa.product[0].get(i));
                         System.out.println(coord);
                 }
@@ -45,7 +44,7 @@ public class ProductControll
                 pa.initProducts();
                 for (int i = 0; i < pa.product[1].size(); i++)
                 {
-                        coord = m.hmMachine.get(pa.product[1].get(i)).getCoord();
+                        //coord = m.hmMachine.get(pa.product[1].get(i)).getCoord();
                         System.out.println(pa.product[1].get(i));
                         System.out.println(coord);
                     
@@ -58,7 +57,7 @@ public class ProductControll
                 pa.initProducts();
                 for (int i = 0; i < pa.product[2].size(); i++)
                 {
-                        coord = m.hmMachine.get(pa.product[2].get(i)).getCoord();
+                        //coord = m.hmMachine.get(pa.product[2].get(i)).getCoord();
                         System.out.println(pa.product[2].get(i));
                         System.out.println(coord);
                     
@@ -72,7 +71,7 @@ public class ProductControll
                 pa.initProducts();
                 for (int i = 0; i < pa.product[3].size(); i++)
                 {
-                        coord = m.hmMachine.get(pa.product[3].get(i)).getCoord();
+                        //coord = m.hmMachine.get(pa.product[3].get(i)).getCoord();
                         System.out.println(pa.product[3].get(i));
                         System.out.println(coord);
                     

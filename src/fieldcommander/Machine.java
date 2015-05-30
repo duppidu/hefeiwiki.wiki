@@ -16,7 +16,8 @@ import cam.colorDetection.Lamps;
 public class Machine
 {
 
-    private Coord coord;
+    private Coord coordIn;
+    private Coord coordOut;
     private int id;
     private Lamps lamps;
 
@@ -26,16 +27,21 @@ public class Machine
     {
     }
 
-    public Machine(Coord coord, Lamps lamps, int id)
+    public Machine(Coord coordin,Coord coordOut, Lamps lamps, int id)
     {
-        this.coord = coord;
+        this.coordIn = coordin;
+        this.coordOut = coordOut;
         this.id = id;
         this.lamps = lamps;
     }
 
-    public Coord getCoord()
+    public Coord getCoordIn()
     {
-        return coord;
+        return coordIn;
+    }
+    public Coord getCoordOut()
+    {
+        return coordOut;
     }
 
     public int getId()
@@ -99,17 +105,17 @@ public class Machine
      * @param coord
      * @param lamps
      */
-    public void fill(int id, Coord coord, Lamps lamps)
+    public void fill(int id, Coord coordinp,Coord coordoutp, Lamps lamps)
     {
         String Name = idToName(id);//Wechseln von ID zu MaschinenName
 
         if (!hmMachine.containsKey(Name))//Testen ob MAschine vorhanden ist
         {
-            hmMachine.put(Name, (new Machine(coord, lamps, id)));//neue Maschine erstellen
+            hmMachine.put(Name, (new Machine(coordinp,coordoutp, lamps, id)));//neue Maschine erstellen
            
         } else
         {
-            hmMachine.replace(Name, (new Machine(coord, lamps, id)));//ersetzen von alter Maschine
+            hmMachine.replace(Name, (new Machine(coordinp,coordoutp, lamps, id)));//ersetzen von alter Maschine
             
         }
     }
@@ -117,17 +123,17 @@ public class Machine
     @Override
     public String toString()
     {
-        return "Machine{" + "coord=" + coord + ", id=" + id + ", lamps=" + lamps + '}';
+        return "Machine{" + "coordIn=" + coordIn+", coordOut=" +coordOut+ ", id=" + id + ", lamps=" + lamps + '}';
     }
 
     public static void main(String[] args)
     {
         Machine m = new Machine();
-        m.fill(1, new Coord(32, 32, 90), new Lamps(false, false, false, true, true, true));
+        m.fill(1, new Coord(32, 32, 90),new Coord (5,3,2), new Lamps(false, false, false, true, true, true));
         System.out.println(hmMachine.get("CS1In").toString());
 
-        m.fill(1, new Coord(3442, 44, 90), new Lamps(true, true, false, false, true, true));
-        System.out.println(hmMachine.get("CS1In").toString());
+        //m.fill(1, new Coord(3442, 44, 90), new Lamps(true, true, false, false, true, true));
+        //System.out.println(hmMachine.get("CS1In").toString());
     }
 
 }
