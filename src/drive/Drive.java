@@ -43,6 +43,7 @@ public class Drive implements MqttCallback
     private double breakDistance;
     private double bandDistX;            //Distanz der X Bande vom Nullpunkt
     private double bandDistY;            //Distanz der Y Bande vom Nullpunkt
+    private double distToMachine;
 
     private float maxSpeed;
     public static float xSpeed;
@@ -56,12 +57,12 @@ public class Drive implements MqttCallback
     private int laserTol;             //Toleranz zum Ausrichten mit dem Laser in mm
     private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
     private int beltversatz;
-    private double distToMachine;
 
     MqttCom mqtt;
     OmniDrive od;
     PositionController pc;
     RecMachine rm;
+    DistanceSensor ds;
 
     /**
      * Omnidrive wird instanziert und Drivedaten werden aus der config Datei
@@ -75,6 +76,8 @@ public class Drive implements MqttCallback
         od = new OmniDrive();
         pc = new PositionController();
         rm = new RecMachine();
+        ds = new DistanceSensor();
+        ds.setSensorNumber(0);
 
         Properties prop = new Properties();
         try
@@ -294,70 +297,78 @@ public class Drive implements MqttCallback
     {
         boolean done = false;
         boolean approache = false;
+        int i=0;
+        double durchschnitt=0;
+        while (i<1)
+        {
         String tmp = recognizeMachine();
+        durchschnitt = durchschnitt+middlePoint.x;
         laserAlign(rm.getDistances());
+        i++;
+        }
+        durchschnitt=durchschnitt/i;
 
         switch (inOut)
         {
             case "Out":
-                if (middlePoint.x > beltversatz)
+                if (durchschnitt > beltversatz)
                 {
                     ySpeed = -aproachSpeed;
                 }
-                if (middlePoint.x < beltversatz)
+                if (durchschnitt < beltversatz)
                 {
                     ySpeed = aproachSpeed;
                 }
-                if (middlePoint.x < beltversatz + toleranz && middlePoint.x > beltversatz - toleranz)
+                if (durchschnitt < beltversatz + toleranz && durchschnitt > beltversatz - toleranz)
                 {
                     ySpeed = 0f;
                     approache = true;
                 }
-                if (middlePoint.y > distToMachine && approache)
+                if (ds.distance() > distToMachine && approache)
                 {
                     xSpeed = aproachSpeed;
                 }
-                if (middlePoint.y < distToMachine && approache)
+                if (ds.distance() < distToMachine && approache)
                 {
                     xSpeed = -aproachSpeed;
                 }
-                if (middlePoint.y < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
+                if (ds.distance() < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
                 {
                     xSpeed = 0f;
                     if (approache)
                     {
-                        done = true;
+                        done = laserAlign(rm.getDistances());
                     }
                 }
                 break;
             case "In":
-                if (middlePoint.x > -beltversatz)
+                if (durchschnitt > -beltversatz)
                 {
                     ySpeed = -aproachSpeed;
                 }
-                if (middlePoint.x < -beltversatz)
+                if (durchschnitt < -beltversatz)
                 {
                     ySpeed = aproachSpeed;
                 }
-                if (middlePoint.x < -beltversatz + toleranz && middlePoint.x > -beltversatz - toleranz)
+                if (durchschnitt < -beltversatz + toleranz && durchschnitt > -beltversatz - toleranz)
                 {
                     ySpeed = 0f;
                     approache = true;
                 }
-                if (middlePoint.y > distToMachine && approache)
+                if (ds.distance() > distToMachine && approache)
                 {
                     xSpeed = aproachSpeed;
                 }
-                if (middlePoint.y < distToMachine && approache)
+                if (ds.distance() < distToMachine && approache)
                 {
                     xSpeed = -aproachSpeed;
                 }
-                if (middlePoint.y < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
+                if (ds.distance() < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
                 {
                     xSpeed = 0f;
                     if (approache)
                     {
-                        done = true;
+                        done = laserAlign(rm.getDistances());
                     }
                 }
                 break;
