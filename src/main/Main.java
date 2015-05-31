@@ -2,6 +2,7 @@ package main;
 
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.xml.DomDriver;
+import drive.Praesentation;
 import drive.TestClass;
 import java.io.*;
 import java.util.concurrent.Executors;
@@ -69,20 +70,15 @@ public class Main
         }
     }
 
-    public static void main(String[] args) throws MqttException
+    public static void main(String[] args) throws MqttException, InterruptedException
     {
         System.out.println(Main.cfg.teamColor);
         System.out.println("Starting Statemachine Handle Method ");
 
         PoeStateMachine sm = new PoeStateMachine();
         //sm.handleState();
-        try
-        {
-            TestClass tc = new TestClass();
-        } catch (InterruptedException ex)
-        {
-            Logger.getLogger(Main.class.getName()).log(Level.SEVERE, null, ex);
-        }
+        //TestClass tc = new TestClass();
+        Praesentation p = new Praesentation();
 
     }
 }
