@@ -31,6 +31,7 @@ public class RobotCom extends Com implements Runnable
     public void run()
     {
       processEvents();
+        
     }
 
     @Override

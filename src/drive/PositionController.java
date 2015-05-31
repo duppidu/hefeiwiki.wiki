@@ -61,6 +61,7 @@ public class PositionController extends Odometry
                 lastcoords.setPos(actualPos.getX(), actualPos.getY(), actualPos.getPhi());
             } catch (MqttException ex)
             {
+                System.out.println(ex);
             }
         }
     }

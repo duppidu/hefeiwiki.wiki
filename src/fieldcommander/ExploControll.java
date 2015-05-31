@@ -43,7 +43,7 @@ public class ExploControll implements MqttCallback,Runnable
     private boolean sendRefb = false;
     private boolean sendM = false;
     public String pathRefbox = "/robo/local/refbox/zones";
-    public String pathActions = "/robo/local/pos/action";
+    public String pathActions = "/robo/local/pos/actions";
     public String pathInPos = "/robo/local/pos/inpos";
     public String pathNewTarget = "/robo/local/pos/target";
     public String pathTag = "/robo/local/cam/tag";
@@ -105,6 +105,7 @@ public class ExploControll implements MqttCallback,Runnable
             try
             {
                 mqtt.send(pathNewTarget, jobHandler());
+                mqtt.sendString(pathActions,"goToTarget");
                 sendRefb = false;
             } catch (MqttException ex)
             {
@@ -118,7 +119,7 @@ public class ExploControll implements MqttCallback,Runnable
     {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
         //System.out.printf("von Topic:(%s) Meldung:%s.\n", topic, message.toString());
-        System.out.println("Meldung von Topic: "+topic);
+        //System.out.println("Meldung von Topic: "+topic);
 
         /**
          * IF Message Arrived from Path RefBox DO Input Signal wen Robi in
