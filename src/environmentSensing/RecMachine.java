@@ -44,7 +44,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     }
 
     CoordinatesScandata cs;
-    LineExtracter le = new LineExtracter(50);
+    LineExtracter le = new LineExtracter(100);
     private AverageFilter averageFilter;
     private ThresholdValueFilter thresholdValueFilter;
 
@@ -130,7 +130,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         //continiousScan();
         //singleScan();
         List<ExtractedLine> extractVectors = le.extractLines(coordinates);
-        MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(20);
+        MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(15);
         extractVectors = mn.filter(extractVectors);
         this.vectors = extractVectors;
         boolean[] tmp = new boolean[vectors.size()];

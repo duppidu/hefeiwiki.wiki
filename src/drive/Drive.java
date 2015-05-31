@@ -86,7 +86,6 @@ public class Drive implements MqttCallback
         rm.continiousScan();
         ds = new DistanceSensor();
         ds.setSensorNumber(0);
-
         Properties prop = new Properties();
         try
         {
@@ -535,33 +534,47 @@ public class Drive implements MqttCallback
         double mX;
         double mY;
         double phi = 0;
-        Point targetPoint, tmp;
+        Point targetPoint;
+        double tmpT, tmpM;
 
         actX = actual.getX();
         actY = actual.getY();
         actPhi = actual.getPhi();
         System.out.println("Aktuelle Position: "+actX+" "+actY+" "+ actPhi);
 
-        tmp = rm.getTargetPoint();
-        if (tmp.x == 0 && tmp.y == 0)
+        targetPoint = rm.getTargetPoint();
+        if (targetPoint.x == 0 && targetPoint.y == 0)
         {
             done = "notDetected";
         } else
         {
-            targetPoint=tmp;
+            //targetPoint=tmp;
             middlePoint = rm.getMiddlePoint();
         
-            tY = targetPoint.x * Math.cos(Math.toRadians(90)) + targetPoint.y * Math.sin(Math.toRadians(90));
-            tX = -targetPoint.x * Math.sin(Math.toRadians(90)) + targetPoint.y * Math.cos(Math.toRadians(90));
+            //tY = targetPoint.x * Math.cos(Math.toRadians(90)) + targetPoint.y * Math.sin(Math.toRadians(90));
+            //tX = -targetPoint.x * Math.sin(Math.toRadians(90)) + targetPoint.y * Math.cos(Math.toRadians(90));
 
-            tY = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
-            tX = -tX * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
-
-            mY = middlePoint.x * Math.cos(Math.toRadians(90)) + middlePoint.y * Math.sin(Math.toRadians(90));
-            mX = -middlePoint.x * Math.sin(Math.toRadians(90)) + middlePoint.y * Math.cos(Math.toRadians(90));
-
-            mY = mX * Math.cos(Math.toRadians(actPhi)) + mY * Math.sin(Math.toRadians(actPhi));
-            mX = -mX * Math.sin(Math.toRadians(actPhi)) + mY * Math.cos(Math.toRadians(actPhi));
+            
+            //tY = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
+            //tX = -tX * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
+            
+            tX=targetPoint.y;
+            tY=-targetPoint.x;
+            mX=middlePoint.y;
+            mY=-middlePoint.x;
+            actPhi=-actPhi;
+            tmpT=tX;
+            tX = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
+            tY = -tmpT * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
+            
+            //tX=tY * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
+            
+            //tY = targetPoint.x * Math.cos(Math.toRadians(actPhi)) + targetPoint.y * Math.sin(Math.toRadians(actPhi));
+            //tX = -targetPoint.x * Math.sin(Math.toRadians(actPhi)) + targetPoint.y * Math.cos(Math.toRadians(actPhi));
+            //tY=-tY;
+            tmpM=mX;
+            mX = mX * Math.cos(Math.toRadians(actPhi)) + mY * Math.sin(Math.toRadians(actPhi));
+            mY = -tmpM * Math.sin(Math.toRadians(actPhi)) + mY * Math.cos(Math.toRadians(actPhi));
 
             //Verschiebung (Translation) der Koordinaten
             tX = actX + (tX / 1000);
@@ -624,7 +637,7 @@ public class Drive implements MqttCallback
                 break;
 
             case "setTarget":
-                setTarget(new Coord(actual.getX(), actual.getY() + 1, 225));
+                setTarget(new Coord(actual.getX(), actual.getY() + 1.5, 225));
                 System.out.println(target);
                 exploreCase = "goToCorner";
                 break;
@@ -701,6 +714,6 @@ public class Drive implements MqttCallback
 
     public void test()
     {
-        pc.setPos(new Coord(0, 0, 90));
+        pc.setPos(new Coord(0, 0, 135));
     }
 }
