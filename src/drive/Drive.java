@@ -304,7 +304,7 @@ public class Drive implements MqttCallback
     public boolean approache(String inOut) //Lasergesteuert recMachine gibt middlepint
     {
         boolean done = false;
-        boolean approache = false;
+        boolean approache=false;
         int i = 0;
         double durchschnitt = 0;
         while (i < 1)
@@ -332,11 +332,11 @@ public class Drive implements MqttCallback
                     ySpeed = 0f;
                     approache = true;
                 }
-                if (ds.distance() > distToMachine && approache)
+                if (ds.distance() > distToMachine)// && approache) 
                 {
                     xSpeed = aproachSpeed;
                 }
-                if (ds.distance() < distToMachine && approache)
+                if (ds.distance() < distToMachine)// && approache)
                 {
                     xSpeed = -aproachSpeed;
                 }
@@ -363,11 +363,11 @@ public class Drive implements MqttCallback
                     ySpeed = 0f;
                     approache = true;
                 }
-                if (ds.distance() > distToMachine && approache)
+                if (ds.distance() > distToMachine)// && approache)
                 {
                     xSpeed = aproachSpeed;
                 }
-                if (ds.distance() < distToMachine && approache)
+                if (ds.distance() < distToMachine)// && approache)
                 {
                     xSpeed = -aproachSpeed;
                 }
@@ -394,6 +394,7 @@ public class Drive implements MqttCallback
         switch (goToTargetCase)
         {
             case "targetAlign":
+                System.out.println("align");
                 if (targetAlign())
                 {
                     goToTargetCase = "accelerate";
@@ -402,6 +403,7 @@ public class Drive implements MqttCallback
 
             case "accelerate":
                 targetAlign();
+                System.out.println("accelerate");
                 if (accelerate())
                 {
                     goToTargetCase = "travel";
@@ -410,6 +412,7 @@ public class Drive implements MqttCallback
 
             case "travel":
                 targetAlign();
+                System.out.println("travel");
                 if (travel())
                 {
                     goToTargetCase = "decelerate";
@@ -418,6 +421,7 @@ public class Drive implements MqttCallback
 
             case "decelerate":
                 targetAlign();
+                System.out.println("decelerate");
                 if (decelerate())
                 {
                     goToTargetCase = "machineAlign";
@@ -425,6 +429,7 @@ public class Drive implements MqttCallback
                 break;
 
             case "machineAlign":
+                System.out.println("machineAlign");
                 done = machineAlign();
                 break;
 
@@ -696,6 +701,6 @@ public class Drive implements MqttCallback
 
     public void test()
     {
-        pc.setPos(new Coord(0, 0, 135));
+        pc.setPos(new Coord(0, 0, 90));
     }
 }
