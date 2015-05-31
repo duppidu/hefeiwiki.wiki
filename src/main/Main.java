@@ -75,10 +75,11 @@ public class Main
         System.out.println(Main.cfg.teamColor);
         System.out.println("Starting Statemachine Handle Method ");
 
+        
         PoeStateMachine sm = new PoeStateMachine();
-        //sm.handleState();
+        sm.handleState();
         //TestClass tc = new TestClass();
-        Praesentation p = new Praesentation();
+        //Praesentation p = new Praesentation();
 
     }
 }

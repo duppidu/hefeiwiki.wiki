@@ -25,7 +25,7 @@ public class Zones
     public Zones()
     {
         //Init Angle to Explore from
-        initPhy = 315;
+        initPhy = 135;
         //Init the Array of coord for the Zone edge Points
         coord = new Coord[numZone];
         

@@ -109,7 +109,7 @@ public class Drive implements MqttCallback
         {
             ex.printStackTrace();
         }
-        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + "", "Drive");
+        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "Drive");
         try
         {
             mqtt.setCallback(this, "robo/local/pos/actual");
@@ -123,6 +123,7 @@ public class Drive implements MqttCallback
     public void setTarget(Coord target)
     {
         this.target = target;
+        //System.out.println(this.target);
         goToTargetCase = "targetAlign";
     }
 
@@ -162,6 +163,7 @@ public class Drive implements MqttCallback
          * Richtung sich der Robotino bewegen muss damit er einen möglichst
          * kleinen Weg hinterlegt.
          */
+        //System.out.println(actual);
         if (target.inTargetRangePhi(new Coord(0, 0, target.calcAngle(actual)), drehtoleranz, drehtolfaktor) == false)
         {
             if ((target.calcAngle(actual) > 0 && target.calcAngle(actual) < 180) || target.calcAngle(actual) < -180)
@@ -394,7 +396,7 @@ public class Drive implements MqttCallback
         switch (goToTargetCase)
         {
             case "targetAlign":
-                System.out.println("align");
+                //System.out.println("align");
                 if (targetAlign())
                 {
                     goToTargetCase = "accelerate";
@@ -403,7 +405,7 @@ public class Drive implements MqttCallback
 
             case "accelerate":
                 targetAlign();
-                System.out.println("accelerate");
+                //System.out.println("accelerate");
                 if (accelerate())
                 {
                     goToTargetCase = "travel";
@@ -412,7 +414,7 @@ public class Drive implements MqttCallback
 
             case "travel":
                 targetAlign();
-                System.out.println("travel");
+                //System.out.println("travel");
                 if (travel())
                 {
                     goToTargetCase = "decelerate";
@@ -429,7 +431,7 @@ public class Drive implements MqttCallback
                 break;
 
             case "machineAlign":
-                System.out.println("machineAlign");
+                //System.out.println("machineAlign");
                 done = machineAlign();
                 break;
 

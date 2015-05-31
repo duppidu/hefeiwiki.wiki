@@ -61,15 +61,17 @@ public class PoeStateMachine implements Runnable, MqttCallback
     public void handleState() throws MqttException
     {
         System.out.println("Handle");
-        //System.out.println("Start: Waycontroller");
-        //WayController wc = new WayController();     //Create instance of Waycontroller
-        //System.out.println("Enable Waycontroller");
+             //Create instance of Waycontroller
+        
+        System.out.println("Start: Waycontroller");
+        WayController wc = new WayController();//Start Refbox
+        System.out.println("Enable Waycontroller");
         //wc.enableWayController();
         System.out.println("Start: ExploController");
         ExploControll ec = new ExploControll();     //Create instance of Explocontroller
         System.out.println("Start: RefBox");
         PoeRefbox re = new PoeRefbox();             //Create instance of Refbox
-        re.start();                                 //Start Refbox
+        re.start();
     }
 
     public void handleTag(MqttMessage message) throws MqttException
