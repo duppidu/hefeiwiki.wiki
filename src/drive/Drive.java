@@ -76,6 +76,13 @@ public class Drive implements MqttCallback
         od = new OmniDrive();
         pc = new PositionController();
         rm = new RecMachine();
+        try
+        {
+            Thread.sleep(200);
+        } catch (InterruptedException ex)
+        {
+            Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
+        }
         rm.continiousScan();
         ds = new DistanceSensor();
         ds.setSensorNumber(0);
@@ -528,6 +535,7 @@ public class Drive implements MqttCallback
         actX = actual.getX();
         actY = actual.getY();
         actPhi = actual.getPhi();
+        System.out.println("Aktuelle Position: "+actX+" "+actY+" "+ actPhi);
 
         tmp = rm.getTargetPoint();
         if (tmp.x == 0 && tmp.y == 0)
