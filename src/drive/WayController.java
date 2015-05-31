@@ -56,6 +56,9 @@ public class WayController implements Runnable, MqttCallback {
 
     public WayController() {
 
+        WayAnalyzer wa = new WayAnalyzer();
+        PositionController ps = new PositionController();
+        
         try {
             mqtt.setCallback(this, "/robo/local/pos/target");
             mqtt.setCallback(this, "/robo/local/pos/explore");
@@ -78,6 +81,7 @@ public class WayController implements Runnable, MqttCallback {
     public void run() {
 
         bumperControl();
+        infraredSensoring();
 
         switch (quest) {
             case "goToTarget":
