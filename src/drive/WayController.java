@@ -20,6 +20,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import laser.Laser;
+import main.Main;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -51,8 +52,9 @@ public class WayController implements Runnable, MqttCallback {
     Bumper bumper = new Bumper();
     //  DistanceSensorArray infrared = new DistanceSensorArray();
     DistanceSensor infrared = new DistanceSensor();
+    
 
-    MqttCom mqtt = new MqttCom("tcp://147.87.112.238:1883", "hallo");
+    MqttCom mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayController");
 
     public WayController() {
 
@@ -169,6 +171,15 @@ public class WayController implements Runnable, MqttCallback {
 
                 break;
 
+                 case "firstposition":
+
+           /*          rm.singleScan();
+        laserValues = rm.getDistances();
+                     
+                drive.initPos(laserDist);*/
+                break;
+                
+                
             default:
 
                 try {
