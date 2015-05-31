@@ -76,6 +76,7 @@ public class Drive implements MqttCallback
         od = new OmniDrive();
         pc = new PositionController();
         rm = new RecMachine();
+        rm.continiousScan();
         ds = new DistanceSensor();
         ds.setSensorNumber(0);
 
@@ -297,16 +298,16 @@ public class Drive implements MqttCallback
     {
         boolean done = false;
         boolean approache = false;
-        int i=0;
-        double durchschnitt=0;
-        while (i<1)
+        int i = 0;
+        double durchschnitt = 0;
+        while (i < 1)
         {
-        String tmp = recognizeMachine();
-        durchschnitt = durchschnitt+middlePoint.x;
-        laserAlign(rm.getDistances());
-        i++;
+            String tmp = recognizeMachine();
+            durchschnitt = durchschnitt + middlePoint.x;
+            laserAlign(rm.getDistances());
+            i++;
         }
-        durchschnitt=durchschnitt/i;
+        durchschnitt = durchschnitt / i;
 
         switch (inOut)
         {
@@ -522,21 +523,21 @@ public class Drive implements MqttCallback
         double mX;
         double mY;
         double phi = 0;
+        Point targetPoint, tmp;
 
         actX = actual.getX();
         actY = actual.getY();
         actPhi = actual.getPhi();
 
-        Point targetPoint = rm.getTargetPoint();
-        middlePoint = rm.getMiddlePoint();
-
-        if (targetPoint.x == 0 && targetPoint.y == 0)
+        tmp = rm.getTargetPoint();
+        if (tmp.x == 0 && tmp.y == 0)
         {
             done = "notDetected";
-        }
-        if (targetPoint.x !=0 && targetPoint.y != 0)
+        } else
         {
-
+            targetPoint=tmp;
+            middlePoint = rm.getMiddlePoint();
+        
             tY = targetPoint.x * Math.cos(Math.toRadians(90)) + targetPoint.y * Math.sin(Math.toRadians(90));
             tX = -targetPoint.x * Math.sin(Math.toRadians(90)) + targetPoint.y * Math.cos(Math.toRadians(90));
 
@@ -586,27 +587,25 @@ public class Drive implements MqttCallback
     public boolean explore()
     {
         boolean done = false;
-        String machine;
         switch (exploreCase)
         {
             case "recMachine":
-                
-                    if (recognizeMachine().equals("detected"))
-                    {
-                        
-                        exploreCase = "goToMPS";
-                    } else if (recognizeMachine().equals("notDetected"))
-                    {
-                        
-                        exploreCase = "setTarget";
-                    }
-                
+                String tmp = recognizeMachine();
+                if (tmp.equals("detected"))
+                {
+
+                    exploreCase = "goToMPS";
+                } else if (tmp.equals("notDetected"))
+                {
+
+                    exploreCase = "setTarget";
+                }
+
                 break;
 
             case "goToMPS":
                 if (goToTarget())
                 {
-                    exploreCase = "recMachine";
                     done = true;
                 }
                 break;
@@ -689,6 +688,6 @@ public class Drive implements MqttCallback
 
     public void test()
     {
-        pc.setPos(new Coord(0, 0, 270));
+        pc.setPos(new Coord(0, 0, 135));
     }
 }

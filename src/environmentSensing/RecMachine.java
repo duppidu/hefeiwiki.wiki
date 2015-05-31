@@ -127,7 +127,8 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     public String filter()
     {
         String status = null;
-        singleScan();
+        //continiousScan();
+        //singleScan();
         List<ExtractedLine> extractVectors = le.extractLines(coordinates);
         MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(20);
         extractVectors = mn.filter(extractVectors);
@@ -227,6 +228,8 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         {
             targetPoint.x = 0;
             targetPoint.y = 0;
+            middlePoint.x = 0;
+            middlePoint.y = 0;
             System.out.println("gugus");
         } else
         {

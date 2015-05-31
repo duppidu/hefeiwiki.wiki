@@ -37,7 +37,7 @@ public class TestClass implements Runnable
 
         Thread.sleep(1000);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
+        exSrv.scheduleAtFixedRate(this, 0, 100, TimeUnit.MILLISECONDS);
     }
     private Coord next()
     {

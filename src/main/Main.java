@@ -2,11 +2,14 @@ package main;
 
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.xml.DomDriver;
+import drive.TestClass;
 import java.io.*;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import stateMachine.PoeStateMachine;
 
@@ -72,7 +75,14 @@ public class Main
         System.out.println("Starting Statemachine Handle Method ");
 
         PoeStateMachine sm = new PoeStateMachine();
-        sm.handleState();
+        //sm.handleState();
+        try
+        {
+            TestClass tc = new TestClass();
+        } catch (InterruptedException ex)
+        {
+            Logger.getLogger(Main.class.getName()).log(Level.SEVERE, null, ex);
+        }
 
     }
 }
