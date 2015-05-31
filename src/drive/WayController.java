@@ -56,7 +56,7 @@ public class WayController implements Runnable, MqttCallback {
 
     public WayController() {
 
-        WayAnalyzer wa = new WayAnalyzer();
+        WayAnalyzer waycontroller = new WayAnalyzer();
         PositionController ps = new PositionController();
         
         try {
