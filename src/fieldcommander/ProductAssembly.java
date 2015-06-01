@@ -16,10 +16,14 @@ import java.util.List;
 public class ProductAssembly
 {
 
-    List[] product = new List[4];
+   static List[] product = new ArrayList[4];
 
     int products;
 
+    /**
+     * Generieren von anz benötigten Arrays
+     * Pro Product ein Array
+     */
     public void initProducts()
     {
 
