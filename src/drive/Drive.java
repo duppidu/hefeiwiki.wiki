@@ -59,6 +59,8 @@ public class Drive implements MqttCallback
     private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
     private int beltversatz;
 
+    private Point middlePoint;
+    
     MqttCom mqtt;
     OmniDrive od;
     PositionController pc;
@@ -524,21 +526,19 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    private Point middlePoint;
+    /**
+     * Diese Methode dient dazu, einen Punkt vor einer erkannten Maschine auf einen
+     * Punkt auf dem absoluten Koordinatenfeld zu berechnen.
+     * 
+     * @author michael johner
+     * @return 
+     */
 
     public String recognizeMachine()
     {
         String done = null;
-        double actX;
-        double actY;
-        double actPhi;
-        double tX;
-        double tY;
-        double mX;
-        double mY;
-        double phi = 0;
+        double actX, actY, actPhi, tX, tY, mX, mY, phi=0, tmpT, tmpM;
         Point targetPoint;
-        double tmpT, tmpM;
 
         actX = actual.getX();
         actY = actual.getY();
@@ -551,15 +551,7 @@ public class Drive implements MqttCallback
             done = "notDetected";
         } else
         {
-            //targetPoint=tmp;
             middlePoint = rm.getMiddlePoint();
-        
-            //tY = targetPoint.x * Math.cos(Math.toRadians(90)) + targetPoint.y * Math.sin(Math.toRadians(90));
-            //tX = -targetPoint.x * Math.sin(Math.toRadians(90)) + targetPoint.y * Math.cos(Math.toRadians(90));
-
-            
-            //tY = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
-            //tX = -tX * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
             
             tX=targetPoint.y;
             tY=-targetPoint.x;
@@ -567,14 +559,10 @@ public class Drive implements MqttCallback
             mY=-middlePoint.x;
             actPhi=-actPhi;
             tmpT=tX;
+            //Drehung (Rotation) der Koordinaten
             tX = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
             tY = -tmpT * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
             
-            //tX=tY * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
-            
-            //tY = targetPoint.x * Math.cos(Math.toRadians(actPhi)) + targetPoint.y * Math.sin(Math.toRadians(actPhi));
-            //tX = -targetPoint.x * Math.sin(Math.toRadians(actPhi)) + targetPoint.y * Math.cos(Math.toRadians(actPhi));
-            //tY=-tY;
             tmpM=mX;
             mX = mX * Math.cos(Math.toRadians(actPhi)) + mY * Math.sin(Math.toRadians(actPhi));
             mY = -tmpM * Math.sin(Math.toRadians(actPhi)) + mY * Math.cos(Math.toRadians(actPhi));
@@ -586,6 +574,7 @@ public class Drive implements MqttCallback
             mX = actX + (mX / 1000);
             mY = actY + (mY / 1000);
 
+            //Berechnung des Winkels für jeden Viertel des Kreises
             if (mX > tX && mY > tY)
             {
                 phi = Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));

@@ -62,6 +62,9 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     private List<ExtractedLine> vectors;
     private Point targetPoint, middlePoint;
 
+    /**
+     * Konstruktor. Verbindung zum Laser wird aufgebaut.
+     */
     public RecMachine()
     {
         try
@@ -81,6 +84,9 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
 
     }
 
+    /**
+     * In dieser Methode wird eine einmalige Messung ausgeführt.
+     */
     public void singleScan()
     {
         try
@@ -103,6 +109,9 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
 
     }
 
+    /**
+     * In dieser Methode wird eine dauernde Messung gestartet.
+     */
     public void continiousScan()
     {
         try
@@ -124,11 +133,14 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         }
     }
 
+    /**
+     * Die Methode filter filtert alle gemessenen Kanten nach Anzahl Punkte,
+     * nach Toleranz in den Punkteverschiebung und nach tatsächlichen Kantenlänge.
+     * @return 
+     */
     public String filter()
     {
         String status = null;
-        //continiousScan();
-        //singleScan();
         List<ExtractedLine> extractVectors = le.extractLines(coordinates);
         MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(15);
         extractVectors = mn.filter(extractVectors);
@@ -157,6 +169,9 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
                 lenght = Math.sqrt(x + y);
                 System.out.println("Länge: " + lenght);
 
+                /*Überschreiben aller Linien, die gelöscht werden müssen in ein
+                Array of boolean, weil die Einträge in einer Liste nach dem Löschen
+                sofort nachrutschen*/
                 if (lenght < 600 || lenght > 750)
                 {
                     tmp[cnt] = true;
@@ -191,6 +206,10 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
 
     }
 
+    /**
+     * Die Methode berechnet den Mittelpunkt einer Kante und daraus dann einen
+     * Punkt rechtwinklig vor der Kante, der um die Hälfte der Kante entfernt ist.
+     */
     public void calcpoint()
     {
         int tmpx, tmpy, x, y, tmp;
