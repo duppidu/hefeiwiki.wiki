@@ -3,13 +3,116 @@
  */
 package fieldcommander;
 
+import comm.MqttCom;
 import drive.Coord;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import main.Main;
+import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
+import org.eclipse.paho.client.mqttv3.MqttCallback;
+import org.eclipse.paho.client.mqttv3.MqttException;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
+import sun.print.PSPrinterJob;
 
-public class ProductControll
+public class ProductControll implements MqttCallback,Runnable
 {
 
     private int assignment, res = 0;
+    public String NewJob;
+    private Boolean sendJobRobi1=false;
+    private Boolean sendJobRobi2=false;
+    private Boolean sendJobRobi3=false;
     Coord coord = null;
+
+    //MQTT Section
+    MqttCom mqttRobi1,mqttRobi2,mqttRobi3,mqttMaster;
+    private String PathMqttUser = "ProductControll";
+    public String PathNewJob = "/robo/local/job/newJob";
+    private String IpRobi1="tcp://172.26.1.1:1883";
+    private String IpRobi2="tcp://172.26.1.2:1883";
+    private String IpRobi3="tcp://172.26.1.3:1883";
+    
+
+    static ArrayList<String> jobs = new ArrayList<>();//Speichern von allen Jobs
+
+    /**
+     * Konstruktor
+     * @throws MqttException 
+     */
+    public ProductControll() throws MqttException
+    {
+        ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
+        exSrv.scheduleAtFixedRate((Runnable) this, 0, 200, TimeUnit.MILLISECONDS);
+        System.out.println("Scheduler startet");
+        mqttRobi1 = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
+        mqttRobi2 = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
+        mqttRobi3 = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
+        mqttMaster = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
+        
+        try
+        {
+            //Subscribe to Each Topc needed
+            /**
+             * Auf diese Topics wirde "gehört"
+             */
+
+            mqttRobi1.setCallback((MqttCallback) this, PathNewJob);
+            mqttRobi2.setCallback((MqttCallback) this, PathNewJob);
+            mqttRobi3.setCallback((MqttCallback) this, PathNewJob);
+
+        } catch (MqttException ex)
+        {
+
+            System.out.println("Callback Exception");
+        }
+
+    }
+    
+    @Override
+    public void run()
+    {
+        if (sendJobRobi1)//Auftrag für Robi1
+        {
+       try
+            {
+                mqttRobi1.send(PathNewJob, "Robi1");
+                mqttRobi1.sendString(PathNewJob,"Robi1");
+                sendJobRobi1 = false;//Reset von Sendebefehl
+            } catch (MqttException ex)
+            {
+                Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+        if (sendJobRobi2)//Auftrag für Robi2
+        {
+            try
+            {
+                mqttRobi2.send(PathNewJob, "Robi2");
+                mqttRobi2.sendString(PathNewJob,"Robi2");
+                sendJobRobi2 = false;//Reset von Sendebefehl
+            } catch (MqttException ex)
+            {
+                Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+        if(sendJobRobi3)//Auftrag ür Robi3
+        {
+        try
+            {
+                
+                mqttRobi3.sendString(PathNewJob,"Robi3");
+                sendJobRobi3 = false;//Reset von Sendebefehl
+            } catch (MqttException ex)
+            {
+                Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+    }
 
     public void initAssignement()
     {
@@ -26,15 +129,15 @@ public class ProductControll
         {
 
             case 0:
-                pa.products = 0;
-                pa.initProducts();
-                
+                pa.products = 0;//Case Wahl in ProductAssembly
+                pa.initProducts();//Erstelen der 4 Arrays
+
                 for (int i = 0; i < pa.product[0].size(); i++)
                 {
-                      
-                        //coord = m.hmMachine.get(pa.product[0].get(i)).getCoord();
-                        System.out.println(pa.product[0].get(i));
-                        System.out.println(coord);
+
+                    //coord = m.hmMachine.get(pa.product[0].get(i)).getCoord();
+                    System.out.println(pa.product[0].get(i));
+                    System.out.println(coord);
                 }
 
                 break;
@@ -44,10 +147,9 @@ public class ProductControll
                 pa.initProducts();
                 for (int i = 0; i < pa.product[1].size(); i++)
                 {
-                        //coord = m.hmMachine.get(pa.product[1].get(i)).getCoord();
-                        System.out.println(pa.product[1].get(i));
-                        System.out.println(coord);
-                    
+                    //coord = m.hmMachine.get(pa.product[1].get(i)).getCoord();
+                    System.out.println(pa.product[1].get(i));
+                    System.out.println(coord);
 
                 }
                 break;
@@ -57,11 +159,10 @@ public class ProductControll
                 pa.initProducts();
                 for (int i = 0; i < pa.product[2].size(); i++)
                 {
-                        //coord = m.hmMachine.get(pa.product[2].get(i)).getCoord();
-                        System.out.println(pa.product[2].get(i));
-                        System.out.println(coord);
-                    
-                   
+                    //coord = m.hmMachine.get(pa.product[2].get(i)).getCoord();
+                    System.out.println(pa.product[2].get(i));
+                    System.out.println(coord);
+
                 }
 
                 break;
@@ -71,10 +172,10 @@ public class ProductControll
                 pa.initProducts();
                 for (int i = 0; i < pa.product[3].size(); i++)
                 {
-                        //coord = m.hmMachine.get(pa.product[3].get(i)).getCoord();
-                        System.out.println(pa.product[3].get(i));
-                        System.out.println(coord);
-                    
+                    //coord = m.hmMachine.get(pa.product[3].get(i)).getCoord();
+                    System.out.println(pa.product[3].get(i));
+                    System.out.println(coord);
+
                 }
 
                 break;
@@ -85,22 +186,40 @@ public class ProductControll
 
     }
 
+    public void JobGenerator()
+    {
+
+        jobs.add(NewJob);
+
+    }
+
+    @Override
+    public String toString()
+    {
+        return "ProductControll{" + "NewJob=" + NewJob + '}';
+    }
+
     public static void main(String[] args)
     {
-        ProductControll pc = new ProductControll();
-        ProductAssembly pa= new ProductAssembly();
-        Machine m = new Machine();
+     
 
-      //  m.hmMachine.put("BSIn", (new Machine(new Coord(322, 392, 352), "blue", 1)));//Test
-       // m.hmMachine.put("CS2In", (new Machine(new Coord(372, 332, 32), "yellow", 2)));//Test
-        //m.hmMachine.put("DSIn", (new Machine(new Coord(325, 32, 332), "ret", 3)));//Test
+    }
 
-      //  System.out.println(m.hmMachine.get(pa.product[0].get(1)).getCoord());
-      //  pa.initProducts();
-       // System.out.println(m.hmMachine.get("BSIn").getCoord());
-        //System.out.println(pa.product[0].get(1));
-        pc.assignment = 0;//case  auswählen
-        pc.initAssignement();
+    @Override
+    public void connectionLost(Throwable thrwbl)
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
 
+    @Override
+    public void messageArrived(String string, MqttMessage mm) throws Exception
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
+    @Override
+    public void deliveryComplete(IMqttDeliveryToken imdt)
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 }

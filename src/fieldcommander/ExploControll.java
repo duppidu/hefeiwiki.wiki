@@ -41,14 +41,14 @@ public class ExploControll implements MqttCallback,Runnable
     MqttCom mqtt;
     private boolean sendRefb = false;
     private boolean sendM = false;
-    public String pathRefbox = "/robo/local/refbox/zones";
-    public String pathActions = "/robo/local/pos/actions";
-    public String pathInPos = "/robo/local/pos/inpos";
-    public String pathNewTarget = "/robo/local/pos/target";
-    public String pathTag = "/robo/local/cam/tag";
-    public String pathColor = "/robo/local/cam/color";
-    public String pathPosIn = "/robo/local/pos/input";
-    public String pathPosOut = "/robo/local/pos/output";
+    public String PathRefbox = "/robo/local/refbox/zones";
+    public String PathActions = "/robo/local/pos/actions";
+    public String PathInPos = "/robo/local/pos/inpos";
+    public String PathNewTarget = "/robo/local/pos/target";
+    public String PathTag = "/robo/local/cam/tag";
+    public String PathColor = "/robo/local/cam/color";
+    public String PathPosIn = "/robo/local/pos/input";
+    public String PathPosOut = "/robo/local/pos/output";
 
     private String pathMqttUser = "ExploControll";
 
@@ -77,13 +77,13 @@ public class ExploControll implements MqttCallback,Runnable
              * Auf diese Topics wirde "gehört"
              */
             
-            mqtt.setCallback(this,pathInPos);
-            mqtt.setCallback(this,pathRefbox);
-            mqtt.setCallback(this,pathNewTarget);
-            mqtt.setCallback(this,pathTag);
-            mqtt.setCallback(this,pathColor);
-            mqtt.setCallback(this,pathPosIn);
-            mqtt.setCallback(this,pathPosOut);
+            mqtt.setCallback(this,PathInPos);
+            mqtt.setCallback(this,PathRefbox);
+            mqtt.setCallback(this,PathNewTarget);
+            mqtt.setCallback(this,PathTag);
+            mqtt.setCallback(this,PathColor);
+            mqtt.setCallback(this,PathPosIn);
+            mqtt.setCallback(this,PathPosOut);
         } catch (MqttException ex)
         {
 
@@ -103,8 +103,8 @@ public class ExploControll implements MqttCallback,Runnable
         {
             try
             {
-                mqtt.send(pathNewTarget, jobHandler());
-                mqtt.sendString(pathActions,"goToTarget");
+                mqtt.send(PathNewTarget, jobHandler());
+                mqtt.sendString(PathActions,"goToTarget");
                 sendRefb = false;
             } catch (MqttException ex)
             {
@@ -124,7 +124,7 @@ public class ExploControll implements MqttCallback,Runnable
          * IF Message Arrived from Path RefBox DO Input Signal wen Robi in
          * Position ist
          */
-        if (topic.equals(pathInPos))
+        if (topic.equals(PathInPos))
         {
             if (message.toString().equals("field"))
             {
@@ -144,7 +144,7 @@ public class ExploControll implements MqttCallback,Runnable
          * IF Message Arrived from Path RefBox DO Erhalten von String mit
          * FeldNamen bsp: "-Z1-Z2-Z3-Z4-Z5-Z6"
          */
-        if (topic.equals(pathRefbox))
+        if (topic.equals(PathRefbox))
         {
             actualRef = message.toString();
             String[] actParts = actualRef.split("-Z");
@@ -154,7 +154,7 @@ public class ExploControll implements MqttCallback,Runnable
         /**
          * IF Message Arrived from Path cam/tag Abfragen der Tag ID
          */
-        if (topic.equals(pathTag))
+        if (topic.equals(PathTag))
         {
             System.out.println(message);
             idNr = Integer.parseInt(message.toString());
@@ -162,7 +162,7 @@ public class ExploControll implements MqttCallback,Runnable
         /**
          * IF Message Arrived from Path cam/color Abfragen von Farben der Lampe
          */
-        if (topic.equals(pathColor))
+        if (topic.equals(PathColor))
         {
             try
             {
@@ -180,7 +180,7 @@ public class ExploControll implements MqttCallback,Runnable
          /**
          * Input Coordinates To Save 
          */
-        if (topic.equals(pathPosIn))
+        if (topic.equals(PathPosIn))
         {
          try
             {
@@ -196,7 +196,7 @@ public class ExploControll implements MqttCallback,Runnable
          /**
          * Output Coordinates To Save
          */
-        if (topic.equals(pathPosOut))
+        if (topic.equals(PathPosOut))
         {
          try
             {
@@ -212,7 +212,7 @@ public class ExploControll implements MqttCallback,Runnable
          /**
          * IF Message Arrived from Path actions 
          */
-        if (topic.equals(pathActions))
+        if (topic.equals(PathActions))
         {
             if (message.toString().equals("backwards"))
             {
