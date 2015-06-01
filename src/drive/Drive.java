@@ -36,6 +36,7 @@ public class Drive implements MqttCallback
 
     private String goToTargetCase;
     private String exploreCase = "recMachine";
+    private String approacheCase = "no";
 
     private static double toleranz;
     private double drehtoleranz;
@@ -305,80 +306,79 @@ public class Drive implements MqttCallback
     public boolean approache(String inOut) //Lasergesteuert recMachine gibt middlepint
     {
         boolean done = false;
-        boolean approache=false;
         int i = 0;
+        int anzahl=1;
         double durchschnitt = 0;
-        while (i < 1)
+        laserAlign(rm.getDistances());
+        while (i < anzahl)
         {
             String tmp = recognizeMachine();
             durchschnitt = durchschnitt + middlePoint.x;
             laserAlign(rm.getDistances());
             i++;
         }
-        durchschnitt = durchschnitt / i;
+        durchschnitt = durchschnitt / anzahl;
 
         switch (inOut)
         {
             case "Out":
                 if (durchschnitt > beltversatz)
                 {
-                    ySpeed = -aproachSpeed;
+                    ySpeed = -aproachSpeed/2;
+                    approacheCase = "no";
                 }
                 if (durchschnitt < beltversatz)
                 {
-                    ySpeed = aproachSpeed;
+                    ySpeed = aproachSpeed/2;
+                    approacheCase = "no";
                 }
-                if (durchschnitt < beltversatz + toleranz && durchschnitt > beltversatz - toleranz)
+                if (durchschnitt < beltversatz + toleranz*2 && durchschnitt > beltversatz - toleranz*2)
                 {
                     ySpeed = 0f;
-                    approache = true;
+                    approacheCase = "jes";
                 }
-                if (ds.distance() > distToMachine)// && approache) 
+                if (ds.distance() > distToMachine && approacheCase.equals("jes")) 
                 {
                     xSpeed = aproachSpeed;
                 }
-                if (ds.distance() < distToMachine)// && approache)
+                if (ds.distance() < distToMachine&& approacheCase.equals("jes"))
                 {
                     xSpeed = -aproachSpeed;
                 }
-                if (ds.distance() < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
+                if (ds.distance() < distToMachine + toleranz/2 && middlePoint.y > distToMachine - toleranz/2 || !approacheCase.equals("jes"))
                 {
                     xSpeed = 0f;
-                    if (approache)
-                    {
                         done = laserAlign(rm.getDistances());
-                    }
                 }
                 break;
             case "In":
                 if (durchschnitt > -beltversatz)
                 {
-                    ySpeed = -aproachSpeed;
+                    ySpeed = -aproachSpeed/2;
+                    approacheCase = "no";
                 }
                 if (durchschnitt < -beltversatz)
                 {
-                    ySpeed = aproachSpeed;
+                    ySpeed = aproachSpeed/2;
+                    approacheCase = "no";
                 }
-                if (durchschnitt < -beltversatz + toleranz && durchschnitt > -beltversatz - toleranz)
+                if (durchschnitt < -beltversatz + toleranz*2 && durchschnitt > -beltversatz - toleranz*2)
                 {
                     ySpeed = 0f;
-                    approache = true;
+                    approacheCase = "jes";
                 }
-                if (ds.distance() > distToMachine)// && approache)
+                if (ds.distance() > distToMachine && approacheCase.equals("jes"))
                 {
                     xSpeed = aproachSpeed;
                 }
-                if (ds.distance() < distToMachine)// && approache)
+                if (ds.distance() < distToMachine && approacheCase.equals("jes"))
                 {
                     xSpeed = -aproachSpeed;
                 }
-                if (ds.distance() < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
+                if (ds.distance() < distToMachine + toleranz/2 && middlePoint.y > distToMachine - toleranz/2 || !approacheCase.equals("jes"))
                 {
                     xSpeed = 0f;
-                    if (approache)
-                    {
                         done = laserAlign(rm.getDistances());
-                    }
                 }
                 break;
             default:
@@ -387,6 +387,7 @@ public class Drive implements MqttCallback
         od.setVelocity(xSpeed, ySpeed, omega);
         return done;
     }
+
 
     public boolean goToTarget()
     {
@@ -422,7 +423,7 @@ public class Drive implements MqttCallback
 
             case "decelerate":
                 targetAlign();
-                System.out.println("decelerate");
+                //System.out.println("decelerate");
                 if (decelerate())
                 {
                     goToTargetCase = "machineAlign";
