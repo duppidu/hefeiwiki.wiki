@@ -29,8 +29,7 @@ public class ExploControll implements MqttCallback,Runnable
 
     //Variable Section
     String actualRef;
-    Coord corIn;
-    Coord corOut;
+    Coord actualCor;
     String inPos;
     Coord[] refbZone = new Coord[6];
     private int workNr = 1;//Act Arbeitsschritt
@@ -187,7 +186,7 @@ public class ExploControll implements MqttCallback,Runnable
             {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
-                corIn = (Coord) d;
+                coord = (Coord) d;
             } catch (IOException | ClassNotFoundException ex)
             {
                 System.out.println(ex);
@@ -364,7 +363,7 @@ public class ExploControll implements MqttCallback,Runnable
 
         if ((oldId != idNr) && (oldId != 0))//ueberprueft ob es wirklich eine neue Maschine ist
         {
-            m.fill(idNr,in,out,lamps);
+            m.fill(idNr, actualCor, lamps);
             oldId = idNr;
 
         }
