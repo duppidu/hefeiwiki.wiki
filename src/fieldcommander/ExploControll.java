@@ -186,7 +186,7 @@ public class ExploControll implements MqttCallback,Runnable
             {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
-                coord = (Coord) d;
+                //coord = (Coord) d;
             } catch (IOException | ClassNotFoundException ex)
             {
                 System.out.println(ex);
@@ -202,7 +202,7 @@ public class ExploControll implements MqttCallback,Runnable
             {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
-                corOut = (Coord) d;
+                //corOut = (Coord) d;
             } catch (IOException | ClassNotFoundException ex)
             {
                 System.out.println(ex);
@@ -216,7 +216,7 @@ public class ExploControll implements MqttCallback,Runnable
         {
             if (message.toString().equals("backwards"))
             {
-             saveMachine(idNr, corIn, corOut, lamps);
+             //saveMachine(idNr, corIn, corOut, lamps);
                 sendM = true;
             }
         }
