@@ -5,6 +5,7 @@ package fieldcommander;
 
 import comm.MqttCom;
 import drive.Coord;
+import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
@@ -71,6 +72,25 @@ public class ProductControll implements MqttCallback,Runnable
             System.out.println("Callback Exception");
         }
 
+    }
+    /**
+     * 
+     * @param topic
+     * @param message
+     * @throws Exception 
+     */
+     @Override
+    public void messageArrived(String topic, MqttMessage message) throws Exception
+    {
+       ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
+       /**
+        * Wie weiss ich von welcher IP das Topic ist?
+        */
+       if (topic.equals(PathNewJob))
+        {
+           // NewVariabel = message.toString();
+            sendJobRobi1=true;
+        }
     }
     
     @Override
@@ -193,17 +213,17 @@ public class ProductControll implements MqttCallback,Runnable
 
     }
 
+    public void getJob()
+    {
+    
+    }
     @Override
     public String toString()
     {
         return "ProductControll{" + "NewJob=" + NewJob + '}';
     }
 
-    public static void main(String[] args)
-    {
-     
-
-    }
+  
 
     @Override
     public void connectionLost(Throwable thrwbl)
@@ -211,15 +231,21 @@ public class ProductControll implements MqttCallback,Runnable
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
-    @Override
-    public void messageArrived(String string, MqttMessage mm) throws Exception
-    {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
+   
 
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
     {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+ 
+    }
+    
+   
+    public static void main(String[] args) throws MqttException
+    {
+     ProductControll pc=new ProductControll();
+     
+     
+
     }
 }
