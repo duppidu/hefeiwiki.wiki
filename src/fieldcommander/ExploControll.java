@@ -29,7 +29,8 @@ public class ExploControll implements MqttCallback,Runnable
 
     //Variable Section
     String actualRef;
-    Coord actualCor;
+    Coord coordIn;
+    Coord coordOut;
     String inPos;
     Coord[] refbZone = new Coord[6];
     private int workNr = 1;//Act Arbeitsschritt
@@ -68,7 +69,6 @@ public class ExploControll implements MqttCallback,Runnable
     {   
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
         exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
-        System.out.println("Scheduler startet");
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", pathMqttUser);
         try
         {
@@ -186,7 +186,7 @@ public class ExploControll implements MqttCallback,Runnable
             {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
-                //coord = (Coord) d;
+                coordIn = (Coord) d;
             } catch (IOException | ClassNotFoundException ex)
             {
                 System.out.println(ex);
@@ -202,7 +202,7 @@ public class ExploControll implements MqttCallback,Runnable
             {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
-                //corOut = (Coord) d;
+                coordOut = (Coord) d;
             } catch (IOException | ClassNotFoundException ex)
             {
                 System.out.println(ex);
@@ -363,12 +363,14 @@ public class ExploControll implements MqttCallback,Runnable
 
         if ((oldId != idNr) && (oldId != 0))//ueberprueft ob es wirklich eine neue Maschine ist
         {
+            /*
             m.fill(idNr, actualCor, lamps);
             oldId = idNr;
-
+            */
         }
 
     }
+    
     
 
 

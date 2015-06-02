@@ -5,11 +5,7 @@ import java.util.logging.Logger;
 import main.Main;
 
 //Package Imports
-import drive.WayController;
-import drive.Drive;
-import refBox.PoeRefbox;
 import cam.*;
-import fieldcommander.ExploControll;
 
 //MQTT Imports
 import comm.MqttCom;
@@ -18,7 +14,6 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
-import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
@@ -39,9 +34,11 @@ public class PoeStateMachine implements Runnable, MqttCallback
     private String pathOutput = "/robo/local/pos/output";
     private String brokerIp = "tcp://" + Main.cfg.robotIp + ":1883";
     private String clientId = "HFTMSample";
+    MarkerDetection md;
 
-    public void PoeStateMachine()
+    public void PoeStateMachine() throws MqttException
     {
+        System.out.println("Starting State Machine");
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
         exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
         try
@@ -49,30 +46,13 @@ public class PoeStateMachine implements Runnable, MqttCallback
             mqtt = new MqttCom(brokerIp, clientId);
             mqtt.setCallback(this,pathActions);
             mqtt.setCallback(this,pathInPos);
+            
         } catch (MqttException ex)
         {
         }
 
     }
 
-    /**
-     * State Machine
-     */
-    public void handleState() throws MqttException
-    {
-        System.out.println("Handle");
-             //Create instance of Waycontroller
-        
-        System.out.println("Start: Waycontroller");
-        WayController wc = new WayController();//Start Refbox
-        System.out.println("Enable Waycontroller");
-        //wc.enableWayController();
-        System.out.println("Start: ExploController");
-        ExploControll ec = new ExploControll();     //Create instance of Explocontroller
-        System.out.println("Start: RefBox");
-        PoeRefbox re = new PoeRefbox();             //Create instance of Refbox
-        re.start();
-    }
 
     public void handleTag(MqttMessage message) throws MqttException
     {
@@ -85,9 +65,11 @@ public class PoeStateMachine implements Runnable, MqttCallback
         }
         if (id==2||id==18||id==34||id==178||id==66||id==82||id==98||id==114||id==130||id==146||id==162||id==50)   
         {
-            System.out.println("Figg Di Mir wei ke Output");   
+            System.out.println("Output Tag erkannt");
+            System.out.println("Umfahren der Maschine nicht Unterstützt");
         }
     }
+    
 
     /**
      * Nur zu Testzwecken...
@@ -140,6 +122,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
         //If a message is send on the inPos Topic
         if (topic.equals(pathInPos))
         {
+            
             if (message.toString().equals("field"))
             {
                 inPosField = true;
@@ -149,7 +132,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
             }
             if (message.toString().equals("mps"))
             {
-                MarkerDetection md = new MarkerDetection();
+                 md = new MarkerDetection();
             }
             if (message.toString().equals("belt"))
             {
@@ -177,18 +160,11 @@ public class PoeStateMachine implements Runnable, MqttCallback
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     public static void main(String[] args)
     {
-        PoeStateMachine sm = new PoeStateMachine();
-        try
-        {
-            sm.handleState();
-        } catch (MqttException ex)
-        {
-            Logger.getLogger(PoeStateMachine.class.getName()).log(Level.SEVERE, null, ex);
-        }
+        
     }
 }

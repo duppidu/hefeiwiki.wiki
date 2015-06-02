@@ -2,16 +2,11 @@ package main;
 
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.xml.DomDriver;
-import drive.Praesentation;
-import drive.TestClass;
+import drive.WayController;
+import fieldcommander.ExploControll;
 import java.io.*;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import org.eclipse.paho.client.mqttv3.MqttException;
+import refBox.PoeRefbox;
 import stateMachine.PoeStateMachine;
 
 /**
@@ -76,10 +71,16 @@ public class Main
         System.out.println("Starting Statemachine Handle Method ");
 
         
+    
+        System.out.println("Start: Waycontroller");
+        WayController wc = new WayController();//Start Refbox
+        System.out.println("Start: ExploController");
+        ExploControll ec = new ExploControll();     //Create instance of Explocontroller
+        System.out.println("Start: StateMachine");
         PoeStateMachine sm = new PoeStateMachine();
-        sm.handleState();
-        //TestClass tc = new TestClass();
-        //Praesentation p = new Praesentation();
+        System.out.println("Start: RefBox");
+        PoeRefbox re = new PoeRefbox();             //Create instance of Refbox
+        re.start();
 
     }
 }

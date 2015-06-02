@@ -42,7 +42,7 @@ public class MarkerDetection implements Runnable
     MqttClient mqttClient;
     MqttMessage message;
 
-    private String pathMqtt = "/robo/local/cam/MachineId";
+    private String pathMqtt = "/robo/local/cam/tag";
     private String ipMqttLocal = "tcp://192.168.0.201:1883";
     private String mqttUser = "MachineTagDetection";
 

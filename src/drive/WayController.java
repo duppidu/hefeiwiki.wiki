@@ -5,9 +5,8 @@
  */
 package drive;
 
-import comm.MqttCom;
-import comm.RobotCom;
-
+import comm.*;
+import main.Main;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -17,17 +16,17 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import main.Main;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
+
 /**
  *
  * @author Ken Kaufmann
  */
-public class WayController implements Runnable, MqttCallback
+public class WayController implements MqttCallback,Runnable
 {
 
     Coord coordTarget;
@@ -39,23 +38,30 @@ public class WayController implements Runnable, MqttCallback
     boolean enableExploring = false;
     String quest = "awaiting";
     String responseToStateMachine;
+    private String pathInPos = "/robo/local/pos/inpos";
+    private String pathActions = "/robo/local/pos/actions";
+    private String pathTarget = "/robo/local/pos/target";
     
     RobotCom com;
     Drive drive;
     Coord coord;
+    MqttCom mqtt;
     //Laser laser;
     //WayAnalyzer wa;        
     //Bumper bumper;        
-    MqttCom mqtt;
-    //DistanceSensor infrared;    
+    //DistanceSensor infrared;    //DistanceSensor infrared;    
 
-    public WayController()
+    public WayController() throws MqttException
     {
+        ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
+        exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
+        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayController");
+        
         coord = new Coord();
         //laser = new Laser();
         //wa = new WayAnalyzer();
         //bumper = new Bumper();
-        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayController");
+        
         //  DistanceSensorArray infrared = new DistanceSensorArray();
         // infrared = new DistanceSensor();
         com = new RobotCom();
@@ -64,32 +70,23 @@ public class WayController implements Runnable, MqttCallback
         drive = new Drive();
         drive.test();
 
-        try
-        {
-            mqtt.setCallback(this, "/robo/local/pos/target");
-            mqtt.setCallback(this, "/robo/local/pos/actions");
-            mqtt.setCallback(this, "/robo/local/pos/inpos");
-        } catch (MqttException ex)
-        {
-            System.out.println("Niid guet");
-            Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
-        }
 
-        ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
+            mqtt.setCallback(this,pathTarget);
+            mqtt.setCallback(this,pathActions);
+            mqtt.setCallback(this,pathInPos);
+
+
+        
     }
 
-    public void enableWayController()
+    public void enableWayController() throws MqttException
     {
-        ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
-
+       //mqtt.sendString("/robo/local/pos/inpos", "field");
     }
 
     @Override
     public void run()
     {
-        
         //bumperControl();
         //infraredSensoring();
 
@@ -100,7 +97,9 @@ public class WayController implements Runnable, MqttCallback
                 {
                     try
                     {
-                        mqtt.sendString("/robo/local/pos/inpos","field");
+                        
+                        mqtt.sendString(pathInPos,"field");
+                        quest = "awaiting";
                     } catch (MqttException ex)
                     {
                         System.out.println("Niid guet Send Field");
@@ -112,14 +111,12 @@ public class WayController implements Runnable, MqttCallback
 
             case "explore":
 
-                if (drive.explore() == false)
-                {
-                    drive.explore();
-                } else
+                if (drive.explore())
                 {
                     try
                     {
-                        mqtt.sendString("/robo/local/pos/actions", "mps");
+                        mqtt.sendString(pathInPos, "mps");
+                        quest = "awaiting";
                     } catch (MqttException ex)
                     {
                         System.out.println("Niid guet");
@@ -169,7 +166,7 @@ public class WayController implements Runnable, MqttCallback
                 {
                     try
                     {
-                        mqtt.sendString("/robo/local/pos/inpos", "belt");
+                        mqtt.sendString(pathInPos, "belt");
                     } catch (MqttException ex)
                     {
                         System.out.println("Niid guet");
@@ -189,7 +186,7 @@ public class WayController implements Runnable, MqttCallback
                 {
                     try
                     {
-                        mqtt.sendString("/robo/local/pos/inpos", "backwards");
+                        mqtt.sendString(pathInPos, "backwards");
                     } catch (MqttException ex)
                     {
                         System.out.println("Niid guet");
@@ -216,7 +213,7 @@ public class WayController implements Runnable, MqttCallback
                 quest = "awaiting";
                 try
                 {
-                    mqtt.sendString("/robo/local/pos/actions", "fail");
+                    mqtt.sendString(pathActions, "fail");
                 } catch (MqttException ex)
                 {
                     System.out.println("Niid guet");
@@ -425,9 +422,8 @@ public class WayController implements Runnable, MqttCallback
         //System.out.printf("von Topic:(%s) Meldung:%s.\n", topic, message.toString());
 
         //IF Message Arrived from Path RefBox DO
-        if (topic.equals("/robo/local/pos/target"))
-        {
-            System.out.println("KenTry");
+        if (topic.equals(pathTarget))
+        {     
             try
             {
                 ObjectInputStream o = new ObjectInputStream(b);
@@ -435,7 +431,6 @@ public class WayController implements Runnable, MqttCallback
                 coordTarget = (Coord) d;
                 System.out.println(coordTarget.toString());
                 drive.setTarget(coordTarget);
-                System.out.println("KenTarget");
 
             } catch (IOException | ClassNotFoundException ex)
             {
@@ -444,20 +439,19 @@ public class WayController implements Runnable, MqttCallback
             }
         }
 
-        if (topic.equals("/robo/local/pos/actions"))
+        if (topic.equals(pathActions))
         {
 
             quest = message.toString();
-            System.out.println("Ken ig has becho" + quest);
+            
 
         }
 
     }
-
     @Override
-    public void deliveryComplete(IMqttDeliveryToken imdt)
+    public synchronized void deliveryComplete(IMqttDeliveryToken imdt)
     {     
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates. 
     }
 
 }
