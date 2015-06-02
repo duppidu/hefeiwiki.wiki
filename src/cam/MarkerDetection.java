@@ -30,7 +30,6 @@ public class MarkerDetection implements Runnable
 
     private String DataName = "/home/robotino/alvar-2.0.0-sdk-linux64-gcc44/bin/MachineID.txt";
     private String PathToProgram = "/home/robotino/alvar-2.0.0-sdk-linux64-gcc44/bin/";
-    private String terminal = "/bin/bash";
     private String machineID;
     private int machineIDInt;
     private boolean foundMarker = false;
@@ -62,11 +61,11 @@ public class MarkerDetection implements Runnable
             ProcessBuilder builder = new ProcessBuilder("./samplemarkerdetector");
             builder.directory(new File(PathToProgram));
             proc = builder.start();
-            
+
             Thread.sleep(2500);
           } catch (InterruptedException ex)
           {
-              System.out.println("Error start C++ program!");
+            System.out.println("Error start C++ program!");
           }
       }
 
@@ -120,13 +119,13 @@ public class MarkerDetection implements Runnable
                 try
                   {
 
-                   mqttSend();
+                    mqttSend();
                     Thread.sleep(1000);
 
                     terminateDetection();
                   } catch (InterruptedException ex)
                   {
-                    
+
                   }
 
               }
@@ -145,13 +144,12 @@ public class MarkerDetection implements Runnable
       {
         try
           {
-            if(proc.isAlive())
+            if (proc.isAlive())
               {
-            detection();
-              }
-            else
+                detection();
+              } else
               {
-                  System.out.println("Error: C++ program not started!");
+                System.out.println("Error: C++ program not started!");
               }
           } catch (IOException ex)
           {
@@ -209,5 +207,5 @@ public class MarkerDetection implements Runnable
           }
 
       }
-    
+
   }

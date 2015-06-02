@@ -18,7 +18,7 @@ public class MqttDemo implements MqttCallback
   String topic = "/hftm";
   String content = "Message from MqttPublishSample";
   int qos = 2;
-  String broker = "tcp://iot.eclipse.org:1883";
+  String broker = "tcp://192.168.0.201:1883";
   String clientId = "HFTMSample";
 
   public MqttDemo()
