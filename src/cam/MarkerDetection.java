@@ -17,6 +17,7 @@ import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import main.Main;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
@@ -42,7 +43,7 @@ public class MarkerDetection implements Runnable
     MqttMessage message;
 
     private String pathMqtt = "/robo/local/cam/tag";
-    private String ipMqttLocal = "tcp://192.168.0.201:1883";
+    private String ipMqttLocal = "tcp://" + Main.cfg.robotIp + ":1883";
     private String mqttUser = "MachineTagDetection";
 
     //Constructor with Init Method

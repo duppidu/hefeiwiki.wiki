@@ -5,7 +5,7 @@ import java.util.logging.Logger;
 import main.Main;
 
 //Package Imports
-import cam.*;
+import cam.MarkerDetection;
 
 //MQTT Imports
 import comm.MqttCom;
@@ -27,49 +27,43 @@ public class PoeStateMachine implements Runnable, MqttCallback
     MqttCom mqtt;
     private boolean inPosField = false;
     private boolean backwards = false;
-    private String pathActions = "/robo/local/pos/action";
+    private boolean approach = false;
+    private String pathActions = "/robo/local/pos/actions";
     private String pathInPos = "/robo/local/pos/inpos";
     private String pathTag = "/robo/local/cam/tag";
     private String pathColor = "/robo/local/cam/color";
     private String pathOutput = "/robo/local/pos/output";
     private String brokerIp = "tcp://" + Main.cfg.robotIp + ":1883";
-    private String clientId = "HFTMSample";
+    private String clientId = "PoeRefBox";
     MarkerDetection md;
 
-    public void PoeStateMachine() throws MqttException
+    public PoeStateMachine() throws MqttException
     {
-        System.out.println("Starting State Machine");
+        mqtt = new MqttCom(brokerIp, clientId);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
-        try
-        {
-            mqtt = new MqttCom(brokerIp, clientId);
-            mqtt.setCallback(this,pathActions);
-            mqtt.setCallback(this,pathInPos);
-            
-        } catch (MqttException ex)
-        {
-        }
+        exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
+
+        mqtt.setCallback(this, pathActions);
+        mqtt.setCallback(this, pathInPos);
 
     }
-
 
     public void handleTag(MqttMessage message) throws MqttException
     {
         int id;
-        id =  Integer.parseInt(message.toString());
-        
-        if (id==1||id==17||id==33||id==177||id==65||id==81||id==97||id==113||id==129||id==145||id==161||id==49)
+        id = Integer.parseInt(message.toString());
+
+        if (id == 1 || id == 17 || id == 33 || id == 177 || id == 65 || id == 81 || id == 97 || id == 113 || id == 129 || id == 145 || id == 161 || id == 49)
         {
-            mqtt.send(pathActions,"approach");
+            
+            approach = true;
         }
-        if (id==2||id==18||id==34||id==178||id==66||id==82||id==98||id==114||id==130||id==146||id==162||id==50)   
+        if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50)
         {
             System.out.println("Output Tag erkannt");
             System.out.println("Umfahren der Maschine nicht Unterstützt");
         }
     }
-    
 
     /**
      * Nur zu Testzwecken...
@@ -81,22 +75,38 @@ public class PoeStateMachine implements Runnable, MqttCallback
     @Override
     public void run()
     {
-        try
+        if (inPosField)
         {
-            if (inPosField)
+            try
             {
-                mqtt.send(pathActions, "explore");
-                inPosField = false;
-            }
-            if (backwards)
+                mqtt.sendString(pathActions, "explore");
+            } catch (MqttException ex)
             {
-                mqtt.send(pathActions, "backwards");
-                backwards = false;
+                Logger.getLogger(PoeStateMachine.class.getName()).log(Level.SEVERE, null, ex);
             }
-
-        } catch (MqttException ex)
+            inPosField = false;
+        }
+        if (approach)
         {
-            Logger.getLogger(PoeStateMachine.class.getName()).log(Level.SEVERE, null, ex);
+            try
+            {
+                mqtt.send(pathActions, "approach");
+            } catch (MqttException ex)
+            {
+                Logger.getLogger(PoeStateMachine.class.getName()).log(Level.SEVERE, null, ex);
+            }
+           approach = false;
+        }
+        if (backwards)
+        {
+            try
+            {
+                mqtt.sendString(pathActions, "backwards");
+            } catch (MqttException ex)
+            {
+                Logger.getLogger(PoeStateMachine.class.getName()).log(Level.SEVERE, null, ex);
+            }
+            backwards = false;
         }
     }
     /*
@@ -112,44 +122,31 @@ public class PoeStateMachine implements Runnable, MqttCallback
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception
     {
-        //---------------------------------------------------------------
-        //If a message is send on the actions Topic
         if (topic.equals(pathActions))
         {
-
+            
         }
-        //---------------------------------------------------------------
-        //If a message is send on the inPos Topic
         if (topic.equals(pathInPos))
         {
-            
+
             if (message.toString().equals("field"))
             {
                 inPosField = true;
-            } else
-            {
-                inPosField = false;
             }
             if (message.toString().equals("mps"))
             {
-                 md = new MarkerDetection();
+                md = new MarkerDetection();
             }
             if (message.toString().equals("belt"))
             {
-                ColorDetectionRobiRdy color = new ColorDetectionRobiRdy();
-            }
 
-        //Set inPosField to false in the else case
+            }
         }
 
-        //---------------------------------------------------------------
-        //If a message is send on the tag Topic
         if (topic.equals(pathTag))
         {
             handleTag(message);
         }
-        //---------------------------------------------------------------
-        //If a message is send on the Color Topic from the Cam
         if (topic.equals(pathColor))
         {
             backwards = true;
@@ -165,6 +162,6 @@ public class PoeStateMachine implements Runnable, MqttCallback
 
     public static void main(String[] args)
     {
-        
+
     }
 }

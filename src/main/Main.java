@@ -68,18 +68,15 @@ public class Main
     public static void main(String[] args) throws MqttException, InterruptedException
     {
         System.out.println(Main.cfg.teamColor);
-        System.out.println("Starting Statemachine Handle Method ");
 
-        
-    
         System.out.println("Start: Waycontroller");
         WayController wc = new WayController();//Start Refbox
         System.out.println("Start: ExploController");
         ExploControll ec = new ExploControll();     //Create instance of Explocontroller
-        System.out.println("Start: StateMachine");
-        PoeStateMachine sm = new PoeStateMachine();
         System.out.println("Start: RefBox");
         PoeRefbox re = new PoeRefbox();             //Create instance of Refbox
+        System.out.println("Start: StateMachine");
+        PoeStateMachine sm = new PoeStateMachine();
         re.start();
 
     }

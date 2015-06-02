@@ -429,7 +429,7 @@ public class WayController implements MqttCallback,Runnable
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 coordTarget = (Coord) d;
-                System.out.println(coordTarget.toString());
+                //System.out.println(coordTarget.toString());
                 drive.setTarget(coordTarget);
 
             } catch (IOException | ClassNotFoundException ex)

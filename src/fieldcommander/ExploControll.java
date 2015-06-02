@@ -6,7 +6,7 @@
 package fieldcommander;
 
 import comm.MqttCom;
-import cam.colorDetection.Lamps;
+//import cam.colorDetection.Lamps;
 import drive.Coord;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -36,7 +36,7 @@ public class ExploControll implements MqttCallback,Runnable
     private int workNr = 1;//Act Arbeitsschritt
 
     public int idNr;//ID vom TAG gewandelt
-    private Lamps lamps;//Farben der Lampen
+    //private Lamps lamps;//Farben der Lampen
 
     //MQTT Section
     MqttCom mqtt;
@@ -168,8 +168,8 @@ public class ExploControll implements MqttCallback,Runnable
             {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
-                lamps = (Lamps) d;
-                System.out.println(lamps);
+                //lamps = (Lamps) d;
+                //System.out.println(lamps);
 
             } catch (IOException | ClassNotFoundException ex)
             {
@@ -357,19 +357,22 @@ public class ExploControll implements MqttCallback,Runnable
      * @param actualCor
      * @param lamps
      */
+    
+    /*
     public void saveMachine(int idNr, Coord in,Coord out, Lamps lamps)
     {
         int oldId = 2;//Zum testen nicht "0"
 
         if ((oldId != idNr) && (oldId != 0))//ueberprueft ob es wirklich eine neue Maschine ist
         {
-            /*
+           
             m.fill(idNr, actualCor, lamps);
             oldId = idNr;
-            */
+           
         }
+    } 
+    */
 
-    }
     
     
 
