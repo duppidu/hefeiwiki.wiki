@@ -37,7 +37,7 @@ public class Drive implements MqttCallback
 
     private String goToTargetCase;
     private String exploreCase = "recMachine";
-    private String approacheCase = "strart";
+    private String approacheCase = "start";
 
     private static double toleranz;
     private double drehtoleranz;
@@ -91,6 +91,7 @@ public class Drive implements MqttCallback
         rm.continiousScan();
         ds = new DistanceSensor();
         ds.setSensorNumber(0);
+        md = new MarkerCoordinates();
         Properties prop = new Properties();
         try
         {
@@ -396,19 +397,24 @@ public class Drive implements MqttCallback
      OpenVC basiert
      */
 
-    public boolean approache(String inOut) //Lasergesteuert recMachine gibt middlepint
+    public boolean approache(String inOut) 
     {
         boolean done = false;
-        try //Lasergesteuert recMachine gibt middlepint
+        try 
         {
+            System.out.println("try");
+            laserAlign(rm.getDistances());
             switch (approacheCase)
             {
                 case "start":
+                    System.out.println("start");
                     md.startCoordinateDetection();
+                    System.out.println("dada");
                     approacheCase = "align";
                     break;
 
                 case "align":
+                    System.out.println("align");
                     double x = md.coordinatesDetection();
                     if (x > 320)
                     {
@@ -418,7 +424,7 @@ public class Drive implements MqttCallback
                     {
                         ySpeed = aproachSpeed / 2;
                     }
-                    if (x < 10 && x > -10 && laserAlign(rm.getDistances()))
+                    if (x < 320 + 10 && x > 320 - 10)
                     {
                         ySpeed = 0f;
                         approacheCase = "approache";
@@ -426,7 +432,9 @@ public class Drive implements MqttCallback
                     break;
 
                 case "approache":
+                    System.out.println("approache");
                     double dis = ds.distance();
+                    System.out.println(ds.distance());
                     if (dis > distToMachine)
                     {
                         xSpeed = aproachSpeed;
@@ -435,23 +443,26 @@ public class Drive implements MqttCallback
                     {
                         xSpeed = -aproachSpeed;
                     }
-                    if (dis < distToMachine + toleranz && dis > distToMachine - toleranz)
+                    if (dis < distToMachine + toleranz/2 && dis > distToMachine - toleranz/2)
                     {
                         xSpeed = 0f;
                         approacheCase = "stop";
                     }
                     break;
                 case "stop":
+                    System.out.println("stop");
                     md.terminateCoordinateDetection();
                     done = true;
-                    approacheCase = "strart";
+                    approacheCase = "start";
                     break;
 
                 default:
+                    approacheCase = "start";
                     break;
             }
         } catch (IOException ex)
         {
+            System.out.println("catch");
             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
         }
         od.setVelocity(xSpeed, ySpeed, omega);
