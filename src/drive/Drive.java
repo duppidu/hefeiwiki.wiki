@@ -37,7 +37,7 @@ public class Drive implements MqttCallback
 
     private String goToTargetCase;
     private String exploreCase = "recMachine";
-    private String approacheCase = "no";
+    private String approacheCase = "strart";
 
     private static double toleranz;
     private double drehtoleranz;
@@ -405,37 +405,46 @@ public class Drive implements MqttCallback
             {
                 case "start":
                     md.startCoordinateDetection();
+                    approacheCase = "align";
                     break;
 
                 case "align":
-
-                    if (md.coordinatesDetection() > 320)
+                    double x = md.coordinatesDetection();
+                    if (x > 320)
                     {
                         ySpeed = -aproachSpeed / 2;
                     }
-                    if (md.coordinatesDetection() < 320)
+                    if (x < 320)
                     {
                         ySpeed = aproachSpeed / 2;
                     }
-                    if (md.coordinatesDetection() < 10 && md.coordinatesDetection() > -10)
+                    if (x < 10 && x > -10 && laserAlign(rm.getDistances()))
                     {
                         ySpeed = 0f;
+                        approacheCase = "approache";
                     }
                     break;
 
                 case "approache":
-                    if (ds.distance() > distToMachine)
+                    double dis = ds.distance();
+                    if (dis > distToMachine)
                     {
                         xSpeed = aproachSpeed;
                     }
-                    if (ds.distance() < distToMachine)
+                    if (dis < distToMachine)
                     {
                         xSpeed = -aproachSpeed;
                     }
-                    if (ds.distance() < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
+                    if (dis < distToMachine + toleranz && dis > distToMachine - toleranz)
                     {
                         xSpeed = 0f;
+                        approacheCase = "stop";
                     }
+                    break;
+                case "stop":
+                    md.terminateCoordinateDetection();
+                    done = true;
+                    approacheCase = "strart";
                     break;
 
                 default:
