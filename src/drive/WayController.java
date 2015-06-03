@@ -53,8 +53,9 @@ public class WayController implements MqttCallback,Runnable
 
     public WayController() throws MqttException
     {
-        ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
+        //ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
+        
+        Main.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayController");
         
         coord = new Coord();

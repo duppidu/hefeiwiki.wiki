@@ -164,8 +164,8 @@ public class MarkerDetection implements Runnable
       {
         System.out.println("Robotino ALVAR MarkerDetection started...");
 
-        scheduler = Executors.newScheduledThreadPool(1);
-        scheduler.scheduleAtFixedRate(this, 1000, 1000, TimeUnit.MILLISECONDS);
+        
+        Main.exSrv.scheduleAtFixedRate(this, 1000, 1000, TimeUnit.MILLISECONDS);
 
         startDetection();
       }
