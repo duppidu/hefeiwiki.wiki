@@ -51,6 +51,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
         Main.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
         mqtt.setCallback(this, pathActions);
         mqtt.setCallback(this, pathInPos);
+        mqtt.setCallback(this, pathTag);
 
     }
     /**
@@ -63,7 +64,6 @@ public class PoeStateMachine implements Runnable, MqttCallback
      */
     public void handleTag(MqttMessage message) throws MqttException
     {
-        System.out.println("Recognize Tag");
         int id;
         id = Integer.parseInt(message.toString());
 
@@ -102,7 +102,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
         {
             try
             {
-                mqtt.send(pathActions, "approachIn");
+                mqtt.sendString(pathActions, "approachIn");
             } catch (MqttException ex)
             {
                 Logger.getLogger(PoeStateMachine.class.getName()).log(Level.SEVERE, null, ex);
@@ -114,10 +114,9 @@ public class PoeStateMachine implements Runnable, MqttCallback
             try
             {
                 md = new MarkerDetection();
-                Thread.sleep(5000);
-            } catch (IOException | InterruptedException ex)
+            } catch (IOException ex)
             {
-                Logger.getLogger(PoeStateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                System.out.println(ex);
             }
             markerDetection = false;
         }
@@ -170,7 +169,6 @@ public class PoeStateMachine implements Runnable, MqttCallback
 
         if (topic.equals(pathTag))
         {
-            System.out.println("TopicTag");
             handleTag(message);
             approachIn = true;
         }
