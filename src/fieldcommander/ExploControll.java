@@ -5,8 +5,8 @@
  */
 package fieldcommander;
 
+import cam.colorDetection.Lamps;
 import comm.MqttCom;
-//import cam.colorDetection.Lamps;
 import drive.Coord;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -358,20 +358,20 @@ public class ExploControll implements MqttCallback,Runnable
      * @param lamps
      */
     
-    /*
-    public void saveMachine(int idNr, Coord in,Coord out, Lamps lamps)
+    
+   public void saveMachine(int idNr, Coord actualCor, Lamps lamps)
     {
         int oldId = 2;//Zum testen nicht "0"
-
-        if ((oldId != idNr) && (oldId != 0))//ueberprueft ob es wirklich eine neue Maschine ist
+        
+        if ((oldId != idNr)&&(oldId != 0))//ueberprueft ob es wirklich eine neue Maschine ist
         {
-           
             m.fill(idNr, actualCor, lamps);
             oldId = idNr;
-           
+            
         }
-    } 
-    */
+        
+    }
+    
 
     
     
