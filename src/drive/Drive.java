@@ -407,14 +407,11 @@ public class Drive implements MqttCallback
             switch (approacheCase)
             {
                 case "start":
-                    System.out.println("start");
                     md.startCoordinateDetection();
-                    System.out.println("dada");
                     approacheCase = "align";
                     break;
 
                 case "align":
-                    System.out.println("align");
                     double x = md.coordinatesDetection();
                     if (x > 320)
                     {
@@ -432,9 +429,7 @@ public class Drive implements MqttCallback
                     break;
 
                 case "approache":
-                    System.out.println("approache");
                     double dis = ds.distance();
-                    System.out.println(ds.distance());
                     if (dis > distToMachine)
                     {
                         xSpeed = aproachSpeed;
