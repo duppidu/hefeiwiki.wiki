@@ -4,6 +4,7 @@
  */
 package drive;
 
+import cam.MarkerCoordinates;
 import comm.MqttCom;
 import environmentSensing.RecMachine;
 import java.awt.Point;
@@ -60,12 +61,13 @@ public class Drive implements MqttCallback
     private int beltversatz;
 
     private Point middlePoint;
-    
+
     MqttCom mqtt;
     OmniDrive od;
     PositionController pc;
     RecMachine rm;
     DistanceSensor ds;
+    MarkerCoordinates md;
 
     /**
      * Omnidrive wird instanziert und Drivedaten werden aus der config Datei
@@ -304,92 +306,143 @@ public class Drive implements MqttCallback
         od.setVelocity(xSpeed, ySpeed, omega);
         return done;
     }
+    /* Laserbasiert
+     public boolean approache(String inOut) //Lasergesteuert recMachine gibt middlepint
+     {
+     boolean done = false;
+     int i = 0;
+     int anzahl=1;
+     double durchschnitt = 0;
+     laserAlign(rm.getDistances());
+     while (i < anzahl)
+     {
+     String tmp = recognizeMachine();
+     durchschnitt = durchschnitt + middlePoint.x;
+     laserAlign(rm.getDistances());
+     i++;
+     }
+     durchschnitt = durchschnitt / anzahl;
 
-    public boolean approache(String inOut) //Lasergesteuert recMachine gibt middlepint
+     switch (inOut)
+     {
+     case "Out":
+     if (durchschnitt > beltversatz)
+     {
+     ySpeed = -aproachSpeed/2;
+     approacheCase = "no";
+     }
+     if (durchschnitt < beltversatz)
+     {
+     ySpeed = aproachSpeed/2;
+     approacheCase = "no";
+     }
+     if (durchschnitt < beltversatz + toleranz*2 && durchschnitt > beltversatz - toleranz*2)
+     {
+     ySpeed = 0f;
+     approacheCase = "jes";
+     }
+     if (ds.distance() > distToMachine && approacheCase.equals("jes")) 
+     {
+     xSpeed = aproachSpeed;
+     }
+     if (ds.distance() < distToMachine&& approacheCase.equals("jes"))
+     {
+     xSpeed = -aproachSpeed;
+     }
+     if (ds.distance() < distToMachine + toleranz/2 && middlePoint.y > distToMachine - toleranz/2 || !approacheCase.equals("jes"))
+     {
+     xSpeed = 0f;
+     done = laserAlign(rm.getDistances());
+     }
+     break;
+     case "In":
+     if (durchschnitt > -beltversatz)
+     {
+     ySpeed = -aproachSpeed/2;
+     approacheCase = "no";
+     }
+     if (durchschnitt < -beltversatz)
+     {
+     ySpeed = aproachSpeed/2;
+     approacheCase = "no";
+     }
+     if (durchschnitt < -beltversatz + toleranz*2 && durchschnitt > -beltversatz - toleranz*2)
+     {
+     ySpeed = 0f;
+     approacheCase = "jes";
+     }
+     if (ds.distance() > distToMachine && approacheCase.equals("jes"))
+     {
+     xSpeed = aproachSpeed;
+     }
+     if (ds.distance() < distToMachine && approacheCase.equals("jes"))
+     {
+     xSpeed = -aproachSpeed;
+     }
+     if (ds.distance() < distToMachine + toleranz/2 && middlePoint.y > distToMachine - toleranz/2 || !approacheCase.equals("jes"))
+     {
+     xSpeed = 0f;
+     done = laserAlign(rm.getDistances());
+     }
+     break;
+     default:
+     break;
+     }
+     od.setVelocity(xSpeed, ySpeed, omega);
+     return done;
+     }
+     */
+    /*
+     OpenVC basiert
+     */
+
+    public boolean approache(String inOut) throws IOException //Lasergesteuert recMachine gibt middlepint
     {
         boolean done = false;
-        int i = 0;
-        int anzahl=1;
-        double durchschnitt = 0;
-        laserAlign(rm.getDistances());
-        while (i < anzahl)
-        {
-            String tmp = recognizeMachine();
-            durchschnitt = durchschnitt + middlePoint.x;
-            laserAlign(rm.getDistances());
-            i++;
-        }
-        durchschnitt = durchschnitt / anzahl;
 
-        switch (inOut)
+        switch (approacheCase)
         {
-            case "Out":
-                if (durchschnitt > beltversatz)
+            case "start":
+                md.startDetection();
+                break;
+
+            case "align":
+
+                if (md.detection() > 320)
                 {
-                    ySpeed = -aproachSpeed/2;
-                    approacheCase = "no";
+                    ySpeed = -aproachSpeed / 2;
                 }
-                if (durchschnitt < beltversatz)
+                if (md.detection() < 320)
                 {
-                    ySpeed = aproachSpeed/2;
-                    approacheCase = "no";
+                    ySpeed = aproachSpeed / 2;
                 }
-                if (durchschnitt < beltversatz + toleranz*2 && durchschnitt > beltversatz - toleranz*2)
+                if (md.detection() < toleranz && md.detection() > -toleranz)
                 {
                     ySpeed = 0f;
-                    approacheCase = "jes";
                 }
-                if (ds.distance() > distToMachine && approacheCase.equals("jes")) 
+                break;
+
+            case "approache":
+                if (ds.distance() > distToMachine)
                 {
                     xSpeed = aproachSpeed;
                 }
-                if (ds.distance() < distToMachine&& approacheCase.equals("jes"))
+                if (ds.distance() < distToMachine)
                 {
                     xSpeed = -aproachSpeed;
                 }
-                if (ds.distance() < distToMachine + toleranz/2 && middlePoint.y > distToMachine - toleranz/2 || !approacheCase.equals("jes"))
+                if (ds.distance() < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
                 {
                     xSpeed = 0f;
-                        done = laserAlign(rm.getDistances());
                 }
                 break;
-            case "In":
-                if (durchschnitt > -beltversatz)
-                {
-                    ySpeed = -aproachSpeed/2;
-                    approacheCase = "no";
-                }
-                if (durchschnitt < -beltversatz)
-                {
-                    ySpeed = aproachSpeed/2;
-                    approacheCase = "no";
-                }
-                if (durchschnitt < -beltversatz + toleranz*2 && durchschnitt > -beltversatz - toleranz*2)
-                {
-                    ySpeed = 0f;
-                    approacheCase = "jes";
-                }
-                if (ds.distance() > distToMachine && approacheCase.equals("jes"))
-                {
-                    xSpeed = aproachSpeed;
-                }
-                if (ds.distance() < distToMachine && approacheCase.equals("jes"))
-                {
-                    xSpeed = -aproachSpeed;
-                }
-                if (ds.distance() < distToMachine + toleranz/2 && middlePoint.y > distToMachine - toleranz/2 || !approacheCase.equals("jes"))
-                {
-                    xSpeed = 0f;
-                        done = laserAlign(rm.getDistances());
-                }
-                break;
+
             default:
                 break;
         }
         od.setVelocity(xSpeed, ySpeed, omega);
         return done;
     }
-
 
     public boolean goToTarget()
     {
@@ -527,23 +580,22 @@ public class Drive implements MqttCallback
     }
 
     /**
-     * Diese Methode dient dazu, einen Punkt vor einer erkannten Maschine auf einen
-     * Punkt auf dem absoluten Koordinatenfeld zu berechnen.
-     * 
+     * Diese Methode dient dazu, einen Punkt vor einer erkannten Maschine auf
+     * einen Punkt auf dem absoluten Koordinatenfeld zu berechnen.
+     *
      * @author michael johner
-     * @return 
+     * @return
      */
-
     public String recognizeMachine()
     {
         String done = null;
-        double actX, actY, actPhi, tX, tY, mX, mY, phi=0, tmpT, tmpM;
+        double actX, actY, actPhi, tX, tY, mX, mY, phi = 0, tmpT, tmpM;
         Point targetPoint;
 
         actX = actual.getX();
         actY = actual.getY();
         actPhi = actual.getPhi();
-        System.out.println("Aktuelle Position: "+actX+" "+actY+" "+ actPhi);
+        System.out.println("Aktuelle Position: " + actX + " " + actY + " " + actPhi);
 
         targetPoint = rm.getTargetPoint();
         if (targetPoint.x == 0 && targetPoint.y == 0)
@@ -552,18 +604,18 @@ public class Drive implements MqttCallback
         } else
         {
             middlePoint = rm.getMiddlePoint();
-            
-            tX=targetPoint.y;
-            tY=-targetPoint.x;
-            mX=middlePoint.y;
-            mY=-middlePoint.x;
-            actPhi=-actPhi;
-            tmpT=tX;
+
+            tX = targetPoint.y;
+            tY = -targetPoint.x;
+            mX = middlePoint.y;
+            mY = -middlePoint.x;
+            actPhi = -actPhi;
+            tmpT = tX;
             //Drehung (Rotation) der Koordinaten
             tX = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
             tY = -tmpT * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
-            
-            tmpM=mX;
+
+            tmpM = mX;
             mX = mX * Math.cos(Math.toRadians(actPhi)) + mY * Math.sin(Math.toRadians(actPhi));
             mY = -tmpM * Math.sin(Math.toRadians(actPhi)) + mY * Math.cos(Math.toRadians(actPhi));
 
