@@ -137,8 +137,10 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
 
     /**
      * Die Methode filter filtert alle gemessenen Kanten nach Anzahl Punkte,
-     * nach Toleranz in den Punkteverschiebung und nach tatsächlichen Kantenlänge.
-     * @return 
+     * nach Toleranz in den Punkteverschiebung und nach tatsächlichen
+     * Kantenlänge.
+     *
+     * @return
      */
     public String filter(Coord targetZone)
     {
@@ -148,7 +150,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         extractVectors = mn.filter(extractVectors);
         this.vectors = extractVectors;
         boolean[] tmp1 = new boolean[vectors.size()];
-        
+
         int cnt = 0;
         if (vectors.isEmpty())
         {
@@ -173,8 +175,8 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
                 System.out.println("Länge: " + lenght);
 
                 /*Überschreiben aller Linien, die gelöscht werden müssen in ein
-                Array of boolean, weil die Einträge in einer Liste nach dem Löschen
-                sofort nachrutschen*/
+                 Array of boolean, weil die Einträge in einer Liste nach dem Löschen
+                 sofort nachrutschen*/
                 if (lenght < 600 || lenght > 750)
                 {
                     tmp1[cnt] = true;
@@ -196,16 +198,16 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
 
             }
             boolean[] tmp2 = new boolean[vectors.size()];
-            cnt=0;
+            cnt = 0;
             for (ExtractedLine line : vectors)
             {
-                if(calcpoint(line, targetZone))
+                if (calcpoint(line, targetZone))
                 {
-                    tmp2[cnt]=true;
+                    tmp2[cnt] = true;
                 }
                 cnt++;
             }
-            
+
             ii = 0;
             i = 0;
             while (ii <= tmp2.length - 1)
@@ -235,7 +237,8 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
 
     /**
      * Die Methode berechnet den Mittelpunkt einer Kante und daraus dann einen
-     * Punkt rechtwinklig vor der Kante, der um die Hälfte der Kante entfernt ist.
+     * Punkt rechtwinklig vor der Kante, der um die Hälfte der Kante entfernt
+     * ist.
      */
     public boolean calcpoint(ExtractedLine line, Coord targetZone)
     {
@@ -266,48 +269,83 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         targetPoint.y = y;
 
         System.out.println("Point: " + x + " " + y);
-        
+
         //Neu
-        boolean done = false;
-        double actX, actY, actPhi, tX, tY, mX, mY, phi=0, tmpT, tmpM;
-        
+        boolean outOfZone = false;
+        double actX, actY, actPhi, tX, tY, mX, mY, phi = 0, tmpT, tmpM;
 
         actX = actual.getX();
         actY = actual.getY();
         actPhi = actual.getPhi();
-        System.out.println("Aktuelle Position: "+actX+" "+actY+" "+ actPhi);
-        
-            
-            tX=targetPoint.y;
-            tY=-targetPoint.x;
-            mX=middlePoint.y;
-            mY=-middlePoint.x;
-            actPhi=-actPhi;
-            tmpT=tX;
-            //Drehung (Rotation) der Koordinaten
-            tX = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
-            tY = -tmpT * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
-            
-            tmpM=mX;
-            mX = mX * Math.cos(Math.toRadians(actPhi)) + mY * Math.sin(Math.toRadians(actPhi));
-            mY = -tmpM * Math.sin(Math.toRadians(actPhi)) + mY * Math.cos(Math.toRadians(actPhi));
 
-            //Verschiebung (Translation) der Koordinaten
-            tX = actX + (tX / 1000);
-            tY = actY + (tY / 1000);
+        tX = targetPoint.y;
+        tY = -targetPoint.x;
+        mX = middlePoint.y;
+        mY = -middlePoint.x;
+        actPhi = -actPhi;
+        tmpT = tX;
+        //Drehung (Rotation) der Koordinaten
+        tX = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
+        tY = -tmpT * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
 
-            mX = actX + (mX / 1000);
-            mY = actY + (mY / 1000);
+        tmpM = mX;
+        mX = mX * Math.cos(Math.toRadians(actPhi)) + mY * Math.sin(Math.toRadians(actPhi));
+        mY = -tmpM * Math.sin(Math.toRadians(actPhi)) + mY * Math.cos(Math.toRadians(actPhi));
 
-            if ((mX<targetZone.getX() || mX>targetZone.getX()+2) || (mY<targetZone.getY() || mY>targetZone.getY()+1.5))
+        //Verschiebung (Translation) der Koordinaten
+        tX = actX + (tX / 1000);
+        tY = actY + (tY / 1000);
+
+        mX = actX + (mX / 1000);
+        mY = actY + (mY / 1000);
+
+        System.out.println("TargetZone: X" + targetZone.getX() + " Y" + targetZone.getY());
+        if (targetZone.getPhi() < 135 + 5 && targetZone.getPhi() > 135 - 5)
+        {
+            System.out.println("135");
+            if ((mX < targetZone.getX() - 2 || mX > targetZone.getX()) || (mY < targetZone.getY() || mY > targetZone.getY() + 1.5))
             {
-                done=true;
+                outOfZone = true;
+            } else
+            {
+                outOfZone = false;
             }
-            else{
-                done=false;
+        }
+        if (targetZone.getPhi() < 225 + 5 && targetZone.getPhi() > 225 - 5)
+        {
+            System.out.println("225");
+            if ((mX < targetZone.getX() - 2 || mX > targetZone.getX()) || (mY < targetZone.getY() - 1.5 || mY > targetZone.getY()))
+            {
+                outOfZone = true;
+            } else
+            {
+                outOfZone = false;
             }
-       
-        return done;
+        }
+        if (targetZone.getPhi() < 45 + 5 && targetZone.getPhi() > 45 - 5)
+        {
+            System.out.println("45");
+            if ((mX < targetZone.getX() || mX > targetZone.getX() + 2) || (mY < targetZone.getY() || mY > targetZone.getY() + 1.5))
+            {
+                outOfZone = true;
+            } else
+            {
+                outOfZone = false;
+            }
+        }
+        if (targetZone.getPhi() < 315 + 5 && targetZone.getPhi() > 315 - 5)
+        {
+            System.out.println("315");
+            if ((mX < targetZone.getX() || mX > targetZone.getX() + 2) || (mY < targetZone.getY() - 1.5 || mY > targetZone.getY()))
+            {
+                outOfZone = true;
+            } else
+            {
+                outOfZone = false;
+            }
+        }
+
+        return outOfZone;
     }
 
     public Point getTargetPoint(Coord targetZone)
