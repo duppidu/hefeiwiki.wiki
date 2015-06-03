@@ -5,6 +5,8 @@
  */
 package environmentSensing;
 
+import drive.Coord;
+import static drive.Drive.actual;
 import environmentSensing.gui.settings.DefaultSettingsManager;
 import environmentSensing.laserScanner.ILaserscanner;
 import environmentSensing.laserScanner.ILaserscannerListener;
@@ -138,14 +140,15 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
      * nach Toleranz in den Punkteverschiebung und nach tatsächlichen Kantenlänge.
      * @return 
      */
-    public String filter()
+    public String filter(Coord targetZone)
     {
         String status = null;
         List<ExtractedLine> extractVectors = le.extractLines(coordinates);
         MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(15);
         extractVectors = mn.filter(extractVectors);
         this.vectors = extractVectors;
-        boolean[] tmp = new boolean[vectors.size()];
+        boolean[] tmp1 = new boolean[vectors.size()];
+        
         int cnt = 0;
         if (vectors.isEmpty())
         {
@@ -174,16 +177,40 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
                 sofort nachrutschen*/
                 if (lenght < 600 || lenght > 750)
                 {
-                    tmp[cnt] = true;
+                    tmp1[cnt] = true;
                 }
                 cnt++;
 
             }
             int ii = 0;
             int i = 0;
-            while (ii <= tmp.length - 1)
+            while (ii <= tmp1.length - 1)
             {
-                if (tmp[ii])
+                if (tmp1[ii])
+                {
+                    this.vectors.remove(i);
+                    i--;
+                }
+                ii++;
+                i++;
+
+            }
+            boolean[] tmp2 = new boolean[vectors.size()];
+            cnt=0;
+            for (ExtractedLine line : vectors)
+            {
+                if(calcpoint(line, targetZone))
+                {
+                    tmp2[cnt]=true;
+                }
+                cnt++;
+            }
+            
+            ii = 0;
+            i = 0;
+            while (ii <= tmp2.length - 1)
+            {
+                if (tmp2[ii])
                 {
                     this.vectors.remove(i);
                     i--;
@@ -210,14 +237,14 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
      * Die Methode berechnet den Mittelpunkt einer Kante und daraus dann einen
      * Punkt rechtwinklig vor der Kante, der um die Hälfte der Kante entfernt ist.
      */
-    public void calcpoint()
+    public boolean calcpoint(ExtractedLine line, Coord targetZone)
     {
         int tmpx, tmpy, x, y, tmp;
 
-        tmpx = (vectors.get(0).getEndReflection().getPoint().x - vectors.get(0).getStartReflection().getPoint().x) / 2;
-        tmpy = (vectors.get(0).getEndReflection().getPoint().y - vectors.get(0).getStartReflection().getPoint().y) / 2;
-        tmpx = vectors.get(0).getStartReflection().getPoint().x + tmpx;
-        tmpy = vectors.get(0).getStartReflection().getPoint().y + tmpy;
+        tmpx = (line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x) / 2;
+        tmpy = (line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y) / 2;
+        tmpx = line.getStartReflection().getPoint().x + tmpx;
+        tmpy = line.getStartReflection().getPoint().y + tmpy;
 
         System.out.println("middle: " + tmpx + " " + tmpy);
 
@@ -225,8 +252,8 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         middlePoint.y = tmpy;
 
         //Vektor von Mitte zu Rand
-        x = tmpx - vectors.get(0).getEndReflection().getPoint().x;
-        y = tmpy - vectors.get(0).getEndReflection().getPoint().y;
+        x = tmpx - line.getEndReflection().getPoint().x;
+        y = tmpy - line.getEndReflection().getPoint().y;
 
         tmp = -x;
         x = y;
@@ -239,20 +266,59 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         targetPoint.y = y;
 
         System.out.println("Point: " + x + " " + y);
+        
+        //Neu
+        boolean done = false;
+        double actX, actY, actPhi, tX, tY, mX, mY, phi=0, tmpT, tmpM;
+        
+
+        actX = actual.getX();
+        actY = actual.getY();
+        actPhi = actual.getPhi();
+        System.out.println("Aktuelle Position: "+actX+" "+actY+" "+ actPhi);
+        
+            
+            tX=targetPoint.y;
+            tY=-targetPoint.x;
+            mX=middlePoint.y;
+            mY=-middlePoint.x;
+            actPhi=-actPhi;
+            tmpT=tX;
+            //Drehung (Rotation) der Koordinaten
+            tX = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
+            tY = -tmpT * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
+            
+            tmpM=mX;
+            mX = mX * Math.cos(Math.toRadians(actPhi)) + mY * Math.sin(Math.toRadians(actPhi));
+            mY = -tmpM * Math.sin(Math.toRadians(actPhi)) + mY * Math.cos(Math.toRadians(actPhi));
+
+            //Verschiebung (Translation) der Koordinaten
+            tX = actX + (tX / 1000);
+            tY = actY + (tY / 1000);
+
+            mX = actX + (mX / 1000);
+            mY = actY + (mY / 1000);
+
+            if ((mX<targetZone.getX() || mX>targetZone.getX()+2) || (mY<targetZone.getY() || mY>targetZone.getY()+1.5))
+            {
+                done=true;
+            }
+            else{
+                done=false;
+            }
+       
+        return done;
     }
 
-    public Point getTargetPoint()
+    public Point getTargetPoint(Coord targetZone)
     {
-        if (filter().equals("noLine"))
+        if (filter(targetZone).equals("noLine"))
         {
             targetPoint.x = 0;
             targetPoint.y = 0;
             middlePoint.x = 0;
             middlePoint.y = 0;
             System.out.println("gugus");
-        } else
-        {
-            calcpoint();
         }
         System.out.println(vectors.size());
         vectors.removeAll(vectors);
