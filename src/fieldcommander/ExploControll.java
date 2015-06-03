@@ -67,8 +67,7 @@ public class ExploControll implements MqttCallback,Runnable
      */
     public ExploControll() throws MqttException
     {   
-        ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
+        Main.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", pathMqttUser);
         try
         {
