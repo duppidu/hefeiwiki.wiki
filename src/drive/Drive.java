@@ -396,49 +396,54 @@ public class Drive implements MqttCallback
      OpenVC basiert
      */
 
-    public boolean approache(String inOut) throws IOException //Lasergesteuert recMachine gibt middlepint
+    public boolean approache(String inOut) //Lasergesteuert recMachine gibt middlepint
     {
         boolean done = false;
-
-        switch (approacheCase)
+        try //Lasergesteuert recMachine gibt middlepint
         {
-            case "start":
-                md.startDetection();
-                break;
+            switch (approacheCase)
+            {
+                case "start":
+                    md.startCoordinateDetection();
+                    break;
 
-            case "align":
+                case "align":
 
-                if (md.detection() > 320)
-                {
-                    ySpeed = -aproachSpeed / 2;
-                }
-                if (md.detection() < 320)
-                {
-                    ySpeed = aproachSpeed / 2;
-                }
-                if (md.detection() < toleranz && md.detection() > -toleranz)
-                {
-                    ySpeed = 0f;
-                }
-                break;
+                    if (md.coordinatesDetection() > 320)
+                    {
+                        ySpeed = -aproachSpeed / 2;
+                    }
+                    if (md.coordinatesDetection() < 320)
+                    {
+                        ySpeed = aproachSpeed / 2;
+                    }
+                    if (md.coordinatesDetection() < 10 && md.coordinatesDetection() > -10)
+                    {
+                        ySpeed = 0f;
+                    }
+                    break;
 
-            case "approache":
-                if (ds.distance() > distToMachine)
-                {
-                    xSpeed = aproachSpeed;
-                }
-                if (ds.distance() < distToMachine)
-                {
-                    xSpeed = -aproachSpeed;
-                }
-                if (ds.distance() < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
-                {
-                    xSpeed = 0f;
-                }
-                break;
+                case "approache":
+                    if (ds.distance() > distToMachine)
+                    {
+                        xSpeed = aproachSpeed;
+                    }
+                    if (ds.distance() < distToMachine)
+                    {
+                        xSpeed = -aproachSpeed;
+                    }
+                    if (ds.distance() < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
+                    {
+                        xSpeed = 0f;
+                    }
+                    break;
 
-            default:
-                break;
+                default:
+                    break;
+            }
+        } catch (IOException ex)
+        {
+            Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
         }
         od.setVelocity(xSpeed, ySpeed, omega);
         return done;
