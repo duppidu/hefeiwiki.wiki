@@ -37,7 +37,7 @@ public class Drive implements MqttCallback
 
     private String goToTargetCase;
     private String exploreCase = "recMachine";
-    private String approacheCase = "no";
+    private String approacheCase = "start";
 
     private static double toleranz;
     private double drehtoleranz;
@@ -91,6 +91,7 @@ public class Drive implements MqttCallback
         rm.continiousScan();
         ds = new DistanceSensor();
         ds.setSensorNumber(0);
+        md = new MarkerCoordinates();
         Properties prop = new Properties();
         try
         {
@@ -396,53 +397,67 @@ public class Drive implements MqttCallback
      OpenVC basiert
      */
 
-    public boolean approache(String inOut) //Lasergesteuert recMachine gibt middlepint
+    public boolean approache(String inOut) 
     {
         boolean done = false;
-        try //Lasergesteuert recMachine gibt middlepint
+        try 
         {
+            System.out.println("try");
+            laserAlign(rm.getDistances());
             switch (approacheCase)
             {
                 case "start":
                     md.startCoordinateDetection();
+                    approacheCase = "align";
                     break;
 
                 case "align":
-
-                    if (md.coordinatesDetection() > 320)
+                    double x = md.coordinatesDetection();
+                    if (x > 320)
                     {
                         ySpeed = -aproachSpeed / 2;
                     }
-                    if (md.coordinatesDetection() < 320)
+                    if (x < 320)
                     {
                         ySpeed = aproachSpeed / 2;
                     }
-                    if (md.coordinatesDetection() < 10 && md.coordinatesDetection() > -10)
+                    if (x < 320 + 10 && x > 320 - 10)
                     {
                         ySpeed = 0f;
+                        approacheCase = "approache";
                     }
                     break;
 
                 case "approache":
-                    if (ds.distance() > distToMachine)
+                    double dis = ds.distance();
+                    if (dis > distToMachine)
                     {
                         xSpeed = aproachSpeed;
                     }
-                    if (ds.distance() < distToMachine)
+                    if (dis < distToMachine)
                     {
                         xSpeed = -aproachSpeed;
                     }
-                    if (ds.distance() < distToMachine + toleranz && middlePoint.y > distToMachine - toleranz)
+                    if (dis < distToMachine + toleranz/2 && dis > distToMachine - toleranz/2)
                     {
                         xSpeed = 0f;
+                        approacheCase = "stop";
                     }
+                    break;
+                case "stop":
+                    System.out.println("stop");
+                    md.terminateCoordinateDetection();
+                    done = true;
+                    approacheCase = "start";
                     break;
 
                 default:
+                    approacheCase = "start";
                     break;
             }
         } catch (IOException ex)
         {
+            System.out.println("catch");
             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
         }
         od.setVelocity(xSpeed, ySpeed, omega);

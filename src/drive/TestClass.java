@@ -10,6 +10,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import main.Main;
+import rec.robotino.api2.DistanceSensor;
 
 /**
  *
@@ -30,6 +31,7 @@ public class TestClass implements Runnable
         com.setAddress(Main.cfg.robotIp);
         com.connectToServer();
         c = new Coord();
+        
 
         drive = new Drive();
         drive.test();
@@ -76,8 +78,8 @@ public class TestClass implements Runnable
             drive.setTarget(next());
         }*/
        // drive.initPos(ls.getDistances());
-        drive.explore();
-        //drive.approache("In");
+        //drive.explore();
+        drive.approache("In");
         //System.out.println(drive.approache("Out"));
         //System.out.println(drive.target);
 
