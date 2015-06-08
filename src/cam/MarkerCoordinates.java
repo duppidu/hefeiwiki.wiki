@@ -10,10 +10,6 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -21,7 +17,7 @@ import java.util.logging.Logger;
  *
  * @author simon.zeltner
  *
- * Robotino Marker Coordinates Searcher for RObocup 2015 Simon Zeltner HF1A 2015
+ * Robotino Marker Coordinates Searcher for Robocup 2015 Simon Zeltner HF1A 2015
  * Version 1.0
  *
  * This Program starts a C++ Programm which handles the position of the marker.
@@ -81,13 +77,13 @@ public class MarkerCoordinates
             BufferedReader br = null;
             try
               {
-                br = new BufferedReader(new FileReader(DataName));
-                tagCoordinatesX = br.readLine();
-                if (tagCoordinatesX.length() > 0)
+                br = new BufferedReader(new FileReader(DataName)); //Prepares the file for reading
+                tagCoordinatesX = br.readLine();//reads out the first line of the file
+                if (tagCoordinatesX.length() > 0) //If anything is in the file...
                   {
-                    convertStringToDouble(tagCoordinatesX);
+                    convertStringToDouble(tagCoordinatesX); //the String will be converted to a double
                     System.out.println(tagCoordinatesXDouble);
-                    foundMarker = true;
+                    foundMarker = true;//Set trigger
                   }
               } catch (FileNotFoundException ex)
               {
@@ -105,18 +101,15 @@ public class MarkerCoordinates
               }
 
           }
-        return tagCoordinatesXDouble;
+        return tagCoordinatesXDouble; //Returns the Coordinates for another class
       }
 
-    public void convertStringToDouble(String machine)
+    public void convertStringToDouble(String machine) //Can convert a string to a double
       {
         tagCoordinatesXDouble = Double.parseDouble(machine);
       }
 
-    public double getTagCoordinatesXDouble()
-      {
-        return tagCoordinatesXDouble;
-      }
+    
 
     public static void main(String[] args) throws IOException
       {

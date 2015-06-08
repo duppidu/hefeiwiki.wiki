@@ -1,0 +1,242 @@
+#include "CvTestbed.h"
+#include "MarkerDetector.h"
+#include "GlutViewer.h"
+#include "Shared.h"
+#include "iostream"
+#include "TrackerPsa.h"
+#include "TrackerStat.h"
+#include "TrackerFeatures.h"
+#include "unistd.h"
+
+using namespace alvar;
+using namespace std;
+
+bool init=true;
+int id;
+double xcoordinateTag = 0; //Variable for the xCoordinate of the tag in the picture 
+double ycoordinateTag =0;//Variable for the yCoordinate of the tag in the picture (not used yet, we need only x coordinates)
+int timeOutDetection = 200000; //Time to slow down the program -> reduces CPU usage
+const char IdFilename []= "MachineCoordinatesX.txt"; //Name of the file where the coordintes will be saved to
+const int marker_size=15; //Defines the size of the markers
+Camera cam; //Instance of the object Camera
+Drawable d[32];
+void writeId2File(double xcoor); //Method declaration 
+void deleteIdFile(); //Method declaration
+std::stringstream calibrationFilename;
+
+/*
+ * 
+ * MarkerCoordinates for Robotino V3
+ * Author: Simon Zeltner
+ * Class: HF2A 2015
+ * Date: 26.5.2015
+ * */
+
+
+void videocallback(IplImage *image)
+{
+	deleteIdFile(); 
+	xcoordinateTag =0;//set coordinate to 0 for deleting if nothing is detected
+	 id =0;//set the id to 0
+	 
+    static IplImage *rgba;
+    bool flip_image = (image->origin?true:false);
+    
+    if (flip_image) {
+        cvFlip(image);
+        image->origin = !image->origin;
+    }
+
+    if (init) {
+        init = false;
+        cout<<"Loading calibration: "<<calibrationFilename.str();
+        if (cam.SetCalib(calibrationFilename.str().c_str(), image->width, image->height)) {
+            cout<<" [Ok]"<<endl;
+        } else {
+            cam.SetRes(image->width, image->height);
+            cout<<" [Fail]"<<endl;
+        }
+       /* double p[16];
+        cam.GetOpenglProjectionMatrix(p,image->width,image->height);
+        GlutViewer::SetGlProjectionMatrix(p);
+        for (int i=0; i<32; i++) {
+            d[i].SetScale(marker_size);
+        }*/
+        rgba = CvTestbed::Instance().CreateImageWithProto("RGBA", image, 0, 4);
+    }
+    static MarkerDetector<MarkerData> marker_detector;
+    marker_detector.SetMarkerSize(marker_size); // for marker ids larger than 255, set the content resolution accordingly
+    //static MarkerDetector<MarkerArtoolkit> marker_detector;
+    //marker_detector.SetMarkerSize(2.8, 3, 1.5);
+
+   
+    marker_detector.Detect(image, &cam, false, true); // Diese Zeile macht die ganze Marker erkennung! Zweites Boolean steuert die anzeige des Markers auf dem Bild
+   
+    
+    //GlutViewer::DrawableClear();
+    
+    for (size_t i=0; i<marker_detector.markers->size(); i++) //Array for 32 Markers -> Overkilled, only one Marker is needed in our case
+    { 
+     
+        
+        Pose p = (*(marker_detector.markers))[i].pose;
+        p.GetMatrixGL(d[i].gl_mat);
+      
+         id = (*(marker_detector.markers))[i].GetId(); // Saves the ID to the variable
+         
+        
+        CvPoint2D64f imagePoint;	//Instance of an 2D OpencvPoint called imagePoint with 2 Floats in it 
+        cam.ProjectPoint(cvPoint3D64f(0,0,0),&p,imagePoint);//Writes the Informations of the Picture to the point
+        
+         xcoordinateTag = imagePoint.x; //reads the informations for the x coordinates of the imagepoint
+        //ycoordinateTag = imagePoint.y; //reads out the informations for the y coordinates of the imagepoint
+       
+      
+      
+        //GlutViewer::DrawableAdd(&(d[i])); 
+    }
+    
+
+    if (flip_image) {
+        cvFlip(image);
+        image->origin = !image->origin;
+    }
+    
+    
+    if(xcoordinateTag==0) // If the Variable xcoordinate is 0, the file will be deleted
+    {
+		
+		deleteIdFile(); 
+		cout << "No Machine detected!" << endl;
+		}
+		
+		else
+		{
+			writeId2File(xcoordinateTag);
+			cout << "MachineID:"<< id <<" X Coordinate:"<< xcoordinateTag <<endl;//"Y Coordinate:"<< ycoordinateTag << endl; //Console Output
+		}
+   
+ usleep(timeOutDetection); //Slowing down the program to reduce CPU usage
+	
+}
+/*Method to save the coordinates into a file*/
+void writeId2File(double xCoordinate)
+{
+	 FILE* fp; // Pointer to file
+fp = fopen("MachineCoordinatesX.txt","w"); // create or overwrite file 
+fprintf(fp, "%f",xcoordinateTag);  //write tag id into file
+fclose(fp); // close file
+}
+/*Method to delete file*/
+void deleteIdFile()
+{
+	remove(IdFilename);//deletes the file
+	
+	}
+	
+
+
+int main(int argc, char *argv[])
+{
+
+
+
+    try {
+        // Output usage message
+        std::string filename(argv[0]);
+        filename = filename.substr(filename.find_last_of('\\') + 1);
+        std::cout << "MarkerCoordinatesRobotino" << std::endl;
+       
+
+        // Initialise GlutViewer and CvTestbed
+       // GlutViewer::Start(argc, argv, 640, 480);
+        CvTestbed::Instance().SetVideoCallback(videocallback);
+
+        // Create capture object from camera (argv[1] is a number) or from file (argv[1] is a string)
+        Capture *cap;
+        std::string uniqueName;
+        if ((argc > 1) && (!isdigit(argv[1][0]))) {
+            // Manually create capture device and initialize capture object
+            CaptureDevice device("file", argv[0]);
+            cap = CaptureFactory::instance()->createCapture(device);
+            uniqueName = "file";
+        }
+        else {    
+            // Enumerate possible capture plugins
+            CaptureFactory::CapturePluginVector plugins = CaptureFactory::instance()->enumeratePlugins();
+            if (plugins.size() < 1) {
+                std::cout << "Could not find any capture plugins." << std::endl;
+                return 0;
+            }
+
+            // Display capture plugins
+            std::cout << "Available Plugins: ";
+            outputEnumeratedPlugins(plugins);
+            std::cout << std::endl;
+
+            // Enumerate possible capture devices
+            CaptureFactory::CaptureDeviceVector devices = CaptureFactory::instance()->enumerateDevices();
+            if (devices.size() < 1) {
+                std::cout << "Could not find any capture devices." << std::endl;
+                return 0;
+            }
+
+            // Check command line argument for which device to use
+            int selectedDevice = defaultDevice(devices);
+            if (argc > 1) {
+                selectedDevice = atoi(argv[1]);
+            }
+            if (selectedDevice >= (int)devices.size()) {
+                selectedDevice = defaultDevice(devices);
+            }
+            
+            // Display capture devices
+            std::cout << "Enumerated Capture Devices:" << std::endl;
+            outputEnumeratedDevices(devices, selectedDevice);
+            std::cout << std::endl;
+            
+            // Create capture object from camera
+            cap = CaptureFactory::instance()->createCapture(devices[selectedDevice]);
+            uniqueName = devices[selectedDevice].uniqueName();
+        }
+
+        // Handle capture lifecycle and start video capture
+        // Note that loadSettings/saveSettings are not supported by all plugins
+        if (cap) {
+            std::stringstream settingsFilename;
+            settingsFilename << "camera_settings_" << uniqueName << ".xml";
+            calibrationFilename << "camera_calibration_" << uniqueName << ".xml";
+            
+            cap->start();
+            cap->setResolution(640, 480);
+           
+            
+            if (cap->loadSettings(settingsFilename.str())) {
+                std::cout << "Loading settings: " << settingsFilename.str() << std::endl;
+            }
+
+            std::stringstream title;
+            title << "MarkerCoordinatesRobotino 2015 (" << cap->captureDevice().captureType() << ")";
+
+            CvTestbed::Instance().StartVideo(cap);//If you want a graphical output this line must be like -> CvTestbed::Instance().StartVideo(cap,title.str().c_str());
+            /**
+             * The Robotino does not support any graphical output!
+             * **/
+
+            if (cap->saveSettings(settingsFilename.str())) {
+                std::cout << "Saving settings: " << settingsFilename.str() << std::endl;
+            }
+
+            cap->stop();
+            delete cap;
+        }
+        
+        return 0;
+    }
+    catch (const std::exception &e) {
+        std::cout << "Exception: " << e.what() << endl;
+    }
+    catch (...) {
+        std::cout << "Exception: unknown" << std::endl;
+    }
+}
