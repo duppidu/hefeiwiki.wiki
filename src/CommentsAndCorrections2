@@ -2,10 +2,10 @@ ________________________________________________________________________________
 
 drive
 |-Coord
-  |-setPos anstatt setPosition (kurze Namen)
-  |-was passiert bei diff und add falls Winkeladditionen gemacht werden mit Resultat >360Grad oder kleiner 0Grad ?
+  |-setPos anstatt setPosition (kurze Namen) OK
+  |-was passiert bei diff und add falls Winkeladditionen gemacht werden mit Resultat >360Grad oder kleiner 0Grad ? von -360 bis 360 Grad.
 |-PositionController
-  |-difference ev. auch wieder mit inRange und editierbarer Toleranz (Konstante)
+  |-difference ev. auch wieder mit inRange und editierbarer Toleranz (Konstante) OK
   |-topics von mqtt als Konstanten und in Hauptliste(Verwaltung) eintragen
 |-WayController
   |-grafische Elemente löschen nicht nur auskommentieren
