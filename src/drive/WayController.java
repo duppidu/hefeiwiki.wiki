@@ -11,8 +11,6 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -20,6 +18,8 @@ import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
+import rec.robotino.api2.Bumper;
+import rec.robotino.api2.DistanceSensor;
 
 
 /**
@@ -46,10 +46,10 @@ public class WayController implements MqttCallback,Runnable
     Drive drive;
     Coord coord;
     MqttCom mqtt;
-    //Laser laser;
+   // Laser laser;
     //WayAnalyzer wa;        
-    //Bumper bumper;        
-    //DistanceSensor infrared;    //DistanceSensor infrared;    
+    Bumper bumper;        
+    DistanceSensor infrared;    //DistanceSensor infrared;    
 
     public WayController() throws MqttException
     {
@@ -59,12 +59,12 @@ public class WayController implements MqttCallback,Runnable
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayController");
         
         coord = new Coord();
-        //laser = new Laser();
-        //wa = new WayAnalyzer();
-        //bumper = new Bumper();
+      //  laser = new Laser();
+       // wa = new WayAnalyzer();
+        bumper = new Bumper();
         
         //  DistanceSensorArray infrared = new DistanceSensorArray();
-        // infrared = new DistanceSensor();
+         infrared = new DistanceSensor();
         com = new RobotCom();
         com.setAddress(Main.cfg.robotIp);
         com.connectToServer();
@@ -88,8 +88,8 @@ public class WayController implements MqttCallback,Runnable
     @Override
     public void run()
     {
-        //bumperControl();
-        //infraredSensoring();
+        bumperControl();
+        infraredSensoring();
 
         switch (quest)
         {
@@ -103,7 +103,7 @@ public class WayController implements MqttCallback,Runnable
                         quest = "awaiting";
                     } catch (MqttException ex)
                     {
-                        System.out.println("Niid guet Send Field");
+                        System.out.println("goToTarget Mqtt fail");
                         //Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     }
                 }
@@ -120,7 +120,7 @@ public class WayController implements MqttCallback,Runnable
                         quest = "awaiting";
                     } catch (MqttException ex)
                     {
-                        System.out.println("Niid guet");
+                        System.out.println("explore Mqtt fail");
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     }
                 }
@@ -138,63 +138,43 @@ public class WayController implements MqttCallback,Runnable
                 /* Maschinenseite wechseln Methode  */
                 break;
 
-            case "approachIn":
+            case "approach":
 
-                if (drive.approache("in") == false)
+                if (drive.approach())
                 {
-                    drive.approache("in");
-                } else
-                {
-                    /*
-                    try
+                   try
                     {
                         mqtt.send("/robo/local/pos/inpos", "belt");
                         calcMaschineInOutCoord();
                     } catch (MqttException | IOException ex)
                     {
-                        System.out.println("Niid guet");
+                        System.out.println("approach Mqtt fail");
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
-                    }
-                    */
-                }
+                    } 
+                } 
+                
+    
+                
                 break;
-            case "approachOut":     // Nicht für ExplorationPhase
-
-                if (drive.approache("out") == false)
-                {
-                    drive.approache("out");
-                } else
-                {
-                    try
-                    {
-                        mqtt.sendString(pathInPos, "belt");
-                    } catch (MqttException ex)
-                    {
-                        System.out.println("Niid guet");
-                        Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
-                    }
-
-                }
-
-                break;
+            
 
             case "backwards":
 
-                if (drive.backwards() == false)
+                if (drive.backwards())
                 {
-                    drive.backwards();
-                } else
-                {
-                    try
+                   try
                     {
                         mqtt.sendString(pathInPos, "backwards");
                     } catch (MqttException ex)
                     {
                         System.out.println("Niid guet");
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
-                    }
-
+                    } 
                 }
+                
+                    
+
+                
 
                 break;
 
@@ -224,9 +204,9 @@ public class WayController implements MqttCallback,Runnable
         }
 
     }
-    /*
+  
      public void calcMaschineInOutCoord() throws IOException
-     {
+     {  /*
      double x;
      double y;
      double xOnField;
@@ -359,19 +339,19 @@ public class WayController implements MqttCallback,Runnable
      } catch (MqttException ex)
      {
      Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+     }*/
      }
-     }
-     */
+     
 
     public void bumperControl()
     {
-        /*
+        
          if (bumper.value() == true)
          {
          drive.stop();
          System.out.println(bumper.value());
 
-         }*/
+         }
     }
 
     public void infraredSensoring()

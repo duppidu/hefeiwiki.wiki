@@ -106,7 +106,7 @@ public class ColorCalibrierung implements Observer
                 {
 
                 // =====nimmt die Slider Values=============================
-                //sliders.getValues(hsv_min, hsv_max, hsv_min2, hsv_max2);
+                sliders.getValues(hsv_min, hsv_max, hsv_min2, hsv_max2);
                 //===========================================================
                     
                     
@@ -152,9 +152,9 @@ public class ColorCalibrierung implements Observer
                     Core.putText(webcam_image, String.format("(" + String.valueOf(data[0]) + "," + String.valueOf(data[1]) + "," + String.valueOf(data[2]) + ")"), new Point(30, 30), 3, 1.0, new Scalar(100, 10, 10, 255), 3);
 
                    // surchRed();
-                    surchOrange();
+                    //surchOrange();
 
-                   // surchGreen();
+                   surchGreen();
                     drawHelpLines();
 
                     Core.line(hsv_image, new Point(150, 50), new Point(202, 200), new Scalar(100, 10, 10)/*CV_BGR(100,10,10)*/, 3);

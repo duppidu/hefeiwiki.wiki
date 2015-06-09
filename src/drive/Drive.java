@@ -123,12 +123,18 @@ public class Drive implements MqttCallback
         }
     }
 
+    /**
+     * @author Bryan
+     */
     public void setTarget(Coord target)
     {
         this.target = target;
         goToTargetCase = "targetAlign";
     }
 
+    /**
+     * @author Bryan
+     */
     public boolean backwards()
     {
         //Der Robotino färt während 10 Cyclen rückwärts
@@ -153,7 +159,8 @@ public class Drive implements MqttCallback
      * sonst der Robotino zu lange hätte oder nicht genau genug ist. Das
      * Anfahren wird nicht durch eine Rampe gesteuert.
      *
-     * @return
+     * @author Bryan
+     * @return done wenn Robotino ausgerichtet
      */
     private boolean targetAlign()
     {
@@ -207,12 +214,15 @@ public class Drive implements MqttCallback
 
         return done;
     }
+
     /*
      *Gleiche Methode wie targetAlign() ausser dass hier nicht der Winkel zwischen
      *der aktuellen Position und dem Ziel berechnet wird sondern der Winkel aus dem 
      *Ziel berücksichtigt wird.
+     *
+     * @author Bryan
+     * @return done wenn Robotino ausgerichtet
      */
-
     private boolean machineAlign()
     {
         boolean done;
@@ -249,6 +259,13 @@ public class Drive implements MqttCallback
         return done;
     }
 
+    /*
+     * Die Beschleunigung wird bei jedem Aufruf zur aktuellen geschwindigkeit dazu addiert.
+     * Wird maxSpeed erreicht wird ein true zurückgegeben. 
+     *
+     * @author Bryan
+     * @return done wenn Robotino maxSpeed erreicht hat
+     */
     private boolean accelerate()
     {
         boolean done;
@@ -264,6 +281,13 @@ public class Drive implements MqttCallback
         return done;
     }
 
+    /**
+     * Der Robotino fährt solange gerade aus bis er die breakDistance erreicht
+     * hat. Danach wird die Geschwindigkeit auf approachSpeed gesetzt.
+     *
+     * @autor Bryan
+     * @return done wennn sich der Robotino im breakDistance Feld befindet
+     */
     private boolean travel()
     {
         boolean done;
@@ -279,6 +303,10 @@ public class Drive implements MqttCallback
         return done;
     }
 
+    /**
+     * Der Robotino fährt so lange bis er sich in der Angegebenen Toleranz befindet
+     * @return
+     */
     private boolean decelerate()
     {
         boolean done;
@@ -295,8 +323,13 @@ public class Drive implements MqttCallback
         od.setVelocity(xSpeed, ySpeed, omega);
         return done;
     }
-
-    public boolean approache(String inOut)
+    
+    /**
+     * 
+     * @param inOut veraltet
+     * @return 
+     */
+    public boolean approach()
     {
         boolean done = false;
         try
