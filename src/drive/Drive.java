@@ -304,7 +304,9 @@ public class Drive implements MqttCallback
     }
 
     /**
-     * Der Robotino fährt so lange bis er sich in der Angegebenen Toleranz befindet
+     * Der Robotino fährt so lange bis er sich in der Angegebenen Toleranz
+     * befindet
+     *
      * @return
      */
     private boolean decelerate()
@@ -323,11 +325,15 @@ public class Drive implements MqttCallback
         od.setVelocity(xSpeed, ySpeed, omega);
         return done;
     }
-    
+
     /**
-     * 
-     * @param inOut veraltet
-     * @return 
+     * Die approach Methode richtet den Robotino aus mittels Laseralign. Mittels
+     * Tagerkennung wird die Position des Tags erkannt und der Robotin fährt vos
+     * des Tag hin. Der Infrarot Sensor misst die Distanz zwischen MPS und
+     * Robotino.
+     *
+     * @autor Bryan
+     * @return done wenn sich der Robotino vor der MPS befindet.
      */
     public boolean approach()
     {
@@ -405,6 +411,7 @@ public class Drive implements MqttCallback
                         approachCase = "stop";
                     }
                     break;
+
                 case "stop":
                     //Tagerkennung wird gestoppt
                     md.terminateCoordinateDetection();
@@ -426,6 +433,13 @@ public class Drive implements MqttCallback
         return done;
     }
 
+    /**
+     * Diese Methode steuert die korrekte abfolge um ein Ziel erreichen zu
+     * können.
+     *
+     * @autor Bryan
+     * @return
+     */
     public boolean goToTarget()
     {
         boolean done = false;
@@ -514,7 +528,7 @@ public class Drive implements MqttCallback
             cntDone++;
             System.out.println("InRange");
         }
-        if (cntDone == 20)
+        if (cntDone == 6)
         {
             done = true;
         }
@@ -631,7 +645,11 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    public boolean explore()
+    /**
+     * 
+     * @return 
+     */
+    public boolean explore() //Wie muss das gelöst werden wenn keine MPS erkannt? Welche Reihenfolge?
     {
         boolean done = false;
         switch (exploreCase)
@@ -678,7 +696,12 @@ public class Drive implements MqttCallback
 
         return done;
     }
-
+    
+    /**
+     * Stoppt der Robotino im Falle eines Crashes oder Pausen Status der Refbox.
+     * 
+     * @autor Bryan
+     */
     public void stop()
     {
         goToTargetCase = "targetAlign";
@@ -736,6 +759,6 @@ public class Drive implements MqttCallback
 
     public void test()
     {
-        pc.setPos(new Coord(0, 0, 135));
+        pc.setPos(new Coord(0, 0, 90));
     }
 }
