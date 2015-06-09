@@ -23,14 +23,17 @@ public class PositionController extends Odometry
 {
 
     MqttCom mqtt;
-    private Coord actualPos, lastcoords, difference;
+    private Coord actual, lastcoords;
     private Speed speed;
     public static final double tolerance = 0.001;
+    
+    private String topicActual = "robo/local/pos/actual";
+    private String topicSpeed = "robo/local/pos/speed";
 
     public PositionController()
     {
         speed = new Speed();
-        actualPos = new Coord();
+        actual = new Coord();
         lastcoords = new Coord();
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "PositionController");
     }
@@ -45,20 +48,19 @@ public class PositionController extends Odometry
     {
         if (phi > 0)
         {
-            actualPos.setPos(x, y, ((phi / Math.PI) * 180));
+            actual.setPos(x, y, ((phi / Math.PI) * 180));
         } else
         {
-            actualPos.setPos(x, y, (360 + (phi / Math.PI) * 180));
+            actual.setPos(x, y, (360 + (phi / Math.PI) * 180));
         }
         speed.setSpeed(vx, vy, (float) ((omega / Math.PI) * 180));
-        difference = actualPos.sub(lastcoords);
-        if (mqtt != null && (difference.getX() > tolerance || difference.getX() < -tolerance || difference.getY() > tolerance || difference.getY() < -tolerance || difference.getPhi() > tolerance || difference.getPhi() < -tolerance))
+        if (mqtt != null && (!actual.inRangeXY(lastcoords, tolerance) || !actual.inRangePhi(lastcoords, tolerance,100)))
         {
             try
             {
-                mqtt.send("robo/local/pos/actual", actualPos, 1, true);
-                mqtt.send("robo/local/pos/speed", speed, 1, true);
-                lastcoords.setPos(actualPos.getX(), actualPos.getY(), actualPos.getPhi());
+                mqtt.send(topicActual, actual, 1, true);
+                mqtt.send(topicSpeed, speed, 1, true);
+                lastcoords.setPos(actual.getX(), actual.getY(), actual.getPhi());
             } catch (MqttException ex)
             {
                 System.out.println(ex);
