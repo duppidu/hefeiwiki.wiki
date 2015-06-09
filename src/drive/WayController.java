@@ -11,8 +11,6 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.Serializable;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -105,7 +103,7 @@ public class WayController implements MqttCallback,Runnable
                         quest = "awaiting";
                     } catch (MqttException ex)
                     {
-                        System.out.println("Niid guet Send Field");
+                        System.out.println("goToTarget Mqtt fail");
                         //Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     }
                 }
@@ -150,35 +148,33 @@ public class WayController implements MqttCallback,Runnable
                         calcMaschineInOutCoord();
                     } catch (MqttException | IOException ex)
                     {
-                        System.out.println("Niid guet");
+                        System.out.println("approach Mqtt fail");
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     } 
                 } 
                 
-                    
-                    
-                    
+    
                 
                 break;
             
 
             case "backwards":
 
-                if (drive.backwards() == false)
+                if (drive.backwards())
                 {
-                    drive.backwards();
-                } else
-                {
-                    try
+                   try
                     {
                         mqtt.sendString(pathInPos, "backwards");
                     } catch (MqttException ex)
                     {
                         System.out.println("Niid guet");
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
-                    }
-
+                    } 
                 }
+                
+                    
+
+                
 
                 break;
 
