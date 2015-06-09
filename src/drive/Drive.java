@@ -60,6 +60,7 @@ public class Drive implements MqttCallback
     private int backcycle = 0; //Integer für das Rückwärtsfahren
     private int laserTol;             //Toleranz zum Ausrichten mit dem Laser in mm
     private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
+    private int explore = 0;
 
     MqttCom mqtt;
     OmniDrive od;
@@ -646,8 +647,8 @@ public class Drive implements MqttCallback
     }
 
     /**
-     * 
-     * @return 
+     *
+     * @return
      */
     public boolean explore() //Wie muss das gelöst werden wenn keine MPS erkannt? Welche Reihenfolge?
     {
@@ -658,7 +659,6 @@ public class Drive implements MqttCallback
                 String tmp = recognizeMachine();
                 if (tmp.equals("detected"))
                 {
-
                     exploreCase = "goToMPS";
                 } else if (tmp.equals("notDetected"))
                 {
@@ -671,13 +671,26 @@ public class Drive implements MqttCallback
             case "goToMPS":
                 if (goToTarget())
                 {
+                    explore=0;
                     done = true;
                 }
                 break;
 
             case "setTarget":
-                setTarget(new Coord(actual.getX(), actual.getY() + 1.5, 225));
-                System.out.println(target);
+                switch (explore)
+                {
+                    case 0:
+                        setTarget(new Coord(target.getX(), target.getY() + 1.2, 225));
+                        explore++;
+                        break;
+                    case 1:
+                        setTarget(new Coord(target.getX()-1.7, target.getY(), 315));
+                        explore++;
+                        break;
+                    case 2:
+                        setTarget(new Coord(target.getX(),target.getY()-1.2, 45));
+                        break;
+                }
                 exploreCase = "goToCorner";
                 break;
 
@@ -696,10 +709,10 @@ public class Drive implements MqttCallback
 
         return done;
     }
-    
+
     /**
      * Stoppt der Robotino im Falle eines Crashes oder Pausen Status der Refbox.
-     * 
+     *
      * @autor Bryan
      */
     public void stop()
