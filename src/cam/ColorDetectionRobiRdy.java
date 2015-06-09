@@ -2,6 +2,9 @@ package cam;
 
 import cam.colorDetection.Lamps;
 import comm.MqttCom;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Observable;
@@ -9,9 +12,13 @@ import java.util.Observer;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import main.Main;
+import org.eclipse.paho.client.mqttv3.MqttClient;
 
 import org.eclipse.paho.client.mqttv3.MqttException;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
 
 import org.opencv.core.Core;
 import org.opencv.core.Mat;
@@ -26,7 +33,13 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
     //Scheduler
     private ScheduledExecutorService scheduler;
 
-    //MqttCom mqtt;
+    MqttClient mqttClient;
+    MqttMessage message;
+
+    private String pathMqtt = "/robo/local/cam/color";
+    private String ipMqttLocal = "tcp://" + Main.cfg.robotIp + ":1883";
+    private String mqttUser = "ColorDetection";
+
     VideoCapture capture;
 
     //Matrixen der verschiedenen Bilder
@@ -56,7 +69,6 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
     {
 
         //Einschreiben auf Broker
-        // mqtt = new MqttCom("tcp://"+Main.cfg.robotIp+":1883", "ColorTracking");
         // mqtt = new MqttCom("tcp://147.87.112.238:1883", "ColorTracking");
         //Scheduler Pool
         scheduler = Executors.newScheduledThreadPool(1);
@@ -71,7 +83,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         hsv_image = new Mat();
         thresholded = new Mat();
         thresholded2 = new Mat();
-        
+
         //Schreibt den Video Stream in eine Matrix
         capture.read(webcam_image);
 
@@ -92,6 +104,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         {
 
             capture.read(webcam_image);
+
             if (!webcam_image.empty())
             {
 
@@ -132,7 +145,6 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
                         break;
 
                 }
-                
 
             } else
             {
@@ -269,7 +281,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
      * Jede Farbe wird gleich oft überprüft Der Vorgang des überprüfens läuft
      * nacheinender ab
      */
-    public void controll()
+    public void controll() throws IOException
     {
         //Rot überprüfen
 
@@ -304,9 +316,12 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         {
             //auswertung der erfassten Resultate
             colorAnalyze();
-            //mqttSend();
+            mqttSend();
             //schliessen den Scheduler
+
+            capture.release();
             scheduler.shutdownNow();
+
         }
 
     }
@@ -368,33 +383,66 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
     }
 
-    public void mqttSend()
-    {/*
-         try
-         {
-         mqtt.send("/robo/local/cam/color", l1);
-         } catch (MqttException ex)
-         {
+    public void mqttSend() throws IOException
+    {
+        System.out.println("Send Tag ID to MQTT Brooker...");
 
-         }*/
+        {
 
+            message = new MqttMessage();
+            ObjectOutputStream o = null;
+            try
+            {
+                ByteArrayOutputStream b = new ByteArrayOutputStream();
+                o = new ObjectOutputStream(b);
+                o.writeObject(l1);
+                message.setPayload(b.toByteArray());
+               // mqttClient = new MqttClient(ipMqttLocal, mqttUser);
+                
+                mqttClient = new MqttClient("tcp://147.87.112.238:1883", mqttUser);
+                
+                mqttClient.connect();
+                if (mqttClient.isConnected())
+                {
+                    mqttClient.publish(pathMqtt, message);
+                    try
+                    {
+                        Thread.sleep(500);
+                    } catch (InterruptedException ex)
+                    {
+                        Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    mqttClient.disconnect();
+                    mqttClient.close();
+                }
+            } catch (MqttException ex)
+            {
+                System.out.println("Error MQTT Send!");
+            }
+
+        }
     }
 
     @Override
-    public void update(Observable o, Object arg)
+    public void update(Observable o, Object arg
+    )
     {
     }
 
     @Override
     public void run()
     {
-        while (true)
+
+        try
         {
-            
             trackColor();
             controll();
             trackCount++;
+        } catch (IOException ex)
+        {
+            Logger.getLogger(ColorDetectionRobiRdy.class.getName()).log(Level.SEVERE, null, ex);
         }
+
     }
 
     public static void main(String arg[])

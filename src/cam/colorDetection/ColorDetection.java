@@ -8,6 +8,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Observable;
 import java.util.Observer;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -106,9 +109,9 @@ class Panel extends JPanel
 
 public class ColorDetection implements Observer, Runnable
 {
-
-    Thread t1 = new Thread(this);
-    MqttCom mqtt;
+//Scheduler
+    private ScheduledExecutorService scheduler;
+   MqttCom mqtt;
     VideoCapture capture;
 
     Mat array255;
@@ -164,7 +167,13 @@ public class ColorDetection implements Observer, Runnable
         sliders.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         sliders.setSize(600, 200);
         sliders.setVisible(true);
-
+        
+        
+//Scheduler Pool
+        scheduler = Executors.newScheduledThreadPool(1);
+        //Attribute des Schedulers
+        scheduler.scheduleAtFixedRate(this, 1000, 25, TimeUnit.MILLISECONDS);
+        
         //mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "ColorTracking");
         //-- 2. Read the video stream  
         capture = new VideoCapture(0);
@@ -467,9 +476,8 @@ public class ColorDetection implements Observer, Runnable
             colorAnalyze();
             //mqttSend();
             //schliessen des Threads
-            Thread.currentThread().interrupt();
-            t1.interrupt();
-            t1.stop();
+             capture.release();
+            scheduler.shutdownNow();
         }
 
     }
@@ -551,11 +559,7 @@ public class ColorDetection implements Observer, Runnable
             l1.setGreenFlashing(false);
         }
 
-        System.out.println("Green shine  " + l1.isGreenOn());
-        System.out.println("Orange shine  " + l1.isOrangeOn());
-        System.out.println("Red shine  " + l1.isRedOn());
-        System.out.println("Red blink  " + l1.isRedFlashing());
-        System.out.println(countRed + "  " + countOrange + "  " + countGreen + "  ");
+        System.out.println(l1.toString());
     }
 
     public void mqttSend()
@@ -577,27 +581,19 @@ public class ColorDetection implements Observer, Runnable
     @Override
     public void run()
     {
-        while (true)
-        {
-            try
-            {
-                Thread.sleep(250);
-            } catch (InterruptedException ex)
-            {
-
-            }
+        
             trackColor();
             controll();
             trackCount++;
-        }
+        
     }
 
     public static void main(String arg[])
     {
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
         ColorDetection s1 = new ColorDetection();
-        s1.t1.start();
-        return;
+        
+        
     }
 
 }
