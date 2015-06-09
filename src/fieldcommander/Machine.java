@@ -128,17 +128,17 @@ public class Machine
      * @param coord
      * @param lamps
      */
-    public void fill(int id, Coord coord, Lamps lamps)
+    public void fill(Machine machine)
     {
-        String Name = idToName(id);//Wechseln von ID zu MaschinenName
+        String Name = idToName(machine.getId());//Wechseln von ID zu MaschinenName
 
         if (!hmMachine.containsKey(Name))//Testen ob MAschine vorhanden ist
         {
-            hmMachine.put(Name, (new Machine(coord, lamps, id)));//neue Maschine erstellen
+            hmMachine.put(Name, (machine));//neue Maschine erstellen
 
         } else
         {
-            hmMachine.replace(Name, (new Machine(coord, lamps, id)));//ersetzen von alter Maschine
+            hmMachine.replace(Name, (machine));//ersetzen von alter Maschine
 
         }
     }
@@ -224,10 +224,10 @@ public class Machine
     {
 
         Machine m = new Machine();
-        m.fill(1, new Coord(32, 32, 32), new Lamps(true, true, true, false, false, true));
-        m.fill(17, new Coord(62, 62, 62), new Lamps(false, false, false, true, true, false));
-        System.out.println(hmMachine.get("CS1In"));
-        System.out.println(hmMachine.get("CS2In"));
+        //m.fill(1, new Coord(32, 32, 32), new Lamps(true, true, true, false, false, true));
+        //m.fill(17, new Coord(62, 62, 62), new Lamps(false, false, false, true, true, false));
+        //System.out.println(hmMachine.get("CS1In"));
+        //System.out.println(hmMachine.get("CS2In"));
     }
 
 }

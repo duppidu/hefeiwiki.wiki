@@ -38,6 +38,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
     private String brokerIp = "tcp://" + Main.cfg.robotIp + ":1883";
     private String clientId = "PoeRefBox";
     MarkerDetection md;
+    
     /**
      * Default Konstruktor:
      * Baut eine MQTT Verbindung mit dem Brocker, Startet einen Thread 
@@ -59,10 +60,9 @@ public class PoeStateMachine implements Runnable, MqttCallback
      * und überprüft das erkannte ALVAR Tag auf Input oder Output.
      * Wird ein Input erkannt, wird die Maschine angefahren.
      * Wird ein Output erkannt wird um die Maschine herum gefahren
-     * @param message
-     * @throws MqttException 
+     * @param message MQTT Nachricht die Vom Broker kam
      */
-    public void handleTag(MqttMessage message) throws MqttException
+    public void handleTag(MqttMessage message)
     {
         int id;
         id = Integer.parseInt(message.toString());
@@ -170,7 +170,6 @@ public class PoeStateMachine implements Runnable, MqttCallback
         if (topic.equals(pathTag))
         {
             handleTag(message);
-            approachIn = true;
         }
         if (topic.equals(pathColor))
         {
