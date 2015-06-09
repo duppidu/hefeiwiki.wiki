@@ -140,9 +140,9 @@ public class WayController implements MqttCallback,Runnable
 
             case "approachIn":
 
-                if (drive.approache("in") == false)
+                if (drive.approach() == false)
                 {
-                    drive.approache("in");
+                    drive.approach();
                 } else
                 {
                     /*
@@ -160,9 +160,9 @@ public class WayController implements MqttCallback,Runnable
                 break;
             case "approachOut":     // Nicht für ExplorationPhase
 
-                if (drive.approache("out") == false)
+                if (drive.approach() == false)
                 {
-                    drive.approache("out");
+                    drive.approach();
                 } else
                 {
                     try
