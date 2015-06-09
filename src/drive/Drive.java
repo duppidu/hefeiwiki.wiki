@@ -6,7 +6,7 @@ package drive;
 
 import cam.MarkerCoordinates;
 import comm.MqttCom;
-import environmentSensing.RecMachine;
+import environmentSensing.Laserscanner;
 import java.awt.Point;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
@@ -64,7 +64,7 @@ public class Drive implements MqttCallback
     MqttCom mqtt;
     OmniDrive od;
     PositionController pc;
-    RecMachine rm;
+    Laserscanner rm;
     DistanceSensor ds;
     MarkerCoordinates md;
 
@@ -79,7 +79,7 @@ public class Drive implements MqttCallback
         actual = new Coord(0, 0, 0);
         od = new OmniDrive();
         pc = new PositionController();
-        rm = new RecMachine();
+        rm = new Laserscanner();
         try
         {
             Thread.sleep(200);

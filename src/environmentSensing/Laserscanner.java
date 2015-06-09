@@ -7,6 +7,7 @@ package environmentSensing;
 
 import drive.Coord;
 import static drive.Drive.actual;
+import static drive.Drive.target;
 import environmentSensing.gui.settings.DefaultSettingsManager;
 import environmentSensing.laserScanner.ILaserscanner;
 import environmentSensing.laserScanner.ILaserscannerListener;
@@ -25,6 +26,7 @@ import environmentSensing.scandatahandling.filters.ThresholdValueFilter;
 import environmentSensing.scandatahandling.lineExtraction.ExtractedLine;
 import environmentSensing.scandatahandling.lineExtraction.LineExtracter;
 import environmentSensing.scandatahandling.scandata.ScandataFactory;
+import fieldcommander.ZoneCommander;
 import java.awt.Point;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -36,17 +38,18 @@ import java.util.logging.Logger;
  *
  * @author Michael Johner
  */
-public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
+public class Laserscanner implements ILaserscannerListener, ILaserscannerOperator
 {
-    private static final RecMachine INSTANCE = new RecMachine();
+    private static final Laserscanner INSTANCE = new Laserscanner();
 
-    public static RecMachine getINSTANCE()
+    public static Laserscanner getINSTANCE()
     {
         return INSTANCE;
     }
 
     CoordinatesScandata cs;
     LineExtracter le = new LineExtracter(100);
+    ZoneCommander zc = new ZoneCommander();
     private AverageFilter averageFilter;
     private ThresholdValueFilter thresholdValueFilter;
 
@@ -67,12 +70,13 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     /**
      * Konstruktor. Verbindung zum Laser wird aufgebaut.
      */
-    public RecMachine()
+    public Laserscanner()
     {
+        targetPoint = new Point();
+        middlePoint = new Point();
         try
         {
-            targetPoint = new Point();
-            middlePoint = new Point();
+
             this.defaultSettingsManager = new DefaultSettingsManager();
             this.averageFilter = new AverageFilter(this.defaultSettingsManager.getBufferSizeAverageFilter(), true);
 
@@ -81,7 +85,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
 
         } catch (IOException ex)
         {
-            Logger.getLogger(RecMachine.class.getName()).log(Level.SEVERE, null, ex);
+            Logger.getLogger(Laserscanner.class.getName()).log(Level.SEVERE, null, ex);
         }
 
     }
@@ -106,7 +110,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
             System.out.println("Can not reach laser. Exception: " + ex.getMessage());
         } catch (InterruptedException ex)
         {
-            Logger.getLogger(RecMachine.class.getName()).log(Level.SEVERE, null, ex);
+            Logger.getLogger(Laserscanner.class.getName()).log(Level.SEVERE, null, ex);
         }
 
     }
@@ -131,7 +135,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
             System.out.println("Can not reach laser. Exception: " + ex.getMessage());
         } catch (InterruptedException ex)
         {
-            Logger.getLogger(RecMachine.class.getName()).log(Level.SEVERE, null, ex);
+            Logger.getLogger(Laserscanner.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
 
@@ -243,7 +247,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     public boolean calcpoint(ExtractedLine line, Coord targetZone)
     {
         int tmpx, tmpy, x, y, tmp;
-
+        String hallo = zc.zoneDedector(actual);
         tmpx = (line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x) / 2;
         tmpy = (line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y) / 2;
         tmpx = line.getStartReflection().getPoint().x + tmpx;
@@ -283,8 +287,9 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         mX = middlePoint.y;
         mY = -middlePoint.x;
         actPhi = -actPhi;
-        tmpT = tX;
+
         //Drehung (Rotation) der Koordinaten
+        tmpT = tX;
         tX = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
         tY = -tmpT * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
 
@@ -300,6 +305,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         mY = actY + (mY / 1000);
 
         System.out.println("TargetZone: X" + targetZone.getX() + " Y" + targetZone.getY());
+
         if (targetZone.getPhi() < 135 + 5 && targetZone.getPhi() > 135 - 5)
         {
             System.out.println("135");
@@ -356,7 +362,6 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
             targetPoint.y = 0;
             middlePoint.x = 0;
             middlePoint.y = 0;
-            System.out.println("gugus");
         }
         System.out.println(vectors.size());
         vectors.removeAll(vectors);

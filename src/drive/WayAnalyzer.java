@@ -6,7 +6,7 @@
 package drive;
 
 import comm.MqttCom;
-import environmentSensing.RecMachine;
+import environmentSensing.Laserscanner;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -35,7 +35,7 @@ public class WayAnalyzer implements Runnable, MqttCallback {
 
 
     private int[] laserValues = new int[270];
-    private int arrayposLeftside = 135;
+    private int arrayposLeftside = 134;
     private int arrayposRightside = 44;
     private float maxSpeed, wide, middlelong, middle, middlesmall, small, spareDistance;
     double targetDistance;
@@ -45,7 +45,7 @@ public class WayAnalyzer implements Runnable, MqttCallback {
     Properties prop = new Properties();
     Speed speed = new Speed();      // Instanzierung der Übergabeklasse Speed für Auslesen der Geschwindigkeit
     Coord coord = new Coord();      // Instanzierung der Coord-Klasse um das aktuelle Ziel zu berechnen
-    RecMachine rm = new RecMachine();// Instanzierung der aktuellen Laserdaten
+    Laserscanner ls = new Laserscanner();// Instanzierung der aktuellen Laserdaten
     
     
  /**
@@ -91,8 +91,8 @@ public class WayAnalyzer implements Runnable, MqttCallback {
 
         coord = Drive.target.sub(Drive.actual);
         targetDistance = Math.sqrt(Math.pow(coord.getX(), 2) + Math.pow(coord.getY(), 2));
-        rm.singleScan();
-        laserValues = rm.getDistances();
+        ls.singleScan();
+        laserValues = ls.getDistances();
     }
 
     public void avoidingDetector() {

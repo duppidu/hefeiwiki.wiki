@@ -18,7 +18,7 @@ public class ZoneCommander
     Zones z = new Zones();
     private int i = 0;
 
-     private String zoneDedector(Coord coord)
+     public String zoneDedector(Coord coord)
     {
         
         if ((coord.getX() >= z.getCoord(1).getX()-z.getLength() && coord.getX() <= z.getCoord(1).getX()) && (coord.getY() >= z.getCoord(1).getY() && coord.getY() <= z.getCoord(1).getY()+z.getHeight()))//Zone Z1
@@ -96,9 +96,9 @@ public class ZoneCommander
         }
         return null;
     }
-     public static void main(String[] args)
+     /*public static void main(String[] args)
     {
         ZoneCommander zc=new ZoneCommander();
         System.out.println(zc.zoneDedector(new Coord(-3,3,1)));
-    }
+    }*/
 }
