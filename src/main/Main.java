@@ -5,6 +5,8 @@ import com.thoughtworks.xstream.io.xml.DomDriver;
 import drive.WayController;
 import fieldcommander.ExploControll;
 import java.io.*;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import refBox.PoeRefbox;
 import stateMachine.PoeStateMachine;
@@ -19,7 +21,8 @@ public class Main
     public static Cfg cfg;
     private static final XStream xstream;
     private static final File file;
-
+    public static ScheduledExecutorService exSrv;   //Pseudo-Singleton
+   
     static
     {
         xstream = new XStream(new DomDriver("UTF-8"));  //XML Loader
@@ -32,6 +35,7 @@ public class Main
         {
             createFile();                                 //create XML-File Structure
         }
+        exSrv = Executors.newScheduledThreadPool(10);
     }
 
     /**

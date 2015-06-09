@@ -13,7 +13,7 @@ drive
   |-spez. Drive-Variablen auch wenn persistiert müssen nicht static sein. OK
   |-Config-Files in config-dir speichern. OK
   |-topics in Konstanten definieren und in Hauptliste(Verwaltung) eintragen
-  |-ev. Methoden inRange generieren
+  |-ev. Methoden inRange generieren OK
 |-PositionController
   |-difference ev. auch wieder mit inRange und editierbarer Toleranz (Konstante)
   |-topics von mqtt als Konstanten und in Hauptliste(Verwaltung) eintragen

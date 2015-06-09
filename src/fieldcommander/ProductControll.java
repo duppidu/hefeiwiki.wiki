@@ -150,7 +150,7 @@ public class ProductControll implements MqttCallback,Runnable
 
             case 0:
                 pa.products = 0;//Case Wahl in ProductAssembly
-                pa.initProducts();//Erstelen der 4 Arrays
+                pa.initProdPlan();//Erstelen der 4 Arrays
 
                 for (int i = 0; i < pa.product[0].size(); i++)
                 {
@@ -164,7 +164,7 @@ public class ProductControll implements MqttCallback,Runnable
 
             case 1:
                 pa.products = 1;
-                pa.initProducts();
+                pa.initProdPlan();
                 for (int i = 0; i < pa.product[1].size(); i++)
                 {
                     //coord = m.hmMachine.get(pa.product[1].get(i)).getCoord();
@@ -176,7 +176,7 @@ public class ProductControll implements MqttCallback,Runnable
 
             case 2:
                 pa.products = 2;
-                pa.initProducts();
+                pa.initProdPlan();
                 for (int i = 0; i < pa.product[2].size(); i++)
                 {
                     //coord = m.hmMachine.get(pa.product[2].get(i)).getCoord();
@@ -189,7 +189,7 @@ public class ProductControll implements MqttCallback,Runnable
 
             case 3:
                 pa.products = 3;
-                pa.initProducts();
+                pa.initProdPlan();
                 for (int i = 0; i < pa.product[3].size(); i++)
                 {
                     //coord = m.hmMachine.get(pa.product[3].get(i)).getCoord();

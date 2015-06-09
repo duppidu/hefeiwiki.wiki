@@ -4,6 +4,7 @@
  */
 package drive;
 
+import cam.MarkerCoordinates;
 import comm.MqttCom;
 import environmentSensing.RecMachine;
 import java.awt.Point;
@@ -29,47 +30,47 @@ import rec.robotino.api2.*;
 public class Drive implements MqttCallback
 {
 
-    public static Coord target;
-    public static Coord actual;
+    public static Coord target; //Zielkoordinate
+    public static Coord actual; //Aktuelle Koordinate wird durch Broker gesetzt
 
-    private Speed avoidSpeed;
+    private Speed avoidSpeed; //Ausweichgeschwindigkeit wird durch Broker gesetzt
 
-    private String goToTargetCase;
-    private String exploreCase = "recMachine";
-    private String approacheCase = "no";
+    private String goToTargetCase; //String für Switch Case im goToTarget
+    private String exploreCase = "recMachine"; //String für Switch Case im explore
+    private String approachCase = "start"; //String für Switch Case im approach
+    private String topicActual = "robo/local/pos/actual"; //Topic für aktuelle Position
+    private String topicAvoidingSpeed = "robo/local/pos/avoidingSpeed"; //Topic für Ausweichgeschwindigkeit.
 
-    private static double toleranz;
-    private double drehtoleranz;
-    private double drehtolfaktor;
-    private double breakDistance;
+    private double toleranz; //Toleranz für X und Y im Meter
+    private double drehtoleranz; //Toleranz für Phi in Grad
+    private double drehtolfaktor; //Faktor für zweistufiges drehen
+    private double breakDistance; //Distanz zum Abbremsen
     private double bandDistX;            //Distanz der X Bande vom Nullpunkt
     private double bandDistY;            //Distanz der Y Bande vom Nullpunkt
-    private double distToMachine;
+    private double distToMachine; //Distanz bis zur MPS
 
-    private float maxSpeed;
-    public static float xSpeed;
-    public static float ySpeed;
-    public static float omega;
-    private float beschleunigung;
-    private float aproachSpeed;
-    private float drehgesch;
+    private float maxSpeed; //Maximale Geschwindigkeit
+    public static float xSpeed; //Geschwindigkeit in X Richtung
+    public static float ySpeed; // Geschwindigkeit in Y Richtung
+    public static float omega; //Winkelgeschwindigkeit
+    private float acceleration; //Beschleunigung für Rampe
+    private float aproachSpeed; //Anfahrgeschwindigkeit
+    private float rotationSpeed; //Drehgeschwindigkeit
 
-    private int backcycle = 0;
+    private int backcycle = 0; //Integer für das Rückwärtsfahren
     private int laserTol;             //Toleranz zum Ausrichten mit dem Laser in mm
     private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
-    private int beltversatz;
 
-    private Point middlePoint;
-    
     MqttCom mqtt;
     OmniDrive od;
     PositionController pc;
     RecMachine rm;
     DistanceSensor ds;
+    MarkerCoordinates md;
 
     /**
-     * Omnidrive wird instanziert und Drivedaten werden aus der config Datei
-     * gelesen.
+     * Alle Klassen werden instanziert und Drivedaten werden aus der config
+     * Datei gelesen.
      *
      * @author Bryan
      */
@@ -89,6 +90,7 @@ public class Drive implements MqttCallback
         rm.continiousScan();
         ds = new DistanceSensor();
         ds.setSensorNumber(0);
+        md = new MarkerCoordinates();
         Properties prop = new Properties();
         try
         {
@@ -97,15 +99,14 @@ public class Drive implements MqttCallback
             toleranz = Double.valueOf(prop.getProperty("toleranz"));
             breakDistance = Double.valueOf(prop.getProperty("breakDistance"));
             maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));
-            beschleunigung = Float.valueOf(prop.getProperty("beschleunigung"));
+            acceleration = Float.valueOf(prop.getProperty("beschleunigung"));
             aproachSpeed = Float.valueOf(prop.getProperty("aproachSpeed"));
             drehtoleranz = Float.valueOf(prop.getProperty("drehtoleranz"));
             drehtolfaktor = Float.valueOf(prop.getProperty("drehtolfaktor"));
-            drehgesch = Float.valueOf(prop.getProperty("drehgesch"));
+            rotationSpeed = Float.valueOf(prop.getProperty("drehgesch"));
             bandDistX = Double.valueOf(prop.getProperty("bandDistX"));
             bandDistY = Double.valueOf(prop.getProperty("bandDistY"));
             laserTol = Integer.valueOf(prop.getProperty("laserTol"));
-            beltversatz = Integer.valueOf(prop.getProperty("beltversatz"));
             distToMachine = Double.valueOf(prop.getProperty("distToMachine"));
         } catch (IOException ex)
         {
@@ -114,23 +115,29 @@ public class Drive implements MqttCallback
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "Drive");
         try
         {
-            mqtt.setCallback(this, "robo/local/pos/actual");
-            mqtt.setCallback(this, "robo/local/pos/avoidingSpeed");
+            mqtt.setCallback(this, topicActual);
+            mqtt.setCallback(this, topicAvoidingSpeed);
         } catch (MqttException ex)
         {
             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
 
+    /**
+     * @author Bryan
+     */
     public void setTarget(Coord target)
     {
         this.target = target;
-        //System.out.println(this.target);
         goToTargetCase = "targetAlign";
     }
 
+    /**
+     * @author Bryan
+     */
     public boolean backwards()
     {
+        //Der Robotino färt während 10 Cyclen rückwärts
         boolean done;
         if (backcycle <= 10)
         {
@@ -146,13 +153,14 @@ public class Drive implements MqttCallback
     }
 
     /**
-     * Die align Methode rechnet den Winkel aus den es braucht um das Ziel
+     * Die targetAlign Methode rechnet den Winkel aus den es braucht um das Ziel
      * möglichst schnell erreichen zu können und richtet danach den Robotino
      * aus. Das Drehen geschieht mit zwei verschiedenen Geschwindigkeiten, da
      * sonst der Robotino zu lange hätte oder nicht genau genug ist. Das
      * Anfahren wird nicht durch eine Rampe gesteuert.
      *
-     * @return
+     * @author Bryan
+     * @return done wenn Robotino ausgerichtet
      */
     private boolean targetAlign()
     {
@@ -165,15 +173,14 @@ public class Drive implements MqttCallback
          * Richtung sich der Robotino bewegen muss damit er einen möglichst
          * kleinen Weg hinterlegt.
          */
-        //System.out.println(actual);
         if (target.inTargetRangePhi(new Coord(0, 0, target.calcAngle(actual)), drehtoleranz, drehtolfaktor) == false)
         {
             if ((target.calcAngle(actual) > 0 && target.calcAngle(actual) < 180) || target.calcAngle(actual) < -180)
             {
-                omega = drehgesch * 10;
+                omega = rotationSpeed * 10;
             } else
             {
-                omega = -drehgesch * 10;
+                omega = -rotationSpeed * 10;
             }
             done = false;
         } else
@@ -187,10 +194,10 @@ public class Drive implements MqttCallback
             {
                 if ((target.calcAngle(actual) > 0 && target.calcAngle(actual) < 180) || target.calcAngle(actual) < -180)
                 {
-                    omega = drehgesch;
+                    omega = rotationSpeed;
                 } else
                 {
-                    omega = -drehgesch;
+                    omega = -rotationSpeed;
                 }
                 done = false;
             } else
@@ -208,42 +215,37 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    private boolean machineAlign() // Ist diese Methode nötig? Mit Team absprechen!
+    /*
+     *Gleiche Methode wie targetAlign() ausser dass hier nicht der Winkel zwischen
+     *der aktuellen Position und dem Ziel berechnet wird sondern der Winkel aus dem 
+     *Ziel berücksichtigt wird.
+     *
+     * @author Bryan
+     * @return done wenn Robotino ausgerichtet
+     */
+    private boolean machineAlign()
     {
         boolean done;
-
-        /**
-         * Das erste IF überprüft ob sich der Robotino in der Gewünschten
-         * Toleranz befindet. Dabei wurde die Toleranz noch durch einen Faktor
-         * für das "grobe" Fahren multipliziert. Danach wird ermittelt in welche
-         * Richtung sich der Robotino bewegen muss damit er einen möglichst
-         * kleinen Weg hinterlegt.
-         */
         if (target.inRangePhi(actual, drehtoleranz, drehtolfaktor) == false)
         {
             if ((target.getPhi() - actual.getPhi() > 0 && target.getPhi() - actual.getPhi() < 180) || target.getPhi() - actual.getPhi() < -180)
             {
-                omega = drehgesch * 10;
+                omega = rotationSpeed * 10;
             } else
             {
-                omega = -drehgesch * 10;
+                omega = -rotationSpeed * 10;
             }
             done = false;
         } else
         {
-            /**
-             * Überpüft ob sich der Robotino in der gewünschten Toleranz
-             * befindet, wenn nicht dreht sich der Robotino in die entsprechende
-             * Richtung um die Position zu erreichen.
-             */
             if (target.inRangePhi(actual, drehtoleranz) == false)
             {
                 if ((target.getPhi() - actual.getPhi() > 0 && target.getPhi() - actual.getPhi() < 180) || target.getPhi() - actual.getPhi() < -180)
                 {
-                    omega = drehgesch;
+                    omega = rotationSpeed;
                 } else
                 {
-                    omega = -drehgesch;
+                    omega = -rotationSpeed;
                 }
                 done = false;
             } else
@@ -257,12 +259,19 @@ public class Drive implements MqttCallback
         return done;
     }
 
+    /*
+     * Die Beschleunigung wird bei jedem Aufruf zur aktuellen geschwindigkeit dazu addiert.
+     * Wird maxSpeed erreicht wird ein true zurückgegeben. 
+     *
+     * @author Bryan
+     * @return done wenn Robotino maxSpeed erreicht hat
+     */
     private boolean accelerate()
     {
         boolean done;
         if (xSpeed < maxSpeed)
         {
-            xSpeed = xSpeed + beschleunigung;
+            xSpeed = xSpeed + acceleration;
             done = false;
         } else
         {
@@ -272,12 +281,20 @@ public class Drive implements MqttCallback
         return done;
     }
 
+    /**
+     * Der Robotino fährt solange gerade aus bis er die breakDistance erreicht
+     * hat. Danach wird die Geschwindigkeit auf approachSpeed gesetzt.
+     *
+     * @autor Bryan
+     * @return done wennn sich der Robotino im breakDistance Feld befindet
+     */
     private boolean travel()
     {
         boolean done;
         if (target.inRangeXY(actual, breakDistance))
         {
             done = true;
+            xSpeed = aproachSpeed;
         } else
         {
             done = false;
@@ -286,11 +303,13 @@ public class Drive implements MqttCallback
         return done;
     }
 
+    /**
+     * Der Robotino fährt so lange bis er sich in der Angegebenen Toleranz befindet
+     * @return
+     */
     private boolean decelerate()
     {
         boolean done;
-
-        xSpeed = aproachSpeed;
 
         if (target.inRangeXY(actual, toleranz))
         {
@@ -304,92 +323,108 @@ public class Drive implements MqttCallback
         od.setVelocity(xSpeed, ySpeed, omega);
         return done;
     }
-
-    public boolean approache(String inOut) //Lasergesteuert recMachine gibt middlepint
+    
+    /**
+     * 
+     * @param inOut veraltet
+     * @return 
+     */
+    public boolean approach()
     {
         boolean done = false;
-        int i = 0;
-        int anzahl=1;
-        double durchschnitt = 0;
-        laserAlign(rm.getDistances());
-        while (i < anzahl)
+        try
         {
-            String tmp = recognizeMachine();
-            durchschnitt = durchschnitt + middlePoint.x;
-            laserAlign(rm.getDistances());
-            i++;
-        }
-        durchschnitt = durchschnitt / anzahl;
+            switch (approachCase)
+            {
+                case "start":
+                    //Tagerkennung wird gestartet
+                    md.startCoordinateDetection();
+                    approachCase = "align";
+                    break;
 
-        switch (inOut)
+                case "align":
+                    //Der Robotino wird mittels Laser ausgerichtet
+                    if (laserAlign(rm.getDistances()))
+                    {
+                        approachCase = "center";
+                    }
+                    break;
+
+                case "center":
+                    //Der Robotino wird mittels Laser ausgerichtet
+                    laserAlign(rm.getDistances());
+                    //Der Robotino wird am Tag zentriert
+                    double x = md.coordinatesDetection();
+                    if (x > 320)
+                    {
+                        ySpeed = -aproachSpeed / 2;
+                    }
+                    if (x < 320)
+                    {
+                        ySpeed = aproachSpeed / 2;
+                    }
+                    if (x < 320 + 10 && x > 320 - 10)
+                    {
+                        ySpeed = 0f;
+                        approachCase = "approache";
+                    }
+                    break;
+
+                case "approache":
+                    //Der Robotino wird mittels Laser ausgerichtet
+                    laserAlign(rm.getDistances());
+
+                    //Der Robotino wird am Tag zentriert
+                    x = md.coordinatesDetection();
+                    if (x > 320)
+                    {
+                        ySpeed = -aproachSpeed / 2;
+                    }
+                    if (x < 320)
+                    {
+                        ySpeed = aproachSpeed / 2;
+                    }
+                    if (x < 320 + 10 && x > 320 - 10)
+                    {
+                        ySpeed = 0f;
+                    }
+
+                    //Der Robotino fährt zur MPS hin
+                    double dis = ds.distance();
+                    if (dis > distToMachine)
+                    {
+                        xSpeed = aproachSpeed;
+                    }
+                    if (dis < distToMachine)
+                    {
+                        xSpeed = -aproachSpeed;
+                    }
+                    if (dis < distToMachine + toleranz / 2 && dis > distToMachine - toleranz / 2)
+                    {
+                        xSpeed = 0f;
+                        approachCase = "stop";
+                    }
+                    break;
+                case "stop":
+                    //Tagerkennung wird gestoppt
+                    md.terminateCoordinateDetection();
+                    done = true;
+                    approachCase = "start";
+                    break;
+
+                default:
+                    approachCase = "start";
+                    break;
+            }
+        } catch (IOException ex)
         {
-            case "Out":
-                if (durchschnitt > beltversatz)
-                {
-                    ySpeed = -aproachSpeed/2;
-                    approacheCase = "no";
-                }
-                if (durchschnitt < beltversatz)
-                {
-                    ySpeed = aproachSpeed/2;
-                    approacheCase = "no";
-                }
-                if (durchschnitt < beltversatz + toleranz*2 && durchschnitt > beltversatz - toleranz*2)
-                {
-                    ySpeed = 0f;
-                    approacheCase = "jes";
-                }
-                if (ds.distance() > distToMachine && approacheCase.equals("jes")) 
-                {
-                    xSpeed = aproachSpeed;
-                }
-                if (ds.distance() < distToMachine&& approacheCase.equals("jes"))
-                {
-                    xSpeed = -aproachSpeed;
-                }
-                if (ds.distance() < distToMachine + toleranz/2 && middlePoint.y > distToMachine - toleranz/2 || !approacheCase.equals("jes"))
-                {
-                    xSpeed = 0f;
-                        done = laserAlign(rm.getDistances());
-                }
-                break;
-            case "In":
-                if (durchschnitt > -beltversatz)
-                {
-                    ySpeed = -aproachSpeed/2;
-                    approacheCase = "no";
-                }
-                if (durchschnitt < -beltversatz)
-                {
-                    ySpeed = aproachSpeed/2;
-                    approacheCase = "no";
-                }
-                if (durchschnitt < -beltversatz + toleranz*2 && durchschnitt > -beltversatz - toleranz*2)
-                {
-                    ySpeed = 0f;
-                    approacheCase = "jes";
-                }
-                if (ds.distance() > distToMachine && approacheCase.equals("jes"))
-                {
-                    xSpeed = aproachSpeed;
-                }
-                if (ds.distance() < distToMachine && approacheCase.equals("jes"))
-                {
-                    xSpeed = -aproachSpeed;
-                }
-                if (ds.distance() < distToMachine + toleranz/2 && middlePoint.y > distToMachine - toleranz/2 || !approacheCase.equals("jes"))
-                {
-                    xSpeed = 0f;
-                        done = laserAlign(rm.getDistances());
-                }
-                break;
-            default:
-                break;
+            System.out.println("catch");
+            Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
         }
+        //Geschwindigkeiten werden an den Omnidrive weitergeleitet
         od.setVelocity(xSpeed, ySpeed, omega);
         return done;
     }
-
 
     public boolean goToTarget()
     {
@@ -398,7 +433,7 @@ public class Drive implements MqttCallback
         switch (goToTargetCase)
         {
             case "targetAlign":
-                //System.out.println("align");
+                //Zielorientierung
                 if (targetAlign())
                 {
                     goToTargetCase = "accelerate";
@@ -407,7 +442,7 @@ public class Drive implements MqttCallback
 
             case "accelerate":
                 targetAlign();
-                //System.out.println("accelerate");
+                //Beschleunigung
                 if (accelerate())
                 {
                     goToTargetCase = "travel";
@@ -416,7 +451,7 @@ public class Drive implements MqttCallback
 
             case "travel":
                 targetAlign();
-                //System.out.println("travel");
+                //Reisen bis Breakdistance erreicht
                 if (travel())
                 {
                     goToTargetCase = "decelerate";
@@ -425,7 +460,7 @@ public class Drive implements MqttCallback
 
             case "decelerate":
                 targetAlign();
-                //System.out.println("decelerate");
+                //Bremsen
                 if (decelerate())
                 {
                     goToTargetCase = "machineAlign";
@@ -433,7 +468,7 @@ public class Drive implements MqttCallback
                 break;
 
             case "machineAlign":
-                //System.out.println("machineAlign");
+                //An MPS ausrichten
                 done = machineAlign();
                 break;
 
@@ -463,13 +498,13 @@ public class Drive implements MqttCallback
 
         if (laserDist[startRange] > laserDist[endRange] + laserTol) //Bedingung für Linksdrehung
         {
-            omega = drehgesch / 2;
+            omega = rotationSpeed / 2;
             cntDone = 0;
             System.out.println("Turn left");
         }
         if (laserDist[startRange] < laserDist[endRange] - laserTol) //Bedingung für Rechtsdrehung
         {
-            omega = -drehgesch / 2;
+            omega = -rotationSpeed / 2;
             cntDone = 0;
             System.out.println("Turn right");
         }
@@ -513,12 +548,10 @@ public class Drive implements MqttCallback
                 {
                     pc.setPos(new Coord(bandDistX + (laserDist[134] + 102.66 / 1000), bandDistY + (laserDist[224] / 1000), 180));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
                     done = true;
-                    System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
                 } else if (Main.cfg.teamColor.equals("Magenta"))
                 {
                     pc.setPos(new Coord(bandDistX - (laserDist[134] - 102.66 / 1000), bandDistY + (laserDist[44] / 1000), 0));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
                     done = true;
-                    System.out.println("InitPos!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
                 }
             }
         }
@@ -527,43 +560,42 @@ public class Drive implements MqttCallback
     }
 
     /**
-     * Diese Methode dient dazu, einen Punkt vor einer erkannten Maschine auf einen
-     * Punkt auf dem absoluten Koordinatenfeld zu berechnen.
-     * 
+     * Diese Methode dient dazu, einen Punkt vor einer erkannten Maschine auf
+     * einen Punkt auf dem absoluten Koordinatenfeld zu berechnen.
+     *
      * @author michael johner
-     * @return 
+     * @return
      */
-
     public String recognizeMachine()
     {
         String done = null;
-        double actX, actY, actPhi, tX, tY, mX, mY, phi=0, tmpT, tmpM;
+        double actX, actY, actPhi, tX, tY, mX, mY, phi = 0, tmpT, tmpM;
         Point targetPoint;
+        Point middlePoint;
 
         actX = actual.getX();
         actY = actual.getY();
         actPhi = actual.getPhi();
-        System.out.println("Aktuelle Position: "+actX+" "+actY+" "+ actPhi);
 
-        targetPoint = rm.getTargetPoint();
+        targetPoint = rm.getTargetPoint(target);
         if (targetPoint.x == 0 && targetPoint.y == 0)
         {
             done = "notDetected";
         } else
         {
             middlePoint = rm.getMiddlePoint();
-            
-            tX=targetPoint.y;
-            tY=-targetPoint.x;
-            mX=middlePoint.y;
-            mY=-middlePoint.x;
-            actPhi=-actPhi;
-            tmpT=tX;
+
+            tX = targetPoint.y;
+            tY = -targetPoint.x;
+            mX = middlePoint.y;
+            mY = -middlePoint.x;
+            actPhi = -actPhi;
+            tmpT = tX;
             //Drehung (Rotation) der Koordinaten
             tX = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
             tY = -tmpT * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
-            
-            tmpM=mX;
+
+            tmpM = mX;
             mX = mX * Math.cos(Math.toRadians(actPhi)) + mY * Math.sin(Math.toRadians(actPhi));
             mY = -tmpM * Math.sin(Math.toRadians(actPhi)) + mY * Math.cos(Math.toRadians(actPhi));
 
@@ -588,14 +620,11 @@ public class Drive implements MqttCallback
             if (mX < tX && mY < tY)
             {
                 phi = 180 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
-                System.out.println("3");
             }
             if (mX > tX && mY < tY)
             {
                 phi = 360 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
-                System.out.println("4");
             }
-            System.out.println("Absolut X:" + tX + " Y:" + tY + " Phi:" + phi);
             setTarget(new Coord(tX, tY, phi));
             done = "detected";
         }
@@ -653,6 +682,7 @@ public class Drive implements MqttCallback
     public void stop()
     {
         goToTargetCase = "targetAlign";
+        approachCase = "align";
         xSpeed = 0f;
         ySpeed = 0f;
         omega = 0f;
@@ -668,7 +698,7 @@ public class Drive implements MqttCallback
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception
     {
-        if (topic.equals("robo/local/pos/actual"))
+        if (topic.equals(topicActual))
         {
             ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
             try
@@ -681,7 +711,7 @@ public class Drive implements MqttCallback
                 System.out.println(ex);
             }
         }
-        if (topic.equals("robo/local/pos/avoidSpeed") && !goToTargetCase.equals("approache"))
+        if (topic.equals(topicAvoidingSpeed))
         {
             ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
             try

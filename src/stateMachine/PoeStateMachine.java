@@ -9,6 +9,7 @@ import cam.MarkerDetection;
 
 //MQTT Imports
 import comm.MqttCom;
+import java.io.IOException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -23,11 +24,12 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  */
 public class PoeStateMachine implements Runnable, MqttCallback
 {
-
+    //Variablen Deklarieren
     MqttCom mqtt;
     private boolean inPosField = false;
     private boolean backwards = false;
-    private boolean approach = false;
+    private boolean approachIn = false;
+    private boolean markerDetection = false;
     private String pathActions = "/robo/local/pos/actions";
     private String pathInPos = "/robo/local/pos/inpos";
     private String pathTag = "/robo/local/cam/tag";
@@ -36,18 +38,30 @@ public class PoeStateMachine implements Runnable, MqttCallback
     private String brokerIp = "tcp://" + Main.cfg.robotIp + ":1883";
     private String clientId = "PoeRefBox";
     MarkerDetection md;
-
+    /**
+     * Default Konstruktor:
+     * Baut eine MQTT Verbindung mit dem Brocker, Startet einen Thread 
+     * und subscribet sich auf die entsprechenden Topics
+     * @throws MqttException 
+     */
     public PoeStateMachine() throws MqttException
     {
         mqtt = new MqttCom(brokerIp, clientId);
-        ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
-
+        
+        Main.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
         mqtt.setCallback(this, pathActions);
         mqtt.setCallback(this, pathInPos);
+        mqtt.setCallback(this, pathTag);
 
     }
-
+    /**
+     * handle Tag: Wird durch die Message arrived Methode aufgerufen
+     * und überprüft das erkannte ALVAR Tag auf Input oder Output.
+     * Wird ein Input erkannt, wird die Maschine angefahren.
+     * Wird ein Output erkannt wird um die Maschine herum gefahren
+     * @param message
+     * @throws MqttException 
+     */
     public void handleTag(MqttMessage message) throws MqttException
     {
         int id;
@@ -56,7 +70,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
         if (id == 1 || id == 17 || id == 33 || id == 177 || id == 65 || id == 81 || id == 97 || id == 113 || id == 129 || id == 145 || id == 161 || id == 49)
         {
             
-            approach = true;
+            approachIn = true;
         }
         if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50)
         {
@@ -66,11 +80,9 @@ public class PoeStateMachine implements Runnable, MqttCallback
     }
 
     /**
-     * Nur zu Testzwecken...
-     *
-     * @param args
-     *
      * Run Methode für den Scheduler
+     * Die MQTT Send Befehle wurden hierhin ausgelagert, da sie in der Message
+     * arrived Methode Fehler verursachten
      */
     @Override
     public void run()
@@ -86,16 +98,27 @@ public class PoeStateMachine implements Runnable, MqttCallback
             }
             inPosField = false;
         }
-        if (approach)
+        if (approachIn)
         {
             try
             {
-                mqtt.send(pathActions, "approach");
+                mqtt.sendString(pathActions, "approachIn");
             } catch (MqttException ex)
             {
                 Logger.getLogger(PoeStateMachine.class.getName()).log(Level.SEVERE, null, ex);
             }
-           approach = false;
+           approachIn = false;
+        }
+        if (markerDetection)
+        {
+            try
+            {
+                md = new MarkerDetection();
+            } catch (IOException ex)
+            {
+                System.out.println(ex);
+            }
+            markerDetection = false;
         }
         if (backwards)
         {
@@ -135,17 +158,19 @@ public class PoeStateMachine implements Runnable, MqttCallback
             }
             if (message.toString().equals("mps"))
             {
-                md = new MarkerDetection();
+                markerDetection = true;
+                
             }
             if (message.toString().equals("belt"))
             {
-
+                System.out.println("Color Detection");
             }
         }
 
         if (topic.equals(pathTag))
         {
             handleTag(message);
+            approachIn = true;
         }
         if (topic.equals(pathColor))
         {
