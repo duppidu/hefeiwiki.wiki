@@ -2,13 +2,23 @@ package cam;
 
 import cam.colorDetection.Lamps;
 import comm.MqttCom;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Observable;
 import java.util.Observer;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import main.Main;
+import org.eclipse.paho.client.mqttv3.MqttClient;
 
 import org.eclipse.paho.client.mqttv3.MqttException;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
 
 import org.opencv.core.Core;
 import org.opencv.core.Mat;
@@ -19,10 +29,17 @@ import org.opencv.highgui.*;
 import org.opencv.imgproc.*;
 
 public class ColorDetectionRobiRdy implements Observer, Runnable
-  {
+{
+    //Scheduler
+    private ScheduledExecutorService scheduler;
 
-    Thread t1 = new Thread(this);
-    //MqttCom mqtt;
+    MqttClient mqttClient;
+    MqttMessage message;
+
+    private String pathMqtt = "/robo/local/cam/color";
+    private String ipMqttLocal = "tcp://" + Main.cfg.robotIp + ":1883";
+    private String mqttUser = "ColorDetection";
+
     VideoCapture capture;
 
     //Matrixen der verschiedenen Bilder
@@ -42,51 +59,55 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
     //zählt die anzahl Suchen 
     int trackCount = 0;
     //Anzahl wie oft jede Farbe gesucht wird
-    int ANZCOUNTS = 20;
+    int ANZCOUNTS = 40;
     //Tolleranz wie oft die Farbe nicht erkannt werden darf so dass sie immernoch als nicht leuchtend zählt
-    int COUNTTOLLERANZ = 4;
+    int COUNTTOLLERANZ = 8;
     //Zähler wie oft eine Farbe nicht gefunden wird
     int countRed, countOrange, countGreen;
 
     public ColorDetectionRobiRdy()
-      {
+    {
 
         //Einschreiben auf Broker
-        // mqtt = new MqttCom("tcp://"+Main.cfg.robotIp+":1883", "ColorTracking");
         // mqtt = new MqttCom("tcp://147.87.112.238:1883", "ColorTracking");
-        //nehem des Video Streams
+        //Scheduler Pool
+        scheduler = Executors.newScheduledThreadPool(1);
+        //Attribute des Schedulers
+        scheduler.scheduleAtFixedRate(this, 1000, 25, TimeUnit.MILLISECONDS);
+
+        //nehem des Video Streams 
         capture = new VideoCapture(0);
-        //capture.set(15, 30);
+
+        //Matrixen
         webcam_image = new Mat();
         hsv_image = new Mat();
         thresholded = new Mat();
         thresholded2 = new Mat();
+
+        //Schreibt den Video Stream in eine Matrix
         capture.read(webcam_image);
 
-        // The function later will do it... (to a 1*N*CV_32FC3)  
         // Schieber werte in anderem Frame    
         hsv_min = new Scalar(1, 1, 1, 0);
         hsv_max = new Scalar(0, 0, 0, 0);
         hsv_min2 = new Scalar(1, 1, 1, 0);
         hsv_max2 = new Scalar(0, 0, 0, 0);
-      }
+    }
 
     /**
      * Es wird immer nach nichtleuchtenden Farben gesucht da diese einfacher
      * einzustellen sind
      */
     private void trackColor()
-      {
+    {
         if (capture.isOpened())
-          {
+        {
 
             capture.read(webcam_image);
-            if (!webcam_image.empty())
-              {
 
-                // =====nimmt die Slider Values=============================
-                //sliders.getValues(hsv_min, hsv_max, hsv_min2, hsv_max2);
-                //===========================================================
+            if (!webcam_image.empty())
+            {
+
                 //Konvertiert das normale Webcamp-Bild von BGR in ein HSV Bild und schreibt dieses in die hsv_image matrix
                 Imgproc.cvtColor(webcam_image, hsv_image, Imgproc.COLOR_BGR2HSV);
 
@@ -104,7 +125,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
                 // wählt aus welche Farbe gesucht werden soll und startet danach die jeweilige suche
                 switch (colorToTrack)
-                  {
+                {
                     case "red":
                         surchRed();
                         break;
@@ -123,24 +144,23 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
                         hsv_max2 = new Scalar(0, 0, 0, 0);
                         break;
 
-                  }
-                //Legt das Die Matrixen auf die jeweiligen AWT Bildramen
+                }
 
-              } else
-              {
+            } else
+            {
                 System.out.println(" --(!) No captured frame -- Break!");
 
-              }
+            }
 
-          }
-      }
+        }
+    }
 
     /**
      * Verändert die hsv Variablen so das sie auf die Rotefabe zutreffen grenzt
      * mit X und Y den suchbereich auf dem Bild ein
      */
     public void surchRed()
-      {
+    {
         hsv_min = new Scalar(0, 80, 62, 0);
         hsv_max = new Scalar(2, 255, 255, 0);
         hsv_min2 = new Scalar(175, 180, 14, 0);
@@ -161,27 +181,27 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         redDetected = false;
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
-          {
+        {
             double[] val = lines.get(0, i);
 
             //eingrenzung der Lampen Position
             if (val[0] > startXMin && val[0] < startXMax && val[1] > startYMin && val[1] < startYMax && val[2] > endXMin && val[2] < endXMax && val[3] > endYMin && val[3] < endYMax)
 
-              {
+            {
                 redDetected = true;
 
-              }
+            }
 
-          }
+        }
 
-      }
+    }
 
     /**
      * Verändert die hsv Variablen so das sie auf die Orangefabe zutreffen
      * grenzt mit X und Y den suchbereich auf dem Bild ein
      */
     public void surchOrange()
-      {
+    {
         hsv_min = new Scalar(3, 140, 100, 0);
         hsv_max = new Scalar(20, 255, 255, 0);
         hsv_min2 = new Scalar(22, 100, 100, 0);
@@ -202,26 +222,26 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         orangeDetected = false;
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
-          {
+        {
             double[] val = lines.get(0, i);
 
             //eingrenzung der Lampen Position
             if (val[0] > startXMin && val[0] < startXMax && val[1] > startYMin && val[1] < startYMax && val[2] > endXMin && val[2] < endXMax && val[3] > endYMin && val[3] < endYMax)
 
-              {
+            {
                 orangeDetected = true;
 
-              }
+            }
 
-          }
-      }
+        }
+    }
 
     /**
      * Verändert die hsv Variablen so das sie auf die Grünefabe zutreffen grenzt
      * mit X und Y den suchbereich auf dem Bild ein
      */
     public void surchGreen()
-      {
+    {
         hsv_min = new Scalar(52, 62, 43, 0);
         hsv_max = new Scalar(95, 146, 174, 0);
         hsv_min2 = new Scalar(38, 11, 0, 0);
@@ -242,68 +262,69 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         greenDetected = false;
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
-          {
+        {
             double[] val = lines.get(0, i);
 
             //eingrenzung der Lampen Position
             if (val[0] > startXMin && val[0] < startXMax && val[1] > startYMin && val[1] < startYMax && val[2] > endXMin && val[2] < endXMax && val[3] > endYMin && val[3] < endYMax)
 
-              {
+            {
                 greenDetected = true;
 
-              }
+            }
 
-          }
-      }
+        }
+    }
 
     /**
      * In dieser Methode wird die anzahl der zu überprüfenden Bilder gehandhabt
      * Jede Farbe wird gleich oft überprüft Der Vorgang des überprüfens läuft
      * nacheinender ab
      */
-    public void controll()
-      {
+    public void controll() throws IOException
+    {
         //Rot überprüfen
 
         if (trackCount <= ANZCOUNTS)
-          {
+        {
             colorToTrack = "red";
             if (redDetected)
-              {
+            {
                 countRed++;
-              }
+            }
 
-          } //Orange überprüfen
+        } //Orange überprüfen
         else if (trackCount >= ANZCOUNTS + 1 && trackCount <= 2 * ANZCOUNTS)
-          {
+        {
             colorToTrack = "orange";
             if (orangeDetected)
-              {
+            {
                 countOrange++;
-              }
+            }
 
-          } //Grün überprüfen
+        } //Grün überprüfen
         else if (trackCount >= 2 * ANZCOUNTS + 1 && trackCount <= 3 * ANZCOUNTS)
-          {
+        {
             colorToTrack = "green";
 
             if (greenDetected)
-              {
+            {
                 countGreen++;
-              }
+            }
 
-          } else if (trackCount >= 3 * ANZCOUNTS + 1)
-          {
+        } else if (trackCount >= 3 * ANZCOUNTS + 1)
+        {
             //auswertung der erfassten Resultate
             colorAnalyze();
-            //mqttSend();
-            //schliessen des Threads
-            Thread.currentThread().interrupt();
-            t1.interrupt();
-            t1.stop();
-          }
+            mqttSend();
+            //schliessen den Scheduler
 
-      }
+            capture.release();
+            scheduler.shutdownNow();
+
+        }
+
+    }
 
     /**
      * Auswertung der Gefundenen Farben Je nach anzahl kann ermittelt werden ob
@@ -311,103 +332,126 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
      * Variabel hochgezählt
      */
     public void colorAnalyze()
-      {
+    {
         //Rot überprüfung
         if (countRed >= ANZCOUNTS - COUNTTOLLERANZ)
-          {
+        {
             l1.setRedOn(false);
             l1.setRedFlashing(false);
-          } else if (countRed >= ANZCOUNTS / 2 && countRed < ANZCOUNTS - COUNTTOLLERANZ)
-          {
+        } else if (countRed >= ANZCOUNTS / 2 && countRed < ANZCOUNTS - COUNTTOLLERANZ)
+        {
             l1.setRedOn(false);
             l1.setRedFlashing(true);
-          } else if (countRed < ANZCOUNTS / 2)
-          {
+        } else if (countRed < ANZCOUNTS / 2)
+        {
             l1.setRedOn(true);
             l1.setRedFlashing(false);
-          }
+        }
 
         //Orange überprüfung
         if (countOrange >= ANZCOUNTS - COUNTTOLLERANZ)
-          {
+        {
             l1.setOrangeOn(false);
             l1.setOrangeFlashing(false);
 
-          } else if (countOrange >= ANZCOUNTS / 2 && countOrange < ANZCOUNTS - COUNTTOLLERANZ)
-          {
+        } else if (countOrange >= ANZCOUNTS / 2 && countOrange < ANZCOUNTS - COUNTTOLLERANZ)
+        {
             l1.setOrangeOn(false);
             l1.setOrangeFlashing(true);
-          } else if (countOrange < ANZCOUNTS / 2)
-          {
+        } else if (countOrange < ANZCOUNTS / 2)
+        {
             l1.setOrangeOn(true);
             l1.setOrangeFlashing(false);
-          }
+        }
 
         //Grün überprüfung
         if (countGreen >= ANZCOUNTS - COUNTTOLLERANZ)
-          {
+        {
             l1.setGreenOn(false);
             l1.setGreenFlashing(false);
-          } else if (countGreen >= ANZCOUNTS / 2 && countGreen < ANZCOUNTS - COUNTTOLLERANZ)
-          {
+        } else if (countGreen >= ANZCOUNTS / 2 && countGreen < ANZCOUNTS - COUNTTOLLERANZ)
+        {
             l1.setGreenOn(false);
             l1.setGreenFlashing(true);
-          } else if (countGreen < ANZCOUNTS / 2)
-          {
+        } else if (countGreen < ANZCOUNTS / 2)
+        {
             l1.setGreenOn(true);
             l1.setGreenFlashing(false);
-          }
+        }
 
-        System.out.println("Green shine  " + l1.isGreenOn());
-        System.out.println("Orange shine  " + l1.isOrangeOn());
-        System.out.println("Red shine  " + l1.isRedOn());
-        System.out.println("Red blink  " + l1.isRedFlashing());
-        System.out.println(countRed + "  " + countOrange + "  " + countGreen + "  ");
-      }
+        System.out.println(l1.toString());
 
-    public void mqttSend()
-      {/*
-         try
-         {
-         mqtt.send("/robo/local/cam/color", l1);
-         } catch (MqttException ex)
-         {
+    }
 
-         }*/
+    public void mqttSend() throws IOException
+    {
+        System.out.println("Send Tag ID to MQTT Brooker...");
 
-      }
+        {
+
+            message = new MqttMessage();
+            ObjectOutputStream o = null;
+            try
+            {
+                ByteArrayOutputStream b = new ByteArrayOutputStream();
+                o = new ObjectOutputStream(b);
+                o.writeObject(l1);
+                message.setPayload(b.toByteArray());
+               // mqttClient = new MqttClient(ipMqttLocal, mqttUser);
+                
+                mqttClient = new MqttClient("tcp://147.87.112.238:1883", mqttUser);
+                
+                mqttClient.connect();
+                if (mqttClient.isConnected())
+                {
+                    mqttClient.publish(pathMqtt, message);
+                    try
+                    {
+                        Thread.sleep(500);
+                    } catch (InterruptedException ex)
+                    {
+                        Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    mqttClient.disconnect();
+                    mqttClient.close();
+                }
+            } catch (MqttException ex)
+            {
+                System.out.println("Error MQTT Send!");
+            }
+
+        }
+    }
 
     @Override
-    public void update(Observable o, Object arg)
-      {
-      }
+    public void update(Observable o, Object arg
+    )
+    {
+    }
 
     @Override
     public void run()
-      {
-        while (true)
-          {
-            try
-              {
-                Thread.sleep(25);
-              } catch (InterruptedException ex)
-              {
+    {
 
-              }
+        try
+        {
             trackColor();
             controll();
             trackCount++;
-          }
-      }
+        } catch (IOException ex)
+        {
+            Logger.getLogger(ColorDetectionRobiRdy.class.getName()).log(Level.SEVERE, null, ex);
+        }
+
+    }
 
     public static void main(String arg[])
-      {
+    {
         //System.setProperty("java.library.path", "/home/user/NetBeansProjects/hefei/dist/lib");
-        
+
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
         ColorDetectionRobiRdy s1 = new ColorDetectionRobiRdy();
-        s1.t1.start();
 
-      }
+    }
 
-  }
+}

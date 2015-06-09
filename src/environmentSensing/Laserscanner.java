@@ -25,28 +25,32 @@ import environmentSensing.scandatahandling.filters.ThresholdValueFilter;
 import environmentSensing.scandatahandling.lineExtraction.ExtractedLine;
 import environmentSensing.scandatahandling.lineExtraction.LineExtracter;
 import environmentSensing.scandatahandling.scandata.ScandataFactory;
+import static fieldcommander.ExploControll.actParts;
+import fieldcommander.ZoneCommander;
 import java.awt.Point;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import main.Main;
 
 /**
  *
  * @author Michael Johner
  */
-public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
+public class Laserscanner implements ILaserscannerListener, ILaserscannerOperator
 {
-    private static final RecMachine INSTANCE = new RecMachine();
+    private static final Laserscanner INSTANCE = new Laserscanner();
 
-    public static RecMachine getINSTANCE()
+    public static Laserscanner getINSTANCE()
     {
         return INSTANCE;
     }
 
     CoordinatesScandata cs;
     LineExtracter le = new LineExtracter(100);
+    ZoneCommander zc = new ZoneCommander();
     private AverageFilter averageFilter;
     private ThresholdValueFilter thresholdValueFilter;
 
@@ -56,6 +60,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     private ILaserscannerMeasurementData data;
     List<IScanReflectionData> calculatedAverage;
     private int[] distances;
+    private int cntMachine = 0;
 
     List<CoordinatesScandata> coordinates;
 
@@ -67,12 +72,13 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     /**
      * Konstruktor. Verbindung zum Laser wird aufgebaut.
      */
-    public RecMachine()
+    public Laserscanner()
     {
+        targetPoint = new Point();
+        middlePoint = new Point();
         try
         {
-            targetPoint = new Point();
-            middlePoint = new Point();
+
             this.defaultSettingsManager = new DefaultSettingsManager();
             this.averageFilter = new AverageFilter(this.defaultSettingsManager.getBufferSizeAverageFilter(), true);
 
@@ -81,7 +87,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
 
         } catch (IOException ex)
         {
-            Logger.getLogger(RecMachine.class.getName()).log(Level.SEVERE, null, ex);
+            Logger.getLogger(Laserscanner.class.getName()).log(Level.SEVERE, null, ex);
         }
 
     }
@@ -106,7 +112,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
             System.out.println("Can not reach laser. Exception: " + ex.getMessage());
         } catch (InterruptedException ex)
         {
-            Logger.getLogger(RecMachine.class.getName()).log(Level.SEVERE, null, ex);
+            Logger.getLogger(Laserscanner.class.getName()).log(Level.SEVERE, null, ex);
         }
 
     }
@@ -131,7 +137,7 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
             System.out.println("Can not reach laser. Exception: " + ex.getMessage());
         } catch (InterruptedException ex)
         {
-            Logger.getLogger(RecMachine.class.getName()).log(Level.SEVERE, null, ex);
+            Logger.getLogger(Laserscanner.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
 
@@ -243,7 +249,25 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
     public boolean calcpoint(ExtractedLine line, Coord targetZone)
     {
         int tmpx, tmpy, x, y, tmp;
-
+        String actZone = null;
+        String[] actZones = actParts;
+        switch (Main.cfg.roboNr)
+        {
+            case 1:
+                actZone = actZones[1 + cntMachine];
+                break;
+            case 2:
+                actZone = actZones[3 + cntMachine];
+                break;
+            case 3:
+                actZone = actZones[5 + cntMachine];
+                break;
+            default:
+                System.out.println("Fail! I am no Robi like 1-3!");
+                break;
+        }
+        cntMachine++;
+        actZone = "Z" + actZone;
         tmpx = (line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x) / 2;
         tmpy = (line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y) / 2;
         tmpx = line.getStartReflection().getPoint().x + tmpx;
@@ -283,8 +307,9 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         mX = middlePoint.y;
         mY = -middlePoint.x;
         actPhi = -actPhi;
-        tmpT = tX;
+
         //Drehung (Rotation) der Koordinaten
+        tmpT = tX;
         tX = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
         tY = -tmpT * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
 
@@ -300,51 +325,16 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
         mY = actY + (mY / 1000);
 
         System.out.println("TargetZone: X" + targetZone.getX() + " Y" + targetZone.getY());
-        if (targetZone.getPhi() < 135 + 5 && targetZone.getPhi() > 135 - 5)
-        {
-            System.out.println("135");
-            if ((mX < targetZone.getX() - 2 || mX > targetZone.getX()) || (mY < targetZone.getY() || mY > targetZone.getY() + 1.5))
-            {
-                outOfZone = true;
-            } else
-            {
-                outOfZone = false;
-            }
-        }
-        if (targetZone.getPhi() < 225 + 5 && targetZone.getPhi() > 225 - 5)
-        {
-            System.out.println("225");
-            if ((mX < targetZone.getX() - 2 || mX > targetZone.getX()) || (mY < targetZone.getY() - 1.5 || mY > targetZone.getY()))
-            {
-                outOfZone = true;
-            } else
-            {
-                outOfZone = false;
-            }
-        }
-        if (targetZone.getPhi() < 45 + 5 && targetZone.getPhi() > 45 - 5)
-        {
-            System.out.println("45");
-            if ((mX < targetZone.getX() || mX > targetZone.getX() + 2) || (mY < targetZone.getY() || mY > targetZone.getY() + 1.5))
-            {
-                outOfZone = true;
-            } else
-            {
-                outOfZone = false;
-            }
-        }
-        if (targetZone.getPhi() < 315 + 5 && targetZone.getPhi() > 315 - 5)
-        {
-            System.out.println("315");
-            if ((mX < targetZone.getX() || mX > targetZone.getX() + 2) || (mY < targetZone.getY() - 1.5 || mY > targetZone.getY()))
-            {
-                outOfZone = true;
-            } else
-            {
-                outOfZone = false;
-            }
-        }
 
+        if (actZone.equals(zc.zoneDedector(new Coord(mX, mY, 0))))
+        {
+            outOfZone = false;
+            cntMachine = 0;
+        } else
+        {
+            outOfZone = true;
+        }
+        
         return outOfZone;
     }
 
@@ -356,7 +346,6 @@ public class RecMachine implements ILaserscannerListener, ILaserscannerOperator
             targetPoint.y = 0;
             middlePoint.x = 0;
             middlePoint.y = 0;
-            System.out.println("gugus");
         }
         System.out.println(vectors.size());
         vectors.removeAll(vectors);
