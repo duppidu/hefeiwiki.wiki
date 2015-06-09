@@ -142,6 +142,77 @@ public class Machine
 
         }
     }
+/**
+ * Generiert mit der front ID der Maschine  die zweite seite der Maschine
+ * @param id
+ * @param secondCoord
+ * @return 
+ */
+    public Machine machineSecondSideGenerator(int id, Coord secondCoord)
+    {
+        Machine otherMachine;
+        int secondId;
+        Lamps defauldLamps = new Lamps(false, false, false, false, false, false);
+        switch (id)
+        {
+
+            case 1:
+                secondId = 2;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 17:
+                secondId = 18;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 33:
+                secondId = 34;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 177:
+                secondId = 178;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 65:
+                secondId = 66;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 81:
+                secondId = 82;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 97:
+                secondId = 98;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 113:
+                secondId = 114;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 129:
+                secondId = 130;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 145:
+                secondId = 146;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 161:
+                secondId = 162;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 49:
+                secondId = 50;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+
+            default:
+                otherMachine = null;
+                break;
+
+        }
+        return otherMachine;
+
+    }
 
     @Override
     public String toString()

@@ -24,10 +24,10 @@ public class ProductAssembly
      * Generieren von anz benötigten Arrays
      * Pro Product ein Array
      */
-    public void initProducts()
+    public void initProdPlan()
     {
 
-        for (int i = 0; i < 4; i++)
+        for (int i = 0; i < 3; i++)
         {
             product[i] = new ArrayList();
         }
@@ -99,7 +99,7 @@ public class ProductAssembly
          
 
         ph.products = 2;
-        ph.initProducts();
+        ph.initProdPlan();
 
       
        
