@@ -154,7 +154,7 @@ public class Coord implements Serializable
         return (((actual.getPhi() - this.phi) < (toleranz * faktor) && (actual.getPhi() - this.phi) > -(toleranz * faktor)) || (actual.getPhi() - this.phi) < (-360 + toleranz * faktor) || (actual.getPhi() - this.phi) > (360 - toleranz * faktor));
     }
 
-    public boolean inTargetRangePhi(Coord actual, double toleranz, double faktor)
+    public boolean targetAlignRange(Coord actual, double toleranz, double faktor)
     {
         return (((actual.getPhi()) < (toleranz * faktor) && (actual.getPhi()) > -(toleranz * faktor)) || (actual.getPhi()) < (-360 + toleranz * faktor) || (actual.getPhi()) > (360 - toleranz * faktor));
     }

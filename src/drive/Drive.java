@@ -174,7 +174,7 @@ public class Drive implements MqttCallback
          * Richtung sich der Robotino bewegen muss damit er einen möglichst
          * kleinen Weg hinterlegt.
          */
-        if (target.inTargetRangePhi(new Coord(0, 0, target.calcAngle(actual)), drehtoleranz, drehtolfaktor) == false)
+        if (target.targetAlignRange(new Coord(0, 0, target.calcAngle(actual)), drehtoleranz, drehtolfaktor) == false)
         {
             if ((target.calcAngle(actual) > 0 && target.calcAngle(actual) < 180) || target.calcAngle(actual) < -180)
             {
@@ -191,7 +191,7 @@ public class Drive implements MqttCallback
              * befindet, wenn nicht dreht sich der Robotino in die entsprechende
              * Richtung um die Position zu erreichen.
              */
-            if (target.inTargetRangePhi(new Coord(0, 0, target.calcAngle(actual)), drehtoleranz, 1) == false)
+            if (target.targetAlignRange(new Coord(0, 0, target.calcAngle(actual)), drehtoleranz, 1) == false)
             {
                 if ((target.calcAngle(actual) > 0 && target.calcAngle(actual) < 180) || target.calcAngle(actual) < -180)
                 {

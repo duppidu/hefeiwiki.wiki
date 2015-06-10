@@ -229,7 +229,7 @@ public class WayController implements MqttCallback,Runnable
 
     }
   
-     public void calcMaschineInOutCoord() throws IOException
+     public void calcMaschineInOutCoord() throws IOException //Properties Datei im Constructor ine lese und nid immer wider.
      {  /*
      double x;
      double y;
@@ -241,10 +241,10 @@ public class WayController implements MqttCallback,Runnable
      double distance;
      double lengthInToOut;
 
-     Properties prop = new Properties();
+     Properties prop = new Properties(); //im Constructor
 
      try
-     {
+     { //das o im Constuctor
      FileInputStream fis;
      fis = new FileInputStream("./config/drive.xml");
      prop.loadFromXML(fis);
@@ -256,10 +256,10 @@ public class WayController implements MqttCallback,Runnable
      }
 
      distance = (double) distanceFromFile;
-     actualRobotCoord = drive.actual;
+     actualRobotCoord = drive.actual;  // 
      phi = actualRobotCoord.getPhi();
      phiRad = Math.toRadians(phi);
-     xOnField = actualRobotCoord.getX();
+     xOnField = actualRobotCoord.getX(); // die Variable si überflüssig chasch ja direkt mit drive.actual.getX-----------------------------------------------------------------------------
      yOnField = actualRobotCoord.getY();
      if (phi <= 90 && phi >= 0)
      {
@@ -350,7 +350,7 @@ public class WayController implements MqttCallback,Runnable
      machineOutputCoord.setY((machineInputCoord.getY()));
      machineOutputCoord.setPhi((phi - 180));
      } else if (phi == 270)
-     {
+     { // mach das i eire Ziele mir machineOutputCoord.setPos(machineInputCoord.getX(), machineInputCoord.getY() - lengthInToOut, phi - 180) bitte.
      machineOutputCoord.setX((machineInputCoord.getX()));
      machineOutputCoord.setY((machineInputCoord.getY() - lengthInToOut));
      machineOutputCoord.setPhi((phi - 180));
