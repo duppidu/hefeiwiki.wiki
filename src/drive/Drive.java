@@ -65,7 +65,7 @@ public class Drive implements MqttCallback
     MqttCom mqtt;
     OmniDrive od;
     PositionController pc;
-    Laserscanner rm;
+    Laserscanner ls;
     DistanceSensor ds;
     MarkerCoordinates md;
 
@@ -80,7 +80,7 @@ public class Drive implements MqttCallback
         actual = new Coord(0, 0, 0);
         od = new OmniDrive();
         pc = new PositionController();
-        rm = new Laserscanner();
+        ls = new Laserscanner();
         try
         {
             Thread.sleep(200);
@@ -88,7 +88,7 @@ public class Drive implements MqttCallback
         {
             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
         }
-        rm.continiousScan();
+        ls.continiousScan();
         ds = new DistanceSensor();
         ds.setSensorNumber(0);
         md = new MarkerCoordinates();
@@ -351,7 +351,7 @@ public class Drive implements MqttCallback
 
                 case "align":
                     //Der Robotino wird mittels Laser ausgerichtet
-                    if (laserAlign(rm.getDistances()))
+                    if (laserAlign(ls.getDistances()))
                     {
                         approachCase = "center";
                     }
@@ -359,7 +359,7 @@ public class Drive implements MqttCallback
 
                 case "center":
                     //Der Robotino wird mittels Laser ausgerichtet
-                    laserAlign(rm.getDistances());
+                    laserAlign(ls.getDistances());
                     //Der Robotino wird am Tag zentriert
                     double x = md.coordinatesDetection();
                     if (x > 320)
@@ -379,7 +379,7 @@ public class Drive implements MqttCallback
 
                 case "approache":
                     //Der Robotino wird mittels Laser ausgerichtet
-                    laserAlign(rm.getDistances());
+                    laserAlign(ls.getDistances());
 
                     //Der Robotino wird am Tag zentriert
                     x = md.coordinatesDetection();
@@ -592,13 +592,13 @@ public class Drive implements MqttCallback
         actY = actual.getY();
         actPhi = actual.getPhi();
 
-        targetPoint = rm.getTargetPoint(target);
+        targetPoint = ls.getTargetPoint(target);
         if (targetPoint.x == 0 && targetPoint.y == 0)
         {
             done = "notDetected";
         } else
         {
-            middlePoint = rm.getMiddlePoint();
+            middlePoint = ls.getMiddlePoint();
 
             tX = targetPoint.y;
             tY = -targetPoint.x;

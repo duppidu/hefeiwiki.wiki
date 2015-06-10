@@ -138,12 +138,12 @@ public class WayController implements MqttCallback,Runnable
                     try
                     {
                         mqtt.sendString(pathInPos, "mps");
-                        quest = "awaiting";
                     } catch (MqttException ex)
                     {
                         System.out.println("explore Mqtt fail");
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     }
+                        quest = "awaiting";
                 }
 
                 break;
@@ -166,12 +166,13 @@ public class WayController implements MqttCallback,Runnable
                    try
                     {
                         mqtt.send("/robo/local/pos/inpos", "belt");
-                        calcMaschineInOutCoord();
+                        calcInOutCoord();
                     } catch (MqttException | IOException ex)
                     {
                         System.out.println("approach Mqtt fail");
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     } 
+                        quest = "awaiting";
                 } 
                 
     
@@ -229,7 +230,7 @@ public class WayController implements MqttCallback,Runnable
 
     }
   
-     public void calcMaschineInOutCoord() throws IOException //Properties Datei im Constructor ine lese und nid immer wider.
+     public void calcInOutCoord() throws IOException //Properties Datei im Constructor ine lese und nid immer wider.
      {  /*
      double x;
      double y;
@@ -387,16 +388,16 @@ public class WayController implements MqttCallback,Runnable
     public void infraredSensoring()
     {
         
-         long numInfraredSensor = 1;
-         float infraredSafetyDistance = 0f;
+         int numInfraredSensor = 1;
+         double infraredSafetyDistance=0;//Die Variable muess o dobe definiert werde
 
          
          try
-         {
+         { // mach ds Properties im Constructor
          
          
          prop.loadFromXML(fis);
-         infraredSafetyDistance = Float.valueOf(prop.getProperty("infraredSafetyDistance"));
+         infraredSafetyDistance = Double.valueOf(prop.getProperty("infraredSafetyDistance"));
 
          } catch (FileNotFoundException ex)
          {

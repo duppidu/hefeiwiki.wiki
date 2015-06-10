@@ -17,10 +17,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import main.Main;
-import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
-import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
-import org.eclipse.paho.client.mqttv3.MqttMessage;
 
 /**
  * @author Ken.Kaufmann
@@ -30,7 +27,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  * zum nächsten Zielpunkt. Sobald Ein Hindernis an mehr als zwei Positionen des Sensors 
  * detektiert werden, wird eine Ausweichsgeschwindig auf den Broker gesendet.
  */
-public class WayAnalyzer implements Runnable, MqttCallback {
+public class WayAnalyzer implements Runnable {
 
 
 
@@ -54,11 +51,7 @@ public class WayAnalyzer implements Runnable, MqttCallback {
  * Werte aus den Entsprechenden Files ausgelesen und in die lokalen Variabeln geschrieben
  */
     
-    public WayAnalyzer() {
-        ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
-
-        
+    public WayAnalyzer() {        
         try {
             FileInputStream fis = new FileInputStream("./config/drive.xml");
             prop.loadFromXML(fis);
@@ -76,7 +69,8 @@ public class WayAnalyzer implements Runnable, MqttCallback {
         } catch (IOException ex) {
             Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
         }
-
+ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
+        exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
     }
 
     /**
@@ -210,20 +204,4 @@ public class WayAnalyzer implements Runnable, MqttCallback {
         }
 
     }
-
-    @Override
-    public void connectionLost(Throwable thrwbl) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
-
-    @Override
-    public void messageArrived(String string, MqttMessage mm) throws Exception {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
-
-    @Override
-    public void deliveryComplete(IMqttDeliveryToken imdt) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
-
 }
