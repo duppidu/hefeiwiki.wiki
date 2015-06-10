@@ -34,7 +34,7 @@ public class TestClass implements Runnable
         
 
         drive = new Drive();
-        drive.test();
+        drive.temp();
 
         Thread.sleep(1000);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);

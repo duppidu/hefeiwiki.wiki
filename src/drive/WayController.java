@@ -85,7 +85,7 @@ public class WayController implements MqttCallback,Runnable
         drive = new Drive();
         bumper = new Bumper();
         infrared = new DistanceSensor();
-        drive.test();
+        drive.temp();
         
         
        
