@@ -25,6 +25,7 @@ public class LineExtracter
         // finde Punkt mit grösstem Abstand
         double distanceMax = 0;
         int indexOfDistanceMax = 0;
+        System.out.println("Extracting Lines");
 
         Straight straight = new Straight(
                 new Vector(

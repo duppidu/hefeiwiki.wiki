@@ -306,14 +306,14 @@ public class ColorDetection implements Observer, Runnable
         hsv_min2 = new Scalar(175, 180, 14, 0);
         hsv_max2 = new Scalar(179, 255, 235, 0);
 
-        startXMin = 400;
-        startXMax = 480;
-        startYMin = 200;
-        startYMax = 240;
-        endXMin = 400;
-        endXMax = 480;
-        endYMin = 200;
-        endYMax = 240;
+        startXMin = 240;
+        startXMax = 400;
+        startYMin = 40;
+        startYMax = 180;
+        endXMin = 240;
+        endXMax = 400;
+        endYMin = 40;
+        endYMax = 180;
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -353,14 +353,15 @@ public class ColorDetection implements Observer, Runnable
         hsv_min2 = new Scalar(22, 100, 100, 0);
         hsv_max2 = new Scalar(33, 255, 255, 0);
 
-        startXMin = 400;
-        startXMax = 480;
-        startYMin = 200;
-        startYMax = 280;
-        endXMin = 400;
-        endXMax = 480;
-        endYMin = 240;
-        endYMax = 280;
+        startXMin = 240;
+        startXMax = 400;
+        startYMin = 180;
+        startYMax = 320;
+        endXMin = 240;
+        endXMax = 400;
+        endYMin = 180;
+        endYMax = 320;
+
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -399,14 +400,14 @@ public class ColorDetection implements Observer, Runnable
         hsv_min2 = new Scalar(38, 11, 0, 0);
         hsv_max2 = new Scalar(79, 255, 103, 0);
 
-        startXMin = 400;
-        startXMax = 480;
-        startYMin = 250;
-        startYMax = 300;
-        endXMin = 400;
-        endXMax = 480;
-        endYMin = 250;
-        endYMax = 300;
+         startXMin = 240;
+        startXMax = 400;
+        startYMin = 320;
+        startYMax = 380;
+        endXMin = 240;
+        endXMax = 400;
+        endYMin = 320;
+        endYMax = 380;
 
         // suchen der Linien
         Mat lines = new Mat();
