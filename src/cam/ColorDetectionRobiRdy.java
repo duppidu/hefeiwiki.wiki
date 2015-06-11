@@ -339,7 +339,11 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         {
 
             //auswertung der erfassten Resultate
-            colorAnalyze();
+            //colorAnalyze();
+            
+            //auswerten von Licht
+            lightAnalyze();
+            
             //sende das Lampen Objekt auf den Broker
             mqttSend();
             //löscht den Viedeostrem
@@ -422,6 +426,74 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         System.out.println(l1.toString());
 
     }
+    
+     public void lightAnalyze()
+    {
+        //===Rot überprüfung===
+
+        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
+        if (countRed >= ANZCOUNTS - COUNTTOLLERANZ)
+        {
+            l1.setRedOn(true);
+            l1.setRedFlashing(false);
+
+            // Bereich in dem die Lampe Blinkt
+        } else if (countRed >= ANZCOUNTS / 2 && countRed < ANZCOUNTS - COUNTTOLLERANZ)
+        {
+            l1.setRedOn(false);
+            l1.setRedFlashing(true);
+
+            //Bereich wo die Lampe leuchtet 
+        } else if (countRed < ANZCOUNTS / 2)
+        {
+            l1.setRedOn(false);
+            l1.setRedFlashing(false);
+        }
+
+        //===Orange überprüfung==
+        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
+        if (countOrange >= ANZCOUNTS - COUNTTOLLERANZ)
+        {
+            l1.setOrangeOn(true);
+            l1.setOrangeFlashing(false);
+
+            // Bereich in dem die Lampe Blinkt
+        } else if (countOrange >= ANZCOUNTS / 2 && countOrange < ANZCOUNTS - COUNTTOLLERANZ)
+        {
+            l1.setOrangeOn(false);
+            l1.setOrangeFlashing(true);
+
+            //Bereich wo die Lampe leuchtet 
+        } else if (countOrange < ANZCOUNTS / 2)
+        {
+            l1.setOrangeOn(false);
+            l1.setOrangeFlashing(false);
+        }
+
+        //===Grün überprüfung==
+        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
+        if (countGreen >= ANZCOUNTS - COUNTTOLLERANZ)
+        {
+            l1.setGreenOn(true);
+            l1.setGreenFlashing(false);
+
+            // Bereich in dem die Lampe Blinkt
+        } else if (countGreen >= ANZCOUNTS / 2 && countGreen < ANZCOUNTS - COUNTTOLLERANZ)
+        {
+            l1.setGreenOn(false);
+            l1.setGreenFlashing(true);
+
+            //Bereich wo die Lampe leuchtet 
+        } else if (countGreen < ANZCOUNTS / 2)
+        {
+            l1.setGreenOn(false);
+            l1.setGreenFlashing(false);
+        }
+
+        System.out.println(l1.toString());
+
+    }
+
 
     public void mqttSend() throws IOException
     {
