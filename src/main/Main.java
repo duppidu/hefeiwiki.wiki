@@ -69,7 +69,7 @@ public class Main
         }
     }
 
-    public static void main(String[] args) throws MqttException, InterruptedException
+    public static void main(String[] args) throws MqttException, InterruptedException, IOException
     {
         System.out.println(Main.cfg.teamColor);
 
