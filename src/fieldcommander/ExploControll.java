@@ -76,6 +76,7 @@ public class ExploControll implements MqttCallback,Runnable
     {   
         Main.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", pathMqttUser);
+       // mqtt = new MqttCom("tcp://147.87.112.238:1883", pathMqttUser);//Alain MQTT
         try
         {
             //Subscribe to Each Topc needed
@@ -174,8 +175,8 @@ public class ExploControll implements MqttCallback,Runnable
             {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
-                //lamps = (Lamps) d;
-                //System.out.println(lamps);
+               Lamps lamps = (Lamps) d;
+                System.out.println(lamps);
 
             } catch (IOException | ClassNotFoundException ex)
             {
@@ -365,7 +366,7 @@ public class ExploControll implements MqttCallback,Runnable
     
    public void saveMachine(int idNr, Coord actualCor, Lamps lamps)
     {
-        coordOut= new Coord(2,3,5);
+       // coordOut= new Coord(2,3,5);
         int oldId = 2;//Zum testen nicht "0"
         
         if ((oldId != idNr)&&(oldId != 0))//ueberprueft ob es wirklich eine neue Maschine ist

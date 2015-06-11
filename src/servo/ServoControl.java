@@ -9,9 +9,14 @@ import java.io.IOException;
 import java.net.UnknownHostException;
 
 /**
+ * 
+ * @author ramon.daester
+ * @version 1.0 "11.06.2015"
+ * 
  * Die ServoControl Klasse, ermöglicht es einen Servo über einen Tinkerforge Servo-Brick zu steueren.
  * Dabei wurden zwei Methoden für das öffnen bzw. schliessen eines Greifers erstellt. Hier kann die gewünschte Position direkt übergeben werden.
  * UID muss für jeden Brick angepasst werden. Die Softwarec "BrickViewer" für das Auslesen der BrickID kann unter: http://www.tinkerforge.com/de/doc/Downloads.html geladen werden. 
+ * Java API kann unter: http://download.tinkerforge.com/bindings/java/tinkerforge_java_bindings_2_1_4.zip geladen werden.
  */
 
 public class ServoControl

@@ -33,7 +33,7 @@ public class Praesentation implements Runnable
         c = new Coord();
 
         drive = new Drive();
-        drive.test();
+        drive.temp();
 
         Thread.sleep(100);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
