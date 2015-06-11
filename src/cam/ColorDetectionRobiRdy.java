@@ -1,7 +1,6 @@
 package cam;
 
 import cam.colorDetection.Lamps;
-import comm.MqttCom;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
@@ -59,17 +58,15 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
     //zählt die anzahl Suchen 
     int trackCount = 0;
     //Anzahl wie oft jede Farbe gesucht wird
-    int ANZCOUNTS = 40;
+     public static final int ANZCOUNTS = 40;
     //Tolleranz wie oft die Farbe nicht erkannt werden darf so dass sie immernoch als nicht leuchtend zählt
-    int COUNTTOLLERANZ = 8;
+    public static final int COUNTTOLLERANZ = 8;
     //Zähler wie oft eine Farbe nicht gefunden wird
     int countRed, countOrange, countGreen;
 
     public ColorDetectionRobiRdy()
     {
 
-        //Einschreiben auf Broker
-        // mqtt = new MqttCom("tcp://147.87.112.238:1883", "ColorTracking");
         //Scheduler Pool
         scheduler = Executors.newScheduledThreadPool(1);
         //Attribute des Schedulers
@@ -280,6 +277,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
      * In dieser Methode wird die anzahl der zu überprüfenden Bilder gehandhabt
      * Jede Farbe wird gleich oft überprüft Der Vorgang des überprüfens läuft
      * nacheinender ab
+     * @throws java.io.IOException
      */
     public void controll() throws IOException
     {
@@ -316,10 +314,11 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         {
             //auswertung der erfassten Resultate
             colorAnalyze();
+            //sende das Lampen Objekt auf den Broker
             mqttSend();
-            //schliessen den Scheduler
-
+            //löscht den Viedeostrem
             capture.release();
+            //schliessen den Scheduler
             scheduler.shutdownNow();
 
         }
@@ -440,7 +439,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
             trackCount++;
         } catch (IOException ex)
         {
-            Logger.getLogger(ColorDetectionRobiRdy.class.getName()).log(Level.SEVERE, null, ex);
+            
         }
 
     }
