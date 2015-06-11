@@ -268,7 +268,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 System.out.println("Fail! I am no Robi like 1-3!");
                 break;
         }
-        cntMachine++;
+        //cntMachine++;
         actZone = "Z" + actZone;
         tmpx = (line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x) / 2;
         tmpy = (line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y) / 2;
