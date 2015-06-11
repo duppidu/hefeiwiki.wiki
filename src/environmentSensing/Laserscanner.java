@@ -157,7 +157,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         extractVectors = le.extractLines(coordinates);
         System.out.println("filter 1");
         MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(15);
-        System.out.println("Filter 2");
         extractVectors = mn.filter(extractVectors);
         this.vectors = extractVectors;
         boolean[] tmp1 = new boolean[vectors.size()];
@@ -272,7 +271,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 System.out.println("Fail! I am no Robi like 1-3!");
                 break;
         }
-        //cntMachine++;
+        cntMachine++;
         actZone = "Z" + actZone;
         tmpx = (line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x) / 2;
         tmpy = (line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y) / 2;
