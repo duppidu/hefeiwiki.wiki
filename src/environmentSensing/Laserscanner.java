@@ -68,6 +68,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
 
     private List<ExtractedLine> vectors;
     private Point targetPoint, middlePoint;
+    List<ExtractedLine> extractVectors;
 
     /**
      * Konstruktor. Verbindung zum Laser wird aufgebaut.
@@ -152,7 +153,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     {
         System.out.println("Start filtering");
         String status = null;
-        List<ExtractedLine> extractVectors = le.extractLines(coordinates);
+        extractVectors = le.extractLines(coordinates);
         System.out.println("filter 1");
         MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(15);
         System.out.println("Filter 2");
