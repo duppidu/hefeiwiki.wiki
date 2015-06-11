@@ -1,5 +1,5 @@
 /*
- * Wen das Signal "Robo in Position" = true und das Tag erkannt wurde, wird die aktuelle Koordinate
+ * Sind alle Daten gesammelt und im ExploControll gesichert, dann werden die Daten
  * in der Entschprechenden Map hinterlegt.
  */
 package fieldcommander;
@@ -13,8 +13,7 @@ import cam.colorDetection.Lamps;
  *
  * @author Felix Baertschi
  */
-public class Machine
-{
+public class Machine {
 
     private Coord coord;
     private int id;
@@ -23,48 +22,77 @@ public class Machine
 
     static Map<String, Machine> hmMachine = new HashMap<>();//Map mit unseren Maschinen
 
-    public Machine()
-    {
+    /**
+     *
+     * Default Konstruktor
+     */
+    public Machine() {
+
     }
 
-    public Machine(Coord coord, Lamps lamps, int id)
-    {
+    /**
+     * Konstruktor mit Übergabewerten zum Speichern einer Maschine Je tag einer
+     * MPS wird eine Maschnine erstellt und mit den entsprecchenden Werten
+     * Gespeichert INPUT: Coordinaten , Lampen je nach leuchten auf true und die
+     * Id des Tags OUTPUT: Coordinaten, Lampen alle auf False und die Id des
+     * Tags
+     *
+     * @param coord -Coordinaten der Maschine (In oder Out)
+     * @param lamps -Objekt Lampen der Maschie
+     * @param id -Input oder Outputag der Maschine
+     */
+    public Machine(Coord coord, Lamps lamps, int id) {
         this.coord = coord;
         this.id = id;
         this.lamps = lamps;
     }
 
-    public Coord getCoord()
-    {
+    /**
+     * getCoord
+     *
+     * @return coord -gibt die Koordianten des gespeicherten Maschinenteils
+     * Zurück
+     */
+    public Coord getCoord() {
         return coord;
     }
 
-    public Lamps getLamps()
-    {
+    /**
+     * getLamps
+     *
+     * @return lamps -gibt die erkannte Lampensignatur des Maschinenteils zurück
+     */
+    public Lamps getLamps() {
         return lamps;
     }
 
-    public static Map<String, Machine> getHmMachine()
-    {
+    /**
+     * getHmMachine gibt die mit allen Maschinen gespeicherte Hash map zurück
+     *
+     * @return hmMachine
+     */
+    public static Map<String, Machine> getHmMachine() {
         return hmMachine;
     }
 
-    public int getId()
-    {
+    /**
+     * getId gibt die id der gespeicherten maschine zurück
+     *
+     * @return id
+     */
+    public int getId() {
         return id;
     }
 
     /**
      * Wandelt die ID in den dazugehörigen Machinen Namen(String) um.
      *
-     * @param idToName
-     * @return
+     * @param idToName -erkanntes Tag
+     * @return IdToName -String mit dem Namen der Maschine
      */
-    public static String idToName(int idToName)
-    {
+    public static String idToName(int idToName) {
         String IdToName;
-        switch (idToName)
-        {
+        switch (idToName) {
 
             case 1:
             case 97:
@@ -122,39 +150,36 @@ public class Machine
     }
 
     /**
-     * füllen von Map mit erkannten Machinen Coord/Lampe/ID Key=MaschineName
+     * füllen der Map mit erkannten Machinen Coord/Lampe/ID Key=MaschineName
      *
-     * @param id
-     * @param coord
-     * @param lamps
+     * @param machine -Speichert eine Maschine in der Hash Map
      */
-    public void fill(Machine machine)
-    {
+    public void fill(Machine machine) {
         String Name = idToName(machine.getId());//Wechseln von ID zu MaschinenName
 
         if (!hmMachine.containsKey(Name))//Testen ob MAschine vorhanden ist
         {
             hmMachine.put(Name, (machine));//neue Maschine erstellen
 
-        } else
-        {
+        } else {
             hmMachine.replace(Name, (machine));//ersetzen von alter Maschine
 
         }
     }
-/**
- * Generiert mit der front ID der Maschine  die zweite seite der Maschine
- * @param id
- * @param secondCoord
- * @return 
- */
-    public Machine machineSecondSideGenerator(int id, Coord secondCoord)
-    {
+
+    /**
+     * Generiert mit der front ID der Maschine die zweite seite der Maschine
+     *
+     * @param id -Input Tag der Maschine
+     * @param secondCoord -Coords auf der Ausgangsseite
+     * @return otherMachine -Gibt eine Maschine mit allen Lampen auf False
+     * Zurück
+     */
+    public Machine machineSecondSideGenerator(int id, Coord secondCoord) {
         Machine otherMachine;
         int secondId;
         Lamps defauldLamps = new Lamps(false, false, false, false, false, false);
-        switch (id)
-        {
+        switch (id) {
 
             case 1:
                 secondId = 2;
@@ -215,13 +240,11 @@ public class Machine
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return "Machine{" + "coord=" + coord + ", id=" + id + ", lamps=" + lamps + '}';
     }
 
-    public static void main(String[] args)
-    {
+    public static void main(String[] args) {
 
         Machine m = new Machine();
         //m.fill(1, new Coord(32, 32, 32), new Lamps(true, true, true, false, false, true));
