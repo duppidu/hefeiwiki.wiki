@@ -68,6 +68,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
 
     private List<ExtractedLine> vectors;
     private Point targetPoint, middlePoint;
+    List<ExtractedLine> extractVectors;
 
     /**
      * Konstruktor. Verbindung zum Laser wird aufgebaut.
@@ -150,9 +151,12 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
      */
     public String filter(Coord targetZone)
     {
+        System.out.println("Start filtering");
         String status = null;
-        List<ExtractedLine> extractVectors = le.extractLines(coordinates);
+        extractVectors = le.extractLines(coordinates);
+        System.out.println("filter 1");
         MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(15);
+        System.out.println("Filter 2");
         extractVectors = mn.filter(extractVectors);
         this.vectors = extractVectors;
         boolean[] tmp1 = new boolean[vectors.size()];
@@ -248,31 +252,33 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
      */
     public boolean calcpoint(ExtractedLine line, Coord targetZone)
     {
+        System.out.println("Calculating Point");
         int tmpx, tmpy, x, y, tmp;
         String actZone = null;
         String[] actZones = actParts;
         switch (Main.cfg.roboNr)
         {
             case 1:
-                actZone = actZones[1 + cntMachine];
+                actZone = actZones[0 + cntMachine];
                 break;
             case 2:
-                actZone = actZones[3 + cntMachine];
+                actZone = actZones[2 + cntMachine];
                 break;
             case 3:
-                actZone = actZones[5 + cntMachine];
+                actZone = actZones[4 + cntMachine];
                 break;
             default:
                 System.out.println("Fail! I am no Robi like 1-3!");
                 break;
         }
-        cntMachine++;
+        //cntMachine++;
         actZone = "Z" + actZone;
         tmpx = (line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x) / 2;
         tmpy = (line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y) / 2;
         tmpx = line.getStartReflection().getPoint().x + tmpx;
         tmpy = line.getStartReflection().getPoint().y + tmpy;
-
+        
+        System.out.println("Zielzone: "+actZone);
         System.out.println("middle: " + tmpx + " " + tmpy);
 
         middlePoint.x = tmpx;
@@ -325,7 +331,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         mY = actY + (mY / 1000);
 
         System.out.println("TargetZone: X" + targetZone.getX() + " Y" + targetZone.getY());
-
+        System.out.println("Aktuell berechnete Zone: "+zc.zoneDedector(new Coord(mX, mY, 0)));
         if (actZone.equals(zc.zoneDedector(new Coord(mX, mY, 0))))
         {
             outOfZone = false;
@@ -334,7 +340,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         {
             outOfZone = true;
         }
-        
+
         return outOfZone;
     }
 
