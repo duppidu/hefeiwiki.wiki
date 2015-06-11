@@ -7,6 +7,8 @@ import fieldcommander.ExploControll;
 import java.io.*;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import refBox.PoeRefbox;
 import stateMachine.PoeStateMachine;
@@ -71,17 +73,23 @@ public class Main
 
     public static void main(String[] args) throws MqttException, InterruptedException, IOException
     {
-        System.out.println(Main.cfg.teamColor);
-
-        System.out.println("Start: Waycontroller");
-        WayController wc = new WayController();//Start Refbox
-        System.out.println("Start: ExploController");
-        ExploControll ec = new ExploControll();     //Create instance of Explocontroller
-        System.out.println("Start: RefBox");
-        PoeRefbox re = new PoeRefbox();             //Create instance of Refbox
-        System.out.println("Start: StateMachine");
-        PoeStateMachine sm = new PoeStateMachine();
-        re.start();
+        try
+        {
+            System.out.println(Main.cfg.teamColor);
+            
+            System.out.println("Start: Waycontroller");
+            WayController wc = new WayController();//Start Refbox
+            System.out.println("Start: ExploController");
+            ExploControll ec = new ExploControll();     //Create instance of Explocontroller
+            System.out.println("Start: RefBox");
+            PoeRefbox re = new PoeRefbox();             //Create instance of Refbox
+            System.out.println("Start: StateMachine");
+            PoeStateMachine sm = new PoeStateMachine();
+            re.start();
+        } catch (IOException ex)
+        {
+            Logger.getLogger(Main.class.getName()).log(Level.SEVERE, null, ex);
+        }
 
     }
 }

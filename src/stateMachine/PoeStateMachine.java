@@ -106,7 +106,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
         {
             try
             {
-                mqtt.sendString(pathActions, "approachIn");
+                mqtt.sendString(pathActions, "approach");
             } catch (MqttException ex)
             {
                 Logger.getLogger(PoeStateMachine.class.getName()).log(Level.SEVERE, null, ex);
