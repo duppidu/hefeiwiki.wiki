@@ -76,7 +76,8 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         scheduler.scheduleAtFixedRate(this, 1000, 25, TimeUnit.MILLISECONDS);
 
         //nehem des Video Streams 
-        capture = new VideoCapture(0);
+        capture = new VideoCapture(1);
+       
 
         //Matrixen
         webcam_image = new Mat();
@@ -397,9 +398,9 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
                 o = new ObjectOutputStream(b);
                 o.writeObject(l1);
                 message.setPayload(b.toByteArray());
-               // mqttClient = new MqttClient(ipMqttLocal, mqttUser);
+               mqttClient = new MqttClient(ipMqttLocal, mqttUser);
                 
-                mqttClient = new MqttClient("tcp://147.87.112.238:1883", mqttUser);
+                //mqttClient = new MqttClient("tcp://147.87.112.238:1883", mqttUser);
                 
                 mqttClient.connect();
                 if (mqttClient.isConnected())
