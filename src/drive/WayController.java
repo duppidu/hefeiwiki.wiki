@@ -65,9 +65,8 @@ public class WayController implements MqttCallback, Runnable {
     FileInputStream fis;
     // Laser laser;
     //WayAnalyzer wa;
-
-    Bumper bumper;
-    DistanceSensor infrared;    //DistanceSensor infrared;    
+    CrashControll cc;
+    
 
     public WayController() throws MqttException, IOException {
         
@@ -99,14 +98,13 @@ public class WayController implements MqttCallback, Runnable {
        // wa = new WayAnalyzer();
         //  DistanceSensorArray infrared = new DistanceSensorArray();
         drive = new Drive();
-        bumper = new Bumper();
-        infrared = new DistanceSensor();
         drive.temp();
 
         mqtt.setCallback(this, pathTarget);
         mqtt.setCallback(this, pathActions);
         mqtt.setCallback(this, pathInPos);
 
+        cc = new CrashControll();
     }
 
     public void enableWayController() throws MqttException {
@@ -115,12 +113,16 @@ public class WayController implements MqttCallback, Runnable {
 
     @Override
     public void run() {
-        // bumperControl();
+       // bumperControl();
         
-        infraredSensoring();
+        //infraredSensoring();
 
         switch (quest) {
             case "goToTarget":
+                if (cc.crash())
+                {
+                    quest="stop";
+                }
                 if (drive.goToTarget()) {
                     try {
 
@@ -149,7 +151,7 @@ public class WayController implements MqttCallback, Runnable {
                 break;
 
             case "stop":
-
+                System.out.println("stop");
                 drive.stop();
 
                 break;
@@ -313,11 +315,11 @@ public class WayController implements MqttCallback, Runnable {
 
     public void bumperControl() {
 
-        //System.out.println(bumper.value());
-     /*    if (bumper.value())
+        //System.out.println(b.value());
+     /*    if (b.value())
          {
          drive.stop();
-         System.out.println(bumper.value());
+         System.out.println(b.value());
 
          }
          else
@@ -330,12 +332,12 @@ public class WayController implements MqttCallback, Runnable {
 
         // if ( infrared.distances(numInfraredSensor))
         while (numInfraredSensor <= 8) {
-            infrared.setSensorNumber(numInfraredSensor);
-            if (infrared.distance() < infraredSafetyDistance) {
+            //infrared.setSensorNumber(numInfraredSensor);
+            //if (infrared.distance() < infraredSafetyDistance) {
 
-                drive.stop();
+             //   drive.stop();
 
-            }
+          //  }
             numInfraredSensor++;
         }
     }
