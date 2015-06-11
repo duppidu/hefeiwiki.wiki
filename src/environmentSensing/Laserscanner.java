@@ -256,13 +256,13 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         switch (Main.cfg.roboNr)
         {
             case 1:
-                actZone = actZones[1 + cntMachine];
+                actZone = actZones[0 + cntMachine];
                 break;
             case 2:
-                actZone = actZones[3 + cntMachine];
+                actZone = actZones[2 + cntMachine];
                 break;
             case 3:
-                actZone = actZones[5 + cntMachine];
+                actZone = actZones[4 + cntMachine];
                 break;
             default:
                 System.out.println("Fail! I am no Robi like 1-3!");
