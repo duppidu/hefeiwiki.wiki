@@ -149,7 +149,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
      *
      * @return
      */
-    public String filter(Coord targetZone)
+    public String filter()
     {
         System.out.println("Start filtering");
         String status = null;
@@ -212,7 +212,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             cnt = 0;
             for (ExtractedLine line : vectors)
             {
-                if (calcpoint(line, targetZone))
+                if (calcpoint(line))
                 {
                     tmp2[cnt] = true;
                 }
@@ -251,7 +251,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
      * Punkt rechtwinklig vor der Kante, der um die Hälfte der Kante entfernt
      * ist.
      */
-    public boolean calcpoint(ExtractedLine line, Coord targetZone)
+    public boolean calcpoint(ExtractedLine line)
     {
         System.out.println("Calculating Point");
         int tmpx, tmpy, x, y, tmp;
@@ -331,7 +331,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         mX = actX + (mX / 1000);
         mY = actY + (mY / 1000);
 
-        System.out.println("TargetZone: X" + targetZone.getX() + " Y" + targetZone.getY());
         System.out.println("Aktuell berechnete Zone: "+zc.zoneDedector(new Coord(mX, mY, 0)));
         if (actZone.equals(zc.zoneDedector(new Coord(mX, mY, 0))))
         {
@@ -345,9 +344,9 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         return outOfZone;
     }
 
-    public Point getTargetPoint(Coord targetZone)
+    public Point getTargetPoint()
     {
-        if (filter(targetZone).equals("noLine"))
+        if (filter().equals("noLine"))
         {
             targetPoint.x = 0;
             targetPoint.y = 0;
