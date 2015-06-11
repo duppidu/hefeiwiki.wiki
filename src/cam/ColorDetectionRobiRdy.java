@@ -185,7 +185,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
         // suchen der Linien
         Mat lines = new Mat();
-        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 8);
+        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 30);
         redDetected = false;
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
@@ -233,7 +233,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
         // suchen der Linien
         Mat lines = new Mat();
-        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 8);
+        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 30);
         orangeDetected = false;
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
@@ -279,7 +279,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
         // suchen der Linien
         Mat lines = new Mat();
-        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 8);
+        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 30);
         greenDetected = false;
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
