@@ -54,10 +54,10 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     private AverageFilter averageFilter;
     private ThresholdValueFilter thresholdValueFilter;
 
-    private LineExtracter lineExtracter;
-    private MinNumberReflectionsFilter minNumberReflectionsFilter;
+    //private LineExtracter lineExtracter;
+    //private MinNumberReflectionsFilter minNumberReflectionsFilter;
     private DefaultSettingsManager defaultSettingsManager;
-    private ILaserscannerMeasurementData data;
+    //private ILaserscannerMeasurementData data;
     List<IScanReflectionData> calculatedAverage;
     private int[] distances;
     private int cntMachine = 0;
@@ -153,6 +153,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     {
         System.out.println("Start filtering");
         String status = null;
+        System.out.println("filter tami");
         extractVectors = le.extractLines(coordinates);
         System.out.println("filter 1");
         MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(15);
@@ -388,7 +389,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         //this.coordinates = coordinates;
 
         //Array mit Distanzen
-        this.data = data;
+        //this.data = data;
 
         distances = data.getAllDistanceValues();
     }
