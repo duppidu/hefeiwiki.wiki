@@ -153,8 +153,9 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         System.out.println("Start filtering");
         String status = null;
         List<ExtractedLine> extractVectors = le.extractLines(coordinates);
+        System.out.println("filter 1");
         MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(15);
-        System.out.println("Filtering");
+        System.out.println("Filter 2");
         extractVectors = mn.filter(extractVectors);
         this.vectors = extractVectors;
         boolean[] tmp1 = new boolean[vectors.size()];
