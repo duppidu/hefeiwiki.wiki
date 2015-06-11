@@ -107,18 +107,18 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
                 //Konvertiert das normale Webcamp-Bild von BGR in ein HSV Bild und schreibt dieses in die hsv_image matrix
                 Imgproc.cvtColor(webcam_image, hsv_image, Imgproc.COLOR_BGR2HSV);
-                
+
                 //überprüft ob das Bild in der Farbskala platz hat
                 Core.inRange(hsv_image, hsv_min, hsv_max, thresholded);
                 Core.inRange(hsv_image, hsv_min2, hsv_max2, thresholded2);
-                
+
                 Core.bitwise_or(thresholded, thresholded2, thresholded);
-                
+
                 Imgproc.erode(thresholded, thresholded, Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(8, 8)));
                 Imgproc.dilate(thresholded, thresholded, Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(8, 8)));
 
                 Imgproc.GaussianBlur(thresholded, thresholded, new Size(9, 9), 0, 0);
-                
+
                 //Konturen Array
                 List<MatOfPoint> contours = new ArrayList<>();
 
@@ -162,20 +162,26 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
      * mit X und Y den suchbereich auf dem Bild ein
      */
     public void surchRed()
-    {
-        hsv_min = new Scalar(0, 80, 62, 0);
-        hsv_max = new Scalar(2, 255, 255, 0);
-        hsv_min2 = new Scalar(175, 180, 14, 0);
-        hsv_max2 = new Scalar(179, 255, 235, 0);
+    {/*
+         hsv_min = new Scalar(0, 80, 62, 0);
+         hsv_max = new Scalar(2, 255, 255, 0);
+         hsv_min2 = new Scalar(175, 180, 14, 0);
+         hsv_max2 = new Scalar(179, 255, 235, 0);
+         */
 
-        startXMin = 240;
-        startXMax = 400;
-        startYMin = 40;
-        startYMax = 180;
-        endXMin = 240;
-        endXMax = 400;
-        endYMin = 40;
-        endYMax = 180;
+        hsv_min = new Scalar(0, 0, 245, 0);
+        hsv_max = new Scalar(255, 20, 255, 0);
+        hsv_min2 = new Scalar(0, 0, 0, 0);
+        hsv_max2 = new Scalar(20, 20, 160, 0);
+
+        startXMin = 280;
+        startXMax = 390;
+        startYMin = 80;
+        startYMax = 160;
+        endXMin = 280;
+        endXMax = 390;
+        endYMin = 80;
+        endYMax = 160;
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -204,19 +210,26 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
      */
     public void surchOrange()
     {
-        hsv_min = new Scalar(3, 140, 100, 0);
-        hsv_max = new Scalar(20, 255, 255, 0);
-        hsv_min2 = new Scalar(22, 100, 100, 0);
-        hsv_max2 = new Scalar(33, 255, 255, 0);
+        /*
+         hsv_min = new Scalar(3, 140, 100, 0);
+         hsv_max = new Scalar(20, 255, 255, 0);
+         hsv_min2 = new Scalar(22, 100, 100, 0);
+         hsv_max2 = new Scalar(33, 255, 255, 0);
+         */
 
-        startXMin = 240;
-        startXMax = 400;
-        startYMin = 180;
-        startYMax = 320;
-        endXMin = 240;
-        endXMax = 400;
-        endYMin = 180;
-        endYMax = 320;
+        hsv_min = new Scalar(0, 0, 245, 0);
+        hsv_max = new Scalar(255, 20, 255, 0);
+        hsv_min2 = new Scalar(0, 0, 0, 0);
+        hsv_max2 = new Scalar(20, 20, 160, 0);
+
+        startXMin = 280;
+        startXMax = 390;
+        startYMin = 200;
+        startYMax = 300;
+        endXMin = 280;
+        endXMax = 390;
+        endYMin = 200;
+        endYMax = 300;
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -243,20 +256,26 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
      * mit X und Y den suchbereich auf dem Bild ein
      */
     public void surchGreen()
-    {
-        hsv_min = new Scalar(52, 62, 43, 0);
-        hsv_max = new Scalar(95, 146, 174, 0);
-        hsv_min2 = new Scalar(38, 11, 0, 0);
-        hsv_max2 = new Scalar(79, 255, 103, 0);
+    {   /*
+         hsv_min = new Scalar(52, 62, 43, 0);
+         hsv_max = new Scalar(95, 146, 174, 0);
+         hsv_min2 = new Scalar(38, 11, 0, 0);
+         hsv_max2 = new Scalar(79, 255, 103, 0);
+         */
 
-        startXMin = 240;
-        startXMax = 400;
-        startYMin = 320;
-        startYMax = 380;
-        endXMin = 240;
-        endXMax = 400;
-        endYMin = 320;
-        endYMax = 380;
+        hsv_min = new Scalar(0, 0, 245, 0);
+        hsv_max = new Scalar(255, 20, 255, 0);
+        hsv_min2 = new Scalar(0, 0, 0, 0);
+        hsv_max2 = new Scalar(20, 20, 160, 0);
+
+        startXMin = 280;
+        startXMax = 390;
+        startYMin = 340;
+        startYMax = 440;
+        endXMin = 280;
+        endXMax = 390;
+        endYMin = 340;
+        endYMax = 440;
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -419,12 +438,12 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
                 o = new ObjectOutputStream(b);
                 o.writeObject(l1);
                 message.setPayload(b.toByteArray());
-                
+
                 mqttClient = new MqttClient(ipMqttLocal, mqttUser);
 
                 //connectet auf den Broker
                 mqttClient.connect();
-                
+
                 //überprüfung ob die connetion besteht
                 if (mqttClient.isConnected())
                 {
@@ -437,10 +456,10 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
                     {
                         Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
                     }
-                    
+
                     //disconnected vom Broker
                     mqttClient.disconnect();
-                    
+
                     //schliesst die verbindung mit dem Broker
                     mqttClient.close();
                 }

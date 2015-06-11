@@ -105,11 +105,9 @@ public class ColorCalibrierung implements Observer
                 if (!webcam_image.empty())
                 {
 
-                // =====nimmt die Slider Values=============================
-               // sliders.getValues(hsv_min, hsv_max, hsv_min2, hsv_max2);
-                //===========================================================
-                    
-                    
+                    // =====nimmt die Slider Values=============================
+                    // sliders.getValues(hsv_min, hsv_max, hsv_min2, hsv_max2);
+                    //===========================================================
 //  (hsv_min,hsv_max,hsv_min2,hsv_max2);
 // One way to select a range of colors by Hue  
                     Imgproc.cvtColor(webcam_image, hsv_image, Imgproc.COLOR_BGR2HSV);
@@ -151,10 +149,9 @@ public class ColorCalibrierung implements Observer
                     data = webcam_image.get(210, 210);
                     Core.putText(webcam_image, String.format("(" + String.valueOf(data[0]) + "," + String.valueOf(data[1]) + "," + String.valueOf(data[2]) + ")"), new Point(30, 30), 3, 1.0, new Scalar(100, 10, 10, 255), 3);
 
-                   // surchRed();
+                    // surchRed();
                     //surchOrange();
-
-                   surchGreen();
+                    surchGreen();
                     drawHelpLines();
 
                     Core.line(hsv_image, new Point(150, 50), new Point(202, 200), new Scalar(100, 10, 10)/*CV_BGR(100,10,10)*/, 3);
@@ -197,14 +194,14 @@ public class ColorCalibrierung implements Observer
         hsv_min2 = new Scalar(175, 180, 14, 0);
         hsv_max2 = new Scalar(179, 255, 235, 0);
 
-       startXMin = 240;
-        startXMax = 400;
-        startYMin = 40;
-        startYMax = 180;
-        endXMin = 240;
-        endXMax = 400;
-        endYMin = 40;
-        endYMax = 180;
+       startXMin = 280;
+startXMax = 390;
+startYMin = 80;
+startYMax = 160;
+endXMin = 280;
+endXMax = 390;
+endYMin = 80;
+endYMax = 160;
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -244,15 +241,14 @@ public class ColorCalibrierung implements Observer
         hsv_min2 = new Scalar(22, 100, 100, 0);
         hsv_max2 = new Scalar(33, 255, 255, 0);
 
-         startXMin = 240;
-        startXMax = 400;
-        startYMin = 180;
-        startYMax = 320;
-        endXMin = 240;
-        endXMax = 400;
-        endYMin = 180;
-        endYMax = 320;
-
+        startXMin = 280;
+startXMax = 390;
+startYMin = 200;
+startYMax = 300;
+endXMin = 280;
+endXMax = 390;
+endYMin = 200;
+endYMax = 300;
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -286,19 +282,28 @@ public class ColorCalibrierung implements Observer
      */
     public void surchGreen()
     {
-        hsv_min = new Scalar(52, 62, 43, 0);
-        hsv_max = new Scalar(95, 146, 174, 0);
-        hsv_min2 = new Scalar(38, 11, 0, 0);
-        hsv_max2 = new Scalar(79, 255, 103, 0);
 
-        startXMin = 240;
-        startXMax = 400;
-        startYMin = 320;
-        startYMax = 380;
-        endXMin = 240;
-        endXMax = 400;
-        endYMin = 320;
-        endYMax = 380;
+        /*
+         hsv_min = new Scalar(52, 62, 43, 0);
+         hsv_max = new Scalar(95, 146, 174, 0);
+         hsv_min2 = new Scalar(38, 11, 0, 0);
+         hsv_max2 = new Scalar(79, 255, 103, 0);
+         */
+        
+        
+        hsv_min = new Scalar(0, 0, 245, 0);
+        hsv_max = new Scalar(255, 20, 255, 0);
+        hsv_min2 = new Scalar(0, 0, 0, 0);
+        hsv_max2 = new Scalar(20, 20, 160, 0);
+
+         startXMin = 280;
+ startXMax = 390;
+ startYMin = 340;
+ startYMax = 440;
+ endXMin = 280;
+ endXMax = 390;
+ endYMin = 340;
+ endYMax = 440;
 
         // suchen der Linien
         Mat lines = new Mat();
