@@ -593,7 +593,7 @@ public class Drive implements MqttCallback
         actY = actual.getY();
         actPhi = actual.getPhi();
 
-        targetPoint = ls.getTargetPoint(target);
+        targetPoint = ls.getTargetPoint();
         if (targetPoint.x == 0 && targetPoint.y == 0)
         {
             done = "notDetected";
