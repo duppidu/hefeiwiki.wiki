@@ -19,6 +19,7 @@ public class Machine
     private Coord coord;
     private int id;
     private Lamps lamps;
+    public int idToName;
 
     static Map<String, Machine> hmMachine = new HashMap<>();//Map mit unseren Maschinen
 
@@ -26,7 +27,7 @@ public class Machine
     {
     }
 
-      public Machine(Coord coord, Lamps lamps, int id)
+    public Machine(Coord coord, Lamps lamps, int id)
     {
         this.coord = coord;
         this.id = id;
@@ -48,8 +49,6 @@ public class Machine
         return hmMachine;
     }
 
-
-
     public int getId()
     {
         return id;
@@ -58,75 +57,164 @@ public class Machine
     /**
      * Wandelt die ID in den dazugehörigen Machinen Namen(String) um.
      *
-     * @param id
+     * @param idToName
      * @return
      */
-    public static String idToName(int id)
+    public static String idToName(int idToName)
     {
+        String IdToName;
+        switch (idToName)
+        {
 
-        if ((id == 1) || (id == 97))
-        {
-            return "CS1In";
-        } else if ((id == 2) || (id == 98))
-        {
-            return "CS1Out";
-        } else if ((id == 17) || (id == 113))
-        {
-            return "CS2In";
-        } else if ((id == 18) || (id == 114))
-        {
-            return "CS2Out";
-        } else if ((id == 33) || (id == 129))
-        {
-            return "RS1In";
-        } else if ((id == 34) || (id == 130))
-        {
-            return "RS1Out";
-        } else if ((id == 177) || (id == 145))
-        {
-            return "RS2In";
-        } else if ((id == 178) || (id == 146))
-        {
-            return "RS2Out";
-        } else if ((id == 65) || (id == 161))
-        {
-            return "BSIn";
-        } else if ((id == 66) || (id == 162))
-        {
-            return "BSOut";
-        } else if ((id == 81) || (id == 49))
-        {
-            return "DSIn";
-        } else if ((id == 82) || (id == 50))
-        {
-            return "DSOut";
+            case 1:
+            case 97:
+                IdToName = "CS1In";
+                break;
+            case 2:
+            case 98:
+                IdToName = "CS1Out";
+                break;
+            case 17:
+            case 113:
+                IdToName = "CS2In";
+                break;
+            case 18:
+            case 114:
+                IdToName = "CS2Out";
+                break;
+            case 33:
+            case 129:
+                IdToName = "RS1In";
+                break;
+            case 34:
+            case 130:
+                IdToName = "RS1Out";
+                break;
+            case 177:
+            case 145:
+                IdToName = "RS2In";
+                break;
+            case 178:
+            case 146:
+                IdToName = "RS2Out";
+                break;
+            case 65:
+            case 161:
+                IdToName = "BSIn";
+                break;
+            case 66:
+            case 162:
+                IdToName = "BSOut";
+                break;
+            case 81:
+            case 49:
+                IdToName = "DSIn";
+                break;
+            case 82:
+            case 50:
+                IdToName = "DSOut";
+                break;
+            default:
+                IdToName = null;
+                break;
         }
-        return null;
+        return IdToName;
     }
 
-     /**
+    /**
      * füllen von Map mit erkannten Machinen Coord/Lampe/ID Key=MaschineName
      *
      * @param id
      * @param coord
      * @param lamps
      */
-    public void fill(int id, Coord coord, Lamps lamps)
+    public void fill(Machine machine)
     {
-        String Name = idToName(id);//Wechseln von ID zu MaschinenName
+        String Name = idToName(machine.getId());//Wechseln von ID zu MaschinenName
 
         if (!hmMachine.containsKey(Name))//Testen ob MAschine vorhanden ist
         {
-            hmMachine.put(Name, (new Machine(coord, lamps, id)));//neue Maschine erstellen
-           
+            hmMachine.put(Name, (machine));//neue Maschine erstellen
+
         } else
         {
-            hmMachine.replace(Name, (new Machine(coord, lamps, id)));//ersetzen von alter Maschine
-            
+            hmMachine.replace(Name, (machine));//ersetzen von alter Maschine
+
         }
     }
+/**
+ * Generiert mit der front ID der Maschine  die zweite seite der Maschine
+ * @param id
+ * @param secondCoord
+ * @return 
+ */
+    public Machine machineSecondSideGenerator(int id, Coord secondCoord)
+    {
+        Machine otherMachine;
+        int secondId;
+        Lamps defauldLamps = new Lamps(false, false, false, false, false, false);
+        switch (id)
+        {
 
-     @Override
+            case 1:
+                secondId = 2;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 17:
+                secondId = 18;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 33:
+                secondId = 34;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 177:
+                secondId = 178;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 65:
+                secondId = 66;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 81:
+                secondId = 82;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 97:
+                secondId = 98;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 113:
+                secondId = 114;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 129:
+                secondId = 130;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 145:
+                secondId = 146;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 161:
+                secondId = 162;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+            case 49:
+                secondId = 50;
+                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+                break;
+
+            default:
+                otherMachine = null;
+                break;
+
+        }
+        return otherMachine;
+
+    }
+
+    @Override
     public String toString()
     {
         return "Machine{" + "coord=" + coord + ", id=" + id + ", lamps=" + lamps + '}';
@@ -134,12 +222,12 @@ public class Machine
 
     public static void main(String[] args)
     {
-        Machine m = new Machine();
-        //m.fill(1, new Coord(32, 32, 90),new Coord (5,3,2), new Lamps(false, false, false, true, true, true));
-        //System.out.println(hmMachine.get("CS1In").toString());
 
-        //m.fill(1, new Coord(3442, 44, 90), new Lamps(true, true, false, false, true, true));
-        //System.out.println(hmMachine.get("CS1In").toString());
+        Machine m = new Machine();
+        //m.fill(1, new Coord(32, 32, 32), new Lamps(true, true, true, false, false, true));
+        //m.fill(17, new Coord(62, 62, 62), new Lamps(false, false, false, true, true, false));
+        //System.out.println(hmMachine.get("CS1In"));
+        //System.out.println(hmMachine.get("CS2In"));
     }
 
 }
