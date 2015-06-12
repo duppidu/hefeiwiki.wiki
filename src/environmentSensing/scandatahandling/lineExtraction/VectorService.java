@@ -8,6 +8,7 @@ public class VectorService
 {
     public static double calculateDistancePointToStraight(Straight straight, Vector positionVectorPoint)
     {
+        System.out.println("Neuer Vektor");
         // Berechnen Lotpunkt (lambda)
         int x  = (straight.getDirectionVector().getX() * positionVectorPoint.getX()
                 + straight.getDirectionVector().getY() * positionVectorPoint.getY()

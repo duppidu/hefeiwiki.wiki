@@ -6,6 +6,7 @@ import main.Main;
 
 //Package Imports
 import cam.MarkerDetection;
+import cam.ColorDetectionRobiRdy;
 
 //MQTT Imports
 import comm.MqttCom;
@@ -30,6 +31,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
     private boolean backwards = false;
     private boolean approachIn = false;
     private boolean markerDetection = false;
+    private boolean colorDetection = false;
     private String pathActions = "/robo/local/pos/actions";
     private String pathInPos = "/robo/local/pos/inpos";
     private String pathTag = "/robo/local/cam/tag";
@@ -38,6 +40,8 @@ public class PoeStateMachine implements Runnable, MqttCallback
     private String brokerIp = "tcp://" + Main.cfg.robotIp + ":1883";
     private String clientId = "PoeRefBox";
     MarkerDetection md;
+    ColorDetectionRobiRdy cd;
+    
     
     /**
      * Default Konstruktor:
@@ -102,7 +106,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
         {
             try
             {
-                mqtt.sendString(pathActions, "approachIn");
+                mqtt.sendString(pathActions, "approach");
             } catch (MqttException ex)
             {
                 Logger.getLogger(PoeStateMachine.class.getName()).log(Level.SEVERE, null, ex);
@@ -119,6 +123,10 @@ public class PoeStateMachine implements Runnable, MqttCallback
                 System.out.println(ex);
             }
             markerDetection = false;
+        }
+        if(colorDetection)
+        {
+           cd = new ColorDetectionRobiRdy(); 
         }
         if (backwards)
         {
@@ -163,7 +171,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
             }
             if (message.toString().equals("belt"))
             {
-                System.out.println("Color Detection");
+                colorDetection = true;
             }
         }
 

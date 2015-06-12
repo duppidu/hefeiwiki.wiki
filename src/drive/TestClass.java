@@ -10,7 +10,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import main.Main;
-import rec.robotino.api2.DistanceSensor;
+import rec.robotino.api2.*;
 
 /**
  *
@@ -23,18 +23,16 @@ public class TestClass implements Runnable
     static Coord c;
     static Drive drive;
     int cycle = 0;
-    
 
     public TestClass() throws InterruptedException
     {
         com = new RobotCom();
-        com.setAddress(Main.cfg.robotIp);
+        com.setAddress("172.26.1.1");
         com.connectToServer();
         c = new Coord();
         
-
-        drive = new Drive();
-        drive.test();
+        //drive = new Drive();
+        //drive.temp();
 
         Thread.sleep(1000);
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
@@ -71,6 +69,7 @@ public class TestClass implements Runnable
     @Override
     public void run()
     {
+        
         /*drive.goToTarget();
 
         if (drive.goToTarget())
@@ -79,7 +78,7 @@ public class TestClass implements Runnable
         }*/
        // drive.initPos(ls.getDistances());
         //drive.explore();
-        drive.approach();
+        //drive.approach();
         //System.out.println(drive.approache("Out"));
         //System.out.println(drive.target);
 

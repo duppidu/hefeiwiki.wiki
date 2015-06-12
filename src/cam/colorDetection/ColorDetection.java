@@ -300,20 +300,26 @@ public class ColorDetection implements Observer, Runnable
      * mit X und Y den suchbereich auf dem Bild ein
      */
     public void surchRed()
-    {
+    {/*
         hsv_min = new Scalar(0, 80, 62, 0);
         hsv_max = new Scalar(2, 255, 255, 0);
         hsv_min2 = new Scalar(175, 180, 14, 0);
         hsv_max2 = new Scalar(179, 255, 235, 0);
+       */ 
+        
+         hsv_min = new Scalar(0, 0, 245, 0);
+         hsv_max = new Scalar(255, 20, 255, 0);
+         hsv_min2 = new Scalar(0, 0, 0, 0);
+         hsv_max2 = new Scalar(20, 20, 160, 0);
 
-        startXMin = 400;
-        startXMax = 480;
-        startYMin = 200;
-        startYMax = 240;
-        endXMin = 400;
-        endXMax = 480;
-        endYMin = 200;
-        endYMax = 240;
+       startXMin = 280;
+startXMax = 390;
+startYMin = 80;
+startYMax = 160;
+endXMin = 280;
+endXMax = 390;
+endYMin = 80;
+endYMax = 160;
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -347,20 +353,27 @@ public class ColorDetection implements Observer, Runnable
      * grenzt mit X und Y den suchbereich auf dem Bild ein
      */
     public void surchOrange()
-    {
+    { /*
         hsv_min = new Scalar(3, 140, 100, 0);
         hsv_max = new Scalar(20, 255, 255, 0);
         hsv_min2 = new Scalar(22, 100, 100, 0);
         hsv_max2 = new Scalar(33, 255, 255, 0);
+        */
+        
+         hsv_min = new Scalar(0, 0, 245, 0);
+         hsv_max = new Scalar(255, 20, 255, 0);
+         hsv_min2 = new Scalar(0, 0, 0, 0);
+         hsv_max2 = new Scalar(20, 20, 160, 0);
 
-        startXMin = 400;
-        startXMax = 480;
-        startYMin = 200;
-        startYMax = 280;
-        endXMin = 400;
-        endXMax = 480;
-        endYMin = 240;
-        endYMax = 280;
+        startXMin = 280;
+startXMax = 390;
+startYMin = 200;
+startYMax = 300;
+endXMin = 280;
+endXMax = 390;
+endYMin = 200;
+endYMax = 300;
+
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -393,20 +406,26 @@ public class ColorDetection implements Observer, Runnable
      * mit X und Y den suchbereich auf dem Bild ein
      */
     public void surchGreen()
-    {
+    {/*
         hsv_min = new Scalar(52, 62, 43, 0);
         hsv_max = new Scalar(95, 146, 174, 0);
         hsv_min2 = new Scalar(38, 11, 0, 0);
         hsv_max2 = new Scalar(79, 255, 103, 0);
+       */ 
+        
+         hsv_min = new Scalar(0, 0, 245, 0);
+         hsv_max = new Scalar(255, 20, 255, 0);
+         hsv_min2 = new Scalar(0, 0, 0, 0);
+         hsv_max2 = new Scalar(20, 20, 160, 0);
 
-        startXMin = 400;
-        startXMax = 480;
-        startYMin = 250;
-        startYMax = 300;
-        endXMin = 400;
-        endXMax = 480;
-        endYMin = 250;
-        endYMax = 300;
+        startXMin = 280;
+ startXMax = 390;
+ startYMin = 340;
+ startYMax = 440;
+ endXMin = 280;
+ endXMax = 390;
+ endYMin = 340;
+ endYMax = 440;
 
         // suchen der Linien
         Mat lines = new Mat();
