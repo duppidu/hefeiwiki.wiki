@@ -81,7 +81,7 @@ public class LineExtracter
         }
         else
         {
-            System.out.println("3");
+            //System.out.println("3");
             /*System.out.println("Straight found! Support vector"
                     + " X: " + straight.getSupportVector().getX() 
                     + " Y: " + straight.getSupportVector().getY() 
