@@ -53,9 +53,7 @@ public class WayController implements MqttCallback, Runnable {
     double distance;
     double lengthInToOut;
     int numInfraredSensor = 1;
-    double infraredSafetyDistance = 0;//Die Variable muess o dobe definiert werde
-
-    ;
+    double infraredSafetyDistance = 0;
 
     RobotCom com;
     Drive drive;
@@ -66,12 +64,9 @@ public class WayController implements MqttCallback, Runnable {
     // Laser laser;
     //WayAnalyzer wa;
     CrashControll cc;
-    
 
     public WayController() throws MqttException, IOException {
-        
 
-        
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayController");
 
         com = new RobotCom();
@@ -91,11 +86,10 @@ public class WayController implements MqttCallback, Runnable {
 
         distanceFromFile = Float.valueOf(prop.getProperty("OffsetMaschinIn"));
         InToOutLenghtFromFile = Float.valueOf(prop.getProperty("InToOutLenghtFromFile"));
-        infraredSafetyDistance = Double.valueOf(prop.getProperty("infraredSafetyDistance"));
 
         coord = new Coord();
 
-       // wa = new WayAnalyzer();
+        // wa = new WayAnalyzer();
         //  DistanceSensorArray infrared = new DistanceSensorArray();
         drive = new Drive();
         drive.temp();
@@ -105,6 +99,7 @@ public class WayController implements MqttCallback, Runnable {
         mqtt.setCallback(this, pathInPos);
 
         cc = new CrashControll();
+
         Main.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
     }
 
@@ -121,6 +116,7 @@ if (cc.crash())
                 {
                     quest="stop";
                 }
+
         switch (quest) {
             case "goToTarget":
                 
@@ -139,7 +135,7 @@ if (cc.crash())
 
             case "explore":
 
-                if (drive.explore()) {
+                                if (drive.explore()) {
                     try {
                         mqtt.sendString(pathInPos, "mps");
                     } catch (MqttException ex) {
@@ -164,7 +160,7 @@ if (cc.crash())
 
             case "approach":
 
-                if (drive.approach()) {
+                               if (drive.approach()) {
                     try {
                         mqtt.send("/robo/local/pos/inpos", "belt");
                         calcInOutCoord();
@@ -201,8 +197,6 @@ if (cc.crash())
             case "awaiting":
                 //Awaiting Command 
 
-                /*    bumperControl();
-                 System.out.println("isch awaiting");*/
                 break;
 
             default:
@@ -218,8 +212,7 @@ if (cc.crash())
 
     }
 
-    public void calcInOutCoord() throws IOException 
-    {
+    public void calcInOutCoord() throws IOException {
 
         distance = (double) distanceFromFile;
         actualRobotCoord = drive.actual;
@@ -311,35 +304,6 @@ if (cc.crash())
             mqtt.send("/robo/local/pos/output", machineOutputCoord);
         } catch (MqttException ex) {
             Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
-        }
-    }
-
-    public void bumperControl() {
-
-        //System.out.println(b.value());
-     /*    if (b.value())
-         {
-         drive.stop();
-         System.out.println(b.value());
-
-         }
-         else
-         {
-         System.out.println("Bumper not triggered");
-         }*/
-    }
-
-    public void infraredSensoring() {
-
-        // if ( infrared.distances(numInfraredSensor))
-        while (numInfraredSensor <= 8) {
-            //infrared.setSensorNumber(numInfraredSensor);
-            //if (infrared.distance() < infraredSafetyDistance) {
-
-             //   drive.stop();
-
-          //  }
-            numInfraredSensor++;
         }
     }
 
