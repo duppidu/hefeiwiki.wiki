@@ -105,12 +105,7 @@ public class CrashControll
     }
     
      public void infraredSensoring() {
-        // int gugus;
-       //   float distance = 0f;
-       // int numInfraredSensor = 1;
-         
-        // if ( infrared.distances(numInfraredSensor))
-       // while (numInfraredSensor <= 8) {
+        
             stopFromSensors = false;
          sensor1.setSensorNumber(1);
       
@@ -176,9 +171,7 @@ public class CrashControll
 
             }
            
-          //  System.out.println(d.distance());
-         //   numInfraredSensor++;
-   //     }
+     
            
             
             

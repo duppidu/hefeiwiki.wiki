@@ -52,6 +52,7 @@ public class WayController implements MqttCallback, Runnable {
     double lengthInToOut;
     int numInfraredSensor = 1;
     double infraredSafetyDistance = 0;//Die Variable muess o dobe definiert werde
+    private String memoryQuest;
 
     RobotCom com;
     Drive drive;
@@ -60,7 +61,7 @@ public class WayController implements MqttCallback, Runnable {
     Properties prop;
     FileInputStream fis;
     // Laser laser;
-    //WayAnalyzer wa;
+    WayAnalyzer wa;
     CrashControll cc;
     
     public WayController() throws MqttException, IOException {
@@ -86,8 +87,8 @@ public class WayController implements MqttCallback, Runnable {
         
         coord = new Coord();
 
-        // wa = new WayAnalyzer();
-        //  DistanceSensorArray infrared = new DistanceSensorArray();
+         wa = new WayAnalyzer();
+        
         drive = new Drive();
         drive.temp();
         
@@ -101,7 +102,7 @@ public class WayController implements MqttCallback, Runnable {
     
     @Override
     public void run() {
-        
+        memoryQuest = quest;
         if (cc.crash()) {
             quest = "stop";
         }
@@ -136,13 +137,17 @@ public class WayController implements MqttCallback, Runnable {
                 break;
             
             case "stop":
-                System.out.println("stop");
+                
                 drive.stop();
                  {
                     try {
                         Thread.sleep(1000);
                     } catch (InterruptedException ex) {
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    if (drive.goToTarget() == false)
+                    {
+                        quest = memoryQuest;
                     }
                 }
                 break;
