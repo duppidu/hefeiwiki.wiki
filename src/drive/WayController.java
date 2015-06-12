@@ -53,7 +53,7 @@ public class WayController implements MqttCallback, Runnable {
     double distance;
     double lengthInToOut;
     int numInfraredSensor = 1;
-    double infraredSafetyDistance = 0;
+    double infraredSafetyDistance = 0;//Die Variable muess o dobe definiert werde
 
     RobotCom com;
     Drive drive;
@@ -66,7 +66,6 @@ public class WayController implements MqttCallback, Runnable {
     CrashControll cc;
 
     public WayController() throws MqttException, IOException {
-
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayController");
 
         com = new RobotCom();
@@ -86,6 +85,7 @@ public class WayController implements MqttCallback, Runnable {
 
         distanceFromFile = Float.valueOf(prop.getProperty("OffsetMaschinIn"));
         InToOutLenghtFromFile = Float.valueOf(prop.getProperty("InToOutLenghtFromFile"));
+        infraredSafetyDistance = Double.valueOf(prop.getProperty("infraredSafetyDistance"));
 
         coord = new Coord();
 
@@ -99,12 +99,7 @@ public class WayController implements MqttCallback, Runnable {
         mqtt.setCallback(this, pathInPos);
 
         cc = new CrashControll();
-
         Main.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
-    }
-
-    public void enableWayController() throws MqttException {
-        //mqtt.sendString("/robo/local/pos/inpos", "field");
     }
 
     @Override
@@ -116,7 +111,6 @@ if (cc.crash())
                 {
                     quest="stop";
                 }
-
         switch (quest) {
             case "goToTarget":
                 
@@ -197,6 +191,8 @@ if (cc.crash())
             case "awaiting":
                 //Awaiting Command 
 
+                /*    bumperControl();
+                 System.out.println("isch awaiting");*/
                 break;
 
             default:
@@ -212,7 +208,8 @@ if (cc.crash())
 
     }
 
-    public void calcInOutCoord() throws IOException {
+    public void calcInOutCoord() throws IOException 
+    {
 
         distance = (double) distanceFromFile;
         actualRobotCoord = drive.actual;
