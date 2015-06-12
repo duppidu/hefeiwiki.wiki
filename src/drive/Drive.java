@@ -347,17 +347,17 @@ public class Drive implements MqttCallback
         {
             switch (approachCase)
             {
-                case "start":
+                case "align":
                     //Tagerkennung wird gestartet
                     mc.startCoordinateDetection();
-                    approachCase = "align";
+                    approachCase = "center";
                     break;
 
-                case "align":
+                case "start":
                     //Der Robotino wird mittels Laser ausgerichtet
                     if (laserAlign(ls.getDistances()))
                     {
-                        approachCase = "center";
+                        approachCase = "align";
                     }
                     break;
 
@@ -368,13 +368,13 @@ public class Drive implements MqttCallback
                     double x = mc.coordinatesDetection();
                     if (x > 320)
                     {
-                        ySpeed = -aproachSpeed / 2;
+                        ySpeed = -aproachSpeed / 4;
                     }
                     if (x < 320)
                     {
-                        ySpeed = aproachSpeed / 2;
+                        ySpeed = aproachSpeed / 4;
                     }
-                    if (x < 320 + 10 && x > 320 - 10)
+                    if (x < 320 + pixelTol && x > 320 - pixelTol)
                     {
                         ySpeed = 0f;
                         approachCase = "approache";
@@ -389,11 +389,11 @@ public class Drive implements MqttCallback
                     x = mc.coordinatesDetection();
                     if (x > 320)
                     {
-                        ySpeed = -aproachSpeed / 2;
+                        ySpeed = -aproachSpeed / 4;
                     }
                     if (x < 320)
                     {
-                        ySpeed = aproachSpeed / 2;
+                        ySpeed = aproachSpeed / 4;
                     }
                     if (x < 320 + pixelTol && x > 320 - pixelTol)
                     {

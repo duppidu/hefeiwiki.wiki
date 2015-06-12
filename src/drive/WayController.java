@@ -71,7 +71,7 @@ public class WayController implements MqttCallback, Runnable {
     public WayController() throws MqttException, IOException {
         
 
-        Main.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
+        
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayController");
 
         com = new RobotCom();
@@ -105,6 +105,7 @@ public class WayController implements MqttCallback, Runnable {
         mqtt.setCallback(this, pathInPos);
 
         cc = new CrashControll();
+        Main.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
     }
 
     public void enableWayController() throws MqttException {
@@ -116,13 +117,13 @@ public class WayController implements MqttCallback, Runnable {
        // bumperControl();
         
         //infraredSensoring();
-
-        switch (quest) {
-            case "goToTarget":
-                if (cc.crash())
+if (cc.crash())
                 {
                     quest="stop";
                 }
+        switch (quest) {
+            case "goToTarget":
+                
                 if (drive.goToTarget()) {
                     try {
 
