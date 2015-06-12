@@ -156,7 +156,7 @@ if (cc.crash())
 
                                if (drive.approach()) {
                     try {
-                        mqtt.send("/robo/local/pos/inpos", "belt");
+                        mqtt.sendString(pathInPos, "belt");
                         calcInOutCoord();
                     } catch (MqttException | IOException ex) {
                         System.out.println("approach Mqtt fail");
