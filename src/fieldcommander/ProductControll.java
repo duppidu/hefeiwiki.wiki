@@ -32,10 +32,11 @@ public class ProductControll implements MqttCallback, Runnable
     //MQTT Section
     MqttCom mqttRobi1, mqttRobi2, mqttRobi3, mqttMaster;
     private String PathMqttUser = "ProductControll";
-    public String PathNewJob1 = "/robo/local/job/newJob1";//Robi 1
-    public String PathNewJob2 = "/robo/local/job/newJob2";//Robi 2
-    public String PathNewJob3 = "/robo/local/job/newJob3";//Robi 3
-    public String NeedJob = "/PC/local/job/NeedJob";//Master PC
+    public String PathNewJob1 = "/robo/local/job/newjob1";//Robi 1
+    public String PathNewJob2 = "/robo/local/job/newjob2";//Robi 2
+    public String PathNewJob3 = "/robo/local/job/newjob3";//Robi 3
+    public String NeedJob = "/field/job/getjob";//Master PC
+    
     private String IpRobi1 = "tcp://172.26.1.1:1883";
     private String IpRobi2 = "tcp://172.26.1.2:1883";
     private String IpRobi3 = "tcp://172.26.1.3:1883";
@@ -50,65 +51,80 @@ public class ProductControll implements MqttCallback, Runnable
     public ProductControll() throws MqttException
     {
 
-        /*  Main.exSrv.scheduleAtFixedRate((Runnable) this, 0, 200, TimeUnit.MILLISECONDS);
-         System.out.println("Scheduler startet");
-         mqttRobi1 = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
-         mqttRobi2 = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
-         mqttRobi3 = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
-         mqttMaster = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
+    /*    Main.exSrv.scheduleAtFixedRate((Runnable) this, 0, 200, TimeUnit.MILLISECONDS);
+        System.out.println("Scheduler startet");
+        mqttRobi1 = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
+        mqttRobi2 = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
+        mqttRobi3 = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
+        mqttMaster = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
 
-         try
-         {
-         //Subscribe to Each Topc needed
-         /**
-         * Auf diese Topics wirde "gehört"
-         */
+        switch (main.Main.cfg.roboNr)
+        {
+            case 1://Robi 1
+                try
+                {
+                    mqttRobi1.setCallback((MqttCallback) this, PathNewJob1);
+                } catch (MqttException ex)
+                {
+                    System.out.println("Callback Exception");
+                }
+                break;
+            case 2://Robi 2
+                try
+                {
+                    mqttRobi2.setCallback((MqttCallback) this, PathNewJob2);
+                } catch (MqttException ex)
+                {
+                    System.out.println("Callback Exception");
+                }
+                break;
 
-        /*   mqttRobi1.setCallback((MqttCallback) this, PathNewJob1);
-         mqttRobi2.setCallback((MqttCallback) this, PathNewJob2);
-         mqttRobi3.setCallback((MqttCallback) this, PathNewJob3);
+            case 3://Robi 3
+                try
+                {
+                    mqttRobi3.setCallback((MqttCallback) this, PathNewJob3);
+                } catch (MqttException ex)
+                {
+                    System.out.println("Callback Exception");
+                }
+                break;
+        }*/
 
-         } catch (MqttException ex)
-         {
-
-         System.out.println("Callback Exception");
-         }*/
     }
 
     /**
+     * Eingehende Job Anforderungen überwachen und setzen der entsprechenden
+     * Boolien
      *
      * @param topic
      * @param message
      * @throws Exception
      */
     @Override
-    public void messageArrived(String topic, MqttMessage message) throws Exception
+    public void messageArrived(String topic,
+            MqttMessage message
+    ) throws Exception
     {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
 
         /**
          * Auswahl des Robis
          */
-        switch (main.Main.cfg.roboNr)
+        if (topic.equals(NeedJob))
         {
-            case 1://Robi 1
-                if (topic.equals(PathNewJob1))
-                {
-                    sendJobRobi1 = true;
-                }
-                break;
-            case 2://Robi 2
-                if (topic.equals(PathNewJob2))
-                {
-                    sendJobRobi2 = true;
-                }
-                break;
-            case 3://Robi 3
-                if (topic.equals(PathNewJob3))
-                {
-                    sendJobRobi3 = true;
-                }
-                break;
+            if (message.toString().equals("1"))
+            {
+                sendJobRobi1 = true;
+            }
+            if (message.toString().equals("2"))
+            {
+                sendJobRobi2 = true;
+            }
+            if (message.toString().equals("3"))
+            {
+                sendJobRobi3 = true;
+            }
+
         }
 
     }
@@ -120,7 +136,7 @@ public class ProductControll implements MqttCallback, Runnable
         {
             try
             {
-                mqttRobi1.sendString(PathNewJob1, "Neuer auftrag/produkt");
+                mqttRobi1.sendString(PathNewJob1, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
 
                 sendJobRobi1 = false;//Reset von Sendebefehl
             } catch (MqttException ex)
@@ -132,8 +148,8 @@ public class ProductControll implements MqttCallback, Runnable
         {
             try
             {
-                mqttRobi2.send(PathNewJob2, "Robi2");
-                mqttRobi2.sendString(PathNewJob2, "Robi2");
+
+                mqttRobi2.sendString(PathNewJob2, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
                 sendJobRobi2 = false;//Reset von Sendebefehl
             } catch (MqttException ex)
             {
@@ -145,7 +161,7 @@ public class ProductControll implements MqttCallback, Runnable
             try
             {
 
-                mqttRobi3.sendString(PathNewJob3, "Robi3");
+                mqttRobi3.sendString(PathNewJob3, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
                 sendJobRobi3 = false;//Reset von Sendebefehl
             } catch (MqttException ex)
             {
@@ -239,70 +255,70 @@ public class ProductControll implements MqttCallback, Runnable
         {
             if (k == 0)//Suchen nach Job mit Produkt 0
             {
-                for (int i = 0; i <= jobs.size()-1; i++)
+                for (int i = 0; i <= jobs.size() - 1; i++)
                 {
-                    
+
                     if (jobs.get(i) == 0)
                     {
-                        System.out.println("Gefundener Job: " + k );//Teast
+                        System.out.println("Gefundener Job: " + k);//Teast
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
-                        System.out.println("Removed Job: " + k );//Test
+                        System.out.println("Removed Job: " + k);//Test
                         i = jobs.size();//beenden der Schleife
                         k = 3;//beenden der Schleife
                         System.out.println("JobHandler Schleife exit");//Test
                     }
                 }
 
-            }else if (k==1)//Suchen nach Job mit Produkt 1
+            } else if (k == 1)//Suchen nach Job mit Produkt 1
             {
-            for (int i = 0; i <= jobs.size()-1; i++)
+                for (int i = 0; i <= jobs.size() - 1; i++)
                 {
-                    
+
                     if (jobs.get(i) == 1)
                     {
-                        System.out.println("Gefundener Job: " + k );//Teast
+                        System.out.println("Gefundener Job: " + k);//Teast
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
-                        System.out.println("Removed Job: " + k );//Test
+                        System.out.println("Removed Job: " + k);//Test
                         i = jobs.size();//beenden der Schleife
                         k = 3;//beenden der Schleife
                         System.out.println("JobHandler Schleife exit");//Test
                     }
                 }
-            }else if (k==2)//Suchen nach Job mit Produkt 2
+            } else if (k == 2)//Suchen nach Job mit Produkt 2
             {
-            for (int i = 0; i <= jobs.size()-1; i++)
+                for (int i = 0; i <= jobs.size() - 1; i++)
                 {
-                    
+
                     if (jobs.get(i) == 2)
                     {
-                        System.out.println("Gefundener Job: " + k );//Teast
+                        System.out.println("Gefundener Job: " + k);//Teast
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
-                        System.out.println("Removed Job: " + k );//Test
+                        System.out.println("Removed Job: " + k);//Test
                         i = jobs.size();//beenden der Schleife
                         k = 3;//beenden der Schleife
                         System.out.println("JobHandler Schleife exit ");//Test
                     }
                 }
-            }else if(k==3)//Suchen nach Job mit Produkt 3
+            } else if (k == 3)//Suchen nach Job mit Produkt 3
             {
-                for (int i = 0; i <= jobs.size()-1; i++)
+                for (int i = 0; i <= jobs.size() - 1; i++)
                 {
-                   
+
                     if (jobs.get(i) == 3)
                     {
-                        System.out.println("Gefundener Job: " + k );//Teast
+                        System.out.println("Gefundener Job: " + k);//Teast
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
-                        System.out.println("Removed Job: " + k );//Test
+                        System.out.println("Removed Job: " + k);//Test
                         i = jobs.size();//beenden der Schleife
                         k = 3;//beenden der Schleife
                         System.out.println("JobHandler Schleife exit");//Test
                     }
                 }
-            
+
             }
         }
 
@@ -333,7 +349,6 @@ public class ProductControll implements MqttCallback, Runnable
 
         ProductControll pc = new ProductControll();
 
-        
         pc.jobs.add(3);
         pc.jobs.add(0);
         pc.jobs.add(1);
@@ -341,14 +356,12 @@ public class ProductControll implements MqttCallback, Runnable
         pc.jobs.add(1);
         pc.jobs.add(2);
         pc.jobs.add(3);
-        
-        
-        
-        System.out.println("Size: "+pc.jobs.size());
+
+        System.out.println("Size: " + pc.jobs.size());
 
         System.out.println(pc.jobHandler());
-        
-        System.out.println("New Size: "+pc.jobs.size());
+
+        System.out.println("New Size: " + pc.jobs.size());
 
     }
 
