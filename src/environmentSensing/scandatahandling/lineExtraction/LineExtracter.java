@@ -25,7 +25,7 @@ public class LineExtracter
         // finde Punkt mit grösstem Abstand
         double distanceMax = 0;
         int indexOfDistanceMax = 0;
-        System.out.println("Extracting Lines");
+        //System.out.println("Extracting Lines");
 
         Straight straight = new Straight(
                 new Vector(
@@ -43,7 +43,7 @@ public class LineExtracter
                                 0)
                 ));
 
-        System.out.println("1");
+        //System.out.println("1");
         for (int cnt = 1; cnt < scandatas.size(); cnt++)
         {
             double dCurrent = VectorService.calculateDistancePointToStraight(
@@ -60,7 +60,7 @@ public class LineExtracter
             }
         }
 
-        System.out.println("2");
+        //System.out.println("2");
         // max Distanz mit max Toleranz vergleichen
         if (distanceMax > toleranceMax)
         {
@@ -81,7 +81,7 @@ public class LineExtracter
         }
         else
         {
-            System.out.println("3");
+            //System.out.println("3");
             /*System.out.println("Straight found! Support vector"
                     + " X: " + straight.getSupportVector().getX() 
                     + " Y: " + straight.getSupportVector().getY() 
@@ -93,7 +93,7 @@ public class LineExtracter
             tempResults.add(new ExtractedLine(scandatas));
         }
 
-        System.out.println("Lines extracted!");
+        //System.out.println("Lines extracted!");
         return tempResults;
     }
 

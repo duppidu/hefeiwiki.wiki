@@ -68,7 +68,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
 
     private List<ExtractedLine> vectors;
     private Point targetPoint, middlePoint;
-    List<ExtractedLine> extractVectors;
 
     /**
      * Konstruktor. Verbindung zum Laser wird aufgebaut.
@@ -153,9 +152,9 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     {
         System.out.println("Start filtering");
         String status = null;
-        System.out.println("filter tami");
-        extractVectors = le.extractLines(coordinates);
-        System.out.println("filter 1");
+        //System.out.println("filter tami");
+        List<ExtractedLine> extractVectors = le.extractLines(coordinates);
+        //System.out.println("filter 1");
         MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(15);
         extractVectors = mn.filter(extractVectors);
         this.vectors = extractVectors;
@@ -217,6 +216,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 }
                 cnt++;
             }
+            cntMachine++;
 
             ii = 0;
             i = 0;
@@ -235,6 +235,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             {
                 System.out.println("No relevant Line detected!");
                 status = "noLine";
+                cntMachine = 0;
             } else
             {
                 status = vectors.size() + " relevant Lines detected!";
@@ -271,7 +272,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 System.out.println("Fail! I am no Robi like 1-3!");
                 break;
         }
-        cntMachine++;
         actZone = "Z" + actZone;
         tmpx = (line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x) / 2;
         tmpy = (line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y) / 2;
@@ -334,7 +334,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         if (actZone.equals(zc.zoneDedector(new Coord(mX, mY, 0))))
         {
             outOfZone = false;
-            cntMachine = 0;
         } else
         {
             outOfZone = true;

@@ -21,20 +21,18 @@ import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
-import rec.robotino.api2.Bumper;
-import rec.robotino.api2.DistanceSensor;
 
 /**
  *
  * @author Ken Kaufmann
  */
 public class WayController implements MqttCallback, Runnable {
-
+    
     Coord coordTarget;
     Coord machineInputCoord;
     Coord machineOutputCoord;
     Coord actualRobotCoord;
-
+    
     double target;
     boolean enableExploring = false;
     String quest = "awaiting";
@@ -42,7 +40,7 @@ public class WayController implements MqttCallback, Runnable {
     private String pathInPos = "/robo/local/pos/inpos";
     private String pathActions = "/robo/local/pos/actions";
     private String pathTarget = "/robo/local/pos/target";
-
+    
     double x;
     double y;
     double xOnField;
@@ -54,6 +52,7 @@ public class WayController implements MqttCallback, Runnable {
     double lengthInToOut;
     int numInfraredSensor = 1;
     double infraredSafetyDistance = 0;//Die Variable muess o dobe definiert werde
+    private String memoryQuest;
 
     RobotCom com;
     Drive drive;
@@ -62,59 +61,57 @@ public class WayController implements MqttCallback, Runnable {
     Properties prop;
     FileInputStream fis;
     // Laser laser;
-    //WayAnalyzer wa;
+    WayAnalyzer wa;
     CrashControll cc;
-
+    
     public WayController() throws MqttException, IOException {
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayController");
-
+        
         com = new RobotCom();
         com.setAddress(Main.cfg.robotIp);
         com.connectToServer();
-
+        
         prop = new Properties();
         try {
-
+            
             fis = new FileInputStream("./config/drive.xml");
-
+            
             prop.loadFromXML(fis);
-
+            
         } catch (FileNotFoundException ex) {
             Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
         }
-
+        
         distanceFromFile = Float.valueOf(prop.getProperty("OffsetMaschinIn"));
         InToOutLenghtFromFile = Float.valueOf(prop.getProperty("InToOutLenghtFromFile"));
         
-
         coord = new Coord();
 
-        // wa = new WayAnalyzer();
-        //  DistanceSensorArray infrared = new DistanceSensorArray();
+         wa = new WayAnalyzer();
+        
         drive = new Drive();
         drive.temp();
-
+        
         mqtt.setCallback(this, pathTarget);
         mqtt.setCallback(this, pathActions);
         mqtt.setCallback(this, pathInPos);
-
+        
         cc = new CrashControll();
         Main.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
     }
-
+    
     @Override
     public void run() {
-       
-if (cc.crash())
-                {
-                    quest="stop";
-                }
+        memoryQuest = quest;
+        if (cc.crash()) {
+            quest = "stop";
+        }
         switch (quest) {
             case "goToTarget":
                 
                 if (drive.goToTarget()) {
                     try {
-
+                        
                         mqtt.sendString(pathInPos, "field");
                         quest = "awaiting";
                     } catch (MqttException ex) {
@@ -122,12 +119,12 @@ if (cc.crash())
                         //Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     }
                 }
-
+                
                 break;
-
+            
             case "explore":
-
-                                if (drive.explore()) {
+                
+                if (drive.explore()) {
                     try {
                         mqtt.sendString(pathInPos, "mps");
                     } catch (MqttException ex) {
@@ -136,23 +133,33 @@ if (cc.crash())
                     }
                     quest = "awaiting";
                 }
-
+                
                 break;
-
+            
             case "stop":
-                System.out.println("stop");
+                
                 drive.stop();
-
+                 {
+                    try {
+                        Thread.sleep(1000);
+                    } catch (InterruptedException ex) {
+                        Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    if (drive.goToTarget() == false)
+                    {
+                        quest = memoryQuest;
+                    }
+                }
                 break;
-
+            
             case "round":
 
                 /* Maschinenseite wechseln Methode  */
                 break;
-
+            
             case "approach":
-
-                               if (drive.approach()) {
+                
+                if (drive.approach()) {
                     try {
                         mqtt.sendString(pathInPos, "belt");
                         calcInOutCoord();
@@ -162,11 +169,11 @@ if (cc.crash())
                     }
                     quest = "awaiting";
                 }
-
+                
                 break;
-
+            
             case "backwards":
-
+                
                 if (drive.backwards()) {
                     try {
                         mqtt.sendString(pathInPos, "backwards");
@@ -176,9 +183,9 @@ if (cc.crash())
                     }
                     quest = "awaiting";
                 }
-
+                
                 break;
-
+            
             case "firstposition":
 
                 /*          rm.singleScan();
@@ -192,7 +199,7 @@ if (cc.crash())
                 /*    bumperControl();
                  System.out.println("isch awaiting");*/
                 break;
-
+            
             default:
                 quest = "awaiting";
                 try {
@@ -203,12 +210,11 @@ if (cc.crash())
                 }
                 break;
         }
-
+        
     }
-
-    public void calcInOutCoord() throws IOException 
-    {
-
+    
+    public void calcInOutCoord() throws IOException {
+        
         distance = (double) distanceFromFile;
         actualRobotCoord = drive.actual;
         phi = actualRobotCoord.getPhi();
@@ -248,10 +254,10 @@ if (cc.crash())
             machineInputCoord.setX((xOnField));
             machineInputCoord.setY((yOnField - distance));
         }
-
+        
         machineInputCoord.setPhi(phi);
         lengthInToOut = (double) InToOutLenghtFromFile;
-
+        
         if (phi <= 90 && phi >= 0) {
             y = (Math.sin(phiRad) * lengthInToOut);
             x = (Math.cos(phiRad) * lengthInToOut);
@@ -293,7 +299,7 @@ if (cc.crash())
             machineOutputCoord.setY((machineInputCoord.getY() - lengthInToOut));
             machineOutputCoord.setPhi((phi - 180));
         }
-
+        
         try {
             mqtt.send("/robo/local/pos/input", machineInputCoord);
             mqtt.send("/robo/local/pos/output", machineOutputCoord);
@@ -301,12 +307,12 @@ if (cc.crash())
             Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
-
+    
     @Override
     public void connectionLost(Throwable thrwbl) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
-
+    
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
@@ -320,24 +326,24 @@ if (cc.crash())
                 coordTarget = (Coord) d;
                 //System.out.println(coordTarget.toString());
                 drive.setTarget(coordTarget);
-
+                
             } catch (IOException | ClassNotFoundException ex) {
                 System.out.println(ex);
-
+                
             }
         }
-
+        
         if (topic.equals(pathActions)) {
-
+            
             quest = message.toString();
-
+            
         }
-
+        
     }
-
+    
     @Override
     public synchronized void deliveryComplete(IMqttDeliveryToken imdt) {
         //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates. 
     }
-
+    
 }

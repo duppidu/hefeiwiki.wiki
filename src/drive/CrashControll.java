@@ -23,10 +23,18 @@ public class CrashControll
 
 {
     Bumper b;
-    DistanceSensor d;
+    DistanceSensor sensor1;
+    DistanceSensor sensor2;
+    DistanceSensor sensor3;
+    DistanceSensor sensor4;
+    DistanceSensor sensor5;
+    DistanceSensor sensor6;
+    DistanceSensor sensor7;
+    DistanceSensor sensor8;
+   // DistanceSensorArray a;
     
     
-    int numInfraredSensor = 1;
+    
     double infraredSafetyDistance = 0;
     boolean stop = false, stopFromBumper = false, stopFromSensors = false;
     
@@ -37,7 +45,15 @@ public class CrashControll
     public CrashControll()
     {
         b = new Bumper();
-        d = new DistanceSensor();
+        sensor1 = new DistanceSensor();
+        sensor2 = new DistanceSensor();
+        sensor3 = new DistanceSensor();
+        sensor4 = new DistanceSensor();
+        sensor5 = new DistanceSensor();
+        sensor6 = new DistanceSensor();
+        sensor7 = new DistanceSensor();
+        sensor8 = new DistanceSensor();
+       // a = new DistanceSensorArray();
         
         prop = new Properties();
         try {
@@ -53,6 +69,7 @@ public class CrashControll
         }
         
         infraredSafetyDistance = Double.valueOf(prop.getProperty("infraredSafetyDistance"));
+        
     }
    
     
@@ -88,21 +105,77 @@ public class CrashControll
     }
     
      public void infraredSensoring() {
-
-        // if ( infrared.distances(numInfraredSensor))
-        while (numInfraredSensor <= 8) {
-            d.setSensorNumber(numInfraredSensor);
-            if (d.distance() < infraredSafetyDistance) {
+        
+            stopFromSensors = false;
+         sensor1.setSensorNumber(1);
+      
+            if (sensor1.distance() < (float)infraredSafetyDistance) {
 
              stopFromSensors = true;
 
             }
-            else
-         {
-             stopFromSensors = false;
-         }
-            numInfraredSensor++;
-        }
+            
+             sensor2.setSensorNumber(2);
+      
+            if (sensor2.distance() < (float)infraredSafetyDistance) {
+
+             stopFromSensors = true;
+
+            }
+            
+             sensor3.setSensorNumber(3);
+      
+            if (sensor3.distance() < (float)infraredSafetyDistance) {
+
+             stopFromSensors = true;
+
+            }
+            
+             sensor4.setSensorNumber(4);
+      
+            if (sensor4.distance() < (float)infraredSafetyDistance) {
+
+             stopFromSensors = true;
+
+            }
+            
+             sensor5.setSensorNumber(5);
+      
+            if (sensor5.distance() < (float)infraredSafetyDistance) {
+
+             stopFromSensors = true;
+
+            }
+           
+             sensor6.setSensorNumber(6);
+      
+            if (sensor6.distance() < (float)infraredSafetyDistance) {
+
+             stopFromSensors = true;
+
+            }
+           
+             sensor7.setSensorNumber(7);
+      
+            if (sensor7.distance() < (float)infraredSafetyDistance) {
+
+             stopFromSensors = true;
+
+            }
+            
+             sensor8.setSensorNumber(8);
+      
+            if (sensor8.distance() < (float)infraredSafetyDistance) {
+
+             stopFromSensors = true;
+
+            }
+           
+     
+           
+            
+            
+            
     }
      
 }
