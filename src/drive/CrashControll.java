@@ -23,10 +23,13 @@ public class CrashControll
 
 {
     Bumper b;
+    DistanceSensor d;
     
     
     int numInfraredSensor = 1;
     double infraredSafetyDistance = 0;
+    boolean stop = false, stopFromBumper = false, stopFromSensors = false;
+    
     
     Properties prop;
     FileInputStream fis;
@@ -34,6 +37,7 @@ public class CrashControll
     public CrashControll()
     {
         b = new Bumper();
+        d = new DistanceSensor();
         
         prop = new Properties();
         try {
@@ -55,35 +59,48 @@ public class CrashControll
     
     public  synchronized boolean  crash()
     {
-        return b.value();
+        bumperControl();
+        infraredSensoring();
+        if (stopFromBumper == true || stopFromSensors == true)
+        {
+            stop = true;
+        }
+        else{
+            stop = false;
+        }
+        return stop;
     }
 
    
      public void bumperControl() {
 
         //System.out.println(b.value());
-     /*    if (b.value())
+         if (b.value())
          {
-         drive.stop();
-         System.out.println(b.value());
+         
+         stopFromBumper = true;
 
-         }
-         else
+         }else
          {
-         System.out.println("Bumper not triggered");
-         }*/
+             stopFromBumper = false;
+         }
+         
     }
     
      public void infraredSensoring() {
 
         // if ( infrared.distances(numInfraredSensor))
         while (numInfraredSensor <= 8) {
-       //     infrared.setSensorNumber(numInfraredSensor);
-          //  if (infrared.distance() < infraredSafetyDistance) {
+            d.setSensorNumber(numInfraredSensor);
+            if (d.distance() < infraredSafetyDistance) {
 
-             //   drive.stop();
+             stopFromSensors = true;
 
-          //  }
+            }
+            else
+         {
+             stopFromSensors = false;
+         }
             numInfraredSensor++;
         }
     }

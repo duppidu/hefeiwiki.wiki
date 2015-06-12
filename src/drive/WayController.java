@@ -85,7 +85,7 @@ public class WayController implements MqttCallback, Runnable {
 
         distanceFromFile = Float.valueOf(prop.getProperty("OffsetMaschinIn"));
         InToOutLenghtFromFile = Float.valueOf(prop.getProperty("InToOutLenghtFromFile"));
-        infraredSafetyDistance = Double.valueOf(prop.getProperty("infraredSafetyDistance"));
+        
 
         coord = new Coord();
 
@@ -104,9 +104,7 @@ public class WayController implements MqttCallback, Runnable {
 
     @Override
     public void run() {
-       // bumperControl();
-        
-        //infraredSensoring();
+       
 if (cc.crash())
                 {
                     quest="stop";
