@@ -12,6 +12,8 @@ import java.util.Observer;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
@@ -440,7 +442,7 @@ public class ColorDetection implements Observer, Runnable
      * Jede Farbe wird gleich oft überprüft Der Vorgang des überprüfens läuft
      * nacheinender ab
      */
-    public void controll()
+    public void controll() throws InterruptedException
     {
         //Rot überprüfen
 
@@ -477,10 +479,21 @@ public class ColorDetection implements Observer, Runnable
         {
             //auswertung der erfassten Resultate
             lightAnalyze();
+            Thread.sleep(1000);
             //mqttSend();
             //schliessen des Threads
             capture.release();
+            if(capture.isOpened()==false)
+            {
+            System.out.println("Captuere released");
+            }
+            Thread.sleep(1000);
             scheduler.shutdownNow();
+            
+            if(scheduler.isShutdown()==true)
+            {  
+                System.out.println("Scheduler Terminated");
+            }Thread.sleep(1000);
         }
 
     }
@@ -509,7 +522,8 @@ public class ColorDetection implements Observer, Runnable
 
     }
  public void lightAnalyze()
-    {
+    {       
+        System.out.println("Start analyze");
         //===Rot überprüfung===
 
         //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
@@ -651,9 +665,15 @@ public class ColorDetection implements Observer, Runnable
     public void run()
     {
 
-        trackColor();
-        controll();
-        trackCount++;
+        try
+        {System.out.println("run");
+            trackColor();
+            controll();
+            trackCount++;
+        } catch (InterruptedException ex)
+        {
+            
+        }
 
     }
 
