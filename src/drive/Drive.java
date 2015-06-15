@@ -221,9 +221,9 @@ public class Drive implements MqttCallback
     }
 
     /**
-     *Gleiche Methode wie targetAlign() ausser dass hier nicht der Winkel zwischen
-     *der aktuellen Position und dem Ziel berechnet wird sondern der Winkel aus dem 
-     *Ziel berücksichtigt wird.
+     * Gleiche Methode wie targetAlign() ausser dass hier nicht der Winkel
+     * zwischen der aktuellen Position und dem Ziel berechnet wird sondern der
+     * Winkel aus dem Ziel berücksichtigt wird.
      *
      * @author Bryan
      * @return done wenn Robotino ausgerichtet
@@ -265,8 +265,8 @@ public class Drive implements MqttCallback
     }
 
     /**
-     * Die Beschleunigung wird bei jedem Aufruf zur aktuellen geschwindigkeit dazu addiert.
-     * Wird maxSpeed erreicht wird ein true zurückgegeben. 
+     * Die Beschleunigung wird bei jedem Aufruf zur aktuellen geschwindigkeit
+     * dazu addiert. Wird maxSpeed erreicht wird ein true zurückgegeben.
      *
      * @author Bryan
      * @return done wenn Robotino maxSpeed erreicht hat
@@ -402,15 +402,15 @@ public class Drive implements MqttCallback
 
                     //Der Robotino fährt zur MPS hin
                     double dis = ds.distance();
-                    if (dis > distToMachine+infraredOffset)
+                    if (dis > distToMachine + infraredOffset)
                     {
                         xSpeed = aproachSpeed;
                     }
-                    if (dis < distToMachine+infraredOffset)
+                    if (dis < distToMachine + infraredOffset)
                     {
                         xSpeed = -aproachSpeed;
                     }
-                    if (dis < distToMachine+infraredOffset + toleranz / 2 && dis > distToMachine+infraredOffset - toleranz / 2)
+                    if (dis < distToMachine + infraredOffset + toleranz / 2 && dis > distToMachine + infraredOffset - toleranz / 2)
                     {
                         xSpeed = 0f;
                         approachCase = "stop";
@@ -585,75 +585,31 @@ public class Drive implements MqttCallback
     public String recognizeMachine() //Gehört diese Methode wirklich in diese Klasse?
     {
         String done = null;
-        double actX, actY, actPhi, tX, tY, mX, mY, phi = 0, tmpT, tmpM;
         Point targetPoint;
         Point middlePoint;
-
-        actX = actual.getX();
-        actY = actual.getY();
-        actPhi = actual.getPhi();
-
         targetPoint = ls.getTargetPoint();
+        middlePoint = ls.getMiddlePoint();
         if (targetPoint.x == 0 && targetPoint.y == 0)
         {
             done = "notDetected";
         } else
         {
-            middlePoint = ls.getMiddlePoint();
-
-            tX = targetPoint.y;
-            tY = -targetPoint.x;
-            mX = middlePoint.y;
-            mY = -middlePoint.x;
-            actPhi = -actPhi;
-            tmpT = tX;
-            //Drehung (Rotation) der Koordinaten
-            tX = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
-            tY = -tmpT * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
-
-            tmpM = mX;
-            mX = mX * Math.cos(Math.toRadians(actPhi)) + mY * Math.sin(Math.toRadians(actPhi));
-            mY = -tmpM * Math.sin(Math.toRadians(actPhi)) + mY * Math.cos(Math.toRadians(actPhi));
-
-            //Verschiebung (Translation) der Koordinaten
-            tX = actX + (tX / 1000);
-            tY = actY + (tY / 1000);
-
-            mX = actX + (mX / 1000);
-            mY = actY + (mY / 1000);
-
-            //Berechnung des Winkels für jeden Viertel des Kreises
-            if (mX > tX && mY > tY)
-            {
-                phi = Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
-                System.out.println("1");
-            }
-            if (mX < tX && mY > tY)
-            {
-                phi = 180 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
-                System.out.println("2");
-            }
-            if (mX < tX && mY < tY)
-            {
-                phi = 180 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
-            }
-            if (mX > tX && mY < tY)
-            {
-                phi = 360 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
-            }
-            setTarget(new Coord(tX, tY, phi));
+            setTarget(ls.calcPointField(targetPoint, middlePoint, actual));
             done = "detected";
         }
         return done;
     }
 
     /**
-     * In der Explore Methode wird mittels Laser Kantenerkennung eine MPS gesucht.
-     * Wird eine gefunden so wird sie angefahren. Wird jedoch keine gefunden so fährt der Robotino an eine andere Position und beginnt von vorne.
-     * Nach mindestens 3 Punkten sollte der Laser eine Kante gefunden haben.
+     * In der Explore Methode wird mittels Laser Kantenerkennung eine MPS
+     * gesucht. Wird eine gefunden so wird sie angefahren. Wird jedoch keine
+     * gefunden so fährt der Robotino an eine andere Position und beginnt von
+     * vorne. Nach mindestens 3 Punkten sollte der Laser eine Kante gefunden
+     * haben.
+     *
      * @return
      */
-    public boolean explore() 
+    public boolean explore()
     {
         boolean done = false;
         switch (exploreCase)
@@ -674,7 +630,7 @@ public class Drive implements MqttCallback
             case "goToMPS":
                 if (goToTarget())
                 {
-                    explore=0;
+                    explore = 0;
                     done = true;
                 }
                 break;
@@ -687,11 +643,11 @@ public class Drive implements MqttCallback
                         explore++;
                         break;
                     case 1:
-                        setTarget(new Coord(target.getX()-1.7, target.getY(), 315));
+                        setTarget(new Coord(target.getX() - 1.7, target.getY(), 315));
                         explore++;
                         break;
                     case 2:
-                        setTarget(new Coord(target.getX(),target.getY()-1.2, 45));
+                        setTarget(new Coord(target.getX(), target.getY() - 1.2, 45));
                         break;
                 }
                 exploreCase = "goToCorner";
@@ -715,7 +671,9 @@ public class Drive implements MqttCallback
 
     /**
      * Stoppt der Robotino im Falle eines Crashes oder Pausen Status der Refbox.
-     * Als Crasherkennung kann ein Infrarotsensor oder der Bumper benötigt werden.
+     * Als Crasherkennung kann ein Infrarotsensor oder der Bumper benötigt
+     * werden.
+     *
      * @autor Bryan
      */
     public void stop()
