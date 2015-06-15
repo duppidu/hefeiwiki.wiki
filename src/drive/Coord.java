@@ -85,11 +85,11 @@ public class Coord implements Serializable
      * @return
      */
     
-    public double calcAngle(Coord actaul)
+    public double calcAngle(Coord actual)
     {
         double angle = 0;
         Coord diff = new Coord();
-        diff = this.sub(actaul);
+        diff = this.sub(actual);
 
         if (diff.getX() > 0 && diff.getY() == 0)    //Spezialfall 0°
         {
@@ -136,7 +136,7 @@ public class Coord implements Serializable
 
             angle = 360 - angle;
         }
-        return angle - actaul.getPhi();
+        return angle - actual.getPhi();
     }
     
     public boolean inRangeXY(Coord actual, double toleranz)

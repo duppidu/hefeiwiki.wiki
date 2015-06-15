@@ -11,10 +11,12 @@
     <entry key="drehgesch">0.05</entry>
     <entry key="bandDistX">3</entry>
     <entry key="bandDistY">-1</entry>
-    <entry key="laserTol">3</entry>
+    <entry key="laserTol">5</entry>
     <entry key="distToMachine">0.02</entry>
     <entry key="infraredOffset">0.05</entry>
     <entry key="OffsetMaschinIn">0.5</entry>
     <entry key="InToOutLenghtFromFile">1.35</entry>
-    <entry key="pixelTolerance">5</entry>
+    <entry key="pixelTolerance">2</entry>
+    <entry key="infraredSafetyDistance">0.05</entry>
+    <entry key="mpsSafetyDis">0.15</entry>
 </properties>

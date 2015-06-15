@@ -56,9 +56,9 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
     //Farbe die gesucht wird
     String colorToTrack = "red";
     //zählt die anzahl Suchen 
-    int trackCount = 0;
+    int trackCount = 1;
     //Anzahl wie oft jede Farbe gesucht wird
-    public static final int ANZCOUNTS = 40;
+    public static final int ANZCOUNTS = 41;
     //Tolleranz wie oft die Farbe nicht erkannt werden darf so dass sie immernoch als nicht leuchtend zählt
     public static final int COUNTTOLLERANZ = 8;
     //Zähler wie oft eine Farbe nicht gefunden wird
@@ -66,6 +66,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
     public ColorDetectionRobiRdy()
     {
+        System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
 
         //Scheduler Pool
         scheduler = Executors.newScheduledThreadPool(1);
@@ -73,7 +74,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         scheduler.scheduleAtFixedRate(this, 1000, 25, TimeUnit.MILLISECONDS);
 
         //nehem des Video Streams 
-        capture = new VideoCapture(1);
+        capture = new VideoCapture(0);
 
         //Matrixen
         webcam_image = new Mat();
@@ -304,7 +305,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
      *
      * @throws java.io.IOException
      */
-    public void controll() throws IOException
+    public void controll() throws IOException, InterruptedException
     {
         //Rot überprüfen
 
@@ -345,10 +346,25 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
             //sende das Lampen Objekt auf den Broker
             mqttSend();
+
+            Thread.sleep(1000);
             //löscht den Viedeostrem
             capture.release();
-            //schliessen den Scheduler
+
+            if (capture.isOpened() == false)
+            {
+                System.out.println("Captuere released");
+            }
+
+            Thread.sleep(1000);
+
             scheduler.shutdownNow();
+
+            if (scheduler.isShutdown() == true)
+            {
+                System.out.println("Scheduler Terminated");
+            }
+            Thread.sleep(1000);
 
         }
 
@@ -359,8 +375,9 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
      * die Lampe Leuchtet, Blinkt oder aus ist Ist kein Licht an so wird die
      * Variabel hochgezählt
      */
-   public void lightAnalyze()
+    public void lightAnalyze()
     {
+        System.out.println("start analyze");
         //===Rot überprüfung===
 
         //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
@@ -376,7 +393,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
             l1.setRedFlashing(true);
 
             //Bereich wo die Lampe leuchtet 
-        } else if (countRed < ANZCOUNTS / 2 - COUNTTOLLERANZ )
+        } else if (countRed < ANZCOUNTS / 2 - COUNTTOLLERANZ)
         {
             l1.setRedOn(false);
             l1.setRedFlashing(false);
@@ -384,13 +401,13 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
         //===Orange überprüfung==
         //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
-        if (countOrange >= ANZCOUNTS / 2 +COUNTTOLLERANZ)
+        if (countOrange >= ANZCOUNTS / 2 + COUNTTOLLERANZ)
         {
             l1.setOrangeOn(true);
             l1.setOrangeFlashing(false);
 
             // Bereich in dem die Lampe Blinkt
-        } else if (countOrange >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countOrange < ANZCOUNTS / 2 +COUNTTOLLERANZ)
+        } else if (countOrange >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countOrange < ANZCOUNTS / 2 + COUNTTOLLERANZ)
         {
             l1.setOrangeOn(false);
             l1.setOrangeFlashing(true);
@@ -410,7 +427,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
             l1.setGreenFlashing(false);
 
             // Bereich in dem die Lampe Blinkt
-        }  else if (countGreen >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countGreen < ANZCOUNTS / 2 + COUNTTOLLERANZ)
+        } else if (countGreen >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countGreen < ANZCOUNTS / 2 + COUNTTOLLERANZ)
         {
             l1.setGreenOn(false);
             l1.setGreenFlashing(true);
@@ -421,6 +438,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
             l1.setGreenOn(false);
             l1.setGreenFlashing(false);
         }
+
         System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
         System.out.println(l1.toString());
 
@@ -478,12 +496,13 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
             l1.setGreenOn(true);
             l1.setGreenFlashing(false);
         }
-
+        System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
         System.out.println(l1.toString());
     }
-    public void mqttSend() throws IOException
+
+    public void mqttSend() throws IOException, InterruptedException
     {
-        System.out.println("Send Tag ID to MQTT Brooker...");
+        System.out.println("Send Lamp status to MQTT Brooker...");
 
         {
 
@@ -517,7 +536,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
                     //disconnected vom Broker
                     mqttClient.disconnect();
-
+                    Thread.sleep(500);
                     //schliesst die verbindung mit dem Broker
                     mqttClient.close();
                 }
@@ -547,6 +566,9 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         } catch (IOException ex)
         {
 
+        } catch (InterruptedException ex)
+        {
+
         }
 
     }
@@ -554,7 +576,6 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
     public static void main(String arg[])
     {
 
-        System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
         ColorDetectionRobiRdy s1 = new ColorDetectionRobiRdy();
         System.out.println("ColorDetection Started");
 
