@@ -1,7 +1,5 @@
 package cam.colorDetection;
 
-import static cam.ColorDetectionRobiRdy.ANZCOUNTS;
-import static cam.ColorDetectionRobiRdy.COUNTTOLLERANZ;
 import comm.MqttCom;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
@@ -12,12 +10,9 @@ import java.util.Observer;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
-import main.Main;
 import org.eclipse.paho.client.mqttv3.MqttException;
 
 import org.opencv.core.Core;
@@ -441,6 +436,7 @@ public class ColorDetection implements Observer, Runnable
      * In dieser Methode wird die anzahl der zu überprüfenden Bilder gehandhabt
      * Jede Farbe wird gleich oft überprüft Der Vorgang des überprüfens läuft
      * nacheinender ab
+     * @throws java.lang.InterruptedException
      */
     public void controll() throws InterruptedException
     {

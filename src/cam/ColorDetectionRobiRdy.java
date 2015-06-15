@@ -355,10 +355,9 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
             {
                 System.out.println("Captuere released");
             }
-            
+
             Thread.sleep(1000);
-            
-            
+
             scheduler.shutdownNow();
 
             if (scheduler.isShutdown() == true)
@@ -501,7 +500,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         System.out.println(l1.toString());
     }
 
-    public void mqttSend() throws IOException
+    public void mqttSend() throws IOException, InterruptedException
     {
         System.out.println("Send Lamp status to MQTT Brooker...");
 
@@ -537,7 +536,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
                     //disconnected vom Broker
                     mqttClient.disconnect();
-
+                    Thread.sleep(500);
                     //schliesst die verbindung mit dem Broker
                     mqttClient.close();
                 }
