@@ -149,6 +149,8 @@ public class ColorDetection implements Observer, Runnable
 
     public ColorDetection()
     {
+        
+        System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
         frame1 = new JFrame("Camera");
         frame1.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame1.setSize(1366, 768);
@@ -445,7 +447,7 @@ public class ColorDetection implements Observer, Runnable
         if (trackCount <= ANZCOUNTS)
         {
             colorToTrack = "red";
-            System.out.println("red" + trackCount);
+            
             if (redDetected)
             {
                 countRed++;
@@ -455,7 +457,7 @@ public class ColorDetection implements Observer, Runnable
         else if (trackCount >= ANZCOUNTS + 1 && trackCount <= 2 * ANZCOUNTS)
         {
             colorToTrack = "orange";
-            System.out.println("orange" + trackCount);
+           
             if (orangeDetected)
             {
                 countOrange++;
@@ -465,7 +467,7 @@ public class ColorDetection implements Observer, Runnable
         else if (trackCount >= 2 * ANZCOUNTS + 1 && trackCount <= 3 * ANZCOUNTS)
         {
             colorToTrack = "green";
-            System.out.println("green" + trackCount);
+            
             if (greenDetected)
             {
                 countGreen++;
@@ -657,7 +659,7 @@ public class ColorDetection implements Observer, Runnable
 
     public static void main(String arg[])
     {
-        System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
+        
         ColorDetection s1 = new ColorDetection();
 
     }
