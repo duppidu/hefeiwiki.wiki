@@ -1,7 +1,5 @@
 package cam.colorDetection;
 
-import static cam.ColorDetectionRobiRdy.ANZCOUNTS;
-import static cam.ColorDetectionRobiRdy.COUNTTOLLERANZ;
 import comm.MqttCom;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
@@ -15,7 +13,6 @@ import java.util.concurrent.TimeUnit;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
-import main.Main;
 import org.eclipse.paho.client.mqttv3.MqttException;
 
 import org.opencv.core.Core;
@@ -439,8 +436,9 @@ public class ColorDetection implements Observer, Runnable
      * In dieser Methode wird die anzahl der zu überprüfenden Bilder gehandhabt
      * Jede Farbe wird gleich oft überprüft Der Vorgang des überprüfens läuft
      * nacheinender ab
+     * @throws java.lang.InterruptedException
      */
-    public void controll()
+    public void controll() throws InterruptedException
     {
         //Rot überprüfen
 
@@ -477,10 +475,21 @@ public class ColorDetection implements Observer, Runnable
         {
             //auswertung der erfassten Resultate
             lightAnalyze();
+            Thread.sleep(1000);
             //mqttSend();
             //schliessen des Threads
             capture.release();
+            if(capture.isOpened()==false)
+            {
+            System.out.println("Captuere released");
+            }
+            Thread.sleep(1000);
             scheduler.shutdownNow();
+            
+            if(scheduler.isShutdown()==true)
+            {  
+                System.out.println("Scheduler Terminated");
+            }Thread.sleep(1000);
         }
 
     }
@@ -509,7 +518,8 @@ public class ColorDetection implements Observer, Runnable
 
     }
  public void lightAnalyze()
-    {
+    {       
+        System.out.println("Start analyze");
         //===Rot überprüfung===
 
         //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
@@ -651,9 +661,15 @@ public class ColorDetection implements Observer, Runnable
     public void run()
     {
 
-        trackColor();
-        controll();
-        trackCount++;
+        try
+        {System.out.println("run");
+            trackColor();
+            controll();
+            trackCount++;
+        } catch (InterruptedException ex)
+        {
+            
+        }
 
     }
 

@@ -74,7 +74,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         scheduler.scheduleAtFixedRate(this, 1000, 25, TimeUnit.MILLISECONDS);
 
         //nehem des Video Streams 
-        capture = new VideoCapture(1);
+        capture = new VideoCapture(0);
 
         //Matrixen
         webcam_image = new Mat();
@@ -346,13 +346,25 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
             //sende das Lampen Objekt auf den Broker
             mqttSend();
-            
+
             Thread.sleep(1000);
             //löscht den Viedeostrem
             capture.release();
+
+            if (capture.isOpened() == false)
+            {
+                System.out.println("Captuere released");
+            }
+
             Thread.sleep(1000);
-            //schliessen den Scheduler
+
             scheduler.shutdownNow();
+
+            if (scheduler.isShutdown() == true)
+            {
+                System.out.println("Scheduler Terminated");
+            }
+            Thread.sleep(1000);
 
         }
 
@@ -365,6 +377,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
      */
     public void lightAnalyze()
     {
+        System.out.println("start analyze");
         //===Rot überprüfung===
 
         //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
@@ -425,8 +438,8 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
             l1.setGreenOn(false);
             l1.setGreenFlashing(false);
         }
-      
-    System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
+
+        System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
         System.out.println(l1.toString());
 
     }
@@ -483,11 +496,11 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
             l1.setGreenOn(true);
             l1.setGreenFlashing(false);
         }
-          System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
+        System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
         System.out.println(l1.toString());
     }
 
-    public void mqttSend() throws IOException
+    public void mqttSend() throws IOException, InterruptedException
     {
         System.out.println("Send Lamp status to MQTT Brooker...");
 
@@ -523,7 +536,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
                     //disconnected vom Broker
                     mqttClient.disconnect();
-
+                    Thread.sleep(500);
                     //schliesst die verbindung mit dem Broker
                     mqttClient.close();
                 }
@@ -555,8 +568,8 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
         } catch (InterruptedException ex)
         {
-           
-        } 
+
+        }
 
     }
 
