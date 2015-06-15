@@ -79,7 +79,7 @@ public class Drive implements MqttCallback
      */
     public Drive()
     {
-        //actual = new Coord();
+        actual = new Coord(0,0,0);
         target = new Coord(0,0,0);
         od = new OmniDrive();
         pc = new PositionController();
