@@ -36,7 +36,8 @@ public class ProductControllMain implements MqttCallback, Runnable
     public String PathNewJob2 = "/robo/local/job/newjob2";//Robi 2
     public String PathNewJob3 = "/robo/local/job/newjob3";//Robi 3
     public String NeedJob = "/field/job/getjob";//Master PC
-    
+ 
+    private String ipMaster = "tcp://172.26.0.2:1883";
     private String IpRobi1 = "tcp://172.26.1.1:1883";
     private String IpRobi2 = "tcp://172.26.1.2:1883";
     private String IpRobi3 = "tcp://172.26.1.3:1883";
@@ -50,46 +51,16 @@ public class ProductControllMain implements MqttCallback, Runnable
      */
     public ProductControllMain() throws MqttException
     {
-
-    /*    Main.exSrv.scheduleAtFixedRate((Runnable) this, 0, 200, TimeUnit.MILLISECONDS);
+        //ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
+        
         System.out.println("Scheduler startet");
-        mqttRobi1 = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
-        mqttRobi2 = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
-        mqttRobi3 = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
-        mqttMaster = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
-
-        switch (main.Main.cfg.roboNr)
-        {
-            case 1://Robi 1
-                try
-                {
-                    mqttRobi1.setCallback((MqttCallback) this, PathNewJob1);
-                } catch (MqttException ex)
-                {
-                    System.out.println("Callback Exception");
-                }
-                break;
-            case 2://Robi 2
-                try
-                {
-                    mqttRobi2.setCallback((MqttCallback) this, PathNewJob2);
-                } catch (MqttException ex)
-                {
-                    System.out.println("Callback Exception");
-                }
-                break;
-
-            case 3://Robi 3
-                try
-                {
-                    mqttRobi3.setCallback((MqttCallback) this, PathNewJob3);
-                } catch (MqttException ex)
-                {
-                    System.out.println("Callback Exception");
-                }
-                break;
-        }*/
-
+        mqttRobi1 = new MqttCom(IpRobi1, PathMqttUser);
+        //mqttRobi2 = new MqttCom(IpRobi2, PathMqttUser);
+        //mqttRobi3 = new MqttCom(IpRobi3, PathMqttUser);
+        mqttMaster = new MqttCom(ipMaster, PathMqttUser);
+        
+        mqttMaster.setCallback(this,NeedJob);
+        Main.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
     }
 
     /**
@@ -103,7 +74,9 @@ public class ProductControllMain implements MqttCallback, Runnable
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception
     {
+        System.out.println("Arreifed");
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
+        System.out.println(message);
 
         /**
          * Auswahl des Robis
@@ -130,18 +103,20 @@ public class ProductControllMain implements MqttCallback, Runnable
     @Override
     public void run()
     {
+        
         if (sendJobRobi1)//Auftrag für Robi1
         {
+            System.out.println("Sendibus");
             try
             {
                 mqttRobi1.sendString(PathNewJob1, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
-
                 sendJobRobi1 = false;//Reset von Sendebefehl
             } catch (MqttException ex)
             {
                 Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
             }
         }
+        /*
         if (sendJobRobi2)//Auftrag für Robi2
         {
             try
@@ -165,7 +140,7 @@ public class ProductControllMain implements MqttCallback, Runnable
             {
                 Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
             }
-        }
+        }*/
     }
 
     /**
@@ -260,21 +235,20 @@ public class ProductControllMain implements MqttCallback, Runnable
     @Override
     public void connectionLost(Throwable thrwbl)
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
 
     }
 
     public static void main(String[] args) throws MqttException
     {
-
-        ProductControllLocal pc = new ProductControllLocal();
-
+        
+        ProductControllMain pc = new ProductControllMain();
         pc.jobs.add(3);
         pc.jobs.add(0);
         pc.jobs.add(1);
@@ -282,13 +256,17 @@ public class ProductControllMain implements MqttCallback, Runnable
         pc.jobs.add(1);
         pc.jobs.add(2);
         pc.jobs.add(3);
-
+        MqttCom mqtt = new MqttCom("tcp://172.26.0.2:1883", "test");
+        mqtt.sendString("/field/job/getjob", "1");
+        
+            
+        /*
         System.out.println("Size: " + pc.jobs.size());
-
-        //System.out.println(pc.jobHandler());
-
+        System.out.println(pc.jobHandler());
         System.out.println("New Size: " + pc.jobs.size());
-
+        System.out.println(pc.jobHandler());
+        System.out.println("New Size: " + pc.jobs.size());
+        */
     }
 
 }
