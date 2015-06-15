@@ -83,7 +83,7 @@ public class Drive implements MqttCallback
         od = new OmniDrive();
         pc = new PositionController();
         ls = new Laserscanner();
-        try // vieleicht nicht mehr nötig SCHB
+        try // vieleicht nicht mehr nötig SCHB.... Sehr wohl nötig, weil der Laser sonst in einen invalid State geht!!
         {
             Thread.sleep(200);
         } catch (InterruptedException ex)
