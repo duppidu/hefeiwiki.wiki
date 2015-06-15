@@ -17,6 +17,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import main.Main;
+import org.eclipse.paho.client.mqttv3.MqttException;
 
 
 /**
@@ -69,7 +70,7 @@ public class WayAnalyzer implements Runnable {
             Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
         }
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 1000, 200, TimeUnit.MILLISECONDS);
+        exSrv.scheduleAtFixedRate(this, 3000, 200, TimeUnit.MILLISECONDS);
     }
 
     /**
@@ -78,18 +79,18 @@ public class WayAnalyzer implements Runnable {
      */
     @Override
     public void run() {
-     //   avoidingDetector();
+        
         
        targetPhi = drive.Drive.target.getPhi();
-       System.out.println("run");
+   //    System.out.println("run");
         actCoord = Drive.target.sub(Drive.actual);
         targetDistance = Math.sqrt(Math.pow(actCoord.getX(), 2) + Math.pow(actCoord.getY(), 2));
         laserValues = ls.getDistances();
         routeBlocked();
-        System.out.println("");
+        avoidingDetector();
     }
 
-   /* public void avoidingDetector() {
+    public void avoidingDetector() {
 
         // if (laserValues[134] < ((int)targetDistance + (int)spareDistance)) {
         while (arrayposLeftside <= 225) {
@@ -99,6 +100,7 @@ public class WayAnalyzer implements Runnable {
             if (laserValues[arrayposLeftside] * Math.sin(angleLeftRad) <= 350 && laserValues[arrayposLeftside + 1] * Math.sin(secangleLeftRad) <= 350) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
                 avoidRight();
+                System.out.println("ausweichen rechts");
 
             }
             arrayposLeftside++;
@@ -114,6 +116,7 @@ public class WayAnalyzer implements Runnable {
             {
 
                 avoidLeft();
+                System.out.println("ausweichen rechts");
             }
             arrayposRightside++;
         }
@@ -123,7 +126,7 @@ public class WayAnalyzer implements Runnable {
     }
 
     public void avoidLeft() // Methode zur übergabe der Ausweichsgeschwindigkeit nach links wenn ein Hindernis detektiert wird
-    {
+    {   int arrayposRightsideAvoid = 45;
 
         while (arrayposRightside <= 133) {
             angleRightRad = Math.toRadians(arrayposRightside - 135);
@@ -143,7 +146,7 @@ public class WayAnalyzer implements Runnable {
                 speed.setSpeed(Drive.xSpeed, Drive.ySpeed, Drive.omega);
             }
 
-            arrayposRightside++;
+           arrayposRightsideAvoid = arrayposRightsideAvoid + 2;
         }
         try {
             mqtt.send("/robo/local/pos/avoidingSpeed", speed);
@@ -152,11 +155,11 @@ public class WayAnalyzer implements Runnable {
         }
     }
 
-    */
+    
     
         
-/*     public void avoidRight() // Methode zur übergabe der Ausweichsgeschwindigkeit nach rechts wenn ein Hindernis detektiert wird
-    {
+    public void avoidRight() // Methode zur übergabe der Ausweichsgeschwindigkeit nach rechts wenn ein Hindernis detektiert wird
+    {   int arrayposLeftsideAvoid = 136;
 
         maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));
 
@@ -177,7 +180,8 @@ public class WayAnalyzer implements Runnable {
             } else {
                 speed.setSpeed(Drive.xSpeed, Drive.ySpeed, Drive.omega);
             }
-
+            
+            arrayposLeftsideAvoid = arrayposLeftsideAvoid + 2;
         }
         try {
             mqtt.send("/robo/local/pos/avoidingSpeed", speed);
@@ -186,12 +190,15 @@ public class WayAnalyzer implements Runnable {
         }
     }
 
-    */
+    
 
  public void routeBlocked() {
         boolean routeIsBlocked = false;
 //Wird Später gebraucht um koordinaten zu überprüfen, ob si zu Nahe an einem Objekt sind.
-        if (((double)laserValues[135] / 1000) < (targetDistance + spareDistance)) //Wenn Distanz grösser als 2000mm wird  Nächste Prüfbedingung eingeleitet
+      /*  System.out.println((double)laserValues[135] / 1000);
+        System.out.println(targetDistance);
+        System.out.println(spareDistance);*/
+        if (((double)laserValues[135] / 1000) < (targetDistance + spareDistance) && actCoord.inRangePhi(drive.Drive.target, 20)) //Wenn Distanz grösser als 2000mm wird  Nächste Prüfbedingung eingeleitet
         {
 
             routeIsBlocked = true;
@@ -199,8 +206,7 @@ public class WayAnalyzer implements Runnable {
         } else {
             routeIsBlocked = false;
         }
-        System.out.println("zieldistanz"+ targetDistance);
-     System.out.println(routeIsBlocked);
+    // System.out.println(routeIsBlocked);
      
     }
 }

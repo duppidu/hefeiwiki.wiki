@@ -682,9 +682,14 @@ public class Drive implements MqttCallback
      */
     public void stop()
     {
-        goToTargetCase = "targetAlign";
-        approachCase = "align";
-        exploreCase = "recMachine";
+        if (goToTargetCase.equals("machineAlign"))
+        {
+            
+        }
+        else
+        {
+          goToTargetCase = "targetAlign";  
+        }
         xSpeed = 0f;
         ySpeed = 0f;
         omega = 0f;
