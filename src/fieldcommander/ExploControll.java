@@ -390,7 +390,7 @@ public class ExploControll implements MqttCallback,Runnable
         ExploControll ex = new ExploControll();
         //MqttCom mqttc = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "MainExplo");
         //mqttc.sendString("/robo/local/pos/inpos", "field");
-        //ex.saveMachine(1, new Coord(1,1,1),new Lamps(false, false, false, true, true, false));
+       // ex.saveMachine(1, new Coord(1,1,1),new Lamps(false, false, false, true, true, false));
         System.out.println(hmMachine.get("CS1In"));
         System.out.println(hmMachine.get("CS1Out"));
         
