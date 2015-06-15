@@ -132,42 +132,7 @@ public class ProductControllLocal implements MqttCallback, Runnable
     @Override
     public void run()
     {
-        if (sendJobRobi1)//Auftrag für Robi1
-        {
-            try
-            {
-                mqttRobi1.sendString(PathNewJob1, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
-
-                sendJobRobi1 = false;//Reset von Sendebefehl
-            } catch (MqttException ex)
-            {
-                Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
-            }
-        }
-        if (sendJobRobi2)//Auftrag für Robi2
-        {
-            try
-            {
-
-                mqttRobi2.sendString(PathNewJob2, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
-                sendJobRobi2 = false;//Reset von Sendebefehl
-            } catch (MqttException ex)
-            {
-                Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
-            }
-        }
-        if (sendJobRobi3)//Auftrag ür Robi3
-        {
-            try
-            {
-
-                mqttRobi3.sendString(PathNewJob3, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
-                sendJobRobi3 = false;//Reset von Sendebefehl
-            } catch (MqttException ex)
-            {
-                Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
-            }
-        }
+        
     }
 
     /**
@@ -242,88 +207,7 @@ public class ProductControllLocal implements MqttCallback, Runnable
 
     }
 
-    /**
-     * Sucht einen Job aus der Liste aus Bevorzugt einfachere Jobs
-     *
-     * @return
-     */
-    public Integer jobHandler()
-    {
-        int NewJob = 0;
-        System.out.println("Start JobHandler");
-        for (int k = 0; k <= 3; k++)
-        {
-            if (k == 0)//Suchen nach Job mit Produkt 0
-            {
-                for (int i = 0; i <= jobs.size() - 1; i++)
-                {
-
-                    if (jobs.get(i) == 0)
-                    {
-                        System.out.println("Gefundener Job: " + k);//Teast
-                        NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
-                        jobs.remove(i);//löschen des gefundenen Auftrages
-                        System.out.println("Removed Job: " + k);//Test
-                        i = jobs.size();//beenden der Schleife
-                        k = 3;//beenden der Schleife
-                        System.out.println("JobHandler Schleife exit");//Test
-                    }
-                }
-
-            } else if (k == 1)//Suchen nach Job mit Produkt 1
-            {
-                for (int i = 0; i <= jobs.size() - 1; i++)
-                {
-
-                    if (jobs.get(i) == 1)
-                    {
-                        System.out.println("Gefundener Job: " + k);//Teast
-                        NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
-                        jobs.remove(i);//löschen des gefundenen Auftrages
-                        System.out.println("Removed Job: " + k);//Test
-                        i = jobs.size();//beenden der Schleife
-                        k = 3;//beenden der Schleife
-                        System.out.println("JobHandler Schleife exit");//Test
-                    }
-                }
-            } else if (k == 2)//Suchen nach Job mit Produkt 2
-            {
-                for (int i = 0; i <= jobs.size() - 1; i++)
-                {
-
-                    if (jobs.get(i) == 2)
-                    {
-                        System.out.println("Gefundener Job: " + k);//Teast
-                        NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
-                        jobs.remove(i);//löschen des gefundenen Auftrages
-                        System.out.println("Removed Job: " + k);//Test
-                        i = jobs.size();//beenden der Schleife
-                        k = 3;//beenden der Schleife
-                        System.out.println("JobHandler Schleife exit ");//Test
-                    }
-                }
-            } else if (k == 3)//Suchen nach Job mit Produkt 3
-            {
-                for (int i = 0; i <= jobs.size() - 1; i++)
-                {
-
-                    if (jobs.get(i) == 3)
-                    {
-                        System.out.println("Gefundener Job: " + k);//Teast
-                        NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
-                        jobs.remove(i);//löschen des gefundenen Auftrages
-                        System.out.println("Removed Job: " + k);//Test
-                        i = jobs.size();//beenden der Schleife
-                        k = 3;//beenden der Schleife
-                        System.out.println("JobHandler Schleife exit");//Test
-                    }
-                }
-
-            }
-        }
-
-        return NewJob;
-    }
+   
 
     @Override
     public String toString()
@@ -359,7 +243,6 @@ public class ProductControllLocal implements MqttCallback, Runnable
 
         System.out.println("Size: " + pc.jobs.size());
 
-        System.out.println(pc.jobHandler());
 
         System.out.println("New Size: " + pc.jobs.size());
 
