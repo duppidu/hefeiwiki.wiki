@@ -169,10 +169,10 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
          hsv_max2 = new Scalar(179, 255, 235, 0);
          */
 
-        hsv_min = new Scalar(0, 0, 245, 0);
-        hsv_max = new Scalar(255, 20, 255, 0);
-        hsv_min2 = new Scalar(0, 0, 0, 0);
-        hsv_max2 = new Scalar(20, 20, 160, 0);
+        hsv_min = new Scalar(0, 0, 160, 0);
+        hsv_max = new Scalar(255, 55, 255, 0);
+        hsv_min2 = new Scalar(0, 0, 160, 0);
+        hsv_max2 = new Scalar(255, 55, 255, 0);
 
         startXMin = 280;
         startXMax = 390;
@@ -217,10 +217,10 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
          hsv_max2 = new Scalar(33, 255, 255, 0);
          */
 
-        hsv_min = new Scalar(0, 0, 245, 0);
-        hsv_max = new Scalar(255, 20, 255, 0);
-        hsv_min2 = new Scalar(0, 0, 0, 0);
-        hsv_max2 = new Scalar(20, 20, 160, 0);
+        hsv_min = new Scalar(0, 0, 160, 0);
+        hsv_max = new Scalar(255, 55, 255, 0);
+        hsv_min2 = new Scalar(0, 0, 160, 0);
+        hsv_max2 = new Scalar(255, 55, 255, 0);
 
         startXMin = 280;
         startXMax = 390;
@@ -263,10 +263,10 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
          hsv_max2 = new Scalar(79, 255, 103, 0);
          */
 
-        hsv_min = new Scalar(0, 0, 245, 0);
-        hsv_max = new Scalar(255, 20, 255, 0);
-        hsv_min2 = new Scalar(0, 0, 0, 0);
-        hsv_max2 = new Scalar(20, 20, 160, 0);
+        hsv_min = new Scalar(0, 0, 160, 0);
+        hsv_max = new Scalar(255, 55, 255, 0);
+        hsv_min2 = new Scalar(0, 0, 160, 0);
+        hsv_max2 = new Scalar(255, 55, 255, 0);
 
         startXMin = 280;
         startXMax = 390;
@@ -340,10 +340,9 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
             //auswertung der erfassten Resultate
             //colorAnalyze();
-            
             //auswerten von Licht
             lightAnalyze();
-            
+
             //sende das Lampen Objekt auf den Broker
             mqttSend();
             //löscht den Viedeostrem
@@ -360,63 +359,120 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
      * die Lampe Leuchtet, Blinkt oder aus ist Ist kein Licht an so wird die
      * Variabel hochgezählt
      */
+   public void lightAnalyze()
+    {
+        //===Rot überprüfung===
+
+        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
+        if (countRed >= ANZCOUNTS / 2 + COUNTTOLLERANZ)
+        {
+            l1.setRedOn(true);
+            l1.setRedFlashing(false);
+
+            // Bereich in dem die Lampe Blinkt
+        } else if (countRed >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countRed < ANZCOUNTS / 2 + COUNTTOLLERANZ)
+        {
+            l1.setRedOn(false);
+            l1.setRedFlashing(true);
+
+            //Bereich wo die Lampe leuchtet 
+        } else if (countRed < ANZCOUNTS / 2 - COUNTTOLLERANZ )
+        {
+            l1.setRedOn(false);
+            l1.setRedFlashing(false);
+        }
+
+        //===Orange überprüfung==
+        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
+        if (countOrange >= ANZCOUNTS / 2 +COUNTTOLLERANZ)
+        {
+            l1.setOrangeOn(true);
+            l1.setOrangeFlashing(false);
+
+            // Bereich in dem die Lampe Blinkt
+        } else if (countOrange >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countOrange < ANZCOUNTS / 2 +COUNTTOLLERANZ)
+        {
+            l1.setOrangeOn(false);
+            l1.setOrangeFlashing(true);
+
+            //Bereich wo die Lampe leuchtet 
+        } else if (countOrange < ANZCOUNTS / 2 - COUNTTOLLERANZ)
+        {
+            l1.setOrangeOn(false);
+            l1.setOrangeFlashing(false);
+        }
+
+        //===Grün überprüfung==
+        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
+        if (countGreen >= ANZCOUNTS / 2 + COUNTTOLLERANZ)
+        {
+            l1.setGreenOn(true);
+            l1.setGreenFlashing(false);
+
+            // Bereich in dem die Lampe Blinkt
+        }  else if (countGreen >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countGreen < ANZCOUNTS / 2 + COUNTTOLLERANZ)
+        {
+            l1.setGreenOn(false);
+            l1.setGreenFlashing(true);
+
+            //Bereich wo die Lampe leuchtet 
+        } else if (countGreen < ANZCOUNTS / 2 - COUNTTOLLERANZ)
+        {
+            l1.setGreenOn(false);
+            l1.setGreenFlashing(false);
+        }
+        System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
+        System.out.println(l1.toString());
+
+    }
+
+    /**
+     * Auswertung der Gefundenen Farben Je nach anzahl kann ermittelt werden ob
+     * die Lampe Leuchtet, Blinkt oder aus ist Ist kein Licht an so wird die
+     * Variabel hochgezählt
+     */
     public void colorAnalyze()
     {
-        //===Rot überprüfung===
-
-        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
+        //Rot überprüfung
         if (countRed >= ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setRedOn(false);
             l1.setRedFlashing(false);
-
-            // Bereich in dem die Lampe Blinkt
         } else if (countRed >= ANZCOUNTS / 2 && countRed < ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setRedOn(false);
             l1.setRedFlashing(true);
-
-            //Bereich wo die Lampe leuchtet 
         } else if (countRed < ANZCOUNTS / 2)
         {
             l1.setRedOn(true);
             l1.setRedFlashing(false);
         }
 
-        //===Orange überprüfung==
-        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
+        //Orange überprüfung
         if (countOrange >= ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setOrangeOn(false);
             l1.setOrangeFlashing(false);
 
-            // Bereich in dem die Lampe Blinkt
         } else if (countOrange >= ANZCOUNTS / 2 && countOrange < ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setOrangeOn(false);
             l1.setOrangeFlashing(true);
-
-            //Bereich wo die Lampe leuchtet 
         } else if (countOrange < ANZCOUNTS / 2)
         {
             l1.setOrangeOn(true);
             l1.setOrangeFlashing(false);
         }
 
-        //===Grün überprüfung==
-        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
+        //Grün überprüfung
         if (countGreen >= ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setGreenOn(false);
             l1.setGreenFlashing(false);
-
-            // Bereich in dem die Lampe Blinkt
         } else if (countGreen >= ANZCOUNTS / 2 && countGreen < ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setGreenOn(false);
             l1.setGreenFlashing(true);
-
-            //Bereich wo die Lampe leuchtet 
         } else if (countGreen < ANZCOUNTS / 2)
         {
             l1.setGreenOn(true);
@@ -424,77 +480,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         }
 
         System.out.println(l1.toString());
-
     }
-    
-     public void lightAnalyze()
-    {
-        //===Rot überprüfung===
-
-        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
-        if (countRed >= ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setRedOn(true);
-            l1.setRedFlashing(false);
-
-            // Bereich in dem die Lampe Blinkt
-        } else if (countRed >= ANZCOUNTS / 2 && countRed < ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setRedOn(false);
-            l1.setRedFlashing(true);
-
-            //Bereich wo die Lampe leuchtet 
-        } else if (countRed < ANZCOUNTS / 2)
-        {
-            l1.setRedOn(false);
-            l1.setRedFlashing(false);
-        }
-
-        //===Orange überprüfung==
-        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
-        if (countOrange >= ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setOrangeOn(true);
-            l1.setOrangeFlashing(false);
-
-            // Bereich in dem die Lampe Blinkt
-        } else if (countOrange >= ANZCOUNTS / 2 && countOrange < ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setOrangeOn(false);
-            l1.setOrangeFlashing(true);
-
-            //Bereich wo die Lampe leuchtet 
-        } else if (countOrange < ANZCOUNTS / 2)
-        {
-            l1.setOrangeOn(false);
-            l1.setOrangeFlashing(false);
-        }
-
-        //===Grün überprüfung==
-        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
-        if (countGreen >= ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setGreenOn(true);
-            l1.setGreenFlashing(false);
-
-            // Bereich in dem die Lampe Blinkt
-        } else if (countGreen >= ANZCOUNTS / 2 && countGreen < ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setGreenOn(false);
-            l1.setGreenFlashing(true);
-
-            //Bereich wo die Lampe leuchtet 
-        } else if (countGreen < ANZCOUNTS / 2)
-        {
-            l1.setGreenOn(false);
-            l1.setGreenFlashing(false);
-        }
-
-        System.out.println(l1.toString());
-
-    }
-
-
     public void mqttSend() throws IOException
     {
         System.out.println("Send Tag ID to MQTT Brooker...");
@@ -570,6 +556,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
         ColorDetectionRobiRdy s1 = new ColorDetectionRobiRdy();
+        System.out.println("ColorDetection Started");
 
     }
 

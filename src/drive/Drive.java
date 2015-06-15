@@ -79,11 +79,12 @@ public class Drive implements MqttCallback
      */
     public Drive()
     {
-        //actual = new Coord(); // vieleicht nicht mehr nötig SCHB
+        actual = new Coord(0,0,0);
+        target = new Coord(0,0,0);
         od = new OmniDrive();
         pc = new PositionController();
         ls = new Laserscanner();
-        try // vieleicht nicht mehr nötig SCHB.... Sehr wohl nötig, weil der Laser sonst in einen invalid State geht!!
+        try 
         {
             Thread.sleep(200);
         } catch (InterruptedException ex)
@@ -582,7 +583,7 @@ public class Drive implements MqttCallback
      * @author michael johner
      * @return
      */
-    public String recognizeMachine() //Gehört diese Methode wirklich in diese Klasse?
+    public String recognizeMachine()
     {
         String done = null;
         double actX, actY, actPhi, tX, tY, mX, mY, phi = 0, tmpT, tmpM;
@@ -647,6 +648,12 @@ public class Drive implements MqttCallback
         return done;
     }
 
+    public boolean round()
+    {
+        
+        return false;
+    }
+    
     /**
      * In der Explore Methode wird mittels Laser Kantenerkennung eine MPS gesucht.
      * Wird eine gefunden so wird sie angefahren. Wird jedoch keine gefunden so fährt der Robotino an eine andere Position und beginnt von vorne.
