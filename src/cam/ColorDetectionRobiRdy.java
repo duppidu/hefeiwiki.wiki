@@ -305,7 +305,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
      *
      * @throws java.io.IOException
      */
-    public void controll() throws IOException
+    public void controll() throws IOException, InterruptedException
     {
         //Rot überprüfen
 
@@ -346,8 +346,11 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
             //sende das Lampen Objekt auf den Broker
             mqttSend();
+            
+            Thread.sleep(1000);
             //löscht den Viedeostrem
             capture.release();
+            Thread.sleep(1000);
             //schliessen den Scheduler
             scheduler.shutdownNow();
 
@@ -422,7 +425,8 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
             l1.setGreenOn(false);
             l1.setGreenFlashing(false);
         }
-        System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
+      
+    System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
         System.out.println(l1.toString());
 
     }
@@ -479,13 +483,13 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
             l1.setGreenOn(true);
             l1.setGreenFlashing(false);
         }
-
+          System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
         System.out.println(l1.toString());
     }
 
     public void mqttSend() throws IOException
     {
-        System.out.println("Send Tag ID to MQTT Brooker...");
+        System.out.println("Send Lamp status to MQTT Brooker...");
 
         {
 
@@ -549,7 +553,10 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         } catch (IOException ex)
         {
 
-        }
+        } catch (InterruptedException ex)
+        {
+           
+        } 
 
     }
 
