@@ -1,6 +1,7 @@
 package cam.colorDetection;
 
-
+import static cam.ColorDetectionRobiRdy.ANZCOUNTS;
+import static cam.ColorDetectionRobiRdy.COUNTTOLLERANZ;
 import comm.MqttCom;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;
@@ -111,7 +112,7 @@ public class ColorDetection implements Observer, Runnable
 {
 //Scheduler
     private ScheduledExecutorService scheduler;
-   MqttCom mqtt;
+    MqttCom mqtt;
     VideoCapture capture;
 
     Mat array255;
@@ -138,16 +139,18 @@ public class ColorDetection implements Observer, Runnable
     //Farbe die gesucht wird
     String colorToTrack = "red";
     //zählt die anzahl Suchen 
-    int trackCount = 0;
+    int trackCount = 1;
     //Anzahl wie oft jede Farbe gesucht wird
-    int ANZCOUNTS = 20;
+    int ANZCOUNTS = 41;
     //Tolleranz wie oft die Farbe nicht erkannt werden darf so dass sie immernoch als nicht leuchtend zählt
-    int COUNTTOLLERANZ = 4;
+    int COUNTTOLLERANZ = 8;
     //Zähler wie oft eine Farbe nicht gefunden wird
     int countRed, countOrange, countGreen;
 
     public ColorDetection()
     {
+        
+        System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
         frame1 = new JFrame("Camera");
         frame1.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame1.setSize(1366, 768);
@@ -167,13 +170,12 @@ public class ColorDetection implements Observer, Runnable
         sliders.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         sliders.setSize(600, 200);
         sliders.setVisible(true);
-        
-        
+
 //Scheduler Pool
         scheduler = Executors.newScheduledThreadPool(1);
         //Attribute des Schedulers
         scheduler.scheduleAtFixedRate(this, 1000, 25, TimeUnit.MILLISECONDS);
-        
+
         //mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "ColorTracking");
         //-- 2. Read the video stream  
         capture = new VideoCapture(0);
@@ -220,8 +222,6 @@ public class ColorDetection implements Observer, Runnable
                 // =====nimmt die Slider Values=============================
                 //sliders.getValues(hsv_min, hsv_max, hsv_min2, hsv_max2);
                 //===========================================================
-                
-                
                 //Konvertiert das normale Webcamp-Bild von BGR in ein HSV Bild und schreibt dieses in die hsv_image matrix
                 Imgproc.cvtColor(webcam_image, hsv_image, Imgproc.COLOR_BGR2HSV);
 
@@ -301,29 +301,29 @@ public class ColorDetection implements Observer, Runnable
      */
     public void surchRed()
     {/*
-        hsv_min = new Scalar(0, 80, 62, 0);
-        hsv_max = new Scalar(2, 255, 255, 0);
-        hsv_min2 = new Scalar(175, 180, 14, 0);
-        hsv_max2 = new Scalar(179, 255, 235, 0);
-       */ 
-        
-         hsv_min = new Scalar(0, 0, 245, 0);
-         hsv_max = new Scalar(255, 20, 255, 0);
-         hsv_min2 = new Scalar(0, 0, 0, 0);
-         hsv_max2 = new Scalar(20, 20, 160, 0);
+         hsv_min = new Scalar(0, 80, 62, 0);
+         hsv_max = new Scalar(2, 255, 255, 0);
+         hsv_min2 = new Scalar(175, 180, 14, 0);
+         hsv_max2 = new Scalar(179, 255, 235, 0);
+         */
 
-       startXMin = 280;
-startXMax = 390;
-startYMin = 80;
-startYMax = 160;
-endXMin = 280;
-endXMax = 390;
-endYMin = 80;
-endYMax = 160;
+        hsv_min = new Scalar(0, 0, 160, 0);
+        hsv_max = new Scalar(255, 55, 255, 0);
+        hsv_min2 = new Scalar(0, 0, 160, 0);
+        hsv_max2 = new Scalar(255, 55, 255, 0);
+
+        startXMin = 280;
+        startXMax = 390;
+        startYMin = 80;
+        startYMax = 160;
+        endXMin = 280;
+        endXMax = 390;
+        endYMin = 80;
+        endYMax = 160;
 
         // suchen der Linien
         Mat lines = new Mat();
-        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 8);
+        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 30);
         redDetected = false;
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
@@ -335,12 +335,6 @@ endYMax = 160;
 
             {
                 redDetected = true;
-                //Linien gefundene Linien werden gezeichnet
-                Core.line(webcam_image, new Point(val[0], val[1]), new Point(val[2], val[3]), new Scalar(0, 0, 0), 1);
-
-                //System.out.println("Color detected");
-                //ausgabe des Startpunktes (X,Y) in die konsolo
-                System.out.println("Anfang X:" + val[0] + "  " + "Y:" + val[1] + "    Ende X:" + val[2] + "  " + "Y:" + val[3]);
 
             }
 
@@ -353,31 +347,31 @@ endYMax = 160;
      * grenzt mit X und Y den suchbereich auf dem Bild ein
      */
     public void surchOrange()
-    { /*
-        hsv_min = new Scalar(3, 140, 100, 0);
-        hsv_max = new Scalar(20, 255, 255, 0);
-        hsv_min2 = new Scalar(22, 100, 100, 0);
-        hsv_max2 = new Scalar(33, 255, 255, 0);
-        */
-        
-         hsv_min = new Scalar(0, 0, 245, 0);
-         hsv_max = new Scalar(255, 20, 255, 0);
-         hsv_min2 = new Scalar(0, 0, 0, 0);
-         hsv_max2 = new Scalar(20, 20, 160, 0);
+    {
+        /*
+         hsv_min = new Scalar(3, 140, 100, 0);
+         hsv_max = new Scalar(20, 255, 255, 0);
+         hsv_min2 = new Scalar(22, 100, 100, 0);
+         hsv_max2 = new Scalar(33, 255, 255, 0);
+         */
+
+        hsv_min = new Scalar(0, 0, 160, 0);
+        hsv_max = new Scalar(255, 55, 255, 0);
+        hsv_min2 = new Scalar(0, 0, 160, 0);
+        hsv_max2 = new Scalar(255, 55, 255, 0);
 
         startXMin = 280;
-startXMax = 390;
-startYMin = 200;
-startYMax = 300;
-endXMin = 280;
-endXMax = 390;
-endYMin = 200;
-endYMax = 300;
-
+        startXMax = 390;
+        startYMin = 200;
+        startYMax = 300;
+        endXMin = 280;
+        endXMax = 390;
+        endYMin = 200;
+        endYMax = 300;
 
         // suchen der Linien
         Mat lines = new Mat();
-        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 8);
+        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 30);
         orangeDetected = false;
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
@@ -389,12 +383,6 @@ endYMax = 300;
 
             {
                 orangeDetected = true;
-                //Linien gefundene Linien werden gezeichnet
-                Core.line(webcam_image, new Point(val[0], val[1]), new Point(val[2], val[3]), new Scalar(0, 0, 0), 1);
-
-                //System.out.println("Color detected");
-                //ausgabe des Startpunktes (X,Y) in die konsolo
-                System.out.println("Anfang X:" + val[0] + "  " + "Y:" + val[1] + "    Ende X:" + val[2] + "  " + "Y:" + val[3]);
 
             }
 
@@ -406,30 +394,30 @@ endYMax = 300;
      * mit X und Y den suchbereich auf dem Bild ein
      */
     public void surchGreen()
-    {/*
-        hsv_min = new Scalar(52, 62, 43, 0);
-        hsv_max = new Scalar(95, 146, 174, 0);
-        hsv_min2 = new Scalar(38, 11, 0, 0);
-        hsv_max2 = new Scalar(79, 255, 103, 0);
-       */ 
-        
-         hsv_min = new Scalar(0, 0, 245, 0);
-         hsv_max = new Scalar(255, 20, 255, 0);
-         hsv_min2 = new Scalar(0, 0, 0, 0);
-         hsv_max2 = new Scalar(20, 20, 160, 0);
+    {   /*
+         hsv_min = new Scalar(52, 62, 43, 0);
+         hsv_max = new Scalar(95, 146, 174, 0);
+         hsv_min2 = new Scalar(38, 11, 0, 0);
+         hsv_max2 = new Scalar(79, 255, 103, 0);
+         */
+
+        hsv_min = new Scalar(0, 0, 160, 0);
+        hsv_max = new Scalar(255, 55, 255, 0);
+        hsv_min2 = new Scalar(0, 0, 160, 0);
+        hsv_max2 = new Scalar(255, 55, 255, 0);
 
         startXMin = 280;
- startXMax = 390;
- startYMin = 340;
- startYMax = 440;
- endXMin = 280;
- endXMax = 390;
- endYMin = 340;
- endYMax = 440;
+        startXMax = 390;
+        startYMin = 340;
+        startYMax = 440;
+        endXMin = 280;
+        endXMax = 390;
+        endYMin = 340;
+        endYMax = 440;
 
         // suchen der Linien
         Mat lines = new Mat();
-        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 8);
+        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 30);
         greenDetected = false;
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
@@ -441,12 +429,6 @@ endYMax = 300;
 
             {
                 greenDetected = true;
-                //Linien gefundene Linien werden gezeichnet
-                Core.line(webcam_image, new Point(val[0], val[1]), new Point(val[2], val[3]), new Scalar(0, 0, 0), 1);
-
-                //System.out.println("Color detected");
-                //ausgabe des Startpunktes (X,Y) in die konsolo
-                System.out.println("Anfang X:" + val[0] + "  " + "Y:" + val[1] + "    Ende X:" + val[2] + "  " + "Y:" + val[3]);
 
             }
 
@@ -465,6 +447,7 @@ endYMax = 300;
         if (trackCount <= ANZCOUNTS)
         {
             colorToTrack = "red";
+            
             if (redDetected)
             {
                 countRed++;
@@ -474,6 +457,7 @@ endYMax = 300;
         else if (trackCount >= ANZCOUNTS + 1 && trackCount <= 2 * ANZCOUNTS)
         {
             colorToTrack = "orange";
+           
             if (orangeDetected)
             {
                 countOrange++;
@@ -483,7 +467,7 @@ endYMax = 300;
         else if (trackCount >= 2 * ANZCOUNTS + 1 && trackCount <= 3 * ANZCOUNTS)
         {
             colorToTrack = "green";
-
+            
             if (greenDetected)
             {
                 countGreen++;
@@ -492,10 +476,10 @@ endYMax = 300;
         } else if (trackCount >= 3 * ANZCOUNTS + 1)
         {
             //auswertung der erfassten Resultate
-            colorAnalyze();
+            lightAnalyze();
             //mqttSend();
             //schliessen des Threads
-             capture.release();
+            capture.release();
             scheduler.shutdownNow();
         }
 
@@ -522,6 +506,72 @@ endYMax = 300;
         Core.line(webcam_image, new Point(400, 0), new Point(400, 480), new Scalar(0, 180, 0), 1);
         Core.line(webcam_image, new Point(480, 0), new Point(480, 480), new Scalar(0, 180, 0), 1);
         Core.line(webcam_image, new Point(560, 0), new Point(560, 480), new Scalar(0, 180, 0), 1);
+
+    }
+ public void lightAnalyze()
+    {
+        //===Rot überprüfung===
+
+        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
+        if (countRed >= ANZCOUNTS / 2 + COUNTTOLLERANZ)
+        {
+            l1.setRedOn(true);
+            l1.setRedFlashing(false);
+
+            // Bereich in dem die Lampe Blinkt
+        } else if (countRed >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countRed < ANZCOUNTS / 2 + COUNTTOLLERANZ)
+        {
+            l1.setRedOn(false);
+            l1.setRedFlashing(true);
+
+            //Bereich wo die Lampe leuchtet 
+        } else if (countRed < ANZCOUNTS / 2 - COUNTTOLLERANZ )
+        {
+            l1.setRedOn(false);
+            l1.setRedFlashing(false);
+        }
+
+        //===Orange überprüfung==
+        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
+        if (countOrange >= ANZCOUNTS / 2 +COUNTTOLLERANZ)
+        {
+            l1.setOrangeOn(true);
+            l1.setOrangeFlashing(false);
+
+            // Bereich in dem die Lampe Blinkt
+        } else if (countOrange >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countOrange < ANZCOUNTS / 2 +COUNTTOLLERANZ)
+        {
+            l1.setOrangeOn(false);
+            l1.setOrangeFlashing(true);
+
+            //Bereich wo die Lampe leuchtet 
+        } else if (countOrange < ANZCOUNTS / 2 - COUNTTOLLERANZ)
+        {
+            l1.setOrangeOn(false);
+            l1.setOrangeFlashing(false);
+        }
+
+        //===Grün überprüfung==
+        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
+        if (countGreen >= ANZCOUNTS / 2 + COUNTTOLLERANZ)
+        {
+            l1.setGreenOn(true);
+            l1.setGreenFlashing(false);
+
+            // Bereich in dem die Lampe Blinkt
+        }  else if (countGreen >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countGreen < ANZCOUNTS / 2 + COUNTTOLLERANZ)
+        {
+            l1.setGreenOn(false);
+            l1.setGreenFlashing(true);
+
+            //Bereich wo die Lampe leuchtet 
+        } else if (countGreen < ANZCOUNTS / 2 - COUNTTOLLERANZ)
+        {
+            l1.setGreenOn(false);
+            l1.setGreenFlashing(false);
+        }
+        System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
+        System.out.println(l1.toString());
 
     }
 
@@ -600,19 +650,18 @@ endYMax = 300;
     @Override
     public void run()
     {
-        
-            trackColor();
-            controll();
-            trackCount++;
-        
+
+        trackColor();
+        controll();
+        trackCount++;
+
     }
 
     public static void main(String arg[])
     {
-        System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
+        
         ColorDetection s1 = new ColorDetection();
-        
-        
+
     }
 
 }

@@ -1,5 +1,5 @@
 /*
- * 
+ * ProductController der Local auf dem Robi läuft und die einzelnen Schritte einers Productes abarbeitet
  */
 package fieldcommander;
 
@@ -19,10 +19,10 @@ import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
-public class ProductControll implements MqttCallback, Runnable
+public class ProductControllMain implements MqttCallback, Runnable
 {
 
-    private int assignment, res = 0;
+    private int res = 0;
     public String NewJob;
     private Boolean sendJobRobi1 = false;
     private Boolean sendJobRobi2 = false;
@@ -48,7 +48,7 @@ public class ProductControll implements MqttCallback, Runnable
      *
      * @throws MqttException
      */
-    public ProductControll() throws MqttException
+    public ProductControllMain() throws MqttException
     {
 
     /*    Main.exSrv.scheduleAtFixedRate((Runnable) this, 0, 200, TimeUnit.MILLISECONDS);
@@ -101,9 +101,7 @@ public class ProductControll implements MqttCallback, Runnable
      * @throws Exception
      */
     @Override
-    public void messageArrived(String topic,
-            MqttMessage message
-    ) throws Exception
+    public void messageArrived(String topic, MqttMessage message) throws Exception
     {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
 
@@ -168,78 +166,6 @@ public class ProductControll implements MqttCallback, Runnable
                 Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
             }
         }
-    }
-
-    /**
-     * abarbeiten von einzelnen Schritten bis hin zum fertigen Produkt Speichert
-     * die neue Coordinate zum anfahren in "coord" Als übergabewert dient die
-     * Produkt Nummer (assignement)
-     */
-    public void initAssignement()
-    {
-
-        ProductAssembly pa = new ProductAssembly();
-        Machine m = new Machine();
-
-        switch (assignment)
-        {
-
-            case 0:
-                pa.products = 0;//Case Wahl in ProductAssembly
-                pa.initProdPlan();//Erstelen der 4 Arrays
-
-                for (int i = 0; i < pa.product[0].size(); i++)
-                {
-
-                    //coord = m.hmMachine.get(pa.product[0].get(i)).getCoord();
-                    System.out.println(pa.product[0].get(i));
-                    System.out.println(coord);
-                }
-
-                break;
-
-            case 1:
-                pa.products = 1;
-                pa.initProdPlan();
-                for (int i = 0; i < pa.product[1].size(); i++)
-                {
-                    //coord = m.hmMachine.get(pa.product[1].get(i)).getCoord();
-                    System.out.println(pa.product[1].get(i));
-                    System.out.println(coord);
-
-                }
-                break;
-
-            case 2:
-                pa.products = 2;
-                pa.initProdPlan();
-                for (int i = 0; i < pa.product[2].size(); i++)
-                {
-                    //coord = m.hmMachine.get(pa.product[2].get(i)).getCoord();
-                    System.out.println(pa.product[2].get(i));
-                    System.out.println(coord);
-
-                }
-
-                break;
-
-            case 3:
-                pa.products = 3;
-                pa.initProdPlan();
-                for (int i = 0; i < pa.product[3].size(); i++)
-                {
-                    //coord = m.hmMachine.get(pa.product[3].get(i)).getCoord();
-                    System.out.println(pa.product[3].get(i));
-                    System.out.println(coord);
-
-                }
-
-                break;
-
-            default:
-                break;
-        }
-
     }
 
     /**
@@ -347,7 +273,7 @@ public class ProductControll implements MqttCallback, Runnable
     public static void main(String[] args) throws MqttException
     {
 
-        ProductControll pc = new ProductControll();
+        ProductControllLocal pc = new ProductControllLocal();
 
         pc.jobs.add(3);
         pc.jobs.add(0);
@@ -359,7 +285,7 @@ public class ProductControll implements MqttCallback, Runnable
 
         System.out.println("Size: " + pc.jobs.size());
 
-        System.out.println(pc.jobHandler());
+        //System.out.println(pc.jobHandler());
 
         System.out.println("New Size: " + pc.jobs.size());
 

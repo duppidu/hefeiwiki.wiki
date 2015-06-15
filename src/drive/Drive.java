@@ -49,6 +49,7 @@ public class Drive implements MqttCallback
     private double bandDistY;            //Distanz der Y Bande vom Nullpunkt
     private double distToMachine; //Distanz bis zur MPS
     private double infraredOffset; //Distanz des Infrarotsensors bis zum Rand des Robotinos.
+    private double mpsSafetyDis; //Distanz die während des Rückwärtsfahren erreicht werden muss.
 
     private float maxSpeed; //Maximale Geschwindigkeit
     public static float xSpeed; //Geschwindigkeit in X Richtung
@@ -58,7 +59,6 @@ public class Drive implements MqttCallback
     private float aproachSpeed; //Anfahrgeschwindigkeit
     private float rotationSpeed; //Drehgeschwindigkeit
 
-    private int backcycle = 0; //Integer für das Rückwärtsfahren
     private int laserTol;             //Toleranz zum Ausrichten mit dem Laser in mm
     private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
     private int explore = 0; //Wird in Switch Case benötigt um zu entscheiden in welche Ecke der Robotino gehen muss.
@@ -67,7 +67,7 @@ public class Drive implements MqttCallback
     private MqttCom mqtt;
     private OmniDrive od;
     private PositionController pc;
-    private Laserscanner ls;
+    public static Laserscanner ls;
     private DistanceSensor ds;
     private MarkerCoordinates mc;
 
@@ -79,11 +79,12 @@ public class Drive implements MqttCallback
      */
     public Drive()
     {
-        //actual = new Coord(); // vieleicht nicht mehr nötig SCHB
+        actual = new Coord(0, 0, 0);
+        target = new Coord(0, 0, 0);
         od = new OmniDrive();
         pc = new PositionController();
         ls = new Laserscanner();
-        try // vieleicht nicht mehr nötig SCHB.... Sehr wohl nötig, weil der Laser sonst in einen invalid State geht!!
+        try
         {
             Thread.sleep(200);
         } catch (InterruptedException ex)
@@ -113,6 +114,7 @@ public class Drive implements MqttCallback
             distToMachine = Double.valueOf(prop.getProperty("distToMachine"));
             pixelTol = Integer.valueOf(prop.getProperty("pixelTolerance"));
             infraredOffset = Double.valueOf(prop.getProperty("infraredOffset"));
+            mpsSafetyDis = Double.valueOf(prop.getProperty("mpsSafetyDis"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
@@ -142,17 +144,20 @@ public class Drive implements MqttCallback
      */
     public boolean backwards()
     {
-        //Der Robotino färt während 10 Cyclen rückwärts
-        boolean done;
-        if (backcycle <= 10)
+        boolean done = false;
+        double dis = ds.distance();
+        if (dis > mpsSafetyDis + infraredOffset)
         {
-            od.setVelocity(-aproachSpeed, 0f, 0f);
-            backcycle++;
-            done = false;
-        } else
+            xSpeed = aproachSpeed;
+        }
+        if (dis < mpsSafetyDis + infraredOffset)
         {
+            xSpeed = -aproachSpeed;
+        }
+        if (dis < mpsSafetyDis + infraredOffset + toleranz / 2 && dis > mpsSafetyDis + infraredOffset - toleranz / 2)
+        {
+            xSpeed = 0f;
             done = true;
-            backcycle = 0;
         }
         return done;
     }
@@ -582,7 +587,7 @@ public class Drive implements MqttCallback
      * @author michael johner
      * @return
      */
-    public String recognizeMachine() //Gehört diese Methode wirklich in diese Klasse?
+    public String recognizeMachine()
     {
         String done = null;
         Point targetPoint;
@@ -598,6 +603,12 @@ public class Drive implements MqttCallback
             done = "detected";
         }
         return done;
+    }
+
+    public boolean round()
+    {
+
+        return false;
     }
 
     /**
