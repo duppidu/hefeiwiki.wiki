@@ -109,7 +109,7 @@ public class WayController implements MqttCallback, Runnable {
         switch (quest) {
             case "goToTarget":
                 
-                if (drive.goToTarget()) {
+             /*   if (drive.goToTarget()) {
                     try {
                         
                         mqtt.sendString(pathInPos, "field");
@@ -118,7 +118,7 @@ public class WayController implements MqttCallback, Runnable {
                         System.out.println("goToTarget Mqtt fail");
                         //Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     }
-                }
+                }*/
                 
                 break;
             
