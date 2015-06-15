@@ -590,63 +590,16 @@ public class Drive implements MqttCallback
     public String recognizeMachine()
     {
         String done = null;
-        double actX, actY, actPhi, tX, tY, mX, mY, phi = 0, tmpT, tmpM;
         Point targetPoint;
         Point middlePoint;
-
-        actX = actual.getX();
-        actY = actual.getY();
-        actPhi = actual.getPhi();
-
         targetPoint = ls.getTargetPoint();
+        middlePoint = ls.getMiddlePoint();
         if (targetPoint.x == 0 && targetPoint.y == 0)
         {
             done = "notDetected";
         } else
         {
-            middlePoint = ls.getMiddlePoint();
-
-            tX = targetPoint.y;
-            tY = -targetPoint.x;
-            mX = middlePoint.y;
-            mY = -middlePoint.x;
-            actPhi = -actPhi;
-            tmpT = tX;
-            //Drehung (Rotation) der Koordinaten
-            tX = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
-            tY = -tmpT * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
-
-            tmpM = mX;
-            mX = mX * Math.cos(Math.toRadians(actPhi)) + mY * Math.sin(Math.toRadians(actPhi));
-            mY = -tmpM * Math.sin(Math.toRadians(actPhi)) + mY * Math.cos(Math.toRadians(actPhi));
-
-            //Verschiebung (Translation) der Koordinaten
-            tX = actX + (tX / 1000);
-            tY = actY + (tY / 1000);
-
-            mX = actX + (mX / 1000);
-            mY = actY + (mY / 1000);
-
-            //Berechnung des Winkels für jeden Viertel des Kreises
-            if (mX > tX && mY > tY)
-            {
-                phi = Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
-                System.out.println("1");
-            }
-            if (mX < tX && mY > tY)
-            {
-                phi = 180 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
-                System.out.println("2");
-            }
-            if (mX < tX && mY < tY)
-            {
-                phi = 180 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
-            }
-            if (mX > tX && mY < tY)
-            {
-                phi = 360 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
-            }
-            setTarget(new Coord(tX, tY, phi));
+            setTarget(ls.calcPointField(targetPoint, middlePoint, actual));
             done = "detected";
         }
         return done;

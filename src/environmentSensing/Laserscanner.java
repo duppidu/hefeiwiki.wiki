@@ -152,9 +152,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     {
         System.out.println("Start filtering");
         String status = null;
-        //System.out.println("filter tami");
         List<ExtractedLine> extractVectors = le.extractLines(coordinates);
-        //System.out.println("filter 1");
         MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(15);
         extractVectors = mn.filter(extractVectors);
         this.vectors = extractVectors;
@@ -210,7 +208,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             cnt = 0;
             for (ExtractedLine line : vectors)
             {
-                if (calcpoint(line))
+                if (calcPoint(line))
                 {
                     tmp2[cnt] = true;
                 }
@@ -251,7 +249,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
      * Punkt rechtwinklig vor der Kante, der um die Hälfte der Kante entfernt
      * ist.
      */
-    public boolean calcpoint(ExtractedLine line)
+    public boolean calcPoint(ExtractedLine line)
     {
         System.out.println("Calculating Point");
         int tmpx, tmpy, x, y, tmp;
@@ -277,9 +275,8 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         tmpy = (line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y) / 2;
         tmpx = line.getStartReflection().getPoint().x + tmpx;
         tmpy = line.getStartReflection().getPoint().y + tmpy;
-        
-        System.out.println("Zielzone: "+actZone);
-        System.out.println("middle: " + tmpx + " " + tmpy);
+
+        System.out.println("Zielzone: " + actZone);
 
         middlePoint.x = tmpx;
         middlePoint.y = tmpy;
@@ -301,21 +298,32 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         System.out.println("Point: " + x + " " + y);
 
         //Neu
-        boolean outOfZone = false;
-        double actX, actY, actPhi, tX, tY, mX, mY, phi = 0, tmpT, tmpM;
+        boolean outOfZone;
+        if (actZone.equals(zc.zoneDedector(calcPointField(targetPoint, middlePoint, actual))))
+        {
+            outOfZone = false;
+        } else
+        {
+            outOfZone = true;
+        }
 
-        actX = actual.getX();
-        actY = actual.getY();
-        actPhi = actual.getPhi();
+        return outOfZone;
+    }
+
+    public Coord calcPointField(Point targetPoint, Point middlePoint, Coord actualPos)
+    {
+        double actX, actY, actPhi, tX, tY, mX, mY, phi = 0, tmpT, tmpM;
+        actX = actualPos.getX();
+        actY = actualPos.getY();
+        actPhi = actualPos.getPhi();
 
         tX = targetPoint.y;
         tY = -targetPoint.x;
         mX = middlePoint.y;
         mY = -middlePoint.x;
         actPhi = -actPhi;
-
-        //Drehung (Rotation) der Koordinaten
         tmpT = tX;
+        //Drehung (Rotation) der Koordinaten
         tX = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
         tY = -tmpT * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
 
@@ -330,16 +338,25 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         mX = actX + (mX / 1000);
         mY = actY + (mY / 1000);
 
-        System.out.println("Aktuell berechnete Zone: "+zc.zoneDedector(new Coord(mX, mY, 0)));
-        if (actZone.equals(zc.zoneDedector(new Coord(mX, mY, 0))))
+        //Berechnung des Winkels für jeden Viertel des Kreises
+        if (mX > tX && mY > tY)
         {
-            outOfZone = false;
-        } else
-        {
-            outOfZone = true;
+            phi = Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
         }
+        if (mX < tX && mY > tY)
+        {
+            phi = 180 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
+        }
+        if (mX < tX && mY < tY)
+        {
+            phi = 180 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
+        }
+        if (mX > tX && mY < tY)
+        {
+            phi = 360 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
+        }
+        return new Coord(tX, tY, phi);
 
-        return outOfZone;
     }
 
     public Point getTargetPoint()
@@ -351,7 +368,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             middlePoint.x = 0;
             middlePoint.y = 0;
         }
-        System.out.println(vectors.size());
         vectors.removeAll(vectors);
         return targetPoint;
     }
@@ -387,7 +403,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
 
         //Array mit Distanzen
         //this.data = data;
-
         distances = data.getAllDistanceValues();
     }
 
