@@ -1,5 +1,5 @@
 /*
- * 
+ * ProductController der Local auf dem Robi läuft und die einzelnen Schritte einers Productes abarbeitet
  */
 package fieldcommander;
 
@@ -19,7 +19,7 @@ import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
-public class ProductControll implements MqttCallback, Runnable
+public class ProductControllLocal implements MqttCallback, Runnable
 {
 
     private int assignment, res = 0;
@@ -48,7 +48,7 @@ public class ProductControll implements MqttCallback, Runnable
      *
      * @throws MqttException
      */
-    public ProductControll() throws MqttException
+    public ProductControllLocal() throws MqttException
     {
 
     /*    Main.exSrv.scheduleAtFixedRate((Runnable) this, 0, 200, TimeUnit.MILLISECONDS);
@@ -347,7 +347,7 @@ public class ProductControll implements MqttCallback, Runnable
     public static void main(String[] args) throws MqttException
     {
 
-        ProductControll pc = new ProductControll();
+        ProductControllLocal pc = new ProductControllLocal();
 
         pc.jobs.add(3);
         pc.jobs.add(0);
