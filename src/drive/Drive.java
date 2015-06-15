@@ -49,6 +49,7 @@ public class Drive implements MqttCallback
     private double bandDistY;            //Distanz der Y Bande vom Nullpunkt
     private double distToMachine; //Distanz bis zur MPS
     private double infraredOffset; //Distanz des Infrarotsensors bis zum Rand des Robotinos.
+    private double mpsSafetyDis; //Distanz die während des Rückwärtsfahren erreicht werden muss.
 
     private float maxSpeed; //Maximale Geschwindigkeit
     public static float xSpeed; //Geschwindigkeit in X Richtung
@@ -58,7 +59,6 @@ public class Drive implements MqttCallback
     private float aproachSpeed; //Anfahrgeschwindigkeit
     private float rotationSpeed; //Drehgeschwindigkeit
 
-    private int backcycle = 0; //Integer für das Rückwärtsfahren
     private int laserTol;             //Toleranz zum Ausrichten mit dem Laser in mm
     private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
     private int explore = 0; //Wird in Switch Case benötigt um zu entscheiden in welche Ecke der Robotino gehen muss.
@@ -67,7 +67,7 @@ public class Drive implements MqttCallback
     private MqttCom mqtt;
     private OmniDrive od;
     private PositionController pc;
-    private Laserscanner ls;
+    public static Laserscanner ls;
     private DistanceSensor ds;
     private MarkerCoordinates mc;
 
@@ -79,11 +79,12 @@ public class Drive implements MqttCallback
      */
     public Drive()
     {
-        //actual = new Coord(); // vieleicht nicht mehr nötig SCHB
+        actual = new Coord(0, 0, 0);
+        target = new Coord(0, 0, 0);
         od = new OmniDrive();
         pc = new PositionController();
         ls = new Laserscanner();
-        try // vieleicht nicht mehr nötig SCHB.... Sehr wohl nötig, weil der Laser sonst in einen invalid State geht!!
+        try
         {
             Thread.sleep(200);
         } catch (InterruptedException ex)
@@ -113,6 +114,7 @@ public class Drive implements MqttCallback
             distToMachine = Double.valueOf(prop.getProperty("distToMachine"));
             pixelTol = Integer.valueOf(prop.getProperty("pixelTolerance"));
             infraredOffset = Double.valueOf(prop.getProperty("infraredOffset"));
+            mpsSafetyDis = Double.valueOf(prop.getProperty("mpsSafetyDis"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
@@ -142,17 +144,20 @@ public class Drive implements MqttCallback
      */
     public boolean backwards()
     {
-        //Der Robotino färt während 10 Cyclen rückwärts
-        boolean done;
-        if (backcycle <= 10)
+        boolean done = false;
+        double dis = ds.distance();
+        if (dis > mpsSafetyDis + infraredOffset)
         {
-            od.setVelocity(-aproachSpeed, 0f, 0f);
-            backcycle++;
-            done = false;
-        } else
+            xSpeed = aproachSpeed;
+        }
+        if (dis < mpsSafetyDis + infraredOffset)
         {
+            xSpeed = -aproachSpeed;
+        }
+        if (dis < mpsSafetyDis + infraredOffset + toleranz / 2 && dis > mpsSafetyDis + infraredOffset - toleranz / 2)
+        {
+            xSpeed = 0f;
             done = true;
-            backcycle = 0;
         }
         return done;
     }
@@ -221,9 +226,9 @@ public class Drive implements MqttCallback
     }
 
     /**
-     *Gleiche Methode wie targetAlign() ausser dass hier nicht der Winkel zwischen
-     *der aktuellen Position und dem Ziel berechnet wird sondern der Winkel aus dem 
-     *Ziel berücksichtigt wird.
+     * Gleiche Methode wie targetAlign() ausser dass hier nicht der Winkel
+     * zwischen der aktuellen Position und dem Ziel berechnet wird sondern der
+     * Winkel aus dem Ziel berücksichtigt wird.
      *
      * @author Bryan
      * @return done wenn Robotino ausgerichtet
@@ -265,8 +270,8 @@ public class Drive implements MqttCallback
     }
 
     /**
-     * Die Beschleunigung wird bei jedem Aufruf zur aktuellen geschwindigkeit dazu addiert.
-     * Wird maxSpeed erreicht wird ein true zurückgegeben. 
+     * Die Beschleunigung wird bei jedem Aufruf zur aktuellen geschwindigkeit
+     * dazu addiert. Wird maxSpeed erreicht wird ein true zurückgegeben.
      *
      * @author Bryan
      * @return done wenn Robotino maxSpeed erreicht hat
@@ -402,15 +407,15 @@ public class Drive implements MqttCallback
 
                     //Der Robotino fährt zur MPS hin
                     double dis = ds.distance();
-                    if (dis > distToMachine+infraredOffset)
+                    if (dis > distToMachine + infraredOffset)
                     {
                         xSpeed = aproachSpeed;
                     }
-                    if (dis < distToMachine+infraredOffset)
+                    if (dis < distToMachine + infraredOffset)
                     {
                         xSpeed = -aproachSpeed;
                     }
-                    if (dis < distToMachine+infraredOffset + toleranz / 2 && dis > distToMachine+infraredOffset - toleranz / 2)
+                    if (dis < distToMachine + infraredOffset + toleranz / 2 && dis > distToMachine + infraredOffset - toleranz / 2)
                     {
                         xSpeed = 0f;
                         approachCase = "stop";
@@ -582,7 +587,7 @@ public class Drive implements MqttCallback
      * @author michael johner
      * @return
      */
-    public String recognizeMachine() //Gehört diese Methode wirklich in diese Klasse?
+    public String recognizeMachine()
     {
         String done = null;
         double actX, actY, actPhi, tX, tY, mX, mY, phi = 0, tmpT, tmpM;
@@ -647,13 +652,22 @@ public class Drive implements MqttCallback
         return done;
     }
 
+    public boolean round()
+    {
+
+        return false;
+    }
+
     /**
-     * In der Explore Methode wird mittels Laser Kantenerkennung eine MPS gesucht.
-     * Wird eine gefunden so wird sie angefahren. Wird jedoch keine gefunden so fährt der Robotino an eine andere Position und beginnt von vorne.
-     * Nach mindestens 3 Punkten sollte der Laser eine Kante gefunden haben.
+     * In der Explore Methode wird mittels Laser Kantenerkennung eine MPS
+     * gesucht. Wird eine gefunden so wird sie angefahren. Wird jedoch keine
+     * gefunden so fährt der Robotino an eine andere Position und beginnt von
+     * vorne. Nach mindestens 3 Punkten sollte der Laser eine Kante gefunden
+     * haben.
+     *
      * @return
      */
-    public boolean explore() 
+    public boolean explore()
     {
         boolean done = false;
         switch (exploreCase)
@@ -674,7 +688,7 @@ public class Drive implements MqttCallback
             case "goToMPS":
                 if (goToTarget())
                 {
-                    explore=0;
+                    explore = 0;
                     done = true;
                 }
                 break;
@@ -687,11 +701,11 @@ public class Drive implements MqttCallback
                         explore++;
                         break;
                     case 1:
-                        setTarget(new Coord(target.getX()-1.7, target.getY(), 315));
+                        setTarget(new Coord(target.getX() - 1.7, target.getY(), 315));
                         explore++;
                         break;
                     case 2:
-                        setTarget(new Coord(target.getX(),target.getY()-1.2, 45));
+                        setTarget(new Coord(target.getX(), target.getY() - 1.2, 45));
                         break;
                 }
                 exploreCase = "goToCorner";
@@ -715,7 +729,9 @@ public class Drive implements MqttCallback
 
     /**
      * Stoppt der Robotino im Falle eines Crashes oder Pausen Status der Refbox.
-     * Als Crasherkennung kann ein Infrarotsensor oder der Bumper benötigt werden.
+     * Als Crasherkennung kann ein Infrarotsensor oder der Bumper benötigt
+     * werden.
+     *
      * @autor Bryan
      */
     public void stop()

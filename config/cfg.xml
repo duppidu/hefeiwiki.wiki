@@ -2,7 +2,7 @@
     <roboNr>1</roboNr>
     <teamColor>Magenta</teamColor>
     <teamName>Solidus</teamName>
-    <mqttBrokerIp>localhost</mqttBrokerIp>
+    <mqttBrokerIp>172.26.0.2</mqttBrokerIp>
     <robotIp>127.0.0.1</robotIp>
     <refBoxIp>172.26.255.255</refBoxIp>
     <encKey>randomkey</encKey>

@@ -126,7 +126,8 @@ public class PoeStateMachine implements Runnable, MqttCallback
         }
         if(colorDetection)
         {
-           cd = new ColorDetectionRobiRdy(); 
+           cd = new ColorDetectionRobiRdy();
+           colorDetection = false;
         }
         if (backwards)
         {
