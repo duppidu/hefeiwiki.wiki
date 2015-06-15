@@ -101,6 +101,7 @@ public class ExploControll implements MqttCallback,Runnable
         if (sendM)
         {
         System.out.println(m.hmMachine.get(m.idToName(idNr)).toString());
+        
             sendM = false;
         }
         if (sendRefb)
@@ -147,8 +148,25 @@ public class ExploControll implements MqttCallback,Runnable
             {
                 
             }
+            if(message.toString().equals("backwards"))
+            {
+                sendRefb = true;  
+            }
 
         }
+        
+        /**
+         * IF Message Arrived from Path actions 
+         */
+        if (topic.equals(PathActions))
+        {
+            if (message.toString().equals("backwards"))
+            {
+             saveMachine();
+                sendM = true;
+            }
+        }
+        
         /**
          * IF Message Arrived from Path RefBox DO Erhalten von String mit
          * FeldNamen bsp: "-Z1-Z2-Z3-Z4-Z5-Z6"
@@ -165,7 +183,6 @@ public class ExploControll implements MqttCallback,Runnable
          */
         if (topic.equals(PathTag))
         {
-            System.out.println(message);
             idNr = Integer.parseInt(message.toString());
         }
         /**
@@ -217,17 +234,6 @@ public class ExploControll implements MqttCallback,Runnable
                 System.out.println(ex);
 
             }   
-        }
-         /**
-         * IF Message Arrived from Path actions 
-         */
-        if (topic.equals(PathActions))
-        {
-            if (message.toString().equals("backwards"))
-            {
-             //saveMachine(idNr, corIn, corOut, lamps);
-                sendM = true;
-            }
         }
        
 
