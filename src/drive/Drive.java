@@ -84,13 +84,6 @@ public class Drive implements MqttCallback
         od = new OmniDrive();
         pc = new PositionController();
         ls = Laserscanner.getINSTANCE();
-        try
-        {
-            Thread.sleep(200);
-        } catch (InterruptedException ex)
-        {
-            Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
-        }
         ls.continiousScan();
         ds = new DistanceSensor();
         ds.setSensorNumber(0);

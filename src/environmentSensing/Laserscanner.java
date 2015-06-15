@@ -72,7 +72,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     /**
      * Konstruktor. Verbindung zum Laser wird aufgebaut.
      */
-    public Laserscanner()
+    private Laserscanner()
     {
         targetPoint = new Point();
         middlePoint = new Point();
@@ -84,7 +84,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
 
             tim = new TiM55x(this, this, "192.168.137.2", 2112);
             System.out.println("Laser found and connected");
-
+            Thread.sleep(200);
         } catch (IOException ex)
         {
             Logger.getLogger(Laserscanner.class.getName()).log(Level.SEVERE, null, ex);

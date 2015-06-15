@@ -42,7 +42,7 @@ public class WayAnalyzer implements Runnable {
     Properties prop = new Properties();
     Speed speed = new Speed();      // Instanzierung der Übergabeklasse Speed für Auslesen der Geschwindigkeit
     Coord coord = new Coord();      // Instanzierung der Coord-Klasse um das aktuelle Ziel zu berechnen
-    Laserscanner ls = new Laserscanner();// Instanzierung der aktuellen Laserdaten
+    Laserscanner ls = Laserscanner.getINSTANCE();// Instanzierung der aktuellen Laserdaten
     
     
  /**
