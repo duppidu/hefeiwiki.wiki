@@ -88,6 +88,9 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         } catch (IOException ex)
         {
             Logger.getLogger(Laserscanner.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (InterruptedException ex)
+        {
+            Logger.getLogger(Laserscanner.class.getName()).log(Level.SEVERE, null, ex);
         }
 
     }
