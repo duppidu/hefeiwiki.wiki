@@ -106,7 +106,7 @@ public class ColorCalibrierung implements Observer
                 {
 
                     // =====nimmt die Slider Values=============================
-                    // sliders.getValues(hsv_min, hsv_max, hsv_min2, hsv_max2);
+                    //sliders.getValues(hsv_min, hsv_max, hsv_min2, hsv_max2);
                     //===========================================================
 //  (hsv_min,hsv_max,hsv_min2,hsv_max2);
 // One way to select a range of colors by Hue  
@@ -194,14 +194,14 @@ public class ColorCalibrierung implements Observer
         hsv_min2 = new Scalar(175, 180, 14, 0);
         hsv_max2 = new Scalar(179, 255, 235, 0);
 
-       startXMin = 280;
-startXMax = 390;
-startYMin = 80;
-startYMax = 160;
-endXMin = 280;
-endXMax = 390;
-endYMin = 80;
-endYMax = 160;
+        startXMin = 280;
+        startXMax = 390;
+        startYMin = 80;
+        startYMax = 160;
+        endXMin = 280;
+        endXMax = 390;
+        endYMin = 80;
+        endYMax = 160;
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -242,13 +242,13 @@ endYMax = 160;
         hsv_max2 = new Scalar(33, 255, 255, 0);
 
         startXMin = 280;
-startXMax = 390;
-startYMin = 200;
-startYMax = 300;
-endXMin = 280;
-endXMax = 390;
-endYMin = 200;
-endYMax = 300;
+        startXMax = 390;
+        startYMin = 200;
+        startYMax = 300;
+        endXMin = 280;
+        endXMax = 390;
+        endYMin = 200;
+        endYMax = 300;
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -289,25 +289,23 @@ endYMax = 300;
          hsv_min2 = new Scalar(38, 11, 0, 0);
          hsv_max2 = new Scalar(79, 255, 103, 0);
          */
-        
-        
-        hsv_min = new Scalar(0, 0, 245, 0);
-        hsv_max = new Scalar(255, 20, 255, 0);
-        hsv_min2 = new Scalar(0, 0, 0, 0);
-        hsv_max2 = new Scalar(20, 20, 160, 0);
+        hsv_min = new Scalar(0, 0, 160, 0);
+        hsv_max = new Scalar(255, 55, 255, 0);
+        hsv_min2 = new Scalar(0, 0, 160, 0);
+        hsv_max2 = new Scalar(255, 55, 255, 0);
 
-         startXMin = 280;
- startXMax = 390;
- startYMin = 340;
- startYMax = 440;
- endXMin = 280;
- endXMax = 390;
- endYMin = 340;
- endYMax = 440;
+        startXMin = 280;
+        startXMax = 390;
+        startYMin = 340;
+        startYMax = 440;
+        endXMin = 280;
+        endXMax = 390;
+        endYMin = 340;
+        endYMax = 440;
 
         // suchen der Linien
         Mat lines = new Mat();
-        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 8);
+        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 5, 1, 8);
 
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
