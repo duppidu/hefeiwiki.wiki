@@ -27,8 +27,8 @@ public class PositionController extends Odometry
     private Speed speed;
     public static final double tolerance = 0.001;
     
-    private String topicActual = "robo/local/pos/actual";
-    private String topicSpeed = "robo/local/pos/speed";
+    private String topicActual = "/robo/local/pos/actual";
+    private String topicSpeed = "/robo/local/pos/speed";
 
     public PositionController()
     {

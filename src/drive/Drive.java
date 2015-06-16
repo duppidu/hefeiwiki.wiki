@@ -38,8 +38,8 @@ public class Drive implements MqttCallback
     private String goToTargetCase; //String für Switch Case im goToTarget
     private String exploreCase = "recMachine"; //String für Switch Case im explore
     private String approachCase = "start"; //String für Switch Case im approach
-    private String topicActual = "robo/local/pos/actual"; //Topic für aktuelle Position
-    private String topicAvoidingSpeed = "robo/local/pos/avoidingSpeed"; //Topic für Ausweichgeschwindigkeit.
+    private String topicActual = "/robo/local/pos/actual"; //Topic für aktuelle Position
+    private String topicAvoidingSpeed = "/robo/local/pos/avoidingSpeed"; //Topic für Ausweichgeschwindigkeit.
     private String initState = "forward";
 
     private double toleranz; //Toleranz für X und Y im Meter
