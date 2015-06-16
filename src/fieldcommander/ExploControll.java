@@ -194,7 +194,7 @@ public class ExploControll implements MqttCallback,Runnable
             {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
-               Lamps lamps = (Lamps) d;
+                lamps = (Lamps) d;
                 System.out.println(lamps);
 
             } catch (IOException | ClassNotFoundException ex)
