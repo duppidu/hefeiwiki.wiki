@@ -101,7 +101,7 @@ public class ProductControllLocal implements MqttCallback, Runnable
     @Override
     public void run()
     {
-        System.out.println("");
+       
         if ((prodStep == -1)||(NewJob.isEmpty()))//Anfordern von neuem Job Extern über ProductControllMain   
         {
             try
@@ -115,8 +115,7 @@ public class ProductControllLocal implements MqttCallback, Runnable
                 Logger.getLogger(ProductControllLocal.class.getName()).log(Level.SEVERE, null, ex);
             }
             prodStep=0;
-        }
-        if (sendNewCoord)//Senden von neuen Coordinaten Local
+        }else if (sendNewCoord&&(!NewJob.isEmpty()))//Senden von neuen Coordinaten Local
         {
             try
             {

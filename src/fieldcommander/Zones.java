@@ -83,6 +83,11 @@ public class Zones
     {
         return offsetX;
     }
-   
+    public static void main(String[] args)
+    {
+        String job;
+        job="1";
+        System.out.println(!(job.isEmpty()));
+    }
         
 }
