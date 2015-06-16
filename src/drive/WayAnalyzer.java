@@ -175,22 +175,31 @@ public class WayAnalyzer implements Runnable {
     public void avoidLeft(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach links wenn ein Hindernis detektiert wird
     {
         double calcDisObstacle = disObstacle * Math.cos(angle);
-
+            
+            System.out.println("LaserDistanz"+disObstacle);
+            System.out.println("Winkel"+angle);
+            System.out.println("cosWinkel"+Math.cos(angle));
+            System.out.println("berechnete Distanz"+calcDisObstacle);
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong) {
             speed.setSpeed((Drive.xSpeed / 1), (maxSpeed / 5), Drive.omega);
-            
+            System.out.println("1");
         } else if (calcDisObstacle <= middlelong && calcDisObstacle >= middle) {
             speed.setSpeed((Drive.xSpeed / 1), (maxSpeed / 4), Drive.omega);
+            System.out.println("2");
         } else if (calcDisObstacle <= middle && calcDisObstacle >= middlesmall) {
             speed.setSpeed((Drive.xSpeed / 2), (maxSpeed / 3), Drive.omega);
+            System.out.println("3");
         } else if (calcDisObstacle <= middlesmall && calcDisObstacle >= small) {
             speed.setSpeed((Drive.xSpeed / 3), (maxSpeed / 2), Drive.omega);
+            System.out.println("4");
         } else if (calcDisObstacle <= small) {
             speed.setSpeed((Drive.xSpeed / 4), (maxSpeed / 1), Drive.omega);
+            System.out.println("5");
         } else {
             speed.setSpeed(Drive.xSpeed, Drive.ySpeed, Drive.omega);
+            System.out.println("6");
         }
-System.out.println("Asw.Links"+speed.toString());
+//System.out.println("Asw.Links"+speed.toString());
         try {
             mqtt.send("/robo/local/pos/avoidingSpeed", speed);
         } catch (MqttException ex) {
@@ -202,21 +211,28 @@ System.out.println("Asw.Links"+speed.toString());
     {
 
         double calcDisObstacle = disObstacle * Math.cos(angle);
-
+            System.out.println(calcDisObstacle);
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong) {
             speed.setSpeed((Drive.xSpeed / 1), (maxSpeed / -5), Drive.omega);
+            System.out.println("1");
+            
         } else if (calcDisObstacle <= middlelong && calcDisObstacle >= middle) {
             speed.setSpeed((Drive.xSpeed / 1), (maxSpeed / -4), Drive.omega);
+            System.out.println("2");
         } else if (calcDisObstacle <= middle && calcDisObstacle >= middlesmall) {
             speed.setSpeed((Drive.xSpeed / 2), (maxSpeed / -3), Drive.omega);
+            System.out.println("3");
         } else if (calcDisObstacle <= middlesmall && calcDisObstacle >= small) {
             speed.setSpeed((Drive.xSpeed / 3), (maxSpeed / -2), Drive.omega);
+            System.out.println("4");
         } else if (calcDisObstacle <= small) {
             speed.setSpeed((Drive.xSpeed / 4), (maxSpeed / -1), Drive.omega);
+            System.out.println("5");
         } else {
             speed.setSpeed(Drive.xSpeed, Drive.ySpeed, Drive.omega);
+            System.out.println("6");
         }
-System.out.println("Asw.Rechts"+speed.toString());
+//System.out.println("Asw.Rechts"+speed.toString());
         try {
             mqtt.send("/robo/local/pos/avoidingSpeed", speed);
         } catch (MqttException ex) {
