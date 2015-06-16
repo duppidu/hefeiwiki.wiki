@@ -48,17 +48,13 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         return INSTANCE;
     }
 
-    CoordinatesScandata cs;
-    LineExtracter le = new LineExtracter(100);
-    ZoneCommander zc = new ZoneCommander();
+    //CoordinatesScandata cs;
+    private LineExtracter le = new LineExtracter(100);
+    private ZoneCommander zc = new ZoneCommander();
     private AverageFilter averageFilter;
     private ThresholdValueFilter thresholdValueFilter;
-
-    //private LineExtracter lineExtracter;
-    //private MinNumberReflectionsFilter minNumberReflectionsFilter;
     private DefaultSettingsManager defaultSettingsManager;
-    //private ILaserscannerMeasurementData data;
-    List<IScanReflectionData> calculatedAverage;
+    private List<IScanReflectionData> calculatedAverage;
     private int[] distances;
     private int cntMachine = 0;
 
@@ -72,7 +68,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     /**
      * Konstruktor. Verbindung zum Laser wird aufgebaut.
      */
-    public Laserscanner()
+    private Laserscanner()
     {
         targetPoint = new Point();
         middlePoint = new Point();
@@ -84,12 +80,11 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
 
             tim = new TiM55x(this, this, "192.168.137.2", 2112);
             System.out.println("Laser found and connected");
-
-        } catch (IOException ex)
+            Thread.sleep(200);
+        } catch (IOException | InterruptedException ex)
         {
             Logger.getLogger(Laserscanner.class.getName()).log(Level.SEVERE, null, ex);
         }
-
     }
 
     /**
@@ -399,10 +394,8 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         {
             coordinates.add(CoordinatesCalculater.calculateCoordinates(measurementData));
         }
-        //this.coordinates = coordinates;
 
         //Array mit Distanzen
-        //this.data = data;
         distances = data.getAllDistanceValues();
     }
 

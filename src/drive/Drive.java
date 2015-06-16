@@ -67,7 +67,7 @@ public class Drive implements MqttCallback
     private MqttCom mqtt;
     private OmniDrive od;
     private PositionController pc;
-    public static Laserscanner ls;
+    private Laserscanner ls;
     private DistanceSensor ds;
     private MarkerCoordinates mc;
 
@@ -83,14 +83,7 @@ public class Drive implements MqttCallback
         target = new Coord(0, 0, 0);
         od = new OmniDrive();
         pc = new PositionController();
-        ls = new Laserscanner();
-        try
-        {
-            Thread.sleep(200);
-        } catch (InterruptedException ex)
-        {
-            Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
-        }
+        ls = Laserscanner.getINSTANCE();
         ls.continiousScan();
         ds = new DistanceSensor();
         ds.setSensorNumber(0);
@@ -689,9 +682,14 @@ public class Drive implements MqttCallback
      */
     public void stop()
     {
-        goToTargetCase = "targetAlign";
-        approachCase = "align";
-        exploreCase = "recMachine";
+        if (goToTargetCase.equals("machineAlign"))
+        {
+            
+        }
+        else
+        {
+          goToTargetCase = "targetAlign";  
+        }
         xSpeed = 0f;
         ySpeed = 0f;
         omega = 0f;
