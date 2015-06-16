@@ -24,11 +24,11 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 public class ProductControllLocal implements MqttCallback, Runnable
 {
 
-    private int assignment, res = 0;
+    private int assignment;
     private String NewJob;
     private Boolean sendNewCoord;
     private static int prodStep;
-   // private Coord coord = null;
+   
     
 
     //MQTT Section
@@ -101,7 +101,8 @@ public class ProductControllLocal implements MqttCallback, Runnable
     @Override
     public void run()
     {
-        if (prodStep == -1)//Anfordern von neuem Job Extern über ProductControllMain   <--------------------------------------------------------  Wie beim ersten mal? ist nicht -1!
+        System.out.println("");
+        if ((prodStep == -1)||(NewJob.isEmpty()))//Anfordern von neuem Job Extern über ProductControllMain   
         {
             try
             {
@@ -252,19 +253,20 @@ public class ProductControllLocal implements MqttCallback, Runnable
         Machine m=new Machine();
         System.out.println("Produktionsschritt: " + prodStep);
         pc.assignment = 0;
-
+/*
         Machine machine1 = new Machine(new Coord(31,31,31),new Lamps(false,false,false,true,true,true),1);
         Machine machine2 = new Machine(new Coord(32,32,32),new Lamps(false,false,false,true,true,true),1);
         Machine machine3 = new Machine(new Coord(33,33,33),new Lamps(false,false,false,true,true,true),1);
         hmMachine.put("BSIn",machine1);
         hmMachine.put("CS2In",machine2);
         hmMachine.put("DSIn",machine3);
+        
         MqttCom mc=new MqttCom("tcp://172.26.1.1:1883","hugogaga");
        
         prodStep = -1;
         mc.sendString("/robo/local/job/newjob1", "0");
-         mc.sendString("/robo/local/pos/inpos", "backwards");
-        
+        mc.sendString("/robo/local/pos/inpos", "backwards");
+        */
         /*
         System.out.println(pc.initAssignement(0));
         System.out.println("Produktionsschritt: " + prodStep);
@@ -273,6 +275,8 @@ public class ProductControllLocal implements MqttCallback, Runnable
         System.out.println(pc.initAssignement(0));
         System.out.println("Produktionsschritt: " + prodStep);
         */
+        
+        
     }
 
 }
