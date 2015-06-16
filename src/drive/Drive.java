@@ -67,6 +67,7 @@ public class Drive implements MqttCallback
     private int cntInit = 0;
     private int tmpLaserY;
     private int tmpLaserX;
+    private int laserShift;
 
     private MqttCom mqtt;
     private OmniDrive od;
@@ -112,6 +113,7 @@ public class Drive implements MqttCallback
             pixelTol = Integer.valueOf(prop.getProperty("pixelTolerance"));
             infraredOffset = Double.valueOf(prop.getProperty("infraredOffset"));
             mpsSafetyDis = Double.valueOf(prop.getProperty("mpsSafetyDis"));
+            laserShift=Integer.valueOf(prop.getProperty("laserShift"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
@@ -598,11 +600,11 @@ public class Drive implements MqttCallback
                 switch (Main.cfg.teamColor)
                 {
                     case "Cyan":
-                        pc.setPos(new Coord(bandDistX + (laserDist[134] + 102.66 / 1000), bandDistY + (laserDist[224] / 1000), 180));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
+                        pc.setPos(new Coord(bandDistX + (laserDist[134] + laserShift / 1000), bandDistY + (laserDist[224] / 1000), 180));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
                         done = true;
                         break;
                     case "Magenta":
-                        pc.setPos(new Coord(bandDistX - (laserDist[134] - 102.66 / 1000), bandDistY + (laserDist[44] / 1000), 0));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
+                        pc.setPos(new Coord(bandDistX - (laserDist[134] - laserShift / 1000), bandDistY + (laserDist[44] / 1000), 0));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
                         done = true;
                         break;
                     default:
