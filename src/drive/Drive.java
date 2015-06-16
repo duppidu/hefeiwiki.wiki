@@ -40,6 +40,7 @@ public class Drive implements MqttCallback
     private String approachCase = "start"; //String für Switch Case im approach
     private String topicActual = "robo/local/pos/actual"; //Topic für aktuelle Position
     private String topicAvoidingSpeed = "robo/local/pos/avoidingSpeed"; //Topic für Ausweichgeschwindigkeit.
+    private String initState = "forward";
 
     private double toleranz; //Toleranz für X und Y im Meter
     private double rotationTol; //Toleranz für Phi in Grad
@@ -63,6 +64,9 @@ public class Drive implements MqttCallback
     private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
     private int explore = 0; //Wird in Switch Case benötigt um zu entscheiden in welche Ecke der Robotino gehen muss.
     private int pixelTol; //Toleranz für das ausrichten mittels Kamera.
+    private int cntInit = 0;
+    private int tmpLaserY;
+    private int tmpLaserX;
 
     private MqttCom mqtt;
     private OmniDrive od;
@@ -550,24 +554,65 @@ public class Drive implements MqttCallback
     {
         boolean done = false;
 
-        if (laserDist[134] > 440)
+        switch (initState)
         {
-            xSpeed = aproachSpeed;
-            od.setVelocity(xSpeed, 0, 0);
-        } else
-        {
-            if (laserAlign(laserDist))
-            {
-                if (Main.cfg.teamColor.equals("Cyan"))
+            case "forward":
+                if (laserDist[134] > 440)
                 {
-                    pc.setPos(new Coord(bandDistX + (laserDist[134] + 102.66 / 1000), bandDistY + (laserDist[224] / 1000), 180));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
-                    done = true;
-                } else if (Main.cfg.teamColor.equals("Magenta"))
+                    xSpeed = aproachSpeed;
+                    od.setVelocity(xSpeed, 0, 0);
+                } else
                 {
-                    pc.setPos(new Coord(bandDistX - (laserDist[134] - 102.66 / 1000), bandDistY + (laserDist[44] / 1000), 0));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
-                    done = true;
+                    initState = "align";
                 }
-            }
+                break;
+            case "align":
+                if (laserAlign(laserDist))
+                {
+                    cntInit = 0;
+                    initState = "measure";
+                }
+                break;
+            case "measure":
+                tmpLaserY = (laserDist[134] + tmpLaserY) / 2;
+                switch (Main.cfg.teamColor)
+                {
+                    case "Cyan":
+                        tmpLaserX = (laserDist[224] + tmpLaserX) / 2;
+                        break;
+                    case "Magenta":
+                        tmpLaserX = (laserDist[44] + tmpLaserX) / 2;
+                        break;
+                    default:
+                        System.out.println("Invalid Teamcolor!!!");
+                        break;
+                }
+                cntInit++;
+                if (cntInit == 10)
+                {
+                    initState = "write";
+                    cntInit=0;
+                }
+                break;
+            case "write":
+                switch (Main.cfg.teamColor)
+                {
+                    case "Cyan":
+                        pc.setPos(new Coord(bandDistX + (laserDist[134] + 102.66 / 1000), bandDistY + (laserDist[224] / 1000), 180));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
+                        done = true;
+                        break;
+                    case "Magenta":
+                        pc.setPos(new Coord(bandDistX - (laserDist[134] - 102.66 / 1000), bandDistY + (laserDist[44] / 1000), 0));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
+                        done = true;
+                        break;
+                    default:
+                        System.out.println("Invalid Teamcolor!!!");
+                        break;
+                }
+            break;
+            default:
+                initState="forward";
+                break;
         }
 
         return done;
@@ -684,11 +729,10 @@ public class Drive implements MqttCallback
     {
         if (goToTargetCase.equals("machineAlign"))
         {
-            
-        }
-        else
+
+        } else
         {
-          goToTargetCase = "targetAlign";  
+            goToTargetCase = "targetAlign";
         }
         xSpeed = 0f;
         ySpeed = 0f;

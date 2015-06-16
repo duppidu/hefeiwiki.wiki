@@ -15,7 +15,7 @@ bool init=true;
 int id;
 double xcoordinateTag = 0; //Variable for the xCoordinate of the tag in the picture 
 double ycoordinateTag =0;//Variable for the yCoordinate of the tag in the picture (not used yet, we need only x coordinates)
-int timeOutDetection = 200000; //Time to slow down the program -> reduces CPU usage
+int timeOutDetection = 50000; //Time to slow down the program -> reduces CPU usage
 const char IdFilename []= "MachineCoordinatesX.txt"; //Name of the file where the coordintes will be saved to
 const int marker_size=15; //Defines the size of the markers
 Camera cam; //Instance of the object Camera
