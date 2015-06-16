@@ -91,7 +91,7 @@ public class WayAnalyzer implements Runnable {
         while (arrayposLeftside <= 225) {
             angleLeftRad = Math.toRadians((arrayposLeftside - 135));
 
-            if (laserValues[arrayposLeftside] * Math.sin(angleLeftRad) <= 350) //Wenn Gegenkateten einen ungültigen Wert aufweisen, wrid alternative Route engeleitet
+            if (laserValues[arrayposLeftside] * Math.sin(angleLeftRad) <= 350&& actCoord.inRangePhi(drive.Drive.target, 20)) //Wenn Gegenkateten einen ungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
                 counterLeft++;
 
@@ -110,17 +110,17 @@ public class WayAnalyzer implements Runnable {
         while (arrayposRightside <= 134) {
             angleRightRad = Math.toRadians(arrayposRightside - 135);
 
-            if (laserValues[arrayposRightside] * Math.sin(angleRightRad) <= 350) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
+            if (laserValues[arrayposRightside] * Math.sin(angleRightRad) <= 350 && actCoord.inRangePhi(drive.Drive.target, 20)) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
 
                 counterRight++;
-                System.out.println("ausweichen rechts");
+                
             } else {
                 counterRight = 0;
             }
             if (counterRight >= valueTillAvoid) {
                 avoidLeft(laserValues[arrayposLeftside], angleRightRad);
-                System.out.println("ausweichen rechts");
+                System.out.println("ausweichen links");
             }
             arrayposRightside++;
         }
