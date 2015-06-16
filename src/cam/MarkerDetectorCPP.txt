@@ -12,15 +12,15 @@ using namespace alvar;
 using namespace std;
 
 bool init=true;
-int xcoordinateTag = 0; //Variable for the xCoordinate of the tag in the picture (not supported yet)
-int ycoordinateTag =0;//Variable for the yCoordinate of the tag in the picture (not supported yet)
-int timeOutDetection = 100000; //Time to slow down the program -> reduces CPU usage
+double xcoordinateTag = 0; //Variable for the xCoordinate of the tag in the picture (not supported yet)
+double ycoordinateTag =0;//Variable for the yCoordinate of the tag in the picture (not supported yet)
+int timeOutDetection = 200000; //Time to slow down the program -> reduces CPU usage
 const char IdFilename []= "MachineID.txt"; //Name of the file where the id will be saved to
 const int marker_size=15; //Defines the size of the markers
 Camera cam; //Instance of the object Camera
 Drawable d[32];
 void writeId2File(int id); //Method declaration 
-void deleteIdFile(int id); //Method declaration
+void deleteIdFile(); //Method declaration
 std::stringstream calibrationFilename;
 
 /*
@@ -29,14 +29,13 @@ std::stringstream calibrationFilename;
  * Author: Simon Zeltner
  * Class: HF2A 2015
  * Date: 26.5.2015
- * Version: 1.0 final
  * */
 
 
 void videocallback(IplImage *image)
 {
-	
-	int id =0;//Instanz id Tag
+	deleteIdFile(); 
+	int id =0;//Instance of an int to save the ID
 	 
 	 
     static IplImage *rgba;
@@ -77,21 +76,16 @@ void videocallback(IplImage *image)
     
     for (size_t i=0; i<marker_detector.markers->size(); i++) //Array for 32 Markers -> Overkilled, only one Marker is needed in our case
     { 
-        if (i >= 32) break;
+     
         
-        //Pose p = (*(marker_detector.markers))[i].pose;
-        //p.GetMatrixGL(d[i].gl_mat);
-
-
+        Pose p = (*(marker_detector.markers))[i].pose;
+        p.GetMatrixGL(d[i].gl_mat);
+      
          id = (*(marker_detector.markers))[i].GetId(); // Saves the ID to the variable
-        
-         //CvMat mat;
-       // p.GetTranslation(&mat);
-        // p.GetMatrix(&mat);
-         
       
       
-        //GlutViewer::DrawableAdd(&(d[i]));
+      
+        //GlutViewer::DrawableAdd(&(d[i])); 
     }
     
 
@@ -104,14 +98,14 @@ void videocallback(IplImage *image)
     if(id==0) // If the Variable id is 0, the file will be deleted
     {
 		
-		deleteIdFile(id); 
+		deleteIdFile(); 
 		cout << "No Machine detected!" << endl;
 		}
 		
 		else
 		{
 			writeId2File(id);
-			cout << "MachineID:"<< id <<"#######X Coordinate (Not supported now):"<< xcoordinateTag  << endl; //Console Output
+			cout << "MachineID:"<< id << endl; //Console Output
 		}
    
  usleep(timeOutDetection); //Slowing down the program to reduce CPU usage
@@ -126,9 +120,10 @@ fprintf(fp, "%i",id); //write tag id into file
 fclose(fp); // close file
 }
 /*Method to delete file*/
-void deleteIdFile(int id)
+void deleteIdFile()
 {
 	remove(IdFilename);//deletes the file
+	
 	}
 	
 

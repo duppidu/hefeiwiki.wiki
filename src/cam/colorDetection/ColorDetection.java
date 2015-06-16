@@ -662,10 +662,11 @@ public class ColorDetection implements Observer, Runnable
     {
 
         try
-        {System.out.println("run");
+        {
             trackColor();
             controll();
             trackCount++;
+            
         } catch (InterruptedException ex)
         {
             

@@ -66,6 +66,9 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
     public ColorDetectionRobiRdy()
     {
+       
+
+        //Laden der OpenCV Libary
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
 
         //Scheduler Pool
@@ -74,7 +77,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         scheduler.scheduleAtFixedRate(this, 1000, 25, TimeUnit.MILLISECONDS);
 
         //nehem des Video Streams 
-        capture = new VideoCapture(0);
+        capture = new VideoCapture(1);
 
         //Matrixen
         webcam_image = new Mat();
@@ -90,6 +93,9 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         hsv_max = new Scalar(0, 0, 0, 0);
         hsv_min2 = new Scalar(1, 1, 1, 0);
         hsv_max2 = new Scalar(0, 0, 0, 0);
+        
+        
+         System.out.println("ColorDetection Started");
     }
 
     /**
@@ -98,6 +104,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
      */
     private void trackColor()
     {
+        // überprüfung ob auf das Cam-Bild zugegriffen werden kann
         if (capture.isOpened())
         {
 
@@ -304,14 +311,23 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
      * nacheinender ab
      *
      * @throws java.io.IOException
+     * @throws java.lang.InterruptedException
      */
     public void controll() throws IOException, InterruptedException
     {
+        
+        
+        if(trackCount==1)
+        {
+            System.out.println("ColorDetection Started");
+        }
         //Rot überprüfen
 
         if (trackCount <= ANZCOUNTS)
         {
             colorToTrack = "red";
+            
+            System.out.println(trackCount+"  Red");
             if (redDetected)
             {
                 countRed++;
@@ -321,6 +337,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         else if (trackCount >= ANZCOUNTS + 1 && trackCount <= 2 * ANZCOUNTS)
         {
             colorToTrack = "orange";
+            System.out.println(trackCount+"  Orange");
             if (orangeDetected)
             {
                 countOrange++;
@@ -330,7 +347,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         else if (trackCount >= 2 * ANZCOUNTS + 1 && trackCount <= 3 * ANZCOUNTS)
         {
             colorToTrack = "green";
-
+System.out.println(trackCount+"  Green");
             if (greenDetected)
             {
                 countGreen++;
@@ -353,7 +370,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
             if (capture.isOpened() == false)
             {
-                System.out.println("Captuere released");
+                System.out.println("Capture released");
             }
 
             Thread.sleep(1000);
@@ -560,9 +577,10 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
         try
         {
-            trackColor();
             controll();
             trackCount++;
+            trackColor();
+            
         } catch (IOException ex)
         {
 
@@ -577,7 +595,6 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
     {
 
         ColorDetectionRobiRdy s1 = new ColorDetectionRobiRdy();
-        System.out.println("ColorDetection Started");
 
     }
 
