@@ -40,4 +40,9 @@ public class Speed implements Serializable
         return omega;
     }
 
+    public String toString()
+    {
+        return "Data{" + "vx=" + vx + ", vy=" + vy + ", omega=" + omega + '}';
+    }
+    
 }

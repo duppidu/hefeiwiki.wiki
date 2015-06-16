@@ -31,8 +31,8 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 public class WayAnalyzer implements Runnable {
 
     private int[] laserValues = new int[270];
-    private int valueTillAvoid, arrayposLeftside = 134, arrayposRightside = 44, counterLeft = 0, counterRight = 0;
-    private float maxSpeed;
+    private int valueTillAvoid, arrayposLeftside = 136, arrayposRightside = 45, counterLeft = 0, counterRight = 0;
+    private float maxSpeed = 0f;
     private double wide, middlelong, middle, middlesmall, small, targetDistance, angleLeftRad, angleRightRad, spareDistance;
 
     MqttCom mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayAnalyzer");   // Anmelden auf Broker über hinterlegte IP und Benutzername
@@ -94,21 +94,24 @@ public class WayAnalyzer implements Runnable {
             if (laserValues[arrayposLeftside] * Math.sin(angleLeftRad) <= 350&& actCoord.inRangePhi(drive.Drive.target, 20)) //Wenn Gegenkateten einen ungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
                 counterLeft++;
+               
 
             } else {
                 counterLeft = 0;
             }
             if (counterLeft >= valueTillAvoid) {
                 avoidRight(laserValues[arrayposLeftside], angleLeftRad);
-                System.out.println("ausweichen rechts");
+                 
             }
             arrayposLeftside++;
+      /*      System.out.println(laserValues[arrayposLeftside] * Math.sin(angleLeftRad));
+            System.out.println(counterLeft);*/
         }
 
         arrayposLeftside = 136;
 
         while (arrayposRightside <= 134) {
-            angleRightRad = Math.toRadians(arrayposRightside - 135);
+            angleRightRad = Math.toRadians(arrayposRightside - 45);
 
             if (laserValues[arrayposRightside] * Math.sin(angleRightRad) <= 350 && actCoord.inRangePhi(drive.Drive.target, 20)) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
@@ -120,9 +123,11 @@ public class WayAnalyzer implements Runnable {
             }
             if (counterRight >= valueTillAvoid) {
                 avoidLeft(laserValues[arrayposLeftside], angleRightRad);
-                System.out.println("ausweichen links");
+               
             }
             arrayposRightside++;
+          /*  System.out.println(laserValues[arrayposLeftside] * Math.sin(angleRightRad));
+            System.out.println(counterRight);*/
         }
 
         arrayposRightside = 45;
@@ -172,25 +177,26 @@ public class WayAnalyzer implements Runnable {
         double calcDisObstacle = disObstacle * Math.cos(angle);
 
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong) {
-            speed.setSpeed((maxSpeed / 1), (maxSpeed / 5), Drive.omega);
+            speed.setSpeed((Drive.xSpeed / 1), (maxSpeed / 5), Drive.omega);
+            
         } else if (calcDisObstacle <= middlelong && calcDisObstacle >= middle) {
-            speed.setSpeed((maxSpeed / 1), (maxSpeed / 4), Drive.omega);
+            speed.setSpeed((Drive.xSpeed / 1), (maxSpeed / 4), Drive.omega);
         } else if (calcDisObstacle <= middle && calcDisObstacle >= middlesmall) {
-            speed.setSpeed((maxSpeed / 2), (maxSpeed / 3), Drive.omega);
+            speed.setSpeed((Drive.xSpeed / 2), (maxSpeed / 3), Drive.omega);
         } else if (calcDisObstacle <= middlesmall && calcDisObstacle >= small) {
-            speed.setSpeed((maxSpeed / 3), (maxSpeed / 2), Drive.omega);
+            speed.setSpeed((Drive.xSpeed / 3), (maxSpeed / 2), Drive.omega);
         } else if (calcDisObstacle <= small) {
-            speed.setSpeed((maxSpeed / 4), (maxSpeed / 1), Drive.omega);
+            speed.setSpeed((Drive.xSpeed / 4), (maxSpeed / 1), Drive.omega);
         } else {
             speed.setSpeed(Drive.xSpeed, Drive.ySpeed, Drive.omega);
         }
-
+System.out.println("Asw.Links"+speed.toString());
         try {
             mqtt.send("/robo/local/pos/avoidingSpeed", speed);
         } catch (MqttException ex) {
             Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
         }
-    }
+    } 
 
     public void avoidRight(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach rechts wenn ein Hindernis detektiert wird
     {
@@ -198,19 +204,19 @@ public class WayAnalyzer implements Runnable {
         double calcDisObstacle = disObstacle * Math.cos(angle);
 
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong) {
-            speed.setSpeed((maxSpeed / 1), (maxSpeed / -5), Drive.omega);
+            speed.setSpeed((Drive.xSpeed / 1), (maxSpeed / -5), Drive.omega);
         } else if (calcDisObstacle <= middlelong && calcDisObstacle >= middle) {
-            speed.setSpeed((maxSpeed / 1), (maxSpeed / -4), Drive.omega);
+            speed.setSpeed((Drive.xSpeed / 1), (maxSpeed / -4), Drive.omega);
         } else if (calcDisObstacle <= middle && calcDisObstacle >= middlesmall) {
-            speed.setSpeed((maxSpeed / 2), (maxSpeed / -3), Drive.omega);
+            speed.setSpeed((Drive.xSpeed / 2), (maxSpeed / -3), Drive.omega);
         } else if (calcDisObstacle <= middlesmall && calcDisObstacle >= small) {
-            speed.setSpeed((maxSpeed / 3), (maxSpeed / -2), Drive.omega);
+            speed.setSpeed((Drive.xSpeed / 3), (maxSpeed / -2), Drive.omega);
         } else if (calcDisObstacle <= small) {
-            speed.setSpeed((maxSpeed / 4), (maxSpeed / -1), Drive.omega);
+            speed.setSpeed((Drive.xSpeed / 4), (maxSpeed / -1), Drive.omega);
         } else {
             speed.setSpeed(Drive.xSpeed, Drive.ySpeed, Drive.omega);
         }
-
+System.out.println("Asw.Rechts"+speed.toString());
         try {
             mqtt.send("/robo/local/pos/avoidingSpeed", speed);
         } catch (MqttException ex) {

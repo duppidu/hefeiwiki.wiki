@@ -720,6 +720,7 @@ public class Drive implements MqttCallback
         }
         if (topic.equals(topicAvoidingSpeed))
         {
+            System.out.println("gugus");
             ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
             try
             {
