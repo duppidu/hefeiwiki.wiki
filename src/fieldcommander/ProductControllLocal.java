@@ -253,7 +253,7 @@ public class ProductControllLocal implements MqttCallback, Runnable
         Machine m=new Machine();
         System.out.println("Produktionsschritt: " + prodStep);
         pc.assignment = 0;
-/*
+
         Machine machine1 = new Machine(new Coord(31,31,31),new Lamps(false,false,false,true,true,true),1);
         Machine machine2 = new Machine(new Coord(32,32,32),new Lamps(false,false,false,true,true,true),1);
         Machine machine3 = new Machine(new Coord(33,33,33),new Lamps(false,false,false,true,true,true),1);
@@ -262,11 +262,10 @@ public class ProductControllLocal implements MqttCallback, Runnable
         hmMachine.put("DSIn",machine3);
         
         MqttCom mc=new MqttCom("tcp://172.26.1.1:1883","hugogaga");
-       
-        prodStep = -1;
+
         mc.sendString("/robo/local/job/newjob1", "0");
         mc.sendString("/robo/local/pos/inpos", "backwards");
-        */
+        
         /*
         System.out.println(pc.initAssignement(0));
         System.out.println("Produktionsschritt: " + prodStep);
