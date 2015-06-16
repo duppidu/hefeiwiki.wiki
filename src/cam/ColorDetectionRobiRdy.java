@@ -71,13 +71,12 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         //Laden der OpenCV Libary
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
 
-        //Scheduler Pool
-        scheduler = Executors.newScheduledThreadPool(1);
+        
         //Attribute des Schedulers
-        scheduler.scheduleAtFixedRate(this, 1000, 25, TimeUnit.MILLISECONDS);
+         Main.exSrv.scheduleAtFixedRate(this, 1000, 25, TimeUnit.MILLISECONDS);
 
         //nehem des Video Streams 
-        capture = new VideoCapture(1);
+        capture = new VideoCapture(0);
 
         //Matrixen
         webcam_image = new Mat();
@@ -366,6 +365,7 @@ System.out.println(trackCount+"  Green");
 
             Thread.sleep(1000);
             //löscht den Viedeostrem
+            
             capture.release();
 
             if (capture.isOpened() == false)
