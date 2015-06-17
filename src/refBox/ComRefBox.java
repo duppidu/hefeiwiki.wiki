@@ -143,7 +143,7 @@ public class ComRefBox
         //jc = JobController.getInstance();
         //jc.registerComRefBox(this);
     }
-
+ 
     public void sendMachine(String name, int[] lamp)
     {   
         String type = "";
