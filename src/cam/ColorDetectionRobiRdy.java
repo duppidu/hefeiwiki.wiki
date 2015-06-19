@@ -76,7 +76,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
          Main.exSrv.scheduleAtFixedRate(this, 1000, 25, TimeUnit.MILLISECONDS);
 
         //nehem des Video Streams 
-        capture = new VideoCapture(0);
+        capture = new VideoCapture(1);
 
         //Matrixen
         webcam_image = new Mat();
