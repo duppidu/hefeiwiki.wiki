@@ -67,7 +67,7 @@ public class WayAnalyzer implements Runnable {
             Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
         }
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        exSrv.scheduleAtFixedRate(this, 3000, 200, TimeUnit.MILLISECONDS);
+        exSrv.scheduleAtFixedRate(this, 3000, 100, TimeUnit.MILLISECONDS);
     }
 
     /**
@@ -82,7 +82,7 @@ public class WayAnalyzer implements Runnable {
         targetDistance = Math.sqrt(Math.pow(actCoord.getX(), 2) + Math.pow(actCoord.getY(), 2));
         laserValues = ls.getDistances();
         maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));
-        routeBlocked();
+        //routeBlocked();
         avoidingDetector();
     }
 
@@ -91,18 +91,25 @@ public class WayAnalyzer implements Runnable {
         
         while (arrayposLeftside <= 225) {
             angleLeftRad = Math.toRadians((arrayposLeftside - 135));
-
-            if (laserValues[arrayposLeftside] * Math.sin(angleLeftRad) <= 350&& actCoord.inRangePhi(drive.Drive.target, 20) && ((double) laserValues[arrayposLeftside] / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einen ungültigen Wert aufweisen, wrid alternative Route engeleitet
+            //System.out.println("arraypos"+arrayposLeftside);
+            System.out.print("schneise   ");
+            System.out.println(laserValues[arrayposLeftside] * Math.sin(angleLeftRad) <=300);
+            System.out.print("blocked    ");
+            System.out.println(((double) laserValues[arrayposLeftside] / 1000)<(targetDistance + spareDistance) );
+            System.out.println("-------------------------------------------------------------------------------------");
+           
+            if (laserValues[arrayposLeftside] * Math.sin(angleLeftRad) <= 300&& actCoord.inRangePhi(drive.Drive.target, 20) && ((double) laserValues[arrayposLeftside] / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einen ungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
                 counterLeft++;
-               
-
             } else {
                 counterLeft = 0;
             }
             if (counterLeft >= valueTillAvoid) {
                 avoidRight(laserValues[arrayposLeftside], angleLeftRad);
                  
+            }
+            else{
+                speed.setSpeed(Drive.xSpeed, 0f, Drive.omega);
             }
             arrayposLeftside++;
       /*      System.out.println(laserValues[arrayposLeftside] * Math.sin(angleLeftRad));
@@ -113,9 +120,8 @@ public class WayAnalyzer implements Runnable {
 
         while (arrayposRightside <= 134) {
             angleRightRad = Math.toRadians(arrayposRightside - 45);
-            System.out.println("hindernisdistanz"+((double) laserValues[arrayposRightside] / 1000) );
-            System.out.println("zieldistanz"+(targetDistance + spareDistance));
-            if (laserValues[arrayposRightside] * Math.sin(angleRightRad) <= 350 && actCoord.inRangePhi(drive.Drive.target, 20) && ((double) laserValues[arrayposRightside] / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
+          
+            if (laserValues[arrayposRightside] * Math.sin(angleRightRad) <= 300 && actCoord.inRangePhi(drive.Drive.target, 20) && ((double) laserValues[arrayposRightside] / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
 
                 counterRight++;
@@ -126,6 +132,9 @@ public class WayAnalyzer implements Runnable {
             if (counterRight >= valueTillAvoid) {
                 avoidLeft(laserValues[arrayposLeftside], angleRightRad);
                
+            }
+            else{
+                speed.setSpeed(Drive.xSpeed, 0f, Drive.omega);
             }
             arrayposRightside++;
           /*  System.out.println(laserValues[arrayposLeftside] * Math.sin(angleRightRad));
@@ -183,23 +192,20 @@ public class WayAnalyzer implements Runnable {
             System.out.println("cosWinkel"+Math.cos(angle));
             System.out.println("berechnete Distanz"+calcDisObstacle);*/
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong) {
-            speed.setSpeed((Drive.xSpeed / 1), (maxSpeed / 5), Drive.omega);
+            speed.setSpeed((Drive.aproachSpeed), (maxSpeed / 20), Drive.omega);
          //   System.out.println("1");
         } else if (calcDisObstacle <= middlelong && calcDisObstacle >= middle) {
-            speed.setSpeed((Drive.xSpeed / 1), (maxSpeed / 4), Drive.omega);
+            speed.setSpeed((Drive.aproachSpeed ), (maxSpeed / 16), Drive.omega);
           //  System.out.println("2");
         } else if (calcDisObstacle <= middle && calcDisObstacle >= middlesmall) {
-            speed.setSpeed((Drive.xSpeed / 2), (maxSpeed / 3), Drive.omega);
+            speed.setSpeed((Drive.aproachSpeed ), (maxSpeed / 12), Drive.omega);
           //  System.out.println("3");
         } else if (calcDisObstacle <= middlesmall && calcDisObstacle >= small) {
-            speed.setSpeed((Drive.xSpeed / 3), (maxSpeed / 2), Drive.omega);
+            speed.setSpeed((Drive.aproachSpeed ), (maxSpeed / 8), Drive.omega);
          //   System.out.println("4");
         } else if (calcDisObstacle <= small) {
-            speed.setSpeed((Drive.xSpeed / 4), (maxSpeed / 1), Drive.omega);
+            speed.setSpeed((Drive.aproachSpeed), (maxSpeed / 4), Drive.omega);
            // System.out.println("5");
-        } else {
-            speed.setSpeed(Drive.xSpeed, Drive.ySpeed, Drive.omega);
-            System.out.println("6");
         }
 //System.out.println("Asw.Links"+speed.toString());
         try {
@@ -213,26 +219,23 @@ public class WayAnalyzer implements Runnable {
     {
 
         double calcDisObstacle = disObstacle * Math.cos(angle);
-            System.out.println(calcDisObstacle);
+          //  System.out.println(calcDisObstacle);
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong) {
-            speed.setSpeed((Drive.xSpeed / 1), (maxSpeed / -5), Drive.omega);
-            System.out.println("1");
+            speed.setSpeed((Drive.aproachSpeed), (maxSpeed / -20), Drive.omega);
+         //   System.out.println("1");
             
         } else if (calcDisObstacle <= middlelong && calcDisObstacle >= middle) {
-            speed.setSpeed((Drive.xSpeed / 1), (maxSpeed / -4), Drive.omega);
-            System.out.println("2");
+            speed.setSpeed((Drive.aproachSpeed), (maxSpeed / -16), Drive.omega);
+          //  System.out.println("2");
         } else if (calcDisObstacle <= middle && calcDisObstacle >= middlesmall) {
-            speed.setSpeed((Drive.xSpeed / 2), (maxSpeed / -3), Drive.omega);
-            System.out.println("3");
+            speed.setSpeed((Drive.aproachSpeed), (maxSpeed / -12), Drive.omega);
+         //   System.out.println("3");
         } else if (calcDisObstacle <= middlesmall && calcDisObstacle >= small) {
-            speed.setSpeed((Drive.xSpeed / 3), (maxSpeed / -2), Drive.omega);
-            System.out.println("4");
+            speed.setSpeed((Drive.aproachSpeed), (maxSpeed / -8), Drive.omega);
+         //   System.out.println("4");
         } else if (calcDisObstacle <= small) {
-            speed.setSpeed((Drive.xSpeed / 4), (maxSpeed / -1), Drive.omega);
-            System.out.println("5");
-        } else {
-            speed.setSpeed(Drive.xSpeed, Drive.ySpeed, Drive.omega);
-            System.out.println("6");
+            speed.setSpeed((Drive.aproachSpeed), (maxSpeed / -4), Drive.omega);
+        //    System.out.println("5");
         }
 //System.out.println("Asw.Rechts"+speed.toString());
         try {
