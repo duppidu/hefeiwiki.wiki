@@ -30,7 +30,7 @@ import org.opencv.imgproc.*;
 public class ColorDetectionRobiRdy implements Observer, Runnable
 {
     //Scheduler
-    private ScheduledExecutorService scheduler;
+  //  private ScheduledExecutorService scheduler;
 
     MqttClient mqttClient;
     MqttMessage message;
@@ -66,17 +66,13 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
     public ColorDetectionRobiRdy()
     {
-       
 
         //Laden der OpenCV Libary
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
 
-        
         //Attribute des Schedulers
-         Main.exSrv.scheduleAtFixedRate(this, 1000, 25, TimeUnit.MILLISECONDS);
-
         //nehem des Video Streams 
-        capture = new VideoCapture(1);
+        capture = new VideoCapture(0);
 
         //Matrixen
         webcam_image = new Mat();
@@ -85,16 +81,15 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         thresholded2 = new Mat();
 
         //Schreibt den Video Stream in eine Matrix
-        capture.read(webcam_image);
-
+        //capture.read(webcam_image);
         // Schieber werte in anderem Frame    
         hsv_min = new Scalar(1, 1, 1, 0);
         hsv_max = new Scalar(0, 0, 0, 0);
         hsv_min2 = new Scalar(1, 1, 1, 0);
         hsv_max2 = new Scalar(0, 0, 0, 0);
-        
-        
-         System.out.println("ColorDetection Started");
+
+        Main.exSrv.scheduleAtFixedRate(this, 1000, 25, TimeUnit.MILLISECONDS);
+        System.out.println("ColorDetection Started");
     }
 
     /**
@@ -314,9 +309,8 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
      */
     public void controll() throws IOException, InterruptedException
     {
-        
-        
-        if(trackCount==1)
+
+        if (trackCount == 1)
         {
             System.out.println("ColorDetection Started");
         }
@@ -325,8 +319,8 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         if (trackCount <= ANZCOUNTS)
         {
             colorToTrack = "red";
-            
-            System.out.println(trackCount+"  Red");
+
+            System.out.println(trackCount + "  Red");
             if (redDetected)
             {
                 countRed++;
@@ -336,7 +330,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         else if (trackCount >= ANZCOUNTS + 1 && trackCount <= 2 * ANZCOUNTS)
         {
             colorToTrack = "orange";
-            System.out.println(trackCount+"  Orange");
+            System.out.println(trackCount + "  Orange");
             if (orangeDetected)
             {
                 countOrange++;
@@ -346,7 +340,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
         else if (trackCount >= 2 * ANZCOUNTS + 1 && trackCount <= 3 * ANZCOUNTS)
         {
             colorToTrack = "green";
-System.out.println(trackCount+"  Green");
+            System.out.println(trackCount + "  Green");
             if (greenDetected)
             {
                 countGreen++;
@@ -365,7 +359,7 @@ System.out.println(trackCount+"  Green");
 
             Thread.sleep(1000);
             //löscht den Viedeostrem
-            
+
             capture.release();
 
             if (capture.isOpened() == false)
@@ -374,10 +368,11 @@ System.out.println(trackCount+"  Green");
             }
 
             Thread.sleep(1000);
-
-            scheduler.shutdownNow();
-
-            if (scheduler.isShutdown() == true)
+            System.out.println("schaut ab");
+            Main.exSrv.shutdownNow();
+            //scheduler.shutdownNow();
+            System.out.println("has probier!");
+            if (Main.exSrv.isShutdown() == true)
             {
                 System.out.println("Scheduler Terminated");
             }
@@ -574,19 +569,20 @@ System.out.println(trackCount+"  Green");
     @Override
     public void run()
     {
-
+        System.out.println("run");
         try
         {
+
             controll();
             trackCount++;
             trackColor();
-            
+
         } catch (IOException ex)
         {
-
+            System.out.println("error");
         } catch (InterruptedException ex)
         {
-
+            
         }
 
     }
