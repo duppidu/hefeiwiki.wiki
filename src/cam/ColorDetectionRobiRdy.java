@@ -361,13 +361,13 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
             //löscht den Viedeostrem
 
             capture.release();
-
+            Thread.sleep(1000);
             if (capture.isOpened() == false)
             {
                 System.out.println("Capture released");
             }
 
-            Thread.sleep(1000);
+            
             System.out.println("schaut ab");
             Main.exSrv.shutdownNow();
             //scheduler.shutdownNow();
