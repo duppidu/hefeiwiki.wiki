@@ -12,151 +12,139 @@ import java.util.logging.Logger;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import refBox.PoeRefbox;
 import stateMachine.PoeStateMachine;
+import cam.ColorDetectionRobiRdy;
 
 /**
  *
  * @author Lukas Hofmann, Alain Rohr
  */
-public class StartUp
-  {
+public class StartUp {
 
     public static Cfg cfg;
     private static final XStream xstream;
     private static final File file;
     public static ScheduledExecutorService exSrv;   //Pseudo-Singleton
 
-    static
-      {
+    static {
         xstream = new XStream(new DomDriver("UTF-8"));  //XML Loader
         file = new File("./config/cfg.xml");
 
-        if (file.isFile())
-          {
+        if (file.isFile()) {
             loadFromFile();                               //load when valid File
-          } else
-          {
+        } else {
             createFile();                                 //create XML-File Structure
-          }
+        }
         exSrv = Executors.newScheduledThreadPool(10);
-      }
+    }
 
     /**
      * Create XML-File with default Content of Cfg Class
      */
-    private static void createFile()
-      {
-        try
-          {
+    private static void createFile() {
+        try {
             xstream.toXML(new Cfg(), new FileWriter(file));
-          } catch (IOException ex)
-          {
+        } catch (IOException ex) {
             System.out.println(ex);
-          }
-      }
+        }
+    }
 
     /**
      * Load cfg Object from File (which could be edited)
      */
-    private static void loadFromFile()
-      {
+    private static void loadFromFile() {
         InputStreamReader is;
 
-        try
-          {
+        try {
             is = new InputStreamReader(new FileInputStream("./config/cfg.xml"));
             cfg = (Cfg) xstream.fromXML(is);
-          } catch (FileNotFoundException ex)
-          {
+        } catch (FileNotFoundException ex) {
             System.out.println(ex);
-          }
-      }
+        }
+    }
 
-    private static void programStartup() throws MqttException, InterruptedException, IOException
-      {
+    private static void programStartup() throws MqttException, InterruptedException, IOException {
         WayController wc = null;
         ExploControll ec = null;
         PoeRefbox re = null;
+        ColorDetectionRobiRdy cd = null;
         PoeStateMachine sm = null;
         boolean repeat = true;
         String cse = "start";
-        while (repeat == true)
-          {
+        while (repeat == true) {
 
-            try
-              {
+            try {
                 System.out.println(Main.cfg.teamColor);
 
-                switch (cse)
-                  {
+                switch (cse) {
                     case "start":
                         System.out.println("Initialize Waycontroller...");
                         wc = new WayController();
-                        if (wc != null)
-                          {
+                        if (wc != null) {
                             System.out.println("Waycontroller initialized!");
                             cse = "initExplo";
-                          } else
-                          {
+                        } else {
                             System.out.println("Error with initializing Waycontroller!");
-                          }
+                        }
                         break;
                     case "initExplo":
                         System.out.println("Initialize Explocontroller");
                         ec = new ExploControll();
-                        if (ec != null)
-                          {
+                        if (ec != null) {
                             System.out.println("Explocontroller Initialized!");
                             cse = "initRef";
-                          } else
-                          {
+                        } else {
                             System.out.println("Error with initializing Explocontroller!");
-                          }
+                        }
                         break;
                     case "initRef":
                         System.out.println("Initialize Refbox...");
                         re = new PoeRefbox();
 
-                        if (re != null)
-                          {
+                        if (re != null) {
                             System.out.println("Refbox initialized!");
-                            cse = "initStatem";
-                          } else
-                          {
+                            cse = "colDetec";
+                        } else {
                             System.out.println("Error with initializing Refbox!");
-                          }
+                        }
+                        break;
+                    case "colDetec":
+                        System.out.println("Initialize ColorDetection...");
+                        cd = new ColorDetectionRobiRdy();
+                        if (cd != null) {
+                            System.out.println("ColorDetection initialized!");
+                            cse = "initStatem";                      
+                        } else {
+                            System.out.println("Error with initializing ColorDetection!");
+                        }
                         break;
                     case "initStatem":
                         System.out.println("Initialize Statemachine...");
                         sm = new PoeStateMachine();
-                        if (sm != null)
-                          {
+                        if (sm != null) {
                             System.out.println("StateMachine initialized!");
                             repeat = false; //Shuts down the while state
 
-                          } else
-                          {
+                        } else {
                             System.out.println("Error with initializing Statemachine!");
-                          }
+                        }
                         break;
 
                     default:
                         System.out.println("Startup In Default state");
                         break;
 
-                  }
+                }
 
-              } catch (IOException ex)
-              {
+            } catch (IOException ex) {
                 Logger.getLogger(Main.class.getName()).log(Level.SEVERE, null, ex);
-              }
+            }
 
-          }
+        }
         re.start();
-      }
+    }
 
-    public static void main(String[] args) throws MqttException, InterruptedException, IOException
-      {
+    public static void main(String[] args) throws MqttException, InterruptedException, IOException {
         StartUp su = new StartUp();
         su.programStartup();
-      }
-  }
+    }
+}

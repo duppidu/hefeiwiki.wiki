@@ -127,8 +127,14 @@ public class PoeStateMachine implements Runnable, MqttCallback
           }
         if (colorDetection)
           {
-            cd = new ColorDetectionRobiRdy();
-            
+            //cd = new ColorDetectionRobiRdy();
+            try
+              {
+                mqtt.sendString(pathColor, "start");
+              } catch (MqttException ex)
+              {
+                Logger.getLogger(PoeStateMachine.class.getName()).log(Level.SEVERE, null, ex);
+              }
             colorDetection = false;
 
           }
