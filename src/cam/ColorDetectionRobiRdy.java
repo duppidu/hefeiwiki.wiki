@@ -598,7 +598,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
 
             }
         } 
-
+        System.out.println("color run");
     }
 
     @Override
