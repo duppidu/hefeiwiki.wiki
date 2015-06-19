@@ -95,7 +95,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
         hsv_min2 = new Scalar(1, 1, 1, 0);
         hsv_max2 = new Scalar(0, 0, 0, 0);
 
-        Main.exSrv.scheduleAtFixedRate(this, 1000, 25, TimeUnit.MILLISECONDS);
+        Main.exSrv.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
         System.out.println("ColorDetection inizialisiert");
     }
 
@@ -373,6 +373,9 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
             countGreen = 0; 
             startDetection = false;
             
+            
+            
+            
             //löscht den Viedeostrem
 
             /*
@@ -598,6 +601,10 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
             {
 
             }
+        }
+        else
+        {
+            
         }
 
     }
