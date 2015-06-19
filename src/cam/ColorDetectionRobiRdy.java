@@ -72,7 +72,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable
 
         //Attribute des Schedulers
         //nehem des Video Streams 
-        capture = new VideoCapture(0);
+        capture = new VideoCapture(1);
 
         //Matrixen
         webcam_image = new Mat();
