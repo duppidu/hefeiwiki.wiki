@@ -57,7 +57,7 @@ public class Drive implements MqttCallback
     public static float ySpeed; // Geschwindigkeit in Y Richtung
     public static float omega; //Winkelgeschwindigkeit
     private float acceleration; //Beschleunigung für Rampe
-    private float aproachSpeed; //Anfahrgeschwindigkeit
+    public static float aproachSpeed; //Anfahrgeschwindigkeit
     private float rotationSpeed; //Drehgeschwindigkeit
 
     private int laserTol;             //Toleranz zum Ausrichten mit dem Laser in mm
