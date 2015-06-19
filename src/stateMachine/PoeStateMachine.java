@@ -156,6 +156,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception
       {
+          System.out.println("StateMessage:"+message);
         if (topic.equals(pathActions))
           {
 
@@ -184,6 +185,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
           }
         if (topic.equals(pathColor))
           {
+            System.out.println("Backwards StateMasch");
             backwards = true;
           }
 

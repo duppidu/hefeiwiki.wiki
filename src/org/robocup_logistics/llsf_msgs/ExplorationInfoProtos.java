@@ -8,10 +8,10 @@ public final class ExplorationInfoProtos {
   public static void registerAllExtensions(
       com.google.protobuf.ExtensionRegistry registry) {
   }
-  public interface ExplorationSignalOrBuilder extends
-      // @@protoc_insertion_point(interface_extends:llsf_msgs.ExplorationSignal)
-      com.google.protobuf.MessageOrBuilder {
+  public interface ExplorationSignalOrBuilder
+      extends com.google.protobuf.MessageOrBuilder {
 
+    // required string type = 1;
     /**
      * <code>required string type = 1;</code>
      *
@@ -38,6 +38,7 @@ public final class ExplorationInfoProtos {
     com.google.protobuf.ByteString
         getTypeBytes();
 
+    // repeated .llsf_msgs.LightSpec lights = 2;
     /**
      * <code>repeated .llsf_msgs.LightSpec lights = 2;</code>
      *
@@ -54,7 +55,7 @@ public final class ExplorationInfoProtos {
      * Light specification (MachineInfo.proto)
      * </pre>
      */
-    org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec getLights(int index);
+        org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec getLights(int index);
     /**
      * <code>repeated .llsf_msgs.LightSpec lights = 2;</code>
      *
@@ -79,16 +80,15 @@ public final class ExplorationInfoProtos {
      * Light specification (MachineInfo.proto)
      * </pre>
      */
-    org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpecOrBuilder getLightsOrBuilder(
+        org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpecOrBuilder getLightsOrBuilder(
         int index);
   }
   /**
    * Protobuf type {@code llsf_msgs.ExplorationSignal}
    */
   public static final class ExplorationSignal extends
-      com.google.protobuf.GeneratedMessage implements
-      // @@protoc_insertion_point(message_implements:llsf_msgs.ExplorationSignal)
-      ExplorationSignalOrBuilder {
+      com.google.protobuf.GeneratedMessage
+      implements ExplorationSignalOrBuilder {
     // Use ExplorationSignal.newBuilder() to construct.
     private ExplorationSignal(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
       super(builder);
@@ -135,9 +135,8 @@ public final class ExplorationInfoProtos {
               break;
             }
             case 10: {
-              com.google.protobuf.ByteString bs = input.readBytes();
               bitField0_ |= 0x00000001;
-              type_ = bs;
+              type_ = input.readBytes();
               break;
             }
             case 18: {
@@ -171,8 +170,7 @@ public final class ExplorationInfoProtos {
     protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
         internalGetFieldAccessorTable() {
       return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationSignal_fieldAccessorTable
-          .ensureFieldAccessorsInitialized(
-              org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.class, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.Builder.class);
+          .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.class, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.Builder.class);
     }
 
     public static com.google.protobuf.Parser<ExplorationSignal> PARSER =
@@ -247,7 +245,7 @@ public final class ExplorationInfoProtos {
       }
       public static final com.google.protobuf.Descriptors.EnumDescriptor
           getDescriptor() {
-        return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.getDescriptor().getEnumTypes().get(0);
+        return  org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.getDescriptor().getEnumTypes().get(0);
       }
 
       private static final CompType[] VALUES = values();
@@ -273,6 +271,7 @@ public final class ExplorationInfoProtos {
     }
 
     private int bitField0_;
+    // required string type = 1;
     public static final int TYPE_FIELD_NUMBER = 1;
     private java.lang.Object type_;
     /**
@@ -327,6 +326,7 @@ public final class ExplorationInfoProtos {
       }
     }
 
+    // repeated .llsf_msgs.LightSpec lights = 2;
     public static final int LIGHTS_FIELD_NUMBER = 2;
     private java.util.List<org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec> lights_;
     /**
@@ -389,8 +389,7 @@ public final class ExplorationInfoProtos {
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
       byte isInitialized = memoizedIsInitialized;
-      if (isInitialized == 1) return true;
-      if (isInitialized == 0) return false;
+      if (isInitialized != -1) return isInitialized == 1;
 
       if (!hasType()) {
         memoizedIsInitialized = 0;
@@ -514,19 +513,17 @@ public final class ExplorationInfoProtos {
      * Protobuf type {@code llsf_msgs.ExplorationSignal}
      */
     public static final class Builder extends
-        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
-        // @@protoc_insertion_point(builder_implements:llsf_msgs.ExplorationSignal)
-        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignalOrBuilder {
+        com.google.protobuf.GeneratedMessage.Builder<Builder>
+       implements org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignalOrBuilder {
       public static final com.google.protobuf.Descriptors.Descriptor
           getDescriptor() {
-        return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationSignal_descriptor;
+        return  org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationSignal_descriptor;
       }
 
       protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
           internalGetFieldAccessorTable() {
-        return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationSignal_fieldAccessorTable
-            .ensureFieldAccessorsInitialized(
-                org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.class, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.Builder.class);
+        return  org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationSignal_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.class, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.Builder.class);
       }
 
       // Construct using org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.newBuilder()
@@ -567,15 +564,15 @@ public final class ExplorationInfoProtos {
 
       public com.google.protobuf.Descriptors.Descriptor
           getDescriptorForType() {
-        return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationSignal_descriptor;
+        return  org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationSignal_descriptor;
       }
 
       public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal getDefaultInstanceForType() {
-        return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.getDefaultInstance();
+        return  org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.getDefaultInstance();
       }
 
       public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal build() {
-        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal result = buildPartial();
+                org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal result = buildPartial();
         if (!result.isInitialized()) {
           throw newUninitializedMessageException(result);
         }
@@ -583,7 +580,7 @@ public final class ExplorationInfoProtos {
       }
 
       public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal buildPartial() {
-        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal result = new org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal(this);
+                org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal result = new org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal(this);
         int from_bitField0_ = bitField0_;
         int to_bitField0_ = 0;
         if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
@@ -668,7 +665,7 @@ public final class ExplorationInfoProtos {
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws java.io.IOException {
-        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal parsedMessage = null;
+                org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal parsedMessage = null;
         try {
           parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
@@ -683,6 +680,7 @@ public final class ExplorationInfoProtos {
       }
       private int bitField0_;
 
+      // required string type = 1;
       private java.lang.Object type_ = "";
       /**
        * <code>required string type = 1;</code>
@@ -704,12 +702,9 @@ public final class ExplorationInfoProtos {
       public java.lang.String getType() {
         java.lang.Object ref = type_;
         if (!(ref instanceof java.lang.String)) {
-          com.google.protobuf.ByteString bs =
-              (com.google.protobuf.ByteString) ref;
-          java.lang.String s = bs.toStringUtf8();
-          if (bs.isValidUtf8()) {
-            type_ = s;
-          }
+          java.lang.String s = ((com.google.protobuf.ByteString) ref)
+              .toStringUtf8();
+          type_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -783,6 +778,7 @@ public final class ExplorationInfoProtos {
         return this;
       }
 
+      // repeated .llsf_msgs.LightSpec lights = 2;
       private java.util.List<org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec> lights_ =
         java.util.Collections.emptyList();
       private void ensureLightsIsMutable() {
@@ -793,7 +789,7 @@ public final class ExplorationInfoProtos {
       }
 
       private com.google.protobuf.RepeatedFieldBuilder<
-          org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.Builder, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpecOrBuilder> lightsBuilder_;
+            org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.Builder, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpecOrBuilder> lightsBuilder_;
 
       /**
        * <code>repeated .llsf_msgs.LightSpec lights = 2;</code>
@@ -925,7 +921,7 @@ public final class ExplorationInfoProtos {
        * </pre>
        */
       public Builder addLights(
-          org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.Builder builderForValue) {
+            org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.Builder builderForValue) {
         if (lightsBuilder_ == null) {
           ensureLightsIsMutable();
           lights_.add(builderForValue.build());
@@ -964,8 +960,7 @@ public final class ExplorationInfoProtos {
           java.lang.Iterable<? extends org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec> values) {
         if (lightsBuilder_ == null) {
           ensureLightsIsMutable();
-          com.google.protobuf.AbstractMessageLite.Builder.addAll(
-              values, lights_);
+          super.addAll(values, lights_);
           onChanged();
         } else {
           lightsBuilder_.addAllMessages(values);
@@ -1054,8 +1049,7 @@ public final class ExplorationInfoProtos {
        * </pre>
        */
       public org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.Builder addLightsBuilder() {
-        return getLightsFieldBuilder().addBuilder(
-            org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.getDefaultInstance());
+        return getLightsFieldBuilder().addBuilder(org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.getDefaultInstance());
       }
       /**
        * <code>repeated .llsf_msgs.LightSpec lights = 2;</code>
@@ -1066,8 +1060,7 @@ public final class ExplorationInfoProtos {
        */
       public org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.Builder addLightsBuilder(
           int index) {
-        return getLightsFieldBuilder().addBuilder(
-            index, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.getDefaultInstance());
+        return getLightsFieldBuilder().addBuilder(index, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.getDefaultInstance());
       }
       /**
        * <code>repeated .llsf_msgs.LightSpec lights = 2;</code>
@@ -1081,11 +1074,11 @@ public final class ExplorationInfoProtos {
         return getLightsFieldBuilder().getBuilderList();
       }
       private com.google.protobuf.RepeatedFieldBuilder<
-          org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.Builder, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpecOrBuilder> 
+            org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.Builder, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpecOrBuilder> 
           getLightsFieldBuilder() {
         if (lightsBuilder_ == null) {
           lightsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
-              org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.Builder, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpecOrBuilder>(
+                    org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.Builder, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpecOrBuilder>(
                   lights_,
                   ((bitField0_ & 0x00000002) == 0x00000002),
                   getParentForChildren(),
@@ -1106,27 +1099,63 @@ public final class ExplorationInfoProtos {
     // @@protoc_insertion_point(class_scope:llsf_msgs.ExplorationSignal)
   }
 
-  public interface ExplorationZoneOrBuilder extends
-      // @@protoc_insertion_point(interface_extends:llsf_msgs.ExplorationZone)
-      com.google.protobuf.MessageOrBuilder {
+  public interface ExplorationMachineOrBuilder
+      extends com.google.protobuf.MessageOrBuilder {
 
+    // required string name = 1;
     /**
-     * <code>required .llsf_msgs.Zone zone = 2;</code>
+     * <code>required string name = 1;</code>
      *
      * <pre>
-     * Zone to explore
+     * Name of the machine
      * </pre>
      */
-    boolean hasZone();
+    boolean hasName();
     /**
-     * <code>required .llsf_msgs.Zone zone = 2;</code>
+     * <code>required string name = 1;</code>
      *
      * <pre>
-     * Zone to explore
+     * Name of the machine
      * </pre>
      */
-    org.robocup_logistics.llsf_msgs.ZoneProtos.Zone getZone();
+    java.lang.String getName();
+    /**
+     * <code>required string name = 1;</code>
+     *
+     * <pre>
+     * Name of the machine
+     * </pre>
+     */
+    com.google.protobuf.ByteString
+        getNameBytes();
 
+    // required .llsf_msgs.Pose2D pose = 2;
+    /**
+     * <code>required .llsf_msgs.Pose2D pose = 2;</code>
+     *
+     * <pre>
+     * Pose of the machine on the field
+     * </pre>
+     */
+    boolean hasPose();
+    /**
+     * <code>required .llsf_msgs.Pose2D pose = 2;</code>
+     *
+     * <pre>
+     * Pose of the machine on the field
+     * </pre>
+     */
+        org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D getPose();
+    /**
+     * <code>required .llsf_msgs.Pose2D pose = 2;</code>
+     *
+     * <pre>
+     * Pose of the machine on the field
+     * </pre>
+     */
+        org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2DOrBuilder getPoseOrBuilder();
+
+    // required .llsf_msgs.Team team_color = 3;
     /**
      * <code>required .llsf_msgs.Team team_color = 3;</code>
      *
@@ -1142,28 +1171,27 @@ public final class ExplorationInfoProtos {
      * Team the machine belongs to
      * </pre>
      */
-    org.robocup_logistics.llsf_msgs.TeamProtos.Team getTeamColor();
+        org.robocup_logistics.llsf_msgs.TeamProtos.Team getTeamColor();
   }
   /**
-   * Protobuf type {@code llsf_msgs.ExplorationZone}
+   * Protobuf type {@code llsf_msgs.ExplorationMachine}
    */
-  public static final class ExplorationZone extends
-      com.google.protobuf.GeneratedMessage implements
-      // @@protoc_insertion_point(message_implements:llsf_msgs.ExplorationZone)
-      ExplorationZoneOrBuilder {
-    // Use ExplorationZone.newBuilder() to construct.
-    private ExplorationZone(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
+  public static final class ExplorationMachine extends
+      com.google.protobuf.GeneratedMessage
+      implements ExplorationMachineOrBuilder {
+    // Use ExplorationMachine.newBuilder() to construct.
+    private ExplorationMachine(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
       super(builder);
       this.unknownFields = builder.getUnknownFields();
     }
-    private ExplorationZone(boolean noInit) { this.unknownFields = com.google.protobuf.UnknownFieldSet.getDefaultInstance(); }
+    private ExplorationMachine(boolean noInit) { this.unknownFields = com.google.protobuf.UnknownFieldSet.getDefaultInstance(); }
 
-    private static final ExplorationZone defaultInstance;
-    public static ExplorationZone getDefaultInstance() {
+    private static final ExplorationMachine defaultInstance;
+    public static ExplorationMachine getDefaultInstance() {
       return defaultInstance;
     }
 
-    public ExplorationZone getDefaultInstanceForType() {
+    public ExplorationMachine getDefaultInstanceForType() {
       return defaultInstance;
     }
 
@@ -1173,7 +1201,7 @@ public final class ExplorationInfoProtos {
         getUnknownFields() {
       return this.unknownFields;
     }
-    private ExplorationZone(
+    private ExplorationMachine(
         com.google.protobuf.CodedInputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
@@ -1196,24 +1224,31 @@ public final class ExplorationInfoProtos {
               }
               break;
             }
-            case 16: {
-              int rawValue = input.readEnum();
-              org.robocup_logistics.llsf_msgs.ZoneProtos.Zone value = org.robocup_logistics.llsf_msgs.ZoneProtos.Zone.valueOf(rawValue);
-              if (value == null) {
-                unknownFields.mergeVarintField(2, rawValue);
-              } else {
-                bitField0_ |= 0x00000001;
-                zone_ = value;
+            case 10: {
+              bitField0_ |= 0x00000001;
+              name_ = input.readBytes();
+              break;
+            }
+            case 18: {
+                        org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.Builder subBuilder = null;
+              if (((bitField0_ & 0x00000002) == 0x00000002)) {
+                subBuilder = pose_.toBuilder();
               }
+              pose_ = input.readMessage(org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.PARSER, extensionRegistry);
+              if (subBuilder != null) {
+                subBuilder.mergeFrom(pose_);
+                pose_ = subBuilder.buildPartial();
+              }
+              bitField0_ |= 0x00000002;
               break;
             }
             case 24: {
               int rawValue = input.readEnum();
-              org.robocup_logistics.llsf_msgs.TeamProtos.Team value = org.robocup_logistics.llsf_msgs.TeamProtos.Team.valueOf(rawValue);
+                        org.robocup_logistics.llsf_msgs.TeamProtos.Team value = org.robocup_logistics.llsf_msgs.TeamProtos.Team.valueOf(rawValue);
               if (value == null) {
                 unknownFields.mergeVarintField(3, rawValue);
               } else {
-                bitField0_ |= 0x00000002;
+                bitField0_ |= 0x00000004;
                 teamColor_ = value;
               }
               break;
@@ -1232,33 +1267,32 @@ public final class ExplorationInfoProtos {
     }
     public static final com.google.protobuf.Descriptors.Descriptor
         getDescriptor() {
-      return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationZone_descriptor;
+      return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationMachine_descriptor;
     }
 
     protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
         internalGetFieldAccessorTable() {
-      return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationZone_fieldAccessorTable
-          .ensureFieldAccessorsInitialized(
-              org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.class, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.Builder.class);
+      return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationMachine_fieldAccessorTable
+          .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.class, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.Builder.class);
     }
 
-    public static com.google.protobuf.Parser<ExplorationZone> PARSER =
-        new com.google.protobuf.AbstractParser<ExplorationZone>() {
-      public ExplorationZone parsePartialFrom(
+    public static com.google.protobuf.Parser<ExplorationMachine> PARSER =
+        new com.google.protobuf.AbstractParser<ExplorationMachine>() {
+      public ExplorationMachine parsePartialFrom(
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws com.google.protobuf.InvalidProtocolBufferException {
-        return new ExplorationZone(input, extensionRegistry);
+        return new ExplorationMachine(input, extensionRegistry);
       }
     };
 
     @java.lang.Override
-    public com.google.protobuf.Parser<ExplorationZone> getParserForType() {
+    public com.google.protobuf.Parser<ExplorationMachine> getParserForType() {
       return PARSER;
     }
 
     /**
-     * Protobuf enum {@code llsf_msgs.ExplorationZone.CompType}
+     * Protobuf enum {@code llsf_msgs.ExplorationMachine.CompType}
      */
     public enum CompType
         implements com.google.protobuf.ProtocolMessageEnum {
@@ -1314,7 +1348,7 @@ public final class ExplorationInfoProtos {
       }
       public static final com.google.protobuf.Descriptors.EnumDescriptor
           getDescriptor() {
-        return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.getDescriptor().getEnumTypes().get(0);
+        return  org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.getDescriptor().getEnumTypes().get(0);
       }
 
       private static final CompType[] VALUES = values();
@@ -1336,33 +1370,100 @@ public final class ExplorationInfoProtos {
         this.value = value;
       }
 
-      // @@protoc_insertion_point(enum_scope:llsf_msgs.ExplorationZone.CompType)
+      // @@protoc_insertion_point(enum_scope:llsf_msgs.ExplorationMachine.CompType)
     }
 
     private int bitField0_;
-    public static final int ZONE_FIELD_NUMBER = 2;
-    private org.robocup_logistics.llsf_msgs.ZoneProtos.Zone zone_;
+    // required string name = 1;
+    public static final int NAME_FIELD_NUMBER = 1;
+    private java.lang.Object name_;
     /**
-     * <code>required .llsf_msgs.Zone zone = 2;</code>
+     * <code>required string name = 1;</code>
      *
      * <pre>
-     * Zone to explore
+     * Name of the machine
      * </pre>
      */
-    public boolean hasZone() {
+    public boolean hasName() {
       return ((bitField0_ & 0x00000001) == 0x00000001);
     }
     /**
-     * <code>required .llsf_msgs.Zone zone = 2;</code>
+     * <code>required string name = 1;</code>
      *
      * <pre>
-     * Zone to explore
+     * Name of the machine
      * </pre>
      */
-    public org.robocup_logistics.llsf_msgs.ZoneProtos.Zone getZone() {
-      return zone_;
+    public java.lang.String getName() {
+      java.lang.Object ref = name_;
+      if (ref instanceof java.lang.String) {
+        return (java.lang.String) ref;
+      } else {
+        com.google.protobuf.ByteString bs = 
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        if (bs.isValidUtf8()) {
+          name_ = s;
+        }
+        return s;
+      }
+    }
+    /**
+     * <code>required string name = 1;</code>
+     *
+     * <pre>
+     * Name of the machine
+     * </pre>
+     */
+    public com.google.protobuf.ByteString
+        getNameBytes() {
+      java.lang.Object ref = name_;
+      if (ref instanceof java.lang.String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        name_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
     }
 
+    // required .llsf_msgs.Pose2D pose = 2;
+    public static final int POSE_FIELD_NUMBER = 2;
+    private org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D pose_;
+    /**
+     * <code>required .llsf_msgs.Pose2D pose = 2;</code>
+     *
+     * <pre>
+     * Pose of the machine on the field
+     * </pre>
+     */
+    public boolean hasPose() {
+      return ((bitField0_ & 0x00000002) == 0x00000002);
+    }
+    /**
+     * <code>required .llsf_msgs.Pose2D pose = 2;</code>
+     *
+     * <pre>
+     * Pose of the machine on the field
+     * </pre>
+     */
+    public org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D getPose() {
+      return pose_;
+    }
+    /**
+     * <code>required .llsf_msgs.Pose2D pose = 2;</code>
+     *
+     * <pre>
+     * Pose of the machine on the field
+     * </pre>
+     */
+    public org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2DOrBuilder getPoseOrBuilder() {
+      return pose_;
+    }
+
+    // required .llsf_msgs.Team team_color = 3;
     public static final int TEAM_COLOR_FIELD_NUMBER = 3;
     private org.robocup_logistics.llsf_msgs.TeamProtos.Team teamColor_;
     /**
@@ -1373,7 +1474,7 @@ public final class ExplorationInfoProtos {
      * </pre>
      */
     public boolean hasTeamColor() {
-      return ((bitField0_ & 0x00000002) == 0x00000002);
+      return ((bitField0_ & 0x00000004) == 0x00000004);
     }
     /**
      * <code>required .llsf_msgs.Team team_color = 3;</code>
@@ -1387,20 +1488,28 @@ public final class ExplorationInfoProtos {
     }
 
     private void initFields() {
-      zone_ = org.robocup_logistics.llsf_msgs.ZoneProtos.Zone.Z1;
+      name_ = "";
+      pose_ = org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.getDefaultInstance();
       teamColor_ = org.robocup_logistics.llsf_msgs.TeamProtos.Team.CYAN;
     }
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
       byte isInitialized = memoizedIsInitialized;
-      if (isInitialized == 1) return true;
-      if (isInitialized == 0) return false;
+      if (isInitialized != -1) return isInitialized == 1;
 
-      if (!hasZone()) {
+      if (!hasName()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      if (!hasPose()) {
         memoizedIsInitialized = 0;
         return false;
       }
       if (!hasTeamColor()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      if (!getPose().isInitialized()) {
         memoizedIsInitialized = 0;
         return false;
       }
@@ -1412,9 +1521,12 @@ public final class ExplorationInfoProtos {
                         throws java.io.IOException {
       getSerializedSize();
       if (((bitField0_ & 0x00000001) == 0x00000001)) {
-        output.writeEnum(2, zone_.getNumber());
+        output.writeBytes(1, getNameBytes());
       }
       if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        output.writeMessage(2, pose_);
+      }
+      if (((bitField0_ & 0x00000004) == 0x00000004)) {
         output.writeEnum(3, teamColor_.getNumber());
       }
       getUnknownFields().writeTo(output);
@@ -1428,9 +1540,13 @@ public final class ExplorationInfoProtos {
       size = 0;
       if (((bitField0_ & 0x00000001) == 0x00000001)) {
         size += com.google.protobuf.CodedOutputStream
-          .computeEnumSize(2, zone_.getNumber());
+          .computeBytesSize(1, getNameBytes());
       }
       if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(2, pose_);
+      }
+      if (((bitField0_ & 0x00000004) == 0x00000004)) {
         size += com.google.protobuf.CodedOutputStream
           .computeEnumSize(3, teamColor_.getNumber());
       }
@@ -1446,53 +1562,53 @@ public final class ExplorationInfoProtos {
       return super.writeReplace();
     }
 
-    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone parseFrom(
+    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine parseFrom(
         com.google.protobuf.ByteString data)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data);
     }
-    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone parseFrom(
+    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine parseFrom(
         com.google.protobuf.ByteString data,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data, extensionRegistry);
     }
-    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone parseFrom(byte[] data)
+    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine parseFrom(byte[] data)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data);
     }
-    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone parseFrom(
+    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine parseFrom(
         byte[] data,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws com.google.protobuf.InvalidProtocolBufferException {
       return PARSER.parseFrom(data, extensionRegistry);
     }
-    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone parseFrom(java.io.InputStream input)
+    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine parseFrom(java.io.InputStream input)
         throws java.io.IOException {
       return PARSER.parseFrom(input);
     }
-    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone parseFrom(
+    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine parseFrom(
         java.io.InputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws java.io.IOException {
       return PARSER.parseFrom(input, extensionRegistry);
     }
-    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone parseDelimitedFrom(java.io.InputStream input)
+    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine parseDelimitedFrom(java.io.InputStream input)
         throws java.io.IOException {
       return PARSER.parseDelimitedFrom(input);
     }
-    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone parseDelimitedFrom(
+    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine parseDelimitedFrom(
         java.io.InputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws java.io.IOException {
       return PARSER.parseDelimitedFrom(input, extensionRegistry);
     }
-    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone parseFrom(
+    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine parseFrom(
         com.google.protobuf.CodedInputStream input)
         throws java.io.IOException {
       return PARSER.parseFrom(input);
     }
-    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone parseFrom(
+    public static org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine parseFrom(
         com.google.protobuf.CodedInputStream input,
         com.google.protobuf.ExtensionRegistryLite extensionRegistry)
         throws java.io.IOException {
@@ -1501,7 +1617,7 @@ public final class ExplorationInfoProtos {
 
     public static Builder newBuilder() { return Builder.create(); }
     public Builder newBuilderForType() { return newBuilder(); }
-    public static Builder newBuilder(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone prototype) {
+    public static Builder newBuilder(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine prototype) {
       return newBuilder().mergeFrom(prototype);
     }
     public Builder toBuilder() { return newBuilder(this); }
@@ -1513,25 +1629,23 @@ public final class ExplorationInfoProtos {
       return builder;
     }
     /**
-     * Protobuf type {@code llsf_msgs.ExplorationZone}
+     * Protobuf type {@code llsf_msgs.ExplorationMachine}
      */
     public static final class Builder extends
-        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
-        // @@protoc_insertion_point(builder_implements:llsf_msgs.ExplorationZone)
-        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZoneOrBuilder {
+        com.google.protobuf.GeneratedMessage.Builder<Builder>
+       implements org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachineOrBuilder {
       public static final com.google.protobuf.Descriptors.Descriptor
           getDescriptor() {
-        return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationZone_descriptor;
+        return  org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationMachine_descriptor;
       }
 
       protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
           internalGetFieldAccessorTable() {
-        return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationZone_fieldAccessorTable
-            .ensureFieldAccessorsInitialized(
-                org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.class, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.Builder.class);
+        return  org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationMachine_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.class, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.Builder.class);
       }
 
-      // Construct using org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.newBuilder()
+      // Construct using org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.newBuilder()
       private Builder() {
         maybeForceBuilderInitialization();
       }
@@ -1543,6 +1657,7 @@ public final class ExplorationInfoProtos {
       }
       private void maybeForceBuilderInitialization() {
         if (com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders) {
+          getPoseFieldBuilder();
         }
       }
       private static Builder create() {
@@ -1551,10 +1666,16 @@ public final class ExplorationInfoProtos {
 
       public Builder clear() {
         super.clear();
-        zone_ = org.robocup_logistics.llsf_msgs.ZoneProtos.Zone.Z1;
+        name_ = "";
         bitField0_ = (bitField0_ & ~0x00000001);
-        teamColor_ = org.robocup_logistics.llsf_msgs.TeamProtos.Team.CYAN;
+        if (poseBuilder_ == null) {
+          pose_ =   org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.getDefaultInstance();
+        } else {
+          poseBuilder_.clear();
+        }
         bitField0_ = (bitField0_ & ~0x00000002);
+        teamColor_ = org.robocup_logistics.llsf_msgs.TeamProtos.Team.CYAN;
+        bitField0_ = (bitField0_ & ~0x00000004);
         return this;
       }
 
@@ -1564,31 +1685,39 @@ public final class ExplorationInfoProtos {
 
       public com.google.protobuf.Descriptors.Descriptor
           getDescriptorForType() {
-        return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationZone_descriptor;
+        return  org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationMachine_descriptor;
       }
 
-      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone getDefaultInstanceForType() {
-        return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.getDefaultInstance();
+      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine getDefaultInstanceForType() {
+        return  org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.getDefaultInstance();
       }
 
-      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone build() {
-        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone result = buildPartial();
+      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine build() {
+                org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine result = buildPartial();
         if (!result.isInitialized()) {
           throw newUninitializedMessageException(result);
         }
         return result;
       }
 
-      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone buildPartial() {
-        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone result = new org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone(this);
+      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine buildPartial() {
+                org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine result = new org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine(this);
         int from_bitField0_ = bitField0_;
         int to_bitField0_ = 0;
         if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
           to_bitField0_ |= 0x00000001;
         }
-        result.zone_ = zone_;
+        result.name_ = name_;
         if (((from_bitField0_ & 0x00000002) == 0x00000002)) {
           to_bitField0_ |= 0x00000002;
+        }
+        if (poseBuilder_ == null) {
+          result.pose_ = pose_;
+        } else {
+          result.pose_ = poseBuilder_.build();
+        }
+        if (((from_bitField0_ & 0x00000004) == 0x00000004)) {
+          to_bitField0_ |= 0x00000004;
         }
         result.teamColor_ = teamColor_;
         result.bitField0_ = to_bitField0_;
@@ -1597,18 +1726,23 @@ public final class ExplorationInfoProtos {
       }
 
       public Builder mergeFrom(com.google.protobuf.Message other) {
-        if (other instanceof org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone) {
-          return mergeFrom((org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone)other);
+        if (other instanceof org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine) {
+          return mergeFrom((org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine)other);
         } else {
           super.mergeFrom(other);
           return this;
         }
       }
 
-      public Builder mergeFrom(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone other) {
-        if (other == org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.getDefaultInstance()) return this;
-        if (other.hasZone()) {
-          setZone(other.getZone());
+      public Builder mergeFrom(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine other) {
+        if (other == org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.getDefaultInstance()) return this;
+        if (other.hasName()) {
+          bitField0_ |= 0x00000001;
+          name_ = other.name_;
+          onChanged();
+        }
+        if (other.hasPose()) {
+          mergePose(other.getPose());
         }
         if (other.hasTeamColor()) {
           setTeamColor(other.getTeamColor());
@@ -1618,11 +1752,19 @@ public final class ExplorationInfoProtos {
       }
 
       public final boolean isInitialized() {
-        if (!hasZone()) {
+        if (!hasName()) {
+          
+          return false;
+        }
+        if (!hasPose()) {
           
           return false;
         }
         if (!hasTeamColor()) {
+          
+          return false;
+        }
+        if (!getPose().isInitialized()) {
           
           return false;
         }
@@ -1633,11 +1775,11 @@ public final class ExplorationInfoProtos {
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws java.io.IOException {
-        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone parsedMessage = null;
+                org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine parsedMessage = null;
         try {
           parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
-          parsedMessage = (org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone) e.getUnfinishedMessage();
+          parsedMessage = (org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine) e.getUnfinishedMessage();
           throw e;
         } finally {
           if (parsedMessage != null) {
@@ -1648,57 +1790,258 @@ public final class ExplorationInfoProtos {
       }
       private int bitField0_;
 
-      private org.robocup_logistics.llsf_msgs.ZoneProtos.Zone zone_ = org.robocup_logistics.llsf_msgs.ZoneProtos.Zone.Z1;
+      // required string name = 1;
+      private java.lang.Object name_ = "";
       /**
-       * <code>required .llsf_msgs.Zone zone = 2;</code>
+       * <code>required string name = 1;</code>
        *
        * <pre>
-       * Zone to explore
+       * Name of the machine
        * </pre>
        */
-      public boolean hasZone() {
+      public boolean hasName() {
         return ((bitField0_ & 0x00000001) == 0x00000001);
       }
       /**
-       * <code>required .llsf_msgs.Zone zone = 2;</code>
+       * <code>required string name = 1;</code>
        *
        * <pre>
-       * Zone to explore
+       * Name of the machine
        * </pre>
        */
-      public org.robocup_logistics.llsf_msgs.ZoneProtos.Zone getZone() {
-        return zone_;
+      public java.lang.String getName() {
+        java.lang.Object ref = name_;
+        if (!(ref instanceof java.lang.String)) {
+          java.lang.String s = ((com.google.protobuf.ByteString) ref)
+              .toStringUtf8();
+          name_ = s;
+          return s;
+        } else {
+          return (java.lang.String) ref;
+        }
       }
       /**
-       * <code>required .llsf_msgs.Zone zone = 2;</code>
+       * <code>required string name = 1;</code>
        *
        * <pre>
-       * Zone to explore
+       * Name of the machine
        * </pre>
        */
-      public Builder setZone(org.robocup_logistics.llsf_msgs.ZoneProtos.Zone value) {
-        if (value == null) {
-          throw new NullPointerException();
+      public com.google.protobuf.ByteString
+          getNameBytes() {
+        java.lang.Object ref = name_;
+        if (ref instanceof String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          name_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
         }
-        bitField0_ |= 0x00000001;
-        zone_ = value;
+      }
+      /**
+       * <code>required string name = 1;</code>
+       *
+       * <pre>
+       * Name of the machine
+       * </pre>
+       */
+      public Builder setName(
+          java.lang.String value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000001;
+        name_ = value;
         onChanged();
         return this;
       }
       /**
-       * <code>required .llsf_msgs.Zone zone = 2;</code>
+       * <code>required string name = 1;</code>
        *
        * <pre>
-       * Zone to explore
+       * Name of the machine
        * </pre>
        */
-      public Builder clearZone() {
+      public Builder clearName() {
         bitField0_ = (bitField0_ & ~0x00000001);
-        zone_ = org.robocup_logistics.llsf_msgs.ZoneProtos.Zone.Z1;
+        name_ = getDefaultInstance().getName();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required string name = 1;</code>
+       *
+       * <pre>
+       * Name of the machine
+       * </pre>
+       */
+      public Builder setNameBytes(
+          com.google.protobuf.ByteString value) {
+        if (value == null) {
+    throw new NullPointerException();
+  }
+  bitField0_ |= 0x00000001;
+        name_ = value;
         onChanged();
         return this;
       }
 
+      // required .llsf_msgs.Pose2D pose = 2;
+      private org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D pose_ = org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.getDefaultInstance();
+      private com.google.protobuf.SingleFieldBuilder<
+            org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D, org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.Builder, org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2DOrBuilder> poseBuilder_;
+      /**
+       * <code>required .llsf_msgs.Pose2D pose = 2;</code>
+       *
+       * <pre>
+       * Pose of the machine on the field
+       * </pre>
+       */
+      public boolean hasPose() {
+        return ((bitField0_ & 0x00000002) == 0x00000002);
+      }
+      /**
+       * <code>required .llsf_msgs.Pose2D pose = 2;</code>
+       *
+       * <pre>
+       * Pose of the machine on the field
+       * </pre>
+       */
+      public org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D getPose() {
+        if (poseBuilder_ == null) {
+          return pose_;
+        } else {
+          return poseBuilder_.getMessage();
+        }
+      }
+      /**
+       * <code>required .llsf_msgs.Pose2D pose = 2;</code>
+       *
+       * <pre>
+       * Pose of the machine on the field
+       * </pre>
+       */
+      public Builder setPose(org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D value) {
+        if (poseBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          pose_ = value;
+          onChanged();
+        } else {
+          poseBuilder_.setMessage(value);
+        }
+        bitField0_ |= 0x00000002;
+        return this;
+      }
+      /**
+       * <code>required .llsf_msgs.Pose2D pose = 2;</code>
+       *
+       * <pre>
+       * Pose of the machine on the field
+       * </pre>
+       */
+      public Builder setPose(
+            org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.Builder builderForValue) {
+        if (poseBuilder_ == null) {
+          pose_ = builderForValue.build();
+          onChanged();
+        } else {
+          poseBuilder_.setMessage(builderForValue.build());
+        }
+        bitField0_ |= 0x00000002;
+        return this;
+      }
+      /**
+       * <code>required .llsf_msgs.Pose2D pose = 2;</code>
+       *
+       * <pre>
+       * Pose of the machine on the field
+       * </pre>
+       */
+      public Builder mergePose(org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D value) {
+        if (poseBuilder_ == null) {
+          if (((bitField0_ & 0x00000002) == 0x00000002) &&
+              pose_ != org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.getDefaultInstance()) {
+            pose_ =
+                        org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.newBuilder(pose_).mergeFrom(value).buildPartial();
+          } else {
+            pose_ = value;
+          }
+          onChanged();
+        } else {
+          poseBuilder_.mergeFrom(value);
+        }
+        bitField0_ |= 0x00000002;
+        return this;
+      }
+      /**
+       * <code>required .llsf_msgs.Pose2D pose = 2;</code>
+       *
+       * <pre>
+       * Pose of the machine on the field
+       * </pre>
+       */
+      public Builder clearPose() {
+        if (poseBuilder_ == null) {
+          pose_ =   org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.getDefaultInstance();
+          onChanged();
+        } else {
+          poseBuilder_.clear();
+        }
+        bitField0_ = (bitField0_ & ~0x00000002);
+        return this;
+      }
+      /**
+       * <code>required .llsf_msgs.Pose2D pose = 2;</code>
+       *
+       * <pre>
+       * Pose of the machine on the field
+       * </pre>
+       */
+      public org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.Builder getPoseBuilder() {
+        bitField0_ |= 0x00000002;
+        onChanged();
+        return getPoseFieldBuilder().getBuilder();
+      }
+      /**
+       * <code>required .llsf_msgs.Pose2D pose = 2;</code>
+       *
+       * <pre>
+       * Pose of the machine on the field
+       * </pre>
+       */
+      public org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2DOrBuilder getPoseOrBuilder() {
+        if (poseBuilder_ != null) {
+          return poseBuilder_.getMessageOrBuilder();
+        } else {
+          return pose_;
+        }
+      }
+      /**
+       * <code>required .llsf_msgs.Pose2D pose = 2;</code>
+       *
+       * <pre>
+       * Pose of the machine on the field
+       * </pre>
+       */
+      private com.google.protobuf.SingleFieldBuilder<
+            org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D, org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.Builder, org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2DOrBuilder> 
+          getPoseFieldBuilder() {
+        if (poseBuilder_ == null) {
+          poseBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+                    org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D, org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.Builder, org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2DOrBuilder>(
+                  pose_,
+                  getParentForChildren(),
+                  isClean());
+          pose_ = null;
+        }
+        return poseBuilder_;
+      }
+
+      // required .llsf_msgs.Team team_color = 3;
       private org.robocup_logistics.llsf_msgs.TeamProtos.Team teamColor_ = org.robocup_logistics.llsf_msgs.TeamProtos.Team.CYAN;
       /**
        * <code>required .llsf_msgs.Team team_color = 3;</code>
@@ -1708,7 +2051,7 @@ public final class ExplorationInfoProtos {
        * </pre>
        */
       public boolean hasTeamColor() {
-        return ((bitField0_ & 0x00000002) == 0x00000002);
+        return ((bitField0_ & 0x00000004) == 0x00000004);
       }
       /**
        * <code>required .llsf_msgs.Team team_color = 3;</code>
@@ -1731,7 +2074,7 @@ public final class ExplorationInfoProtos {
         if (value == null) {
           throw new NullPointerException();
         }
-        bitField0_ |= 0x00000002;
+        bitField0_ |= 0x00000004;
         teamColor_ = value;
         onChanged();
         return this;
@@ -1744,27 +2087,27 @@ public final class ExplorationInfoProtos {
        * </pre>
        */
       public Builder clearTeamColor() {
-        bitField0_ = (bitField0_ & ~0x00000002);
+        bitField0_ = (bitField0_ & ~0x00000004);
         teamColor_ = org.robocup_logistics.llsf_msgs.TeamProtos.Team.CYAN;
         onChanged();
         return this;
       }
 
-      // @@protoc_insertion_point(builder_scope:llsf_msgs.ExplorationZone)
+      // @@protoc_insertion_point(builder_scope:llsf_msgs.ExplorationMachine)
     }
 
     static {
-      defaultInstance = new ExplorationZone(true);
+      defaultInstance = new ExplorationMachine(true);
       defaultInstance.initFields();
     }
 
-    // @@protoc_insertion_point(class_scope:llsf_msgs.ExplorationZone)
+    // @@protoc_insertion_point(class_scope:llsf_msgs.ExplorationMachine)
   }
 
-  public interface ExplorationInfoOrBuilder extends
-      // @@protoc_insertion_point(interface_extends:llsf_msgs.ExplorationInfo)
-      com.google.protobuf.MessageOrBuilder {
+  public interface ExplorationInfoOrBuilder
+      extends com.google.protobuf.MessageOrBuilder {
 
+    // repeated .llsf_msgs.ExplorationSignal signals = 1;
     /**
      * <code>repeated .llsf_msgs.ExplorationSignal signals = 1;</code>
      *
@@ -1781,7 +2124,7 @@ public final class ExplorationInfoProtos {
      * The signal assignments
      * </pre>
      */
-    org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal getSignals(int index);
+        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal getSignals(int index);
     /**
      * <code>repeated .llsf_msgs.ExplorationSignal signals = 1;</code>
      *
@@ -1806,60 +2149,60 @@ public final class ExplorationInfoProtos {
      * The signal assignments
      * </pre>
      */
-    org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignalOrBuilder getSignalsOrBuilder(
+        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignalOrBuilder getSignalsOrBuilder(
         int index);
 
+    // repeated .llsf_msgs.ExplorationMachine machines = 2;
     /**
-     * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+     * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
      *
      * <pre>
-     * The zones to explore
+     * The machines to identify
      * </pre>
      */
-    java.util.List<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone> 
-        getZonesList();
+    java.util.List<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine> 
+        getMachinesList();
     /**
-     * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+     * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
      *
      * <pre>
-     * The zones to explore
+     * The machines to identify
      * </pre>
      */
-    org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone getZones(int index);
+        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine getMachines(int index);
     /**
-     * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+     * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
      *
      * <pre>
-     * The zones to explore
+     * The machines to identify
      * </pre>
      */
-    int getZonesCount();
+    int getMachinesCount();
     /**
-     * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+     * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
      *
      * <pre>
-     * The zones to explore
+     * The machines to identify
      * </pre>
      */
-    java.util.List<? extends org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZoneOrBuilder> 
-        getZonesOrBuilderList();
+    java.util.List<? extends org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachineOrBuilder> 
+        getMachinesOrBuilderList();
     /**
-     * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+     * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
      *
      * <pre>
-     * The zones to explore
+     * The machines to identify
      * </pre>
      */
-    org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZoneOrBuilder getZonesOrBuilder(
+        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachineOrBuilder getMachinesOrBuilder(
         int index);
   }
   /**
    * Protobuf type {@code llsf_msgs.ExplorationInfo}
    */
   public static final class ExplorationInfo extends
-      com.google.protobuf.GeneratedMessage implements
-      // @@protoc_insertion_point(message_implements:llsf_msgs.ExplorationInfo)
-      ExplorationInfoOrBuilder {
+      com.google.protobuf.GeneratedMessage
+      implements ExplorationInfoOrBuilder {
     // Use ExplorationInfo.newBuilder() to construct.
     private ExplorationInfo(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
       super(builder);
@@ -1915,10 +2258,10 @@ public final class ExplorationInfoProtos {
             }
             case 18: {
               if (!((mutable_bitField0_ & 0x00000002) == 0x00000002)) {
-                zones_ = new java.util.ArrayList<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone>();
+                machines_ = new java.util.ArrayList<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine>();
                 mutable_bitField0_ |= 0x00000002;
               }
-              zones_.add(input.readMessage(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.PARSER, extensionRegistry));
+              machines_.add(input.readMessage(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.PARSER, extensionRegistry));
               break;
             }
           }
@@ -1933,7 +2276,7 @@ public final class ExplorationInfoProtos {
           signals_ = java.util.Collections.unmodifiableList(signals_);
         }
         if (((mutable_bitField0_ & 0x00000002) == 0x00000002)) {
-          zones_ = java.util.Collections.unmodifiableList(zones_);
+          machines_ = java.util.Collections.unmodifiableList(machines_);
         }
         this.unknownFields = unknownFields.build();
         makeExtensionsImmutable();
@@ -1947,8 +2290,7 @@ public final class ExplorationInfoProtos {
     protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
         internalGetFieldAccessorTable() {
       return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationInfo_fieldAccessorTable
-          .ensureFieldAccessorsInitialized(
-              org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo.class, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo.Builder.class);
+          .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo.class, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo.Builder.class);
     }
 
     public static com.google.protobuf.Parser<ExplorationInfo> PARSER =
@@ -2023,7 +2365,7 @@ public final class ExplorationInfoProtos {
       }
       public static final com.google.protobuf.Descriptors.EnumDescriptor
           getDescriptor() {
-        return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo.getDescriptor().getEnumTypes().get(0);
+        return  org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo.getDescriptor().getEnumTypes().get(0);
       }
 
       private static final CompType[] VALUES = values();
@@ -2048,6 +2390,7 @@ public final class ExplorationInfoProtos {
       // @@protoc_insertion_point(enum_scope:llsf_msgs.ExplorationInfo.CompType)
     }
 
+    // repeated .llsf_msgs.ExplorationSignal signals = 1;
     public static final int SIGNALS_FIELD_NUMBER = 1;
     private java.util.List<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal> signals_;
     /**
@@ -2103,70 +2446,70 @@ public final class ExplorationInfoProtos {
       return signals_.get(index);
     }
 
-    public static final int ZONES_FIELD_NUMBER = 2;
-    private java.util.List<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone> zones_;
+    // repeated .llsf_msgs.ExplorationMachine machines = 2;
+    public static final int MACHINES_FIELD_NUMBER = 2;
+    private java.util.List<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine> machines_;
     /**
-     * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+     * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
      *
      * <pre>
-     * The zones to explore
+     * The machines to identify
      * </pre>
      */
-    public java.util.List<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone> getZonesList() {
-      return zones_;
+    public java.util.List<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine> getMachinesList() {
+      return machines_;
     }
     /**
-     * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+     * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
      *
      * <pre>
-     * The zones to explore
+     * The machines to identify
      * </pre>
      */
-    public java.util.List<? extends org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZoneOrBuilder> 
-        getZonesOrBuilderList() {
-      return zones_;
+    public java.util.List<? extends org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachineOrBuilder> 
+        getMachinesOrBuilderList() {
+      return machines_;
     }
     /**
-     * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+     * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
      *
      * <pre>
-     * The zones to explore
+     * The machines to identify
      * </pre>
      */
-    public int getZonesCount() {
-      return zones_.size();
+    public int getMachinesCount() {
+      return machines_.size();
     }
     /**
-     * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+     * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
      *
      * <pre>
-     * The zones to explore
+     * The machines to identify
      * </pre>
      */
-    public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone getZones(int index) {
-      return zones_.get(index);
+    public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine getMachines(int index) {
+      return machines_.get(index);
     }
     /**
-     * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+     * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
      *
      * <pre>
-     * The zones to explore
+     * The machines to identify
      * </pre>
      */
-    public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZoneOrBuilder getZonesOrBuilder(
+    public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachineOrBuilder getMachinesOrBuilder(
         int index) {
-      return zones_.get(index);
+      return machines_.get(index);
     }
 
     private void initFields() {
       signals_ = java.util.Collections.emptyList();
-      zones_ = java.util.Collections.emptyList();
+      machines_ = java.util.Collections.emptyList();
     }
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
       byte isInitialized = memoizedIsInitialized;
-      if (isInitialized == 1) return true;
-      if (isInitialized == 0) return false;
+      if (isInitialized != -1) return isInitialized == 1;
 
       for (int i = 0; i < getSignalsCount(); i++) {
         if (!getSignals(i).isInitialized()) {
@@ -2174,8 +2517,8 @@ public final class ExplorationInfoProtos {
           return false;
         }
       }
-      for (int i = 0; i < getZonesCount(); i++) {
-        if (!getZones(i).isInitialized()) {
+      for (int i = 0; i < getMachinesCount(); i++) {
+        if (!getMachines(i).isInitialized()) {
           memoizedIsInitialized = 0;
           return false;
         }
@@ -2190,8 +2533,8 @@ public final class ExplorationInfoProtos {
       for (int i = 0; i < signals_.size(); i++) {
         output.writeMessage(1, signals_.get(i));
       }
-      for (int i = 0; i < zones_.size(); i++) {
-        output.writeMessage(2, zones_.get(i));
+      for (int i = 0; i < machines_.size(); i++) {
+        output.writeMessage(2, machines_.get(i));
       }
       getUnknownFields().writeTo(output);
     }
@@ -2206,9 +2549,9 @@ public final class ExplorationInfoProtos {
         size += com.google.protobuf.CodedOutputStream
           .computeMessageSize(1, signals_.get(i));
       }
-      for (int i = 0; i < zones_.size(); i++) {
+      for (int i = 0; i < machines_.size(); i++) {
         size += com.google.protobuf.CodedOutputStream
-          .computeMessageSize(2, zones_.get(i));
+          .computeMessageSize(2, machines_.get(i));
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSerializedSize = size;
@@ -2292,19 +2635,17 @@ public final class ExplorationInfoProtos {
      * Protobuf type {@code llsf_msgs.ExplorationInfo}
      */
     public static final class Builder extends
-        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
-        // @@protoc_insertion_point(builder_implements:llsf_msgs.ExplorationInfo)
-        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfoOrBuilder {
+        com.google.protobuf.GeneratedMessage.Builder<Builder>
+       implements org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfoOrBuilder {
       public static final com.google.protobuf.Descriptors.Descriptor
           getDescriptor() {
-        return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationInfo_descriptor;
+        return  org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationInfo_descriptor;
       }
 
       protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
           internalGetFieldAccessorTable() {
-        return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationInfo_fieldAccessorTable
-            .ensureFieldAccessorsInitialized(
-                org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo.class, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo.Builder.class);
+        return  org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationInfo_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo.class, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo.Builder.class);
       }
 
       // Construct using org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo.newBuilder()
@@ -2320,7 +2661,7 @@ public final class ExplorationInfoProtos {
       private void maybeForceBuilderInitialization() {
         if (com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders) {
           getSignalsFieldBuilder();
-          getZonesFieldBuilder();
+          getMachinesFieldBuilder();
         }
       }
       private static Builder create() {
@@ -2335,11 +2676,11 @@ public final class ExplorationInfoProtos {
         } else {
           signalsBuilder_.clear();
         }
-        if (zonesBuilder_ == null) {
-          zones_ = java.util.Collections.emptyList();
+        if (machinesBuilder_ == null) {
+          machines_ = java.util.Collections.emptyList();
           bitField0_ = (bitField0_ & ~0x00000002);
         } else {
-          zonesBuilder_.clear();
+          machinesBuilder_.clear();
         }
         return this;
       }
@@ -2350,15 +2691,15 @@ public final class ExplorationInfoProtos {
 
       public com.google.protobuf.Descriptors.Descriptor
           getDescriptorForType() {
-        return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationInfo_descriptor;
+        return  org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.internal_static_llsf_msgs_ExplorationInfo_descriptor;
       }
 
       public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo getDefaultInstanceForType() {
-        return org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo.getDefaultInstance();
+        return  org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo.getDefaultInstance();
       }
 
       public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo build() {
-        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo result = buildPartial();
+                org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo result = buildPartial();
         if (!result.isInitialized()) {
           throw newUninitializedMessageException(result);
         }
@@ -2366,7 +2707,7 @@ public final class ExplorationInfoProtos {
       }
 
       public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo buildPartial() {
-        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo result = new org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo(this);
+                org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo result = new org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo(this);
         int from_bitField0_ = bitField0_;
         if (signalsBuilder_ == null) {
           if (((bitField0_ & 0x00000001) == 0x00000001)) {
@@ -2377,14 +2718,14 @@ public final class ExplorationInfoProtos {
         } else {
           result.signals_ = signalsBuilder_.build();
         }
-        if (zonesBuilder_ == null) {
+        if (machinesBuilder_ == null) {
           if (((bitField0_ & 0x00000002) == 0x00000002)) {
-            zones_ = java.util.Collections.unmodifiableList(zones_);
+            machines_ = java.util.Collections.unmodifiableList(machines_);
             bitField0_ = (bitField0_ & ~0x00000002);
           }
-          result.zones_ = zones_;
+          result.machines_ = machines_;
         } else {
-          result.zones_ = zonesBuilder_.build();
+          result.machines_ = machinesBuilder_.build();
         }
         onBuilt();
         return result;
@@ -2427,29 +2768,29 @@ public final class ExplorationInfoProtos {
             }
           }
         }
-        if (zonesBuilder_ == null) {
-          if (!other.zones_.isEmpty()) {
-            if (zones_.isEmpty()) {
-              zones_ = other.zones_;
+        if (machinesBuilder_ == null) {
+          if (!other.machines_.isEmpty()) {
+            if (machines_.isEmpty()) {
+              machines_ = other.machines_;
               bitField0_ = (bitField0_ & ~0x00000002);
             } else {
-              ensureZonesIsMutable();
-              zones_.addAll(other.zones_);
+              ensureMachinesIsMutable();
+              machines_.addAll(other.machines_);
             }
             onChanged();
           }
         } else {
-          if (!other.zones_.isEmpty()) {
-            if (zonesBuilder_.isEmpty()) {
-              zonesBuilder_.dispose();
-              zonesBuilder_ = null;
-              zones_ = other.zones_;
+          if (!other.machines_.isEmpty()) {
+            if (machinesBuilder_.isEmpty()) {
+              machinesBuilder_.dispose();
+              machinesBuilder_ = null;
+              machines_ = other.machines_;
               bitField0_ = (bitField0_ & ~0x00000002);
-              zonesBuilder_ = 
+              machinesBuilder_ = 
                 com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
-                   getZonesFieldBuilder() : null;
+                   getMachinesFieldBuilder() : null;
             } else {
-              zonesBuilder_.addAllMessages(other.zones_);
+              machinesBuilder_.addAllMessages(other.machines_);
             }
           }
         }
@@ -2464,8 +2805,8 @@ public final class ExplorationInfoProtos {
             return false;
           }
         }
-        for (int i = 0; i < getZonesCount(); i++) {
-          if (!getZones(i).isInitialized()) {
+        for (int i = 0; i < getMachinesCount(); i++) {
+          if (!getMachines(i).isInitialized()) {
             
             return false;
           }
@@ -2477,7 +2818,7 @@ public final class ExplorationInfoProtos {
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws java.io.IOException {
-        org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo parsedMessage = null;
+                org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo parsedMessage = null;
         try {
           parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
@@ -2492,6 +2833,7 @@ public final class ExplorationInfoProtos {
       }
       private int bitField0_;
 
+      // repeated .llsf_msgs.ExplorationSignal signals = 1;
       private java.util.List<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal> signals_ =
         java.util.Collections.emptyList();
       private void ensureSignalsIsMutable() {
@@ -2502,7 +2844,7 @@ public final class ExplorationInfoProtos {
       }
 
       private com.google.protobuf.RepeatedFieldBuilder<
-          org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.Builder, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignalOrBuilder> signalsBuilder_;
+            org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.Builder, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignalOrBuilder> signalsBuilder_;
 
       /**
        * <code>repeated .llsf_msgs.ExplorationSignal signals = 1;</code>
@@ -2634,7 +2976,7 @@ public final class ExplorationInfoProtos {
        * </pre>
        */
       public Builder addSignals(
-          org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.Builder builderForValue) {
+            org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.Builder builderForValue) {
         if (signalsBuilder_ == null) {
           ensureSignalsIsMutable();
           signals_.add(builderForValue.build());
@@ -2673,8 +3015,7 @@ public final class ExplorationInfoProtos {
           java.lang.Iterable<? extends org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal> values) {
         if (signalsBuilder_ == null) {
           ensureSignalsIsMutable();
-          com.google.protobuf.AbstractMessageLite.Builder.addAll(
-              values, signals_);
+          super.addAll(values, signals_);
           onChanged();
         } else {
           signalsBuilder_.addAllMessages(values);
@@ -2763,8 +3104,7 @@ public final class ExplorationInfoProtos {
        * </pre>
        */
       public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.Builder addSignalsBuilder() {
-        return getSignalsFieldBuilder().addBuilder(
-            org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.getDefaultInstance());
+        return getSignalsFieldBuilder().addBuilder(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.getDefaultInstance());
       }
       /**
        * <code>repeated .llsf_msgs.ExplorationSignal signals = 1;</code>
@@ -2775,8 +3115,7 @@ public final class ExplorationInfoProtos {
        */
       public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.Builder addSignalsBuilder(
           int index) {
-        return getSignalsFieldBuilder().addBuilder(
-            index, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.getDefaultInstance());
+        return getSignalsFieldBuilder().addBuilder(index, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.getDefaultInstance());
       }
       /**
        * <code>repeated .llsf_msgs.ExplorationSignal signals = 1;</code>
@@ -2790,11 +3129,11 @@ public final class ExplorationInfoProtos {
         return getSignalsFieldBuilder().getBuilderList();
       }
       private com.google.protobuf.RepeatedFieldBuilder<
-          org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.Builder, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignalOrBuilder> 
+            org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.Builder, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignalOrBuilder> 
           getSignalsFieldBuilder() {
         if (signalsBuilder_ == null) {
           signalsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
-              org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.Builder, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignalOrBuilder>(
+                    org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal.Builder, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignalOrBuilder>(
                   signals_,
                   ((bitField0_ & 0x00000001) == 0x00000001),
                   getParentForChildren(),
@@ -2804,316 +3143,314 @@ public final class ExplorationInfoProtos {
         return signalsBuilder_;
       }
 
-      private java.util.List<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone> zones_ =
+      // repeated .llsf_msgs.ExplorationMachine machines = 2;
+      private java.util.List<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine> machines_ =
         java.util.Collections.emptyList();
-      private void ensureZonesIsMutable() {
+      private void ensureMachinesIsMutable() {
         if (!((bitField0_ & 0x00000002) == 0x00000002)) {
-          zones_ = new java.util.ArrayList<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone>(zones_);
+          machines_ = new java.util.ArrayList<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine>(machines_);
           bitField0_ |= 0x00000002;
          }
       }
 
       private com.google.protobuf.RepeatedFieldBuilder<
-          org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.Builder, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZoneOrBuilder> zonesBuilder_;
+            org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.Builder, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachineOrBuilder> machinesBuilder_;
 
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public java.util.List<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone> getZonesList() {
-        if (zonesBuilder_ == null) {
-          return java.util.Collections.unmodifiableList(zones_);
+      public java.util.List<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine> getMachinesList() {
+        if (machinesBuilder_ == null) {
+          return java.util.Collections.unmodifiableList(machines_);
         } else {
-          return zonesBuilder_.getMessageList();
+          return machinesBuilder_.getMessageList();
         }
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public int getZonesCount() {
-        if (zonesBuilder_ == null) {
-          return zones_.size();
+      public int getMachinesCount() {
+        if (machinesBuilder_ == null) {
+          return machines_.size();
         } else {
-          return zonesBuilder_.getCount();
+          return machinesBuilder_.getCount();
         }
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone getZones(int index) {
-        if (zonesBuilder_ == null) {
-          return zones_.get(index);
+      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine getMachines(int index) {
+        if (machinesBuilder_ == null) {
+          return machines_.get(index);
         } else {
-          return zonesBuilder_.getMessage(index);
+          return machinesBuilder_.getMessage(index);
         }
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public Builder setZones(
-          int index, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone value) {
-        if (zonesBuilder_ == null) {
+      public Builder setMachines(
+          int index, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine value) {
+        if (machinesBuilder_ == null) {
           if (value == null) {
             throw new NullPointerException();
           }
-          ensureZonesIsMutable();
-          zones_.set(index, value);
+          ensureMachinesIsMutable();
+          machines_.set(index, value);
           onChanged();
         } else {
-          zonesBuilder_.setMessage(index, value);
+          machinesBuilder_.setMessage(index, value);
         }
         return this;
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public Builder setZones(
-          int index, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.Builder builderForValue) {
-        if (zonesBuilder_ == null) {
-          ensureZonesIsMutable();
-          zones_.set(index, builderForValue.build());
+      public Builder setMachines(
+          int index, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.Builder builderForValue) {
+        if (machinesBuilder_ == null) {
+          ensureMachinesIsMutable();
+          machines_.set(index, builderForValue.build());
           onChanged();
         } else {
-          zonesBuilder_.setMessage(index, builderForValue.build());
+          machinesBuilder_.setMessage(index, builderForValue.build());
         }
         return this;
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public Builder addZones(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone value) {
-        if (zonesBuilder_ == null) {
+      public Builder addMachines(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine value) {
+        if (machinesBuilder_ == null) {
           if (value == null) {
             throw new NullPointerException();
           }
-          ensureZonesIsMutable();
-          zones_.add(value);
+          ensureMachinesIsMutable();
+          machines_.add(value);
           onChanged();
         } else {
-          zonesBuilder_.addMessage(value);
+          machinesBuilder_.addMessage(value);
         }
         return this;
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public Builder addZones(
-          int index, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone value) {
-        if (zonesBuilder_ == null) {
+      public Builder addMachines(
+          int index, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine value) {
+        if (machinesBuilder_ == null) {
           if (value == null) {
             throw new NullPointerException();
           }
-          ensureZonesIsMutable();
-          zones_.add(index, value);
+          ensureMachinesIsMutable();
+          machines_.add(index, value);
           onChanged();
         } else {
-          zonesBuilder_.addMessage(index, value);
+          machinesBuilder_.addMessage(index, value);
         }
         return this;
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public Builder addZones(
-          org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.Builder builderForValue) {
-        if (zonesBuilder_ == null) {
-          ensureZonesIsMutable();
-          zones_.add(builderForValue.build());
+      public Builder addMachines(
+            org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.Builder builderForValue) {
+        if (machinesBuilder_ == null) {
+          ensureMachinesIsMutable();
+          machines_.add(builderForValue.build());
           onChanged();
         } else {
-          zonesBuilder_.addMessage(builderForValue.build());
+          machinesBuilder_.addMessage(builderForValue.build());
         }
         return this;
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public Builder addZones(
-          int index, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.Builder builderForValue) {
-        if (zonesBuilder_ == null) {
-          ensureZonesIsMutable();
-          zones_.add(index, builderForValue.build());
+      public Builder addMachines(
+          int index, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.Builder builderForValue) {
+        if (machinesBuilder_ == null) {
+          ensureMachinesIsMutable();
+          machines_.add(index, builderForValue.build());
           onChanged();
         } else {
-          zonesBuilder_.addMessage(index, builderForValue.build());
+          machinesBuilder_.addMessage(index, builderForValue.build());
         }
         return this;
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public Builder addAllZones(
-          java.lang.Iterable<? extends org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone> values) {
-        if (zonesBuilder_ == null) {
-          ensureZonesIsMutable();
-          com.google.protobuf.AbstractMessageLite.Builder.addAll(
-              values, zones_);
+      public Builder addAllMachines(
+          java.lang.Iterable<? extends org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine> values) {
+        if (machinesBuilder_ == null) {
+          ensureMachinesIsMutable();
+          super.addAll(values, machines_);
           onChanged();
         } else {
-          zonesBuilder_.addAllMessages(values);
+          machinesBuilder_.addAllMessages(values);
         }
         return this;
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public Builder clearZones() {
-        if (zonesBuilder_ == null) {
-          zones_ = java.util.Collections.emptyList();
+      public Builder clearMachines() {
+        if (machinesBuilder_ == null) {
+          machines_ = java.util.Collections.emptyList();
           bitField0_ = (bitField0_ & ~0x00000002);
           onChanged();
         } else {
-          zonesBuilder_.clear();
+          machinesBuilder_.clear();
         }
         return this;
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public Builder removeZones(int index) {
-        if (zonesBuilder_ == null) {
-          ensureZonesIsMutable();
-          zones_.remove(index);
+      public Builder removeMachines(int index) {
+        if (machinesBuilder_ == null) {
+          ensureMachinesIsMutable();
+          machines_.remove(index);
           onChanged();
         } else {
-          zonesBuilder_.remove(index);
+          machinesBuilder_.remove(index);
         }
         return this;
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.Builder getZonesBuilder(
+      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.Builder getMachinesBuilder(
           int index) {
-        return getZonesFieldBuilder().getBuilder(index);
+        return getMachinesFieldBuilder().getBuilder(index);
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZoneOrBuilder getZonesOrBuilder(
+      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachineOrBuilder getMachinesOrBuilder(
           int index) {
-        if (zonesBuilder_ == null) {
-          return zones_.get(index);  } else {
-          return zonesBuilder_.getMessageOrBuilder(index);
+        if (machinesBuilder_ == null) {
+          return machines_.get(index);  } else {
+          return machinesBuilder_.getMessageOrBuilder(index);
         }
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public java.util.List<? extends org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZoneOrBuilder> 
-           getZonesOrBuilderList() {
-        if (zonesBuilder_ != null) {
-          return zonesBuilder_.getMessageOrBuilderList();
+      public java.util.List<? extends org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachineOrBuilder> 
+           getMachinesOrBuilderList() {
+        if (machinesBuilder_ != null) {
+          return machinesBuilder_.getMessageOrBuilderList();
         } else {
-          return java.util.Collections.unmodifiableList(zones_);
+          return java.util.Collections.unmodifiableList(machines_);
         }
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.Builder addZonesBuilder() {
-        return getZonesFieldBuilder().addBuilder(
-            org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.getDefaultInstance());
+      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.Builder addMachinesBuilder() {
+        return getMachinesFieldBuilder().addBuilder(org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.getDefaultInstance());
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.Builder addZonesBuilder(
+      public org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.Builder addMachinesBuilder(
           int index) {
-        return getZonesFieldBuilder().addBuilder(
-            index, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.getDefaultInstance());
+        return getMachinesFieldBuilder().addBuilder(index, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.getDefaultInstance());
       }
       /**
-       * <code>repeated .llsf_msgs.ExplorationZone zones = 2;</code>
+       * <code>repeated .llsf_msgs.ExplorationMachine machines = 2;</code>
        *
        * <pre>
-       * The zones to explore
+       * The machines to identify
        * </pre>
        */
-      public java.util.List<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.Builder> 
-           getZonesBuilderList() {
-        return getZonesFieldBuilder().getBuilderList();
+      public java.util.List<org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.Builder> 
+           getMachinesBuilderList() {
+        return getMachinesFieldBuilder().getBuilderList();
       }
       private com.google.protobuf.RepeatedFieldBuilder<
-          org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.Builder, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZoneOrBuilder> 
-          getZonesFieldBuilder() {
-        if (zonesBuilder_ == null) {
-          zonesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
-              org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone.Builder, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZoneOrBuilder>(
-                  zones_,
+            org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.Builder, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachineOrBuilder> 
+          getMachinesFieldBuilder() {
+        if (machinesBuilder_ == null) {
+          machinesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+                    org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachine.Builder, org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationMachineOrBuilder>(
+                  machines_,
                   ((bitField0_ & 0x00000002) == 0x00000002),
                   getParentForChildren(),
                   isClean());
-          zones_ = null;
+          machines_ = null;
         }
-        return zonesBuilder_;
+        return machinesBuilder_;
       }
 
       // @@protoc_insertion_point(builder_scope:llsf_msgs.ExplorationInfo)
@@ -3127,17 +3464,17 @@ public final class ExplorationInfoProtos {
     // @@protoc_insertion_point(class_scope:llsf_msgs.ExplorationInfo)
   }
 
-  private static final com.google.protobuf.Descriptors.Descriptor
+  private static com.google.protobuf.Descriptors.Descriptor
     internal_static_llsf_msgs_ExplorationSignal_descriptor;
   private static
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_llsf_msgs_ExplorationSignal_fieldAccessorTable;
-  private static final com.google.protobuf.Descriptors.Descriptor
-    internal_static_llsf_msgs_ExplorationZone_descriptor;
+  private static com.google.protobuf.Descriptors.Descriptor
+    internal_static_llsf_msgs_ExplorationMachine_descriptor;
   private static
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
-      internal_static_llsf_msgs_ExplorationZone_fieldAccessorTable;
-  private static final com.google.protobuf.Descriptors.Descriptor
+      internal_static_llsf_msgs_ExplorationMachine_fieldAccessorTable;
+  private static com.google.protobuf.Descriptors.Descriptor
     internal_static_llsf_msgs_ExplorationInfo_descriptor;
   private static
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -3152,58 +3489,53 @@ public final class ExplorationInfoProtos {
   static {
     java.lang.String[] descriptorData = {
       "\n\025ExplorationInfo.proto\022\tllsf_msgs\032\021Mach" +
-      "ineInfo.proto\032\014Pose2D.proto\032\nTeam.proto\032" +
-      "\nZone.proto\"o\n\021ExplorationSignal\022\014\n\004type" +
-      "\030\001 \002(\t\022$\n\006lights\030\002 \003(\0132\024.llsf_msgs.Light" +
-      "Spec\"&\n\010CompType\022\014\n\007COMP_ID\020\320\017\022\014\n\010MSG_TY" +
-      "PE\020F\"}\n\017ExplorationZone\022\035\n\004zone\030\002 \002(\0162\017." +
-      "llsf_msgs.Zone\022#\n\nteam_color\030\003 \002(\0162\017.lls" +
-      "f_msgs.Team\"&\n\010CompType\022\014\n\007COMP_ID\020\320\017\022\014\n" +
-      "\010MSG_TYPE\020G\"\223\001\n\017ExplorationInfo\022-\n\007signa" +
-      "ls\030\001 \003(\0132\034.llsf_msgs.ExplorationSignal\022)",
-      "\n\005zones\030\002 \003(\0132\032.llsf_msgs.ExplorationZon" +
-      "e\"&\n\010CompType\022\014\n\007COMP_ID\020\320\017\022\014\n\010MSG_TYPE\020" +
-      "HB8\n\037org.robocup_logistics.llsf_msgsB\025Ex" +
-      "plorationInfoProtos"
+      "ineInfo.proto\032\014Pose2D.proto\032\nTeam.proto\"" +
+      "o\n\021ExplorationSignal\022\014\n\004type\030\001 \002(\t\022$\n\006li" +
+      "ghts\030\002 \003(\0132\024.llsf_msgs.LightSpec\"&\n\010Comp" +
+      "Type\022\014\n\007COMP_ID\020\320\017\022\014\n\010MSG_TYPE\020F\"\220\001\n\022Exp" +
+      "lorationMachine\022\014\n\004name\030\001 \002(\t\022\037\n\004pose\030\002 " +
+      "\002(\0132\021.llsf_msgs.Pose2D\022#\n\nteam_color\030\003 \002" +
+      "(\0162\017.llsf_msgs.Team\"&\n\010CompType\022\014\n\007COMP_" +
+      "ID\020\320\017\022\014\n\010MSG_TYPE\020G\"\231\001\n\017ExplorationInfo\022" +
+      "-\n\007signals\030\001 \003(\0132\034.llsf_msgs.Exploration",
+      "Signal\022/\n\010machines\030\002 \003(\0132\035.llsf_msgs.Exp" +
+      "lorationMachine\"&\n\010CompType\022\014\n\007COMP_ID\020\320" +
+      "\017\022\014\n\010MSG_TYPE\020HB8\n\037org.robocup_logistics" +
+      ".llsf_msgsB\025ExplorationInfoProtos"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
-        new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {
-          public com.google.protobuf.ExtensionRegistry assignDescriptors(
-              com.google.protobuf.Descriptors.FileDescriptor root) {
-            descriptor = root;
-            return null;
-          }
-        };
+      new com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner() {
+        public com.google.protobuf.ExtensionRegistry assignDescriptors(
+            com.google.protobuf.Descriptors.FileDescriptor root) {
+          descriptor = root;
+          internal_static_llsf_msgs_ExplorationSignal_descriptor =
+            getDescriptor().getMessageTypes().get(0);
+          internal_static_llsf_msgs_ExplorationSignal_fieldAccessorTable = new
+            com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+              internal_static_llsf_msgs_ExplorationSignal_descriptor,
+              new java.lang.String[] { "Type", "Lights", });
+          internal_static_llsf_msgs_ExplorationMachine_descriptor =
+            getDescriptor().getMessageTypes().get(1);
+          internal_static_llsf_msgs_ExplorationMachine_fieldAccessorTable = new
+            com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+              internal_static_llsf_msgs_ExplorationMachine_descriptor,
+              new java.lang.String[] { "Name", "Pose", "TeamColor", });
+          internal_static_llsf_msgs_ExplorationInfo_descriptor =
+            getDescriptor().getMessageTypes().get(2);
+          internal_static_llsf_msgs_ExplorationInfo_fieldAccessorTable = new
+            com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+              internal_static_llsf_msgs_ExplorationInfo_descriptor,
+              new java.lang.String[] { "Signals", "Machines", });
+          return null;
+        }
+      };
     com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
         new com.google.protobuf.Descriptors.FileDescriptor[] {
           org.robocup_logistics.llsf_msgs.MachineInfoProtos.getDescriptor(),
           org.robocup_logistics.llsf_msgs.Pose2DProtos.getDescriptor(),
           org.robocup_logistics.llsf_msgs.TeamProtos.getDescriptor(),
-          org.robocup_logistics.llsf_msgs.ZoneProtos.getDescriptor(),
         }, assigner);
-    internal_static_llsf_msgs_ExplorationSignal_descriptor =
-      getDescriptor().getMessageTypes().get(0);
-    internal_static_llsf_msgs_ExplorationSignal_fieldAccessorTable = new
-      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
-        internal_static_llsf_msgs_ExplorationSignal_descriptor,
-        new java.lang.String[] { "Type", "Lights", });
-    internal_static_llsf_msgs_ExplorationZone_descriptor =
-      getDescriptor().getMessageTypes().get(1);
-    internal_static_llsf_msgs_ExplorationZone_fieldAccessorTable = new
-      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
-        internal_static_llsf_msgs_ExplorationZone_descriptor,
-        new java.lang.String[] { "Zone", "TeamColor", });
-    internal_static_llsf_msgs_ExplorationInfo_descriptor =
-      getDescriptor().getMessageTypes().get(2);
-    internal_static_llsf_msgs_ExplorationInfo_fieldAccessorTable = new
-      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
-        internal_static_llsf_msgs_ExplorationInfo_descriptor,
-        new java.lang.String[] { "Signals", "Zones", });
-    org.robocup_logistics.llsf_msgs.MachineInfoProtos.getDescriptor();
-    org.robocup_logistics.llsf_msgs.Pose2DProtos.getDescriptor();
-    org.robocup_logistics.llsf_msgs.TeamProtos.getDescriptor();
-    org.robocup_logistics.llsf_msgs.ZoneProtos.getDescriptor();
   }
 
   // @@protoc_insertion_point(outer_class_scope)
