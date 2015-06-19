@@ -18,6 +18,17 @@ public class Speed implements Serializable
     private float vy;
     private float omega;
 
+    Speed(float vx, float vy, float omega) {
+        this.vx = vx;
+        this.vy = vy;
+        this.omega = omega;
+    }
+
+    public Speed() {
+    }
+    
+    
+
     public void setSpeed(float vx, float vy, float omega)
     {
         this.vx = vx;

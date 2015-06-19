@@ -87,7 +87,7 @@ public class WayController implements MqttCallback, Runnable {
         
         coord = new Coord();
 
-         wa = new WayAnalyzer();
+        //wa = new WayAnalyzer();
         
         drive = new Drive();
         drive.temp();
