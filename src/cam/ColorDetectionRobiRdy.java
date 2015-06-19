@@ -9,8 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Observable;
 import java.util.Observer;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -78,7 +76,8 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
         //Attribute des Schedulers
         //nehem des Video Streams 
         capture = new VideoCapture(1);
-
+        capture.read(webcam_image);
+        
         mqttClient = new MqttClient(ipMqttLocal, mqttUser);
 
         //Matrixen
@@ -370,12 +369,9 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
             trackCount = 1;
             countRed = 0;
             countOrange = 0;
-            countGreen = 0; 
+            countGreen = 0;
             startDetection = false;
-            
-            
-            
-            
+
             //löscht den Viedeostrem
 
             /*
@@ -585,7 +581,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     @Override
     public void run()
     {
-        if (startDetection)
+        if (startDetection==true)
         {
             try
             {
@@ -601,11 +597,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
             {
 
             }
-        }
-        else
-        {
-            
-        }
+        } 
 
     }
 
