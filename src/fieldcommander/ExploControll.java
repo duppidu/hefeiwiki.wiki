@@ -118,10 +118,11 @@ public class ExploControll implements MqttCallback,Runnable
         }
     }
     /**
+     * Method 
      * 
-     * @param topic
-     * @param message
-     * @throws Exception 
+     * @param topic -Topic on witch the message is transmitted
+     * @param message -Message Transmitted on the Broker
+     * @throws Exception -MQTT Error
      */
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception

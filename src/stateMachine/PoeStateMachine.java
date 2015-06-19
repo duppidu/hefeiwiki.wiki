@@ -184,6 +184,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
           }
         if (topic.equals(pathColor))
           {
+            System.out.println("Backwards StateMasch");
             backwards = true;
           }
 

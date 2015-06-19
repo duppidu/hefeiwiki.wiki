@@ -8,16 +8,15 @@ public final class MachineReportProtos {
   public static void registerAllExtensions(
       com.google.protobuf.ExtensionRegistry registry) {
   }
-  public interface MachineReportEntryOrBuilder extends
-      // @@protoc_insertion_point(interface_extends:llsf_msgs.MachineReportEntry)
-      com.google.protobuf.MessageOrBuilder {
+  public interface MachineReportEntryOrBuilder
+      extends com.google.protobuf.MessageOrBuilder {
 
+    // required string name = 1;
     /**
      * <code>required string name = 1;</code>
      *
      * <pre>
      * Machine name and recognized type
-     * and zone the machine is in
      * </pre>
      */
     boolean hasName();
@@ -26,7 +25,6 @@ public final class MachineReportProtos {
      *
      * <pre>
      * Machine name and recognized type
-     * and zone the machine is in
      * </pre>
      */
     java.lang.String getName();
@@ -35,12 +33,12 @@ public final class MachineReportProtos {
      *
      * <pre>
      * Machine name and recognized type
-     * and zone the machine is in
      * </pre>
      */
     com.google.protobuf.ByteString
         getNameBytes();
 
+    // required string type = 2;
     /**
      * <code>required string type = 2;</code>
      */
@@ -54,23 +52,13 @@ public final class MachineReportProtos {
      */
     com.google.protobuf.ByteString
         getTypeBytes();
-
-    /**
-     * <code>required .llsf_msgs.Zone zone = 3;</code>
-     */
-    boolean hasZone();
-    /**
-     * <code>required .llsf_msgs.Zone zone = 3;</code>
-     */
-    org.robocup_logistics.llsf_msgs.ZoneProtos.Zone getZone();
   }
   /**
    * Protobuf type {@code llsf_msgs.MachineReportEntry}
    */
   public static final class MachineReportEntry extends
-      com.google.protobuf.GeneratedMessage implements
-      // @@protoc_insertion_point(message_implements:llsf_msgs.MachineReportEntry)
-      MachineReportEntryOrBuilder {
+      com.google.protobuf.GeneratedMessage
+      implements MachineReportEntryOrBuilder {
     // Use MachineReportEntry.newBuilder() to construct.
     private MachineReportEntry(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
       super(builder);
@@ -117,26 +105,13 @@ public final class MachineReportProtos {
               break;
             }
             case 10: {
-              com.google.protobuf.ByteString bs = input.readBytes();
               bitField0_ |= 0x00000001;
-              name_ = bs;
+              name_ = input.readBytes();
               break;
             }
             case 18: {
-              com.google.protobuf.ByteString bs = input.readBytes();
               bitField0_ |= 0x00000002;
-              type_ = bs;
-              break;
-            }
-            case 24: {
-              int rawValue = input.readEnum();
-              org.robocup_logistics.llsf_msgs.ZoneProtos.Zone value = org.robocup_logistics.llsf_msgs.ZoneProtos.Zone.valueOf(rawValue);
-              if (value == null) {
-                unknownFields.mergeVarintField(3, rawValue);
-              } else {
-                bitField0_ |= 0x00000004;
-                zone_ = value;
-              }
+              type_ = input.readBytes();
               break;
             }
           }
@@ -159,8 +134,7 @@ public final class MachineReportProtos {
     protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
         internalGetFieldAccessorTable() {
       return org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReportEntry_fieldAccessorTable
-          .ensureFieldAccessorsInitialized(
-              org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.class, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.Builder.class);
+          .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.class, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.Builder.class);
     }
 
     public static com.google.protobuf.Parser<MachineReportEntry> PARSER =
@@ -235,7 +209,7 @@ public final class MachineReportProtos {
       }
       public static final com.google.protobuf.Descriptors.EnumDescriptor
           getDescriptor() {
-        return org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.getDescriptor().getEnumTypes().get(0);
+        return  org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.getDescriptor().getEnumTypes().get(0);
       }
 
       private static final CompType[] VALUES = values();
@@ -261,6 +235,7 @@ public final class MachineReportProtos {
     }
 
     private int bitField0_;
+    // required string name = 1;
     public static final int NAME_FIELD_NUMBER = 1;
     private java.lang.Object name_;
     /**
@@ -268,7 +243,6 @@ public final class MachineReportProtos {
      *
      * <pre>
      * Machine name and recognized type
-     * and zone the machine is in
      * </pre>
      */
     public boolean hasName() {
@@ -279,7 +253,6 @@ public final class MachineReportProtos {
      *
      * <pre>
      * Machine name and recognized type
-     * and zone the machine is in
      * </pre>
      */
     public java.lang.String getName() {
@@ -301,7 +274,6 @@ public final class MachineReportProtos {
      *
      * <pre>
      * Machine name and recognized type
-     * and zone the machine is in
      * </pre>
      */
     public com.google.protobuf.ByteString
@@ -318,6 +290,7 @@ public final class MachineReportProtos {
       }
     }
 
+    // required string type = 2;
     public static final int TYPE_FIELD_NUMBER = 2;
     private java.lang.Object type_;
     /**
@@ -360,41 +333,20 @@ public final class MachineReportProtos {
       }
     }
 
-    public static final int ZONE_FIELD_NUMBER = 3;
-    private org.robocup_logistics.llsf_msgs.ZoneProtos.Zone zone_;
-    /**
-     * <code>required .llsf_msgs.Zone zone = 3;</code>
-     */
-    public boolean hasZone() {
-      return ((bitField0_ & 0x00000004) == 0x00000004);
-    }
-    /**
-     * <code>required .llsf_msgs.Zone zone = 3;</code>
-     */
-    public org.robocup_logistics.llsf_msgs.ZoneProtos.Zone getZone() {
-      return zone_;
-    }
-
     private void initFields() {
       name_ = "";
       type_ = "";
-      zone_ = org.robocup_logistics.llsf_msgs.ZoneProtos.Zone.Z1;
     }
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
       byte isInitialized = memoizedIsInitialized;
-      if (isInitialized == 1) return true;
-      if (isInitialized == 0) return false;
+      if (isInitialized != -1) return isInitialized == 1;
 
       if (!hasName()) {
         memoizedIsInitialized = 0;
         return false;
       }
       if (!hasType()) {
-        memoizedIsInitialized = 0;
-        return false;
-      }
-      if (!hasZone()) {
         memoizedIsInitialized = 0;
         return false;
       }
@@ -410,9 +362,6 @@ public final class MachineReportProtos {
       }
       if (((bitField0_ & 0x00000002) == 0x00000002)) {
         output.writeBytes(2, getTypeBytes());
-      }
-      if (((bitField0_ & 0x00000004) == 0x00000004)) {
-        output.writeEnum(3, zone_.getNumber());
       }
       getUnknownFields().writeTo(output);
     }
@@ -430,10 +379,6 @@ public final class MachineReportProtos {
       if (((bitField0_ & 0x00000002) == 0x00000002)) {
         size += com.google.protobuf.CodedOutputStream
           .computeBytesSize(2, getTypeBytes());
-      }
-      if (((bitField0_ & 0x00000004) == 0x00000004)) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeEnumSize(3, zone_.getNumber());
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSerializedSize = size;
@@ -517,19 +462,17 @@ public final class MachineReportProtos {
      * Protobuf type {@code llsf_msgs.MachineReportEntry}
      */
     public static final class Builder extends
-        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
-        // @@protoc_insertion_point(builder_implements:llsf_msgs.MachineReportEntry)
-        org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntryOrBuilder {
+        com.google.protobuf.GeneratedMessage.Builder<Builder>
+       implements org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntryOrBuilder {
       public static final com.google.protobuf.Descriptors.Descriptor
           getDescriptor() {
-        return org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReportEntry_descriptor;
+        return  org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReportEntry_descriptor;
       }
 
       protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
           internalGetFieldAccessorTable() {
-        return org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReportEntry_fieldAccessorTable
-            .ensureFieldAccessorsInitialized(
-                org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.class, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.Builder.class);
+        return  org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReportEntry_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.class, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.Builder.class);
       }
 
       // Construct using org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.newBuilder()
@@ -556,8 +499,6 @@ public final class MachineReportProtos {
         bitField0_ = (bitField0_ & ~0x00000001);
         type_ = "";
         bitField0_ = (bitField0_ & ~0x00000002);
-        zone_ = org.robocup_logistics.llsf_msgs.ZoneProtos.Zone.Z1;
-        bitField0_ = (bitField0_ & ~0x00000004);
         return this;
       }
 
@@ -567,15 +508,15 @@ public final class MachineReportProtos {
 
       public com.google.protobuf.Descriptors.Descriptor
           getDescriptorForType() {
-        return org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReportEntry_descriptor;
+        return  org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReportEntry_descriptor;
       }
 
       public org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry getDefaultInstanceForType() {
-        return org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.getDefaultInstance();
+        return  org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.getDefaultInstance();
       }
 
       public org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry build() {
-        org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry result = buildPartial();
+                org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry result = buildPartial();
         if (!result.isInitialized()) {
           throw newUninitializedMessageException(result);
         }
@@ -583,7 +524,7 @@ public final class MachineReportProtos {
       }
 
       public org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry buildPartial() {
-        org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry result = new org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry(this);
+                org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry result = new org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry(this);
         int from_bitField0_ = bitField0_;
         int to_bitField0_ = 0;
         if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
@@ -594,10 +535,6 @@ public final class MachineReportProtos {
           to_bitField0_ |= 0x00000002;
         }
         result.type_ = type_;
-        if (((from_bitField0_ & 0x00000004) == 0x00000004)) {
-          to_bitField0_ |= 0x00000004;
-        }
-        result.zone_ = zone_;
         result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
@@ -624,9 +561,6 @@ public final class MachineReportProtos {
           type_ = other.type_;
           onChanged();
         }
-        if (other.hasZone()) {
-          setZone(other.getZone());
-        }
         this.mergeUnknownFields(other.getUnknownFields());
         return this;
       }
@@ -640,10 +574,6 @@ public final class MachineReportProtos {
           
           return false;
         }
-        if (!hasZone()) {
-          
-          return false;
-        }
         return true;
       }
 
@@ -651,7 +581,7 @@ public final class MachineReportProtos {
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws java.io.IOException {
-        org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry parsedMessage = null;
+                org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry parsedMessage = null;
         try {
           parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
@@ -666,13 +596,13 @@ public final class MachineReportProtos {
       }
       private int bitField0_;
 
+      // required string name = 1;
       private java.lang.Object name_ = "";
       /**
        * <code>required string name = 1;</code>
        *
        * <pre>
        * Machine name and recognized type
-       * and zone the machine is in
        * </pre>
        */
       public boolean hasName() {
@@ -683,18 +613,14 @@ public final class MachineReportProtos {
        *
        * <pre>
        * Machine name and recognized type
-       * and zone the machine is in
        * </pre>
        */
       public java.lang.String getName() {
         java.lang.Object ref = name_;
         if (!(ref instanceof java.lang.String)) {
-          com.google.protobuf.ByteString bs =
-              (com.google.protobuf.ByteString) ref;
-          java.lang.String s = bs.toStringUtf8();
-          if (bs.isValidUtf8()) {
-            name_ = s;
-          }
+          java.lang.String s = ((com.google.protobuf.ByteString) ref)
+              .toStringUtf8();
+          name_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -705,7 +631,6 @@ public final class MachineReportProtos {
        *
        * <pre>
        * Machine name and recognized type
-       * and zone the machine is in
        * </pre>
        */
       public com.google.protobuf.ByteString
@@ -726,7 +651,6 @@ public final class MachineReportProtos {
        *
        * <pre>
        * Machine name and recognized type
-       * and zone the machine is in
        * </pre>
        */
       public Builder setName(
@@ -744,7 +668,6 @@ public final class MachineReportProtos {
        *
        * <pre>
        * Machine name and recognized type
-       * and zone the machine is in
        * </pre>
        */
       public Builder clearName() {
@@ -758,7 +681,6 @@ public final class MachineReportProtos {
        *
        * <pre>
        * Machine name and recognized type
-       * and zone the machine is in
        * </pre>
        */
       public Builder setNameBytes(
@@ -772,6 +694,7 @@ public final class MachineReportProtos {
         return this;
       }
 
+      // required string type = 2;
       private java.lang.Object type_ = "";
       /**
        * <code>required string type = 2;</code>
@@ -785,12 +708,9 @@ public final class MachineReportProtos {
       public java.lang.String getType() {
         java.lang.Object ref = type_;
         if (!(ref instanceof java.lang.String)) {
-          com.google.protobuf.ByteString bs =
-              (com.google.protobuf.ByteString) ref;
-          java.lang.String s = bs.toStringUtf8();
-          if (bs.isValidUtf8()) {
-            type_ = s;
-          }
+          java.lang.String s = ((com.google.protobuf.ByteString) ref)
+              .toStringUtf8();
+          type_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
@@ -848,41 +768,6 @@ public final class MachineReportProtos {
         return this;
       }
 
-      private org.robocup_logistics.llsf_msgs.ZoneProtos.Zone zone_ = org.robocup_logistics.llsf_msgs.ZoneProtos.Zone.Z1;
-      /**
-       * <code>required .llsf_msgs.Zone zone = 3;</code>
-       */
-      public boolean hasZone() {
-        return ((bitField0_ & 0x00000004) == 0x00000004);
-      }
-      /**
-       * <code>required .llsf_msgs.Zone zone = 3;</code>
-       */
-      public org.robocup_logistics.llsf_msgs.ZoneProtos.Zone getZone() {
-        return zone_;
-      }
-      /**
-       * <code>required .llsf_msgs.Zone zone = 3;</code>
-       */
-      public Builder setZone(org.robocup_logistics.llsf_msgs.ZoneProtos.Zone value) {
-        if (value == null) {
-          throw new NullPointerException();
-        }
-        bitField0_ |= 0x00000004;
-        zone_ = value;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>required .llsf_msgs.Zone zone = 3;</code>
-       */
-      public Builder clearZone() {
-        bitField0_ = (bitField0_ & ~0x00000004);
-        zone_ = org.robocup_logistics.llsf_msgs.ZoneProtos.Zone.Z1;
-        onChanged();
-        return this;
-      }
-
       // @@protoc_insertion_point(builder_scope:llsf_msgs.MachineReportEntry)
     }
 
@@ -894,10 +779,10 @@ public final class MachineReportProtos {
     // @@protoc_insertion_point(class_scope:llsf_msgs.MachineReportEntry)
   }
 
-  public interface MachineReportOrBuilder extends
-      // @@protoc_insertion_point(interface_extends:llsf_msgs.MachineReport)
-      com.google.protobuf.MessageOrBuilder {
+  public interface MachineReportOrBuilder
+      extends com.google.protobuf.MessageOrBuilder {
 
+    // required .llsf_msgs.Team team_color = 2;
     /**
      * <code>required .llsf_msgs.Team team_color = 2;</code>
      *
@@ -913,8 +798,9 @@ public final class MachineReportProtos {
      * Team for which the report is sent
      * </pre>
      */
-    org.robocup_logistics.llsf_msgs.TeamProtos.Team getTeamColor();
+        org.robocup_logistics.llsf_msgs.TeamProtos.Team getTeamColor();
 
+    // repeated .llsf_msgs.MachineReportEntry machines = 1;
     /**
      * <code>repeated .llsf_msgs.MachineReportEntry machines = 1;</code>
      *
@@ -933,7 +819,7 @@ public final class MachineReportProtos {
      * or a subset thereof
      * </pre>
      */
-    org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry getMachines(int index);
+        org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry getMachines(int index);
     /**
      * <code>repeated .llsf_msgs.MachineReportEntry machines = 1;</code>
      *
@@ -961,7 +847,7 @@ public final class MachineReportProtos {
      * or a subset thereof
      * </pre>
      */
-    org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntryOrBuilder getMachinesOrBuilder(
+        org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntryOrBuilder getMachinesOrBuilder(
         int index);
   }
   /**
@@ -973,9 +859,8 @@ public final class MachineReportProtos {
    * </pre>
    */
   public static final class MachineReport extends
-      com.google.protobuf.GeneratedMessage implements
-      // @@protoc_insertion_point(message_implements:llsf_msgs.MachineReport)
-      MachineReportOrBuilder {
+      com.google.protobuf.GeneratedMessage
+      implements MachineReportOrBuilder {
     // Use MachineReport.newBuilder() to construct.
     private MachineReport(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
       super(builder);
@@ -1031,7 +916,7 @@ public final class MachineReportProtos {
             }
             case 16: {
               int rawValue = input.readEnum();
-              org.robocup_logistics.llsf_msgs.TeamProtos.Team value = org.robocup_logistics.llsf_msgs.TeamProtos.Team.valueOf(rawValue);
+                        org.robocup_logistics.llsf_msgs.TeamProtos.Team value = org.robocup_logistics.llsf_msgs.TeamProtos.Team.valueOf(rawValue);
               if (value == null) {
                 unknownFields.mergeVarintField(2, rawValue);
               } else {
@@ -1063,8 +948,7 @@ public final class MachineReportProtos {
     protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
         internalGetFieldAccessorTable() {
       return org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReport_fieldAccessorTable
-          .ensureFieldAccessorsInitialized(
-              org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport.class, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport.Builder.class);
+          .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport.class, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport.Builder.class);
     }
 
     public static com.google.protobuf.Parser<MachineReport> PARSER =
@@ -1139,7 +1023,7 @@ public final class MachineReportProtos {
       }
       public static final com.google.protobuf.Descriptors.EnumDescriptor
           getDescriptor() {
-        return org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport.getDescriptor().getEnumTypes().get(0);
+        return  org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport.getDescriptor().getEnumTypes().get(0);
       }
 
       private static final CompType[] VALUES = values();
@@ -1165,6 +1049,7 @@ public final class MachineReportProtos {
     }
 
     private int bitField0_;
+    // required .llsf_msgs.Team team_color = 2;
     public static final int TEAM_COLOR_FIELD_NUMBER = 2;
     private org.robocup_logistics.llsf_msgs.TeamProtos.Team teamColor_;
     /**
@@ -1188,6 +1073,7 @@ public final class MachineReportProtos {
       return teamColor_;
     }
 
+    // repeated .llsf_msgs.MachineReportEntry machines = 1;
     public static final int MACHINES_FIELD_NUMBER = 1;
     private java.util.List<org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry> machines_;
     /**
@@ -1255,8 +1141,7 @@ public final class MachineReportProtos {
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
       byte isInitialized = memoizedIsInitialized;
-      if (isInitialized == 1) return true;
-      if (isInitialized == 0) return false;
+      if (isInitialized != -1) return isInitialized == 1;
 
       if (!hasTeamColor()) {
         memoizedIsInitialized = 0;
@@ -1385,19 +1270,17 @@ public final class MachineReportProtos {
      * </pre>
      */
     public static final class Builder extends
-        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
-        // @@protoc_insertion_point(builder_implements:llsf_msgs.MachineReport)
-        org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportOrBuilder {
+        com.google.protobuf.GeneratedMessage.Builder<Builder>
+       implements org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportOrBuilder {
       public static final com.google.protobuf.Descriptors.Descriptor
           getDescriptor() {
-        return org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReport_descriptor;
+        return  org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReport_descriptor;
       }
 
       protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
           internalGetFieldAccessorTable() {
-        return org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReport_fieldAccessorTable
-            .ensureFieldAccessorsInitialized(
-                org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport.class, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport.Builder.class);
+        return  org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReport_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport.class, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport.Builder.class);
       }
 
       // Construct using org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport.newBuilder()
@@ -1438,15 +1321,15 @@ public final class MachineReportProtos {
 
       public com.google.protobuf.Descriptors.Descriptor
           getDescriptorForType() {
-        return org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReport_descriptor;
+        return  org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReport_descriptor;
       }
 
       public org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport getDefaultInstanceForType() {
-        return org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport.getDefaultInstance();
+        return  org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport.getDefaultInstance();
       }
 
       public org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport build() {
-        org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport result = buildPartial();
+                org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport result = buildPartial();
         if (!result.isInitialized()) {
           throw newUninitializedMessageException(result);
         }
@@ -1454,7 +1337,7 @@ public final class MachineReportProtos {
       }
 
       public org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport buildPartial() {
-        org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport result = new org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport(this);
+                org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport result = new org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport(this);
         int from_bitField0_ = bitField0_;
         int to_bitField0_ = 0;
         if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
@@ -1537,7 +1420,7 @@ public final class MachineReportProtos {
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws java.io.IOException {
-        org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport parsedMessage = null;
+                org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport parsedMessage = null;
         try {
           parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
@@ -1552,6 +1435,7 @@ public final class MachineReportProtos {
       }
       private int bitField0_;
 
+      // required .llsf_msgs.Team team_color = 2;
       private org.robocup_logistics.llsf_msgs.TeamProtos.Team teamColor_ = org.robocup_logistics.llsf_msgs.TeamProtos.Team.CYAN;
       /**
        * <code>required .llsf_msgs.Team team_color = 2;</code>
@@ -1603,6 +1487,7 @@ public final class MachineReportProtos {
         return this;
       }
 
+      // repeated .llsf_msgs.MachineReportEntry machines = 1;
       private java.util.List<org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry> machines_ =
         java.util.Collections.emptyList();
       private void ensureMachinesIsMutable() {
@@ -1613,7 +1498,7 @@ public final class MachineReportProtos {
       }
 
       private com.google.protobuf.RepeatedFieldBuilder<
-          org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.Builder, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntryOrBuilder> machinesBuilder_;
+            org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.Builder, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntryOrBuilder> machinesBuilder_;
 
       /**
        * <code>repeated .llsf_msgs.MachineReportEntry machines = 1;</code>
@@ -1753,7 +1638,7 @@ public final class MachineReportProtos {
        * </pre>
        */
       public Builder addMachines(
-          org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.Builder builderForValue) {
+            org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.Builder builderForValue) {
         if (machinesBuilder_ == null) {
           ensureMachinesIsMutable();
           machines_.add(builderForValue.build());
@@ -1794,8 +1679,7 @@ public final class MachineReportProtos {
           java.lang.Iterable<? extends org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry> values) {
         if (machinesBuilder_ == null) {
           ensureMachinesIsMutable();
-          com.google.protobuf.AbstractMessageLite.Builder.addAll(
-              values, machines_);
+          super.addAll(values, machines_);
           onChanged();
         } else {
           machinesBuilder_.addAllMessages(values);
@@ -1890,8 +1774,7 @@ public final class MachineReportProtos {
        * </pre>
        */
       public org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.Builder addMachinesBuilder() {
-        return getMachinesFieldBuilder().addBuilder(
-            org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.getDefaultInstance());
+        return getMachinesFieldBuilder().addBuilder(org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.getDefaultInstance());
       }
       /**
        * <code>repeated .llsf_msgs.MachineReportEntry machines = 1;</code>
@@ -1903,8 +1786,7 @@ public final class MachineReportProtos {
        */
       public org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.Builder addMachinesBuilder(
           int index) {
-        return getMachinesFieldBuilder().addBuilder(
-            index, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.getDefaultInstance());
+        return getMachinesFieldBuilder().addBuilder(index, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.getDefaultInstance());
       }
       /**
        * <code>repeated .llsf_msgs.MachineReportEntry machines = 1;</code>
@@ -1919,11 +1801,11 @@ public final class MachineReportProtos {
         return getMachinesFieldBuilder().getBuilderList();
       }
       private com.google.protobuf.RepeatedFieldBuilder<
-          org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.Builder, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntryOrBuilder> 
+            org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.Builder, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntryOrBuilder> 
           getMachinesFieldBuilder() {
         if (machinesBuilder_ == null) {
           machinesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
-              org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.Builder, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntryOrBuilder>(
+                    org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry.Builder, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntryOrBuilder>(
                   machines_,
                   ((bitField0_ & 0x00000002) == 0x00000002),
                   getParentForChildren(),
@@ -1944,10 +1826,10 @@ public final class MachineReportProtos {
     // @@protoc_insertion_point(class_scope:llsf_msgs.MachineReport)
   }
 
-  public interface MachineReportInfoOrBuilder extends
-      // @@protoc_insertion_point(interface_extends:llsf_msgs.MachineReportInfo)
-      com.google.protobuf.MessageOrBuilder {
+  public interface MachineReportInfoOrBuilder
+      extends com.google.protobuf.MessageOrBuilder {
 
+    // repeated string reported_machines = 1;
     /**
      * <code>repeated string reported_machines = 1;</code>
      *
@@ -1957,8 +1839,8 @@ public final class MachineReportProtos {
      * may have been correct or wrong)
      * </pre>
      */
-    com.google.protobuf.ProtocolStringList
-        getReportedMachinesList();
+    java.util.List<java.lang.String>
+    getReportedMachinesList();
     /**
      * <code>repeated string reported_machines = 1;</code>
      *
@@ -1991,6 +1873,7 @@ public final class MachineReportProtos {
     com.google.protobuf.ByteString
         getReportedMachinesBytes(int index);
 
+    // required .llsf_msgs.Team team_color = 2;
     /**
      * <code>required .llsf_msgs.Team team_color = 2;</code>
      *
@@ -2006,7 +1889,7 @@ public final class MachineReportProtos {
      * Team for which the report is sent
      * </pre>
      */
-    org.robocup_logistics.llsf_msgs.TeamProtos.Team getTeamColor();
+        org.robocup_logistics.llsf_msgs.TeamProtos.Team getTeamColor();
   }
   /**
    * Protobuf type {@code llsf_msgs.MachineReportInfo}
@@ -2017,9 +1900,8 @@ public final class MachineReportProtos {
    * </pre>
    */
   public static final class MachineReportInfo extends
-      com.google.protobuf.GeneratedMessage implements
-      // @@protoc_insertion_point(message_implements:llsf_msgs.MachineReportInfo)
-      MachineReportInfoOrBuilder {
+      com.google.protobuf.GeneratedMessage
+      implements MachineReportInfoOrBuilder {
     // Use MachineReportInfo.newBuilder() to construct.
     private MachineReportInfo(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
       super(builder);
@@ -2066,17 +1948,16 @@ public final class MachineReportProtos {
               break;
             }
             case 10: {
-              com.google.protobuf.ByteString bs = input.readBytes();
               if (!((mutable_bitField0_ & 0x00000001) == 0x00000001)) {
                 reportedMachines_ = new com.google.protobuf.LazyStringArrayList();
                 mutable_bitField0_ |= 0x00000001;
               }
-              reportedMachines_.add(bs);
+              reportedMachines_.add(input.readBytes());
               break;
             }
             case 16: {
               int rawValue = input.readEnum();
-              org.robocup_logistics.llsf_msgs.TeamProtos.Team value = org.robocup_logistics.llsf_msgs.TeamProtos.Team.valueOf(rawValue);
+                        org.robocup_logistics.llsf_msgs.TeamProtos.Team value = org.robocup_logistics.llsf_msgs.TeamProtos.Team.valueOf(rawValue);
               if (value == null) {
                 unknownFields.mergeVarintField(2, rawValue);
               } else {
@@ -2094,7 +1975,7 @@ public final class MachineReportProtos {
             e.getMessage()).setUnfinishedMessage(this);
       } finally {
         if (((mutable_bitField0_ & 0x00000001) == 0x00000001)) {
-          reportedMachines_ = reportedMachines_.getUnmodifiableView();
+          reportedMachines_ = new com.google.protobuf.UnmodifiableLazyStringList(reportedMachines_);
         }
         this.unknownFields = unknownFields.build();
         makeExtensionsImmutable();
@@ -2108,8 +1989,7 @@ public final class MachineReportProtos {
     protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
         internalGetFieldAccessorTable() {
       return org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReportInfo_fieldAccessorTable
-          .ensureFieldAccessorsInitialized(
-              org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo.class, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo.Builder.class);
+          .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo.class, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo.Builder.class);
     }
 
     public static com.google.protobuf.Parser<MachineReportInfo> PARSER =
@@ -2184,7 +2064,7 @@ public final class MachineReportProtos {
       }
       public static final com.google.protobuf.Descriptors.EnumDescriptor
           getDescriptor() {
-        return org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo.getDescriptor().getEnumTypes().get(0);
+        return  org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo.getDescriptor().getEnumTypes().get(0);
       }
 
       private static final CompType[] VALUES = values();
@@ -2210,6 +2090,7 @@ public final class MachineReportProtos {
     }
 
     private int bitField0_;
+    // repeated string reported_machines = 1;
     public static final int REPORTED_MACHINES_FIELD_NUMBER = 1;
     private com.google.protobuf.LazyStringList reportedMachines_;
     /**
@@ -2221,7 +2102,7 @@ public final class MachineReportProtos {
      * may have been correct or wrong)
      * </pre>
      */
-    public com.google.protobuf.ProtocolStringList
+    public java.util.List<java.lang.String>
         getReportedMachinesList() {
       return reportedMachines_;
     }
@@ -2263,6 +2144,7 @@ public final class MachineReportProtos {
       return reportedMachines_.getByteString(index);
     }
 
+    // required .llsf_msgs.Team team_color = 2;
     public static final int TEAM_COLOR_FIELD_NUMBER = 2;
     private org.robocup_logistics.llsf_msgs.TeamProtos.Team teamColor_;
     /**
@@ -2293,8 +2175,7 @@ public final class MachineReportProtos {
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
       byte isInitialized = memoizedIsInitialized;
-      if (isInitialized == 1) return true;
-      if (isInitialized == 0) return false;
+      if (isInitialized != -1) return isInitialized == 1;
 
       if (!hasTeamColor()) {
         memoizedIsInitialized = 0;
@@ -2422,19 +2303,17 @@ public final class MachineReportProtos {
      * </pre>
      */
     public static final class Builder extends
-        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
-        // @@protoc_insertion_point(builder_implements:llsf_msgs.MachineReportInfo)
-        org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfoOrBuilder {
+        com.google.protobuf.GeneratedMessage.Builder<Builder>
+       implements org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfoOrBuilder {
       public static final com.google.protobuf.Descriptors.Descriptor
           getDescriptor() {
-        return org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReportInfo_descriptor;
+        return  org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReportInfo_descriptor;
       }
 
       protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
           internalGetFieldAccessorTable() {
-        return org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReportInfo_fieldAccessorTable
-            .ensureFieldAccessorsInitialized(
-                org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo.class, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo.Builder.class);
+        return  org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReportInfo_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo.class, org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo.Builder.class);
       }
 
       // Construct using org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo.newBuilder()
@@ -2470,15 +2349,15 @@ public final class MachineReportProtos {
 
       public com.google.protobuf.Descriptors.Descriptor
           getDescriptorForType() {
-        return org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReportInfo_descriptor;
+        return  org.robocup_logistics.llsf_msgs.MachineReportProtos.internal_static_llsf_msgs_MachineReportInfo_descriptor;
       }
 
       public org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo getDefaultInstanceForType() {
-        return org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo.getDefaultInstance();
+        return  org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo.getDefaultInstance();
       }
 
       public org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo build() {
-        org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo result = buildPartial();
+                org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo result = buildPartial();
         if (!result.isInitialized()) {
           throw newUninitializedMessageException(result);
         }
@@ -2486,11 +2365,12 @@ public final class MachineReportProtos {
       }
 
       public org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo buildPartial() {
-        org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo result = new org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo(this);
+                org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo result = new org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo(this);
         int from_bitField0_ = bitField0_;
         int to_bitField0_ = 0;
         if (((bitField0_ & 0x00000001) == 0x00000001)) {
-          reportedMachines_ = reportedMachines_.getUnmodifiableView();
+          reportedMachines_ = new com.google.protobuf.UnmodifiableLazyStringList(
+              reportedMachines_);
           bitField0_ = (bitField0_ & ~0x00000001);
         }
         result.reportedMachines_ = reportedMachines_;
@@ -2543,7 +2423,7 @@ public final class MachineReportProtos {
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws java.io.IOException {
-        org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo parsedMessage = null;
+                org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportInfo parsedMessage = null;
         try {
           parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
@@ -2558,6 +2438,7 @@ public final class MachineReportProtos {
       }
       private int bitField0_;
 
+      // repeated string reported_machines = 1;
       private com.google.protobuf.LazyStringList reportedMachines_ = com.google.protobuf.LazyStringArrayList.EMPTY;
       private void ensureReportedMachinesIsMutable() {
         if (!((bitField0_ & 0x00000001) == 0x00000001)) {
@@ -2574,9 +2455,9 @@ public final class MachineReportProtos {
        * may have been correct or wrong)
        * </pre>
        */
-      public com.google.protobuf.ProtocolStringList
+      public java.util.List<java.lang.String>
           getReportedMachinesList() {
-        return reportedMachines_.getUnmodifiableView();
+        return java.util.Collections.unmodifiableList(reportedMachines_);
       }
       /**
        * <code>repeated string reported_machines = 1;</code>
@@ -2665,8 +2546,7 @@ public final class MachineReportProtos {
       public Builder addAllReportedMachines(
           java.lang.Iterable<java.lang.String> values) {
         ensureReportedMachinesIsMutable();
-        com.google.protobuf.AbstractMessageLite.Builder.addAll(
-            values, reportedMachines_);
+        super.addAll(values, reportedMachines_);
         onChanged();
         return this;
       }
@@ -2705,6 +2585,7 @@ public final class MachineReportProtos {
         return this;
       }
 
+      // required .llsf_msgs.Team team_color = 2;
       private org.robocup_logistics.llsf_msgs.TeamProtos.Team teamColor_ = org.robocup_logistics.llsf_msgs.TeamProtos.Team.CYAN;
       /**
        * <code>required .llsf_msgs.Team team_color = 2;</code>
@@ -2767,17 +2648,17 @@ public final class MachineReportProtos {
     // @@protoc_insertion_point(class_scope:llsf_msgs.MachineReportInfo)
   }
 
-  private static final com.google.protobuf.Descriptors.Descriptor
+  private static com.google.protobuf.Descriptors.Descriptor
     internal_static_llsf_msgs_MachineReportEntry_descriptor;
   private static
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_llsf_msgs_MachineReportEntry_fieldAccessorTable;
-  private static final com.google.protobuf.Descriptors.Descriptor
+  private static com.google.protobuf.Descriptors.Descriptor
     internal_static_llsf_msgs_MachineReport_descriptor;
   private static
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_llsf_msgs_MachineReport_fieldAccessorTable;
-  private static final com.google.protobuf.Descriptors.Descriptor
+  private static com.google.protobuf.Descriptors.Descriptor
     internal_static_llsf_msgs_MachineReportInfo_descriptor;
   private static
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -2792,56 +2673,52 @@ public final class MachineReportProtos {
   static {
     java.lang.String[] descriptorData = {
       "\n\023MachineReport.proto\022\tllsf_msgs\032\021Machin" +
-      "eInfo.proto\032\nTeam.proto\032\nZone.proto\"w\n\022M" +
-      "achineReportEntry\022\014\n\004name\030\001 \002(\t\022\014\n\004type\030" +
-      "\002 \002(\t\022\035\n\004zone\030\003 \002(\0162\017.llsf_msgs.Zone\"&\n\010" +
-      "CompType\022\014\n\007COMP_ID\020\320\017\022\014\n\010MSG_TYPE\020<\"\215\001\n" +
-      "\rMachineReport\022#\n\nteam_color\030\002 \002(\0162\017.lls" +
-      "f_msgs.Team\022/\n\010machines\030\001 \003(\0132\035.llsf_msg" +
-      "s.MachineReportEntry\"&\n\010CompType\022\014\n\007COMP" +
-      "_ID\020\320\017\022\014\n\010MSG_TYPE\020=\"{\n\021MachineReportInf" +
-      "o\022\031\n\021reported_machines\030\001 \003(\t\022#\n\nteam_col",
-      "or\030\002 \002(\0162\017.llsf_msgs.Team\"&\n\010CompType\022\014\n" +
-      "\007COMP_ID\020\320\017\022\014\n\010MSG_TYPE\020>B6\n\037org.robocup" +
-      "_logistics.llsf_msgsB\023MachineReportProto" +
-      "s"
+      "eInfo.proto\032\016PuckInfo.proto\032\nTeam.proto\"" +
+      "X\n\022MachineReportEntry\022\014\n\004name\030\001 \002(\t\022\014\n\004t" +
+      "ype\030\002 \002(\t\"&\n\010CompType\022\014\n\007COMP_ID\020\320\017\022\014\n\010M" +
+      "SG_TYPE\020<\"\215\001\n\rMachineReport\022#\n\nteam_colo" +
+      "r\030\002 \002(\0162\017.llsf_msgs.Team\022/\n\010machines\030\001 \003" +
+      "(\0132\035.llsf_msgs.MachineReportEntry\"&\n\010Com" +
+      "pType\022\014\n\007COMP_ID\020\320\017\022\014\n\010MSG_TYPE\020=\"{\n\021Mac" +
+      "hineReportInfo\022\031\n\021reported_machines\030\001 \003(" +
+      "\t\022#\n\nteam_color\030\002 \002(\0162\017.llsf_msgs.Team\"&",
+      "\n\010CompType\022\014\n\007COMP_ID\020\320\017\022\014\n\010MSG_TYPE\020>B6" +
+      "\n\037org.robocup_logistics.llsf_msgsB\023Machi" +
+      "neReportProtos"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
-        new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {
-          public com.google.protobuf.ExtensionRegistry assignDescriptors(
-              com.google.protobuf.Descriptors.FileDescriptor root) {
-            descriptor = root;
-            return null;
-          }
-        };
+      new com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner() {
+        public com.google.protobuf.ExtensionRegistry assignDescriptors(
+            com.google.protobuf.Descriptors.FileDescriptor root) {
+          descriptor = root;
+          internal_static_llsf_msgs_MachineReportEntry_descriptor =
+            getDescriptor().getMessageTypes().get(0);
+          internal_static_llsf_msgs_MachineReportEntry_fieldAccessorTable = new
+            com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+              internal_static_llsf_msgs_MachineReportEntry_descriptor,
+              new java.lang.String[] { "Name", "Type", });
+          internal_static_llsf_msgs_MachineReport_descriptor =
+            getDescriptor().getMessageTypes().get(1);
+          internal_static_llsf_msgs_MachineReport_fieldAccessorTable = new
+            com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+              internal_static_llsf_msgs_MachineReport_descriptor,
+              new java.lang.String[] { "TeamColor", "Machines", });
+          internal_static_llsf_msgs_MachineReportInfo_descriptor =
+            getDescriptor().getMessageTypes().get(2);
+          internal_static_llsf_msgs_MachineReportInfo_fieldAccessorTable = new
+            com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+              internal_static_llsf_msgs_MachineReportInfo_descriptor,
+              new java.lang.String[] { "ReportedMachines", "TeamColor", });
+          return null;
+        }
+      };
     com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
         new com.google.protobuf.Descriptors.FileDescriptor[] {
           org.robocup_logistics.llsf_msgs.MachineInfoProtos.getDescriptor(),
+          org.robocup_logistics.llsf_msgs.PuckInfoProtos.getDescriptor(),
           org.robocup_logistics.llsf_msgs.TeamProtos.getDescriptor(),
-          org.robocup_logistics.llsf_msgs.ZoneProtos.getDescriptor(),
         }, assigner);
-    internal_static_llsf_msgs_MachineReportEntry_descriptor =
-      getDescriptor().getMessageTypes().get(0);
-    internal_static_llsf_msgs_MachineReportEntry_fieldAccessorTable = new
-      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
-        internal_static_llsf_msgs_MachineReportEntry_descriptor,
-        new java.lang.String[] { "Name", "Type", "Zone", });
-    internal_static_llsf_msgs_MachineReport_descriptor =
-      getDescriptor().getMessageTypes().get(1);
-    internal_static_llsf_msgs_MachineReport_fieldAccessorTable = new
-      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
-        internal_static_llsf_msgs_MachineReport_descriptor,
-        new java.lang.String[] { "TeamColor", "Machines", });
-    internal_static_llsf_msgs_MachineReportInfo_descriptor =
-      getDescriptor().getMessageTypes().get(2);
-    internal_static_llsf_msgs_MachineReportInfo_fieldAccessorTable = new
-      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
-        internal_static_llsf_msgs_MachineReportInfo_descriptor,
-        new java.lang.String[] { "ReportedMachines", "TeamColor", });
-    org.robocup_logistics.llsf_msgs.MachineInfoProtos.getDescriptor();
-    org.robocup_logistics.llsf_msgs.TeamProtos.getDescriptor();
-    org.robocup_logistics.llsf_msgs.ZoneProtos.getDescriptor();
   }
 
   // @@protoc_insertion_point(outer_class_scope)

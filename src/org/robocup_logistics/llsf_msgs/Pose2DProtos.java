@@ -8,10 +8,10 @@ public final class Pose2DProtos {
   public static void registerAllExtensions(
       com.google.protobuf.ExtensionRegistry registry) {
   }
-  public interface Pose2DOrBuilder extends
-      // @@protoc_insertion_point(interface_extends:llsf_msgs.Pose2D)
-      com.google.protobuf.MessageOrBuilder {
+  public interface Pose2DOrBuilder
+      extends com.google.protobuf.MessageOrBuilder {
 
+    // required .llsf_msgs.Time timestamp = 1;
     /**
      * <code>required .llsf_msgs.Time timestamp = 1;</code>
      *
@@ -27,7 +27,7 @@ public final class Pose2DProtos {
      * Time when this pose was measured
      * </pre>
      */
-    org.robocup_logistics.llsf_msgs.TimeProtos.Time getTimestamp();
+        org.robocup_logistics.llsf_msgs.TimeProtos.Time getTimestamp();
     /**
      * <code>required .llsf_msgs.Time timestamp = 1;</code>
      *
@@ -35,8 +35,9 @@ public final class Pose2DProtos {
      * Time when this pose was measured
      * </pre>
      */
-    org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder getTimestampOrBuilder();
+        org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder getTimestampOrBuilder();
 
+    // required float x = 2;
     /**
      * <code>required float x = 2;</code>
      *
@@ -54,6 +55,7 @@ public final class Pose2DProtos {
      */
     float getX();
 
+    // required float y = 3;
     /**
      * <code>required float y = 3;</code>
      */
@@ -63,6 +65,7 @@ public final class Pose2DProtos {
      */
     float getY();
 
+    // required float ori = 4;
     /**
      * <code>required float ori = 4;</code>
      *
@@ -89,9 +92,8 @@ public final class Pose2DProtos {
    * </pre>
    */
   public static final class Pose2D extends
-      com.google.protobuf.GeneratedMessage implements
-      // @@protoc_insertion_point(message_implements:llsf_msgs.Pose2D)
-      Pose2DOrBuilder {
+      com.google.protobuf.GeneratedMessage
+      implements Pose2DOrBuilder {
     // Use Pose2D.newBuilder() to construct.
     private Pose2D(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
       super(builder);
@@ -138,7 +140,7 @@ public final class Pose2DProtos {
               break;
             }
             case 10: {
-              org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder subBuilder = null;
+                        org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder subBuilder = null;
               if (((bitField0_ & 0x00000001) == 0x00000001)) {
                 subBuilder = timestamp_.toBuilder();
               }
@@ -185,8 +187,7 @@ public final class Pose2DProtos {
     protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
         internalGetFieldAccessorTable() {
       return org.robocup_logistics.llsf_msgs.Pose2DProtos.internal_static_llsf_msgs_Pose2D_fieldAccessorTable
-          .ensureFieldAccessorsInitialized(
-              org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.class, org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.Builder.class);
+          .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.class, org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.Builder.class);
     }
 
     public static com.google.protobuf.Parser<Pose2D> PARSER =
@@ -205,6 +206,7 @@ public final class Pose2DProtos {
     }
 
     private int bitField0_;
+    // required .llsf_msgs.Time timestamp = 1;
     public static final int TIMESTAMP_FIELD_NUMBER = 1;
     private org.robocup_logistics.llsf_msgs.TimeProtos.Time timestamp_;
     /**
@@ -238,6 +240,7 @@ public final class Pose2DProtos {
       return timestamp_;
     }
 
+    // required float x = 2;
     public static final int X_FIELD_NUMBER = 2;
     private float x_;
     /**
@@ -261,6 +264,7 @@ public final class Pose2DProtos {
       return x_;
     }
 
+    // required float y = 3;
     public static final int Y_FIELD_NUMBER = 3;
     private float y_;
     /**
@@ -276,6 +280,7 @@ public final class Pose2DProtos {
       return y_;
     }
 
+    // required float ori = 4;
     public static final int ORI_FIELD_NUMBER = 4;
     private float ori_;
     /**
@@ -308,8 +313,7 @@ public final class Pose2DProtos {
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
       byte isInitialized = memoizedIsInitialized;
-      if (isInitialized == 1) return true;
-      if (isInitialized == 0) return false;
+      if (isInitialized != -1) return isInitialized == 1;
 
       if (!hasTimestamp()) {
         memoizedIsInitialized = 0;
@@ -462,19 +466,17 @@ public final class Pose2DProtos {
      * </pre>
      */
     public static final class Builder extends
-        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
-        // @@protoc_insertion_point(builder_implements:llsf_msgs.Pose2D)
-        org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2DOrBuilder {
+        com.google.protobuf.GeneratedMessage.Builder<Builder>
+       implements org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2DOrBuilder {
       public static final com.google.protobuf.Descriptors.Descriptor
           getDescriptor() {
-        return org.robocup_logistics.llsf_msgs.Pose2DProtos.internal_static_llsf_msgs_Pose2D_descriptor;
+        return  org.robocup_logistics.llsf_msgs.Pose2DProtos.internal_static_llsf_msgs_Pose2D_descriptor;
       }
 
       protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
           internalGetFieldAccessorTable() {
-        return org.robocup_logistics.llsf_msgs.Pose2DProtos.internal_static_llsf_msgs_Pose2D_fieldAccessorTable
-            .ensureFieldAccessorsInitialized(
-                org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.class, org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.Builder.class);
+        return  org.robocup_logistics.llsf_msgs.Pose2DProtos.internal_static_llsf_msgs_Pose2D_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.class, org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.Builder.class);
       }
 
       // Construct using org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.newBuilder()
@@ -519,15 +521,15 @@ public final class Pose2DProtos {
 
       public com.google.protobuf.Descriptors.Descriptor
           getDescriptorForType() {
-        return org.robocup_logistics.llsf_msgs.Pose2DProtos.internal_static_llsf_msgs_Pose2D_descriptor;
+        return  org.robocup_logistics.llsf_msgs.Pose2DProtos.internal_static_llsf_msgs_Pose2D_descriptor;
       }
 
       public org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D getDefaultInstanceForType() {
-        return org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.getDefaultInstance();
+        return  org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.getDefaultInstance();
       }
 
       public org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D build() {
-        org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D result = buildPartial();
+                org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D result = buildPartial();
         if (!result.isInitialized()) {
           throw newUninitializedMessageException(result);
         }
@@ -535,7 +537,7 @@ public final class Pose2DProtos {
       }
 
       public org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D buildPartial() {
-        org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D result = new org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D(this);
+                org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D result = new org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D(this);
         int from_bitField0_ = bitField0_;
         int to_bitField0_ = 0;
         if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
@@ -618,7 +620,7 @@ public final class Pose2DProtos {
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws java.io.IOException {
-        org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D parsedMessage = null;
+                org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D parsedMessage = null;
         try {
           parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
@@ -633,9 +635,10 @@ public final class Pose2DProtos {
       }
       private int bitField0_;
 
+      // required .llsf_msgs.Time timestamp = 1;
       private org.robocup_logistics.llsf_msgs.TimeProtos.Time timestamp_ = org.robocup_logistics.llsf_msgs.TimeProtos.Time.getDefaultInstance();
       private com.google.protobuf.SingleFieldBuilder<
-          org.robocup_logistics.llsf_msgs.TimeProtos.Time, org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder, org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder> timestampBuilder_;
+            org.robocup_logistics.llsf_msgs.TimeProtos.Time, org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder, org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder> timestampBuilder_;
       /**
        * <code>required .llsf_msgs.Time timestamp = 1;</code>
        *
@@ -688,7 +691,7 @@ public final class Pose2DProtos {
        * </pre>
        */
       public Builder setTimestamp(
-          org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder builderForValue) {
+            org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder builderForValue) {
         if (timestampBuilder_ == null) {
           timestamp_ = builderForValue.build();
           onChanged();
@@ -710,7 +713,7 @@ public final class Pose2DProtos {
           if (((bitField0_ & 0x00000001) == 0x00000001) &&
               timestamp_ != org.robocup_logistics.llsf_msgs.TimeProtos.Time.getDefaultInstance()) {
             timestamp_ =
-              org.robocup_logistics.llsf_msgs.TimeProtos.Time.newBuilder(timestamp_).mergeFrom(value).buildPartial();
+                        org.robocup_logistics.llsf_msgs.TimeProtos.Time.newBuilder(timestamp_).mergeFrom(value).buildPartial();
           } else {
             timestamp_ = value;
           }
@@ -772,12 +775,12 @@ public final class Pose2DProtos {
        * </pre>
        */
       private com.google.protobuf.SingleFieldBuilder<
-          org.robocup_logistics.llsf_msgs.TimeProtos.Time, org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder, org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder> 
+            org.robocup_logistics.llsf_msgs.TimeProtos.Time, org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder, org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder> 
           getTimestampFieldBuilder() {
         if (timestampBuilder_ == null) {
           timestampBuilder_ = new com.google.protobuf.SingleFieldBuilder<
-              org.robocup_logistics.llsf_msgs.TimeProtos.Time, org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder, org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder>(
-                  getTimestamp(),
+                    org.robocup_logistics.llsf_msgs.TimeProtos.Time, org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder, org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder>(
+                  timestamp_,
                   getParentForChildren(),
                   isClean());
           timestamp_ = null;
@@ -785,6 +788,7 @@ public final class Pose2DProtos {
         return timestampBuilder_;
       }
 
+      // required float x = 2;
       private float x_ ;
       /**
        * <code>required float x = 2;</code>
@@ -833,6 +837,7 @@ public final class Pose2DProtos {
         return this;
       }
 
+      // required float y = 3;
       private float y_ ;
       /**
        * <code>required float y = 3;</code>
@@ -865,6 +870,7 @@ public final class Pose2DProtos {
         return this;
       }
 
+      // required float ori = 4;
       private float ori_ ;
       /**
        * <code>required float ori = 4;</code>
@@ -924,7 +930,7 @@ public final class Pose2DProtos {
     // @@protoc_insertion_point(class_scope:llsf_msgs.Pose2D)
   }
 
-  private static final com.google.protobuf.Descriptors.Descriptor
+  private static com.google.protobuf.Descriptors.Descriptor
     internal_static_llsf_msgs_Pose2D_descriptor;
   private static
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -945,25 +951,24 @@ public final class Pose2DProtos {
       "DProtos"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
-        new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {
-          public com.google.protobuf.ExtensionRegistry assignDescriptors(
-              com.google.protobuf.Descriptors.FileDescriptor root) {
-            descriptor = root;
-            return null;
-          }
-        };
+      new com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner() {
+        public com.google.protobuf.ExtensionRegistry assignDescriptors(
+            com.google.protobuf.Descriptors.FileDescriptor root) {
+          descriptor = root;
+          internal_static_llsf_msgs_Pose2D_descriptor =
+            getDescriptor().getMessageTypes().get(0);
+          internal_static_llsf_msgs_Pose2D_fieldAccessorTable = new
+            com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+              internal_static_llsf_msgs_Pose2D_descriptor,
+              new java.lang.String[] { "Timestamp", "X", "Y", "Ori", });
+          return null;
+        }
+      };
     com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
         new com.google.protobuf.Descriptors.FileDescriptor[] {
           org.robocup_logistics.llsf_msgs.TimeProtos.getDescriptor(),
         }, assigner);
-    internal_static_llsf_msgs_Pose2D_descriptor =
-      getDescriptor().getMessageTypes().get(0);
-    internal_static_llsf_msgs_Pose2D_fieldAccessorTable = new
-      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
-        internal_static_llsf_msgs_Pose2D_descriptor,
-        new java.lang.String[] { "Timestamp", "X", "Y", "Ori", });
-    org.robocup_logistics.llsf_msgs.TimeProtos.getDescriptor();
   }
 
   // @@protoc_insertion_point(outer_class_scope)
