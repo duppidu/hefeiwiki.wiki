@@ -104,7 +104,7 @@ public class WayAnalyzer implements Runnable {
             } else {
                 counterLeft = 0;
             }
-            if (counterLeft >= valueTillAvoid) {
+            if (counterLeft >= valueTillAvoid && counterLeft > counterRight) {
                 avoidRight(laserValues[arrayposLeftside], angleLeftRad);
                  
             }
@@ -129,7 +129,7 @@ public class WayAnalyzer implements Runnable {
             } else {
                 counterRight = 0;
             }
-            if (counterRight >= valueTillAvoid) {
+            if (counterRight >= valueTillAvoid && counterRight > counterLeft) {
                 avoidLeft(laserValues[arrayposLeftside], angleRightRad);
                
             }
