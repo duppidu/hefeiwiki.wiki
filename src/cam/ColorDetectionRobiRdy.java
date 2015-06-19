@@ -97,6 +97,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
         hsv_max2 = new Scalar(0, 0, 0, 0);
 
         Main.exSrv.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
+        
         System.out.println("ColorDetection inizialisiert");
     }
 
@@ -600,7 +601,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
 
             }
         } 
-        System.out.println("color run");
+        
     }
 
     @Override
@@ -630,11 +631,12 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
+    
     public static void main(String arg[]) throws MqttException
     {
 
         ColorDetectionRobiRdy s1 = new ColorDetectionRobiRdy();
-
+//s1.startDetection=true;
     }
 
 }
