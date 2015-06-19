@@ -156,6 +156,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception
       {
+          System.out.println("StateMessage:"+message);
         if (topic.equals(pathActions))
           {
 
