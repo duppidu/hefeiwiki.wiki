@@ -19,4 +19,5 @@
     <entry key="pixelTolerance">2</entry>
     <entry key="infraredSafetyDistance">0.05</entry>
     <entry key="mpsSafetyDis">0.15</entry>
+    <entry key="laserShift">103</entry>
 </properties>

@@ -28,9 +28,11 @@ import environmentSensing.scandatahandling.scandata.ScandataFactory;
 import static fieldcommander.ExploControll.actParts;
 import fieldcommander.ZoneCommander;
 import java.awt.Point;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import main.Main;
@@ -57,6 +59,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     private List<IScanReflectionData> calculatedAverage;
     private int[] distances;
     private int cntMachine = 0;
+    private int laserShift;
 
     List<CoordinatesScandata> coordinates;
 
@@ -77,10 +80,15 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
 
             this.defaultSettingsManager = new DefaultSettingsManager();
             this.averageFilter = new AverageFilter(this.defaultSettingsManager.getBufferSizeAverageFilter(), true);
+            Properties prop = new Properties();
 
             tim = new TiM55x(this, this, "192.168.137.2", 2112);
             System.out.println("Laser found and connected");
             Thread.sleep(200);
+
+            FileInputStream fis1 = new FileInputStream("./config/drive.xml");
+            prop.loadFromXML(fis1);
+            laserShift = Integer.valueOf(prop.getProperty("laserShift"));
         } catch (IOException | InterruptedException ex)
         {
             Logger.getLogger(Laserscanner.class.getName()).log(Level.SEVERE, null, ex);
@@ -165,8 +173,8 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 int x, y;
                 double lenght = 0;
                 //Aufhebung der Laserverschiebung vom Mittelpunkt
-                line.getEndReflection().getPoint().y = line.getEndReflection().getPoint().y + 103;
-                line.getStartReflection().getPoint().y = line.getStartReflection().getPoint().y + 103;
+                line.getEndReflection().getPoint().y = line.getEndReflection().getPoint().y + laserShift;
+                line.getStartReflection().getPoint().y = line.getStartReflection().getPoint().y + laserShift;
 
                 x = line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x;
                 y = line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y;
