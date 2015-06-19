@@ -144,29 +144,24 @@ public class ColorCalibrierung implements Observer
 
                     Imgproc.Canny(thresholded, thresholded, 500, 250);
                     //-- 4. Add some info to the image  
-                    Core.line(webcam_image, new Point(150, 50), new Point(202, 200), new Scalar(100, 10, 10)/*CV_BGR(100,10,10)*/, 3);
-                    Core.circle(webcam_image, new Point(210, 210), 10, new Scalar(100, 10, 10), 3);
+                    
                     data = webcam_image.get(210, 210);
-                    Core.putText(webcam_image, String.format("(" + String.valueOf(data[0]) + "," + String.valueOf(data[1]) + "," + String.valueOf(data[2]) + ")"), new Point(30, 30), 3, 1.0, new Scalar(100, 10, 10, 255), 3);
-
-                    // surchRed();
+                   
+                     //surchRed();
                     //surchOrange();
                     surchGreen();
+                    
                     drawHelpLines();
 
-                    Core.line(hsv_image, new Point(150, 50), new Point(202, 200), new Scalar(100, 10, 10)/*CV_BGR(100,10,10)*/, 3);
-                    Core.circle(hsv_image, new Point(210, 210), 10, new Scalar(100, 10, 10), 3);
+                  
                     data = hsv_image.get(210, 210);
-                    Core.putText(hsv_image, String.format("(" + String.valueOf(data[0]) + "," + String.valueOf(data[1]) + "," + String.valueOf(data[2]) + ")"), new Point(30, 30), 3 //FONT_HERSHEY_SCRIPT_SIMPLEX  
-                            , 1.0, new Scalar(100, 10, 10, 255), 3);
+                   
 
                     distance.convertTo(distance, CvType.CV_8UC1);
-                    Core.line(distance, new Point(150, 50), new Point(202, 200), new Scalar(100)/*CV_BGR(100,10,10)*/, 3);
-                    Core.circle(distance, new Point(210, 210), 10, new Scalar(100), 3);
+                    
                     data = (double[]) distance.get(210, 210);
                     //getCoordinates(thresholded);
-                    Core.putText(distance, String.format("(" + String.valueOf(data[0]) + ")"), new Point(30, 30), 3 //FONT_HERSHEY_SCRIPT_SIMPLEX  
-                            , 1.0, new Scalar(100), 3);
+                   
                            //-- 5. Display the image  
 
                     //System.out.println(data[1]);
@@ -241,18 +236,18 @@ public class ColorCalibrierung implements Observer
         hsv_min2 = new Scalar(22, 100, 100, 0);
         hsv_max2 = new Scalar(33, 255, 255, 0);
 
-        startXMin = 280;
-        startXMax = 390;
-        startYMin = 200;
-        startYMax = 300;
-        endXMin = 280;
-        endXMax = 390;
-        endYMin = 200;
-        endYMax = 300;
+         startXMin = 240;
+        startXMax = 400;
+        startYMin = 0;
+        startYMax = 480;
+        endXMin = 240;
+        endXMax = 400;
+        endYMin = 0;
+        endYMax = 480;
 
         // suchen der Linien
         Mat lines = new Mat();
-        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 8);
+        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 90, 20, 2, 30);
 
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
@@ -265,7 +260,7 @@ public class ColorCalibrierung implements Observer
             {
 
                 //Linien gefundene Linien werden gezeichnet
-                Core.line(webcam_image, new Point(val[0], val[1]), new Point(val[2], val[3]), new Scalar(0, 0, 0), 1);
+                Core.line(webcam_image, new Point(val[0], val[1]), new Point(val[2], val[3]), new Scalar(0, 0, 0), 2);
 
                 //System.out.println("Color detected");
                 //ausgabe des Startpunktes (X,Y) in die konsolo
