@@ -611,9 +611,10 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     }
 
     @Override
-    public void messageArrived(String topic, MqttMessage message) throws Exception
+    public void messageArrived(String topic, MqttMessage message) 
     {
-        ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
+        System.out.println("msg");
+       
 
         if (topic.equals(pathMqtt))
         {
@@ -636,7 +637,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     {
 
         ColorDetectionRobiRdy s1 = new ColorDetectionRobiRdy();
-//s1.startDetection=true;
+s1.startDetection=true;
     }
 
 }
