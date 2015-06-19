@@ -71,13 +71,14 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     {
 
         //Laden der OpenCV Libary
+        System.out.println("lade lib");
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
 
         //Attribute des Schedulers
         //nehem des Video Streams 
         capture = new VideoCapture(1);
         capture.read(webcam_image);
-        
+        System.out.println("start mqtt");
         mqttClient = new MqttClient(ipMqttLocal, mqttUser);
 
         //Matrixen
