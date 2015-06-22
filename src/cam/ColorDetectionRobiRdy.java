@@ -574,6 +574,10 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
                     //schliesst die verbindung mit dem Broker
                     mqttClient.close();*/
                 }
+                else
+                  {
+                      System.out.println("nocon");
+                  }
             } catch (MqttException ex)
             {
                 System.out.println("Error MQTT Send!");
