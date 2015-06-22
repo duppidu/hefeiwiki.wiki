@@ -24,12 +24,12 @@ public class PoeRefbox
        {
        System.out.println("Enter: start to Start");
        String userInput = in.nextLine();
-       if(userInput.equals("start"))
-       {
+       //if(userInput.equals("start"))
+      // {
            System.out.println("Send Zones: Z1 Z2 Z3 Z4 Z5 Z7");
            mqtt.sendString("/robo/local/refbox/zones", "-Z1-Z2-Z3-Z4-Z5-Z7");
            System.out.println("Sent");
-       }
+      // }
        
        }   
     }
