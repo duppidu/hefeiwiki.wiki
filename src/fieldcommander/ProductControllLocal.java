@@ -48,8 +48,8 @@ public class ProductControllLocal implements MqttCallback, Runnable {
     public ProductControllLocal() throws MqttException {
 
         System.out.println("Scheduler startet");
-        //mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
-        mqtt = new MqttCom("tcp://172.26.1.1:1883", PathMqttUser);
+        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
+        //mqtt = new MqttCom("tcp://172.26.1.1:1883", PathMqttUser);
         mqttMain = new MqttCom("tcp://172.26.0.2:1883", PathMqttUser);//IP von dem Main Computer
 
         try {

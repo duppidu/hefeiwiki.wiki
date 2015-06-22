@@ -17,9 +17,6 @@ import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
-import java.lang.String;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -41,10 +38,9 @@ public class ExploControll implements MqttCallback,Runnable
     public static String[] actParts;
     Coord[] refbZone = new Coord[6];
     private int workNr = 1;//Act Arbeitsschritt
-
     public int idNr;//ID vom TAG gewandelt
     private Lamps lamps;//Farben der Lampen
-
+    int oldId = 22345;//nicht 0 ist zum vergleich der id's dass nicht 2X gespeichert wird   
     //MQTT Section
     MqttCom mqtt;
     private boolean sendRefb = false;
@@ -373,10 +369,8 @@ public class ExploControll implements MqttCallback,Runnable
      */
    public void saveMachine()
     {
-       
-        int oldId = 2;//Zum testen nicht "0"
         
-        if ((oldId != idNr)&&(oldId != 0))//ueberprueft ob es wirklich eine neue Maschine ist
+        if (oldId != idNr)//ueberprueft ob es wirklich eine neue Maschine ist
         {
             m.fill(new Machine(coordIn,lamps, idNr));
             m.fill(m.machineSecondSideGenerator(idNr,coordOut));
