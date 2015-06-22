@@ -8,5 +8,5 @@
     <entry key="small">200</entry>
     <entry key="spareDistance">0.2</entry>
     <entry key="valueTillAvoid">5</entry>
-
+    <entry key="withOfLane">350</entry>
 </properties>

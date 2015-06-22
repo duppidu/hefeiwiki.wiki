@@ -13,7 +13,7 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import refBox.PoeRefbox;
 import stateMachine.PoeStateMachine;
 import cam.ColorDetectionRobiRdy;
-import stateMachine.StateMachine;
+import fieldcommander.ProductControllLocal;
 
 /**
  *
@@ -68,7 +68,8 @@ public class StartUp {
         ExploControll ec = null;
         PoeRefbox re = null;
         ColorDetectionRobiRdy cd = null;
-        StateMachine sm = null;
+        PoeStateMachine sm = null;
+        ProductControllLocal pc = null;
         boolean repeat = true;
         String cse = "start";
         while (repeat == true) {
@@ -120,13 +121,24 @@ public class StartUp {
                         break;
                     case "initStatem":
                         System.out.println("Initialize Statemachine...");
-                        sm = new StateMachine();
+                        sm = new PoeStateMachine();
                         if (sm != null) {
                             System.out.println("StateMachine initialized!");
-                            repeat = false; //Shuts down the while state
+                            cse = "prodContr";
 
                         } else {
                             System.out.println("Error with initializing Statemachine!");
+                        }
+                        break;
+                        case "prodContr":
+                        System.out.println("Initialize Productcontroll...");
+                        pc = new ProductControllLocal();
+                        if (sm != null) {
+                            System.out.println("Productcontroll initialized!");
+                            repeat = false; //Shuts down the while state
+
+                        } else {
+                            System.out.println("Error with initializing Productcontroll!");
                         }
                         break;
 

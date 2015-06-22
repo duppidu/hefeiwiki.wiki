@@ -6,6 +6,7 @@
 package drive;
 
 import comm.*;
+import environmentSensing.Laserscanner;
 import main.Main;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
@@ -32,6 +33,7 @@ public class WayController implements MqttCallback, Runnable {
     Coord machineInputCoord;
     Coord machineOutputCoord;
     Coord actualRobotCoord;
+    Laserscanner ls = Laserscanner.getINSTANCE();// Instanzierung der aktuellen Laserdaten
     
     double target;
     boolean enableExploring = false;
@@ -40,6 +42,7 @@ public class WayController implements MqttCallback, Runnable {
     private String pathInPos = "/robo/local/pos/inpos";
     private String pathActions = "/robo/local/pos/actions";
     private String pathTarget = "/robo/local/pos/target";
+    private String pathInit = "/robo/local/pos/init";
     
     double x;
     double y;
@@ -60,7 +63,7 @@ public class WayController implements MqttCallback, Runnable {
     MqttCom mqtt;
     Properties prop;
     FileInputStream fis;
-    // Laser laser;
+     
     WayAnalyzer wa;
     CrashControll cc;
     
@@ -87,7 +90,7 @@ public class WayController implements MqttCallback, Runnable {
         
         coord = new Coord();
 
-        //wa = new WayAnalyzer();
+        wa = new WayAnalyzer();
         
         drive = new Drive();
         drive.temp();
@@ -95,6 +98,7 @@ public class WayController implements MqttCallback, Runnable {
         mqtt.setCallback(this, pathTarget);
         mqtt.setCallback(this, pathActions);
         mqtt.setCallback(this, pathInPos);
+        mqtt.setCallback(this, pathInit);
         
         cc = new CrashControll();
         Main.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
@@ -186,12 +190,21 @@ public class WayController implements MqttCallback, Runnable {
                 
                 break;
             
-            case "firstposition":
+            case "initCoords":
 
-                /*          rm.singleScan();
-                 laserValues = rm.getDistances();
+                    if (drive.initPos(ls.getDistances())) {
+                    try {
+                        
+                        mqtt.sendString(pathInit, "coordsSetted");
+                        quest = "awaiting";
+                    } catch (MqttException ex) {
+                        System.out.println("goToTarget Mqtt fail");
+                        //Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                }      
+                 
                      
-                 drive.initPos(laserDist);*/
+                 
                 break;
             case "awaiting":
                 //Awaiting Command 
