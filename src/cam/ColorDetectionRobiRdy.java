@@ -78,7 +78,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
         //nehem des Video Streams 
         System.out.println("take Video Capture");
         capture = new VideoCapture(1);
-
+        
         System.out.println("start mqtt");
         mqttClient = new MqttClient(ipMqttLocal, mqttUser);
         
@@ -97,7 +97,9 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
         hsv_max = new Scalar(0, 0, 0, 0);
         hsv_min2 = new Scalar(1, 1, 1, 0);
         hsv_max2 = new Scalar(0, 0, 0, 0);
-
+        
+        capture.read(webcam_image);
+        
         Main.exSrv.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
 
         System.out.println("ColorDetection inizialisiert");
