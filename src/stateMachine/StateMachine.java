@@ -5,8 +5,10 @@
  */
 package stateMachine;
 
+import cam.MarkerDetection;
 import comm.MqttCom;
 import drive.Coord;
+import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -24,11 +26,12 @@ public class StateMachine implements Runnable, MqttCallback
 {
     private String state, subState = "Wait";
     private MqttCom mqtt;
+    private MarkerDetection md;
     private final String BROKERIP = "tcp://" + StartUp.cfg.robotIp + ":1883";
     private final String CLIENTID = "StateMachine";
     private final String PATHACTIONS = "/robo/local/pos/actions";
     private final String PATHINPOS = "/robo/local/pos/inpos";
-    private final String PATHPOS = "/robo/local/cam/tag";
+    private final String PATHTAG = "/robo/local/cam/tag";
     private final String PATHCOLOR = "/robo/local/cam/color";
     private final String PATHOUTPUT = "/robo/local/pos/output";
     private final String PATHSTATE = "/robo/local/refbox/state";
@@ -41,6 +44,7 @@ public class StateMachine implements Runnable, MqttCallback
     private final String team = StartUp.cfg.teamColor;
     private final int roboNr = StartUp.cfg.roboNr;
     private String zones;
+    private String side;
 
     public void connectMqtt()
     {
@@ -50,7 +54,7 @@ public class StateMachine implements Runnable, MqttCallback
         {
             mqtt.setCallback(this, PATHACTIONS);
             mqtt.setCallback(this, PATHINPOS);
-            mqtt.setCallback(this, PATHPOS);
+            mqtt.setCallback(this, PATHTAG);
             mqtt.setCallback(this, PATHCOLOR);
             mqtt.setCallback(this, PATHOUTPUT);
             mqtt.setCallback(this, PATHSTATE);
@@ -167,14 +171,34 @@ public class StateMachine implements Runnable, MqttCallback
                     case "Explo":
 
                         break;
-                    case "SearchTag":
-
+                    case "field":
+                        try
+                        {
+                            mqtt.sendString(PATHACTIONS, "explore");
+                        } catch (MqttException ex)
+                        {
+                            Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                        }
+                        subState = "Explo";
                         break;
-                    case "DriveToTag":
-
+                    case "mps":
+                        try
+                        {
+                            md = new MarkerDetection();
+                        } catch (IOException ex)
+                        {
+                            Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                        }
+                        subState = "Explo";
                         break;
-                    case "DriveToOtherSide":
-
+                    case "HandleTag":
+                        if (side.equals("Input"))
+                        {
+                            subState="Approach";
+                        } else if (side.equals("Output"))
+                        {
+                            subState="DriveToOtherSide";
+                        }
                         break;
                     case "RecognizeLamp":
 
@@ -221,7 +245,7 @@ public class StateMachine implements Runnable, MqttCallback
     @Override
     public void connectionLost(Throwable thrwbl)
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        System.out.println("Fehler! Verbindung zu Broker verloren!");
     }
 
     @Override
@@ -247,6 +271,19 @@ public class StateMachine implements Runnable, MqttCallback
             case PATHREFZONES:
                 zones = message.toString();
                 break;
+            case PATHINPOS:
+                subState = message.toString();
+                break;
+            case PATHACTIONS:
+                if (message.toString().equals("mps"))
+                {
+                    subState = message.toString();
+                }
+                break;
+            case PATHTAG:
+                side = handleTag(message);
+                subState = "HandleTag";
+                break;
             default:
                 System.out.println("Ungültiges topic!");
                 break;
@@ -256,6 +293,32 @@ public class StateMachine implements Runnable, MqttCallback
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+
+    }
+
+    /**
+     * handle Tag: Wird durch die Message arrived Methode aufgerufen und
+     * überprüft das erkannte ALVAR Tag auf Input oder Output. Wird ein Input
+     * erkannt, wird die Maschine angefahren. Wird ein Output erkannt wird um
+     * die Maschine herum gefahren
+     *
+     * @param message MQTT Nachricht die Vom Broker kam
+     * @return
+     */
+    public String handleTag(MqttMessage message)
+    {
+        String side = null;
+        int id;
+        id = Integer.parseInt(message.toString());
+
+        if (id == 1 || id == 17 || id == 33 || id == 177 || id == 65 || id == 81 || id == 97 || id == 113 || id == 129 || id == 145 || id == 161 || id == 49)
+        {
+
+            side = "Input";
+        } else if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50)
+        {
+            side = "Output";
+        }
+        return side;
     }
 }
