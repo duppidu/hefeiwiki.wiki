@@ -60,7 +60,7 @@ public class WayController implements MqttCallback, Runnable {
     MqttCom mqtt;
     Properties prop;
     FileInputStream fis;
-    // Laser laser;
+     
     WayAnalyzer wa;
     CrashControll cc;
     
@@ -87,7 +87,7 @@ public class WayController implements MqttCallback, Runnable {
         
         coord = new Coord();
 
-        //wa = new WayAnalyzer();
+        wa = new WayAnalyzer();
         
         drive = new Drive();
         drive.temp();
