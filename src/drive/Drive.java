@@ -136,6 +136,7 @@ public class Drive implements MqttCallback
     {
         this.target = target;
         goToTargetCase = "targetAlign";
+        System.out.println("Target: "+target);
     }
 
     /**
@@ -452,6 +453,8 @@ public class Drive implements MqttCallback
     {
         boolean done = false;
 
+        System.out.println(actual);
+        
         switch (goToTargetCase)
         {
             case "targetAlign":

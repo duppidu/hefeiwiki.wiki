@@ -132,7 +132,7 @@ public class StartUp {
                         break;
                         case "prodContr":
                         System.out.println("Initialize Statemachine...");
-                        pc = new ProductControllLocal();
+                        //pc = new ProductControllLocal();
                         if (sm != null) {
                             System.out.println("StateMachine initialized!");
                             repeat = false; //Shuts down the while state
