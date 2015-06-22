@@ -76,12 +76,14 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
 
         //Attribute des Schedulers
         //nehem des Video Streams 
+        System.out.println("take Video Capture");
         capture = new VideoCapture(1);
-        
-        
+
         System.out.println("start mqtt");
         mqttClient = new MqttClient(ipMqttLocal, mqttUser);
-
+        
+        mqttClient.subscribe(pathMqtt);
+        mqttClient.setCallback(this);
         //Matrixen
         webcam_image = new Mat();
         hsv_image = new Mat();
@@ -97,7 +99,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
         hsv_max2 = new Scalar(0, 0, 0, 0);
 
         Main.exSrv.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
-        
+
         System.out.println("ColorDetection inizialisiert");
     }
 
@@ -584,7 +586,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     @Override
     public void run()
     {
-        if (startDetection==true)
+        if (startDetection == true)
         {
             try
             {
@@ -600,8 +602,8 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
             {
 
             }
-        } 
-        
+        }
+
     }
 
     @Override
@@ -611,10 +613,9 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     }
 
     @Override
-    public void messageArrived(String topic, MqttMessage message) 
+    public void messageArrived(String topic, MqttMessage message)
     {
         System.out.println("msg");
-       
 
         if (topic.equals(pathMqtt))
         {
@@ -632,12 +633,11 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
-    
     public static void main(String arg[]) throws MqttException
     {
 
         ColorDetectionRobiRdy s1 = new ColorDetectionRobiRdy();
-s1.startDetection=true;
+        //s1.startDetection = true;
     }
 
 }
