@@ -634,7 +634,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        System.out.println("homo");
     }
 
     public static void main(String arg[]) throws MqttException
