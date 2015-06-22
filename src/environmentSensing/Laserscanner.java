@@ -205,7 +205,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 }
                 ii++;
                 i++;
-
             }
             boolean[] tmp2 = new boolean[vectors.size()];
             cnt = 0;
@@ -230,7 +229,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 }
                 ii++;
                 i++;
-
             }
             if (vectors.isEmpty())
             {
