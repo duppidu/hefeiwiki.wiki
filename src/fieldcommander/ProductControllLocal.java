@@ -25,8 +25,8 @@ public class ProductControllLocal implements MqttCallback, Runnable {
 
     private int assignment;
     private String NewJob = "";
-    private Boolean sendNewCoord;
-    private static int prodStep;
+    private Boolean sendNewCoord = false;
+    private static int prodStep = 0;
 
     //MQTT Section
     MqttCom mqtt, mqttMain;
@@ -78,7 +78,6 @@ public class ProductControllLocal implements MqttCallback, Runnable {
 
                 sendNewCoord = true;//Senden von neuen Coordinaten im Run$
                 System.out.println("NewJob" + NewJob);
-                System.out.println(sendNewCoord);
             }
         }
         if (topic.equals(PathNewJob))//Bei erhalten von neuem Job wird der Produktionsschritt auf 0 gesetzt.
@@ -93,12 +92,11 @@ public class ProductControllLocal implements MqttCallback, Runnable {
     @Override
     public void run() {
 
-        System.out.println("run");
-        /*
+        
+        
          if ((prodStep == -1)||(NewJob.isEmpty()))//Anfordern von neuem Job Extern über ProductControllMain   
          {
-         System.out.println("ABRUN");
-            
+             
          try
          {
                 
@@ -111,26 +109,25 @@ public class ProductControllLocal implements MqttCallback, Runnable {
          }
          // prodStep=0;
          }
-         */
+        
         if (sendNewCoord)//Senden von neuen Coordinaten Local
         {
-            /*
             if (!NewJob.isEmpty())
             {
-                System.out.println("IFRUN");
+                
 
                 try {
-                    System.out.println("senden new coord");
+                    
                     mqtt.send(PathTarget, initAssignement(Integer.parseInt(NewJob)));
                     mqtt.sendString(PathActions, "goToTarget");
 
                 } catch (MqttException ex) {
                     System.out.println(ex);
                 }
-            }*/
-            //sendNewCoord = false;
+            }
+            sendNewCoord = false;
         }  
-
+            
     }
 
     /**
@@ -222,12 +219,12 @@ public class ProductControllLocal implements MqttCallback, Runnable {
 
     @Override
     public void connectionLost(Throwable thrwbl) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
 
     }
 

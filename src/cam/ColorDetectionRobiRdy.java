@@ -67,7 +67,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
 
     boolean startDetection = false;
 
-    public ColorDetectionRobiRdy() throws MqttException
+    public ColorDetectionRobiRdy() throws MqttException, InterruptedException
     {
 
         //Laden der OpenCV Libary
@@ -83,6 +83,9 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
         mqttClient = new MqttClient(ipMqttLocal, mqttUser);
         System.out.println("start connecting");
         mqttClient.connect();
+        
+        Thread.sleep(500);
+        
         System.out.println("subscribe");
         mqttClient.subscribe(pathMqtt);
         mqttClient.setCallback(this);
@@ -553,7 +556,6 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
 
                 //connectet auf den Broker
                 
-
                 //überprüfung ob die connetion besteht
                 if (mqttClient.isConnected())
                 {
@@ -574,6 +576,10 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
                     //schliesst die verbindung mit dem Broker
                     mqttClient.close();*/
                 }
+                else
+                  {
+                      System.out.println("nocon");
+                  }
             } catch (MqttException ex)
             {
                 System.out.println("Error MQTT Send!");
@@ -610,7 +616,13 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
         }
        else
         {
-            System.out.println("warte");
+            try
+            {
+                Thread.sleep(1000);
+            } catch (InterruptedException ex)
+            {
+                Logger.getLogger(ColorDetectionRobiRdy.class.getName()).log(Level.SEVERE, null, ex);
+            }
         }
     }
 
@@ -641,7 +653,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
         System.out.println("deliveryComplete");
     }
 
-    public static void main(String arg[]) throws MqttException
+    public static void main(String arg[]) throws MqttException, InterruptedException
     {
 
         ColorDetectionRobiRdy s1 = new ColorDetectionRobiRdy();
