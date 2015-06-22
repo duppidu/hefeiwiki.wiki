@@ -45,7 +45,10 @@ public class WayAnalyzer implements Runnable {
      *
      * Im Konstruktor wird der Scheduler instanziert und definiert. Zudem werden
      * die konfigurierbaren Werte aus den Entsprechenden Files ausgelesen und in
-     * die lokalen Variabeln geschrieben
+     * die lokalen Variabeln geschrieben.
+     * Ausgelesen wird:
+     * -Maximalgeschwindigkeit 
+     * -
      */
     public WayAnalyzer() {
         try {
