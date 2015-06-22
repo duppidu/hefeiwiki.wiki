@@ -452,8 +452,6 @@ public class Drive implements MqttCallback
     public boolean goToTarget()
     {
         boolean done = false;
-
-        System.out.println(actual);
         
         switch (goToTargetCase)
         {
