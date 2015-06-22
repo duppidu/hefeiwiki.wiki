@@ -81,7 +81,9 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
         
         System.out.println("start mqtt");
         mqttClient = new MqttClient(ipMqttLocal, mqttUser);
-        
+        System.out.println("start connecting");
+        mqttClient.connect();
+        System.out.println("subscribe");
         mqttClient.subscribe(pathMqtt);
         mqttClient.setCallback(this);
         //Matrixen
@@ -550,7 +552,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
                 message.setPayload(b.toByteArray());
 
                 //connectet auf den Broker
-                mqttClient.connect();
+                
 
                 //überprüfung ob die connetion besteht
                 if (mqttClient.isConnected())
@@ -564,12 +566,12 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
                     {
                         Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
                     }
-
+/*
                     //disconnected vom Broker
                     mqttClient.disconnect();
                     Thread.sleep(500);
                     //schliesst die verbindung mit dem Broker
-                    mqttClient.close();
+                    mqttClient.close();*/
                 }
             } catch (MqttException ex)
             {
