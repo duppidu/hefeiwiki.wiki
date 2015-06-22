@@ -67,7 +67,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
 
     boolean startDetection = false;
 
-    public ColorDetectionRobiRdy() throws MqttException
+    public ColorDetectionRobiRdy() throws MqttException, InterruptedException
     {
 
         //Laden der OpenCV Libary
@@ -76,12 +76,19 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
 
         //Attribute des Schedulers
         //nehem des Video Streams 
+        System.out.println("take Video Capture");
         capture = new VideoCapture(1);
-        
         
         System.out.println("start mqtt");
         mqttClient = new MqttClient(ipMqttLocal, mqttUser);
-
+        System.out.println("start connecting");
+        mqttClient.connect();
+        
+        Thread.sleep(500);
+        
+        System.out.println("subscribe");
+        mqttClient.subscribe(pathMqtt);
+        mqttClient.setCallback(this);
         //Matrixen
         webcam_image = new Mat();
         hsv_image = new Mat();
@@ -95,9 +102,11 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
         hsv_max = new Scalar(0, 0, 0, 0);
         hsv_min2 = new Scalar(1, 1, 1, 0);
         hsv_max2 = new Scalar(0, 0, 0, 0);
-
-        Main.exSrv.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
         
+        capture.read(webcam_image);
+        
+        Main.exSrv.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
+
         System.out.println("ColorDetection inizialisiert");
     }
 
@@ -546,12 +555,12 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
                 message.setPayload(b.toByteArray());
 
                 //connectet auf den Broker
-                mqttClient.connect();
-
+                
                 //überprüfung ob die connetion besteht
                 if (mqttClient.isConnected())
                 {
                     //sendet des Objekt an den Broker
+                    System.out.println("send to topic");
                     mqttClient.publish(pathMqtt, message);
                     try
                     {
@@ -560,13 +569,17 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
                     {
                         Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
                     }
-
+/*
                     //disconnected vom Broker
                     mqttClient.disconnect();
                     Thread.sleep(500);
                     //schliesst die verbindung mit dem Broker
-                    mqttClient.close();
+                    mqttClient.close();*/
                 }
+                else
+                  {
+                      System.out.println("nocon");
+                  }
             } catch (MqttException ex)
             {
                 System.out.println("Error MQTT Send!");
@@ -584,7 +597,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     @Override
     public void run()
     {
-        if (startDetection==true)
+        if (startDetection == true)
         {
             try
             {
@@ -600,21 +613,29 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
             {
 
             }
-        } 
-        
+        }
+       else
+        {
+            try
+            {
+                Thread.sleep(1000);
+            } catch (InterruptedException ex)
+            {
+                Logger.getLogger(ColorDetectionRobiRdy.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
     }
 
     @Override
     public void connectionLost(Throwable thrwbl)
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        System.out.println("connection Lost");
     }
 
     @Override
-    public void messageArrived(String topic, MqttMessage message) 
+    public void messageArrived(String topic, MqttMessage message)
     {
         System.out.println("msg");
-       
 
         if (topic.equals(pathMqtt))
         {
@@ -629,15 +650,14 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        System.out.println("deliveryComplete");
     }
 
-    
-    public static void main(String arg[]) throws MqttException
+    public static void main(String arg[]) throws MqttException, InterruptedException
     {
 
         ColorDetectionRobiRdy s1 = new ColorDetectionRobiRdy();
-s1.startDetection=true;
+        //s1.startDetection = true;
     }
 
 }
