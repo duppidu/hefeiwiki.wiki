@@ -612,7 +612,13 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
         }
        else
         {
-            System.out.println("warte");
+            try
+            {
+                Thread.sleep(1000);
+            } catch (InterruptedException ex)
+            {
+                Logger.getLogger(ColorDetectionRobiRdy.class.getName()).log(Level.SEVERE, null, ex);
+            }
         }
     }
 
