@@ -31,9 +31,9 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 public class WayAnalyzer implements Runnable {
 
     private int[] laserValues = new int[270];
-    private int valueTillAvoid, arrayposLeftside = 136, arrayposRightside = 45, counterLeft = 0, counterRight = 0, smallestLaserValueLeft = 40000, smallestLaserValueRight = 40000, avoidLeftCounter=0, avoidRightCounter=0;
+    private int valueTillAvoid, arrayposLeftside = 136, arrayposRightside = 45, counterLeft = 0, counterRight = 0, smallestLaserValueLeft = 40000, smallestLaserValueRight = 40000, avoidLeftCounter = 0, avoidRightCounter = 0;
     private float maxSpeed = 0f;
-    private double wide, middlelong, middle, middlesmall, small, targetDistance, angleLeftRad, angleRightRad, spareDistance, smallestAngleLeft, smallestAngleRight;
+    private double wide, middlelong, middle, middlesmall, small, targetDistance, angleLeftRad, angleRightRad, spareDistance, smallestAngleLeft, smallestAngleRight, withOfLane;
 
     MqttCom mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayAnalyzer");   // Anmelden auf Broker über hinterlegte IP und Benutzername
     Properties prop = new Properties();
@@ -61,6 +61,7 @@ public class WayAnalyzer implements Runnable {
             small = Double.valueOf(prop.getProperty("small"));
             spareDistance = Double.valueOf(prop.getProperty("spareDistance"));
             valueTillAvoid = Integer.valueOf(prop.getProperty("valueTillAvoid"));
+            withOfLane = Double.valueOf(prop.getProperty("withOfLane"));
         } catch (FileNotFoundException ex) {
             Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
         } catch (IOException ex) {
@@ -77,12 +78,11 @@ public class WayAnalyzer implements Runnable {
     @Override
     public void run() {
 
-        //    System.out.println("run");
         actCoord = Drive.target.sub(Drive.actual);
         targetDistance = Math.sqrt(Math.pow(actCoord.getX(), 2) + Math.pow(actCoord.getY(), 2));
         laserValues = ls.getDistances();
         maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));
-       //routeBlocked();
+        routeBlocked();
         smallestLaserValueLeft = 40000;
         smallestLaserValueRight = 40000;
         avoidingDetector();
@@ -92,17 +92,14 @@ public class WayAnalyzer implements Runnable {
 
         while (arrayposLeftside <= 225) {
             angleLeftRad = Math.toRadians((arrayposLeftside - 135));
-            int tmp =laserValues[arrayposLeftside];//Nur einmal aus dem Array auslesen
-            
-            if (smallestLaserValueLeft > tmp && tmp >0) {
-                smallestLaserValueLeft = tmp;
+            int tmpLaserValueLeft = laserValues[arrayposLeftside];//Nur einmal aus dem Array auslesen
+
+            if (smallestLaserValueLeft > tmpLaserValueLeft && tmpLaserValueLeft > 0) {
+                smallestLaserValueLeft = tmpLaserValueLeft;
                 smallestAngleLeft = arrayposLeftside - 135;
             }
-            //System.out.println(tmp);
-            //System.out.println(tmp * Math.sin(angleLeftRad) <= 400);
-            //System.out.println(((double) tmp / 1000) < (targetDistance + spareDistance));
-            //System.out.println("____________________________________________________________________________________________________");
-            if (tmp * Math.sin(angleLeftRad) <= 400 && actCoord.inRangePhi(drive.Drive.target, 20) && ((double) tmp / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einen ungültigen Wert aufweisen, wrid alternative Route engeleitet
+
+            if (tmpLaserValueLeft * Math.sin(angleLeftRad) <= withOfLane && actCoord.inRangePhi(drive.Drive.target, 20) && ((double) tmpLaserValueLeft / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einen ungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
                 counterLeft++;
             } else {
@@ -119,12 +116,13 @@ public class WayAnalyzer implements Runnable {
 
         while (arrayposRightside <= 134) {
             angleRightRad = Math.toRadians(arrayposRightside - 45);
+            int tmpLaserValueRight = laserValues[arrayposLeftside];//Nur einmal aus dem Array auslesen
 
-            if (smallestLaserValueRight > laserValues[arrayposRightside]  && laserValues[arrayposRightside] >0) {
-                smallestLaserValueRight = laserValues[arrayposRightside];
-                smallestAngleRight = arrayposRightside - 45;
+            if (smallestLaserValueRight > tmpLaserValueRight && tmpLaserValueRight > 0) {
+                smallestLaserValueRight = tmpLaserValueRight;
+                smallestAngleRight = tmpLaserValueRight - 45;
             }
-            if (laserValues[arrayposRightside] * Math.sin(angleRightRad) <= 400 && actCoord.inRangePhi(drive.Drive.target, 20) && ((double) laserValues[arrayposRightside] / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
+            if (tmpLaserValueRight * Math.sin(angleRightRad) <= withOfLane && actCoord.inRangePhi(drive.Drive.target, 20) && ((double) tmpLaserValueRight / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
                 counterRight++;
             } else {
@@ -137,125 +135,82 @@ public class WayAnalyzer implements Runnable {
         }
         counterRight = 0;
         arrayposRightside = 45;
-        
+
         if (avoidLeftCounter == 0 && avoidRightCounter == 0 && !actCoord.inRangePhi(drive.Drive.target, 20)) {
-                speed.setSpeed(Drive.xSpeed, 0f, Drive.omega);
-                //System.out.println("nichts+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
+            speed.setSpeed(Drive.xSpeed, 0f, Drive.omega);
+
         } else {
             if (avoidRightCounter >= avoidLeftCounter) {
-                //System.out.println("left--------------------------------------------------------------------------------------------------------------------------------------------");
+
                 avoidLeft(smallestLaserValueRight, smallestAngleRight);
             } else if (avoidRightCounter < avoidLeftCounter) {
-                //System.out.println("right*********************************************************************************************************************************************");
+
                 avoidRight(smallestLaserValueLeft, smallestAngleLeft);
             }
         }
         try {
-                mqtt.send("/robo/local/pos/avoidingSpeed", speed);
-            } catch (MqttException ex) {
-                Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
-            }
+            mqtt.send("/robo/local/pos/avoidingSpeed", speed);
+        } catch (MqttException ex) {
+            Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
+        }
         avoidRightCounter = 0;
         avoidLeftCounter = 0;
 
     }
 
-    /* public void avoidingDetectorALT() {
-
-     // if (laserValues[134] < ((int)targetDistance + (int)spareDistance)) {
-     while (arrayposLeftside <= 225) {
-     angleLeftRad = Math.toRadians((arrayposLeftside - 135));
-     secangleLeftRad = Math.toRadians((arrayposLeftside - 134));
-
-     if (laserValues[arrayposLeftside] * Math.sin(angleLeftRad) <= 350 && laserValues[arrayposLeftside + 1] * Math.sin(secangleLeftRad) <= 350) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
-     {
-     //  avoidRight();
-     System.out.println("ausweichen rechts");
-
-     }
-     arrayposLeftside++;
-     }
-
-     arrayposLeftside = 136;
-
-     while (arrayposRightside <= 133) {
-     angleRightRad = Math.toRadians(arrayposRightside - 135);
-     angleRightRad = Math.toRadians(arrayposRightside - 134);
-
-     if (laserValues[arrayposRightside] * Math.sin(angleRightRad) <= 350 && laserValues[arrayposRightside + 1] * Math.sin(secangleRightRad) <= 350) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
-     {
-
-     //  avoidLeft();
-     System.out.println("ausweichen rechts");
-     }
-     arrayposRightside++;
-     }
-
-     arrayposRightside = 45;
-       
-        
-        
-        
-        
-     }*/
     public void avoidLeft(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach links wenn ein Hindernis detektiert wird
     {
-        double calcDisObstacle = disObstacle ;//* Math.cos(angle);
+        double calcDisObstacle = disObstacle;//* Math.cos(angle);
 
-         System.out.println("LaserDistanz"+disObstacle);
-        // System.out.println("Winkel"+angle);
-       //  System.out.println("cosWinkel"+Math.cos(angle));
-       //  System.out.println("calcDistanz"+calcDisObstacle);
+
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong) {
             speed.setSpeed(Drive.xSpeed / 2, (maxSpeed / 5), Drive.omega);
-               System.out.println("1");
+
         } else if (calcDisObstacle <= middlelong && calcDisObstacle >= middle) {
             speed.setSpeed(Drive.xSpeed / 3, (maxSpeed / 4), Drive.omega);
-              System.out.println("2");
+
         } else if (calcDisObstacle <= middle && calcDisObstacle >= middlesmall) {
             speed.setSpeed(Drive.xSpeed / 4, (maxSpeed / 3), Drive.omega);
-              System.out.println("3");
+
         } else if (calcDisObstacle <= middlesmall && calcDisObstacle >= small) {
             speed.setSpeed(Drive.xSpeed / 5, (maxSpeed / 2), Drive.omega);
-               System.out.println("4");
+
         } else if (calcDisObstacle <= small) {
             speed.setSpeed(0f, (maxSpeed), Drive.omega);
-             System.out.println("5");
-        }
-        if(calcDisObstacle > wide)
-        {
-              speed.setSpeed(maxSpeed, 0f, Drive.omega);            
 
         }
-        System.out.println(speed);
-        System.out.println("Left----------------------------------------------------------------------------------------");
+        if (calcDisObstacle > wide) {
+            speed.setSpeed(maxSpeed, 0f, Drive.omega);
+
+        }
+
     }
 
     public void avoidRight(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach rechts wenn ein Hindernis detektiert wird
     {
-         System.out.println("LaserDistanz"+disObstacle);
-         System.out.println("Winkel"+angle);
-         System.out.println("cosWinkel"+Math.cos(angle));
 
         double calcDisObstacle = disObstacle;// * Math.cos(angle);
-        //  System.out.println(calcDisObstacle);
+   
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong) {
             speed.setSpeed((Drive.xSpeed / 2), (maxSpeed / -5), Drive.omega);
+            
         } else if (calcDisObstacle <= middlelong && calcDisObstacle >= middle) {
             speed.setSpeed((Drive.xSpeed / 3), (maxSpeed / -4), Drive.omega);
-              System.out.println("2");
+
         } else if (calcDisObstacle <= middle && calcDisObstacle >= middlesmall) {
             speed.setSpeed((Drive.xSpeed / 4), (maxSpeed / -3), Drive.omega);
-               System.out.println("3");
+
         } else if (calcDisObstacle <= middlesmall && calcDisObstacle >= small) {
             speed.setSpeed((Drive.xSpeed / 5), (maxSpeed / -2), Drive.omega);
-               System.out.println("4");
+
         } else if (calcDisObstacle <= small) {
             speed.setSpeed((0f), (maxSpeed / -1), Drive.omega);
-                System.out.println("5");
+
         }
-        System.out.println(speed);
-         System.out.println("Right++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++");
+        if (calcDisObstacle > wide) {
+            speed.setSpeed(maxSpeed, 0f, Drive.omega);
+
+        }
     }
 
     public void routeBlocked() {
