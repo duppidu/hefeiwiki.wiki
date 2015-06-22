@@ -171,7 +171,7 @@ public class ColorDetection implements Observer, Runnable
 //Scheduler Pool
         scheduler = Executors.newScheduledThreadPool(1);
         //Attribute des Schedulers
-        scheduler.scheduleAtFixedRate(this, 1000, 25, TimeUnit.MILLISECONDS);
+        scheduler.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
 
         //mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "ColorTracking");
         //-- 2. Read the video stream  
