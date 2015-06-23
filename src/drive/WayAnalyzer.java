@@ -23,10 +23,11 @@ import org.eclipse.paho.client.mqttv3.MqttException;
  * @author Ken.Kaufmann
  *
  * Der WayAnalyzer wertet die Sensordaten aus und berechnet so eine befahrbare
- * Schneise welche keine Hindernisse haben darf. Die Schneise ist die Luftlinie
+ * Schneise welche keine Hindernisse haben darf. Die Schneise ist die Luftlinie zur Zielkoordinate
  * plus ein parametrierbarer Offset zum nächsten Zielpunkt. Sobald Ein Hindernis
- * an mehr als zwei Positionen des Sensors detektiert werden, wird eine
+ * an mehr als 5 aufeinanderfolgenden Positionen des Sensors detektiert werden, wird eine
  * Ausweichsgeschwindig auf den Broker gesendet.
+ * 
  */
 public class WayAnalyzer implements Runnable
 {
@@ -41,14 +42,15 @@ public class WayAnalyzer implements Runnable
     Properties prop = new Properties();
     Speed speed = new Speed();      // Instanzierung der Übergabeklasse Speed für Auslesen der Geschwindigkeit
     Coord actCoord = new Coord();      // Instanzierung der Coord-Klasse um das aktuelle Ziel zu berechnen
-    Laserscanner ls = Laserscanner.getINSTANCE();// Instanzierung der aktuellen Laserdaten
+    Laserscanner ls = Laserscanner.getINSTANCE();// Instanzierung der aktuellen Laserdaten Singelton
 
     /**
      *
      * Im Konstruktor wird der Scheduler instanziert und definiert. Zudem werden
      * die konfigurierbaren Werte aus den Entsprechenden Files ausgelesen und in
-     * die lokalen Variabeln geschrieben. Ausgelesen wird:
-     * -Maximalgeschwindigkeit -
+     * die lokalen Variabeln geschrieben.
+     * Ausgelesen wird:
+     * 
      */
     public WayAnalyzer()
     {
@@ -57,7 +59,7 @@ public class WayAnalyzer implements Runnable
             FileInputStream fis = new FileInputStream("./config/drive.xml");
             prop.loadFromXML(fis);
             maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));     //Auslesen der Roboter Höchstgeschwindigkeit
-            FileInputStream gis = new FileInputStream("./config/staticDistanceParams.xml");
+            FileInputStream gis = new FileInputStream("./config/staticDistanceParams.xml");//
             prop.loadFromXML(gis);
             wide = Double.valueOf(prop.getProperty("long"));             //Auslesen der Distanzwerte um Ausweichsgeschwindigkeit zu definieren
             middlelong = Double.valueOf(prop.getProperty("middlesmall"));
@@ -79,8 +81,9 @@ public class WayAnalyzer implements Runnable
     }
 
     /**
-     *
-     * Run-Methode
+     * Run-Methode welche getaktet alle Methoden ausführt und Werte aktualisiert.
+     * 
+     * 
      */
     @Override
     public void run()
@@ -96,8 +99,13 @@ public class WayAnalyzer implements Runnable
         avoidingDetector();
     }
 
-    public void avoidingDetector()
-    {
+
+    /**
+     * 
+     */
+    public void avoidingDetector() {
+
+
 
         while (arrayposLeftside <= 225)
         {
@@ -184,6 +192,11 @@ public class WayAnalyzer implements Runnable
 
     }
 
+    /**
+     * 
+     * @param disObstacle
+     * @param angle 
+     */
     public void avoidLeft(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach links wenn ein Hindernis detektiert wird
     {
         double calcDisObstacle = disObstacle * Math.sin(angle);
@@ -215,6 +228,12 @@ public class WayAnalyzer implements Runnable
         }
     }
 
+    
+    /**
+     * 
+     * @param disObstacle
+     * @param angle 
+     */
     public void avoidRight(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach rechts wenn ein Hindernis detektiert wird
     {
 
@@ -247,8 +266,14 @@ public class WayAnalyzer implements Runnable
         }
     }
 
-    public void routeBlocked()
-    {
+
+    /**
+     * 
+     */
+    public void routeBlocked() {
+
+
+
         boolean routeIsBlocked = false;
 //Wird Später gebraucht um koordinaten zu überprüfen, ob si zu Nahe an einem Objekt sind.
 
