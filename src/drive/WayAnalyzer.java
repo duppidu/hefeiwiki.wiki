@@ -20,15 +20,14 @@ import main.Main;
 import org.eclipse.paho.client.mqttv3.MqttException;
 
 /**
- * @author Ken.Kaufmann
- *
- * Der WayAnalyzer wertet die Sensordaten aus und berechnet so eine befahrbare
+ * Der WayAnalyzer wertet die Lasersensordaten aus und berechnet so eine befahrbare
  * Schneise welche keine Hindernisse haben darf. Die Schneise ist die Luftlinie zur Zielkoordinate
  * plus ein parametrierbarer Offset zum nächsten Zielpunkt. Sobald Ein Hindernis
  * an mehr als 5 aufeinanderfolgenden Positionen des Sensors detektiert werden, wird eine
  * Ausweichsgeschwindig auf den Broker gesendet.
  * Laserangaben beziehen sich immer auf die von Sick definierten Grad angaben
  * 
+ * @author Ken Kaufmann
  */
 
 
@@ -54,6 +53,7 @@ public class WayAnalyzer implements Runnable
      * die lokalen Variabeln geschrieben.
      * Ausgelesen wird:
      * 
+     * @author Ken Kaufmann
      */
     public WayAnalyzer()
     {
@@ -96,7 +96,7 @@ public class WayAnalyzer implements Runnable
     /**
      * Run-Methode welche getaktet alle Methoden ausführt und Werte aktualisiert.
      * 
-     * 
+     * @author Ken Kaufmann
      */
     @Override
     public void run()
@@ -256,6 +256,8 @@ public class WayAnalyzer implements Runnable
      * und die Vorwärtsgeschwindigkeit verlangsamt.
      * @param disObstacle   Distanz zum Hindernis als int (1 Integer = 1mm)
      * @param angle  Winkel von in Radiant zu welchem die Distanz (disObstacle). Der Winkel muss von 0 Grad aus gemessen werden.
+     * 
+     * @author Ken Kaufmann
      */
     public void avoidLeft(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach links wenn ein Hindernis detektiert wird
     {
@@ -296,6 +298,8 @@ public class WayAnalyzer implements Runnable
      * und die Vorwärtsgeschwindigkeit verlangsamt.
      * @param disObstacle   Distanz zum Hindernis als int (1 Integer = 1mm)
      * @param angle  Winkel von in Radiant zu welchem die Distanz (disObstacle). Der Winkel muss von 90 Grad aus gemessen werden.
+     * 
+     * @author Ken Kaufmann
      */
     public void avoidRight(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach rechts wenn ein Hindernis detektiert wird
     {
@@ -336,6 +340,8 @@ public class WayAnalyzer implements Runnable
      * Damit die der Zielpunkt nicht zu knapp Bemessen ist, wird die Reservedistanz hinzu gerechnet.
      * @param laserArrayPosition Int, Laserposition von 0 bis 271 (Angeben welche Laserwert das zur überprüfung verwendet wird)
      * @return Gibt "true" zurück wenn Route blockiert, wenn frei wird "false" zurückgegeben.
+     * 
+     * @author Ken Kaufmann
      */
     public boolean routeBlocked(int laserArrayPosition) {
         int localLaserArrayPosition;
