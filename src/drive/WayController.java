@@ -167,9 +167,12 @@ public class WayController implements MqttCallback, Runnable {
              * Es wird die Methode "round" der Driveklasse aufgerufen. Sobald diese den Wert "true"
              * zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
              */
-            case "round":
+            case "toOtherSide":
 
                 /* Maschinenseite wechseln Methode  */
+                
+                
+                //diewoufdieangersitefahrt()
                 break;
 
                 /**
