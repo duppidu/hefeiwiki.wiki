@@ -17,9 +17,6 @@ import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
-import java.lang.String;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -160,9 +157,9 @@ public class ExploControll implements MqttCallback,Runnable
          */
         if (topic.equals(PathActions))
         {
-            if (message.toString().equals("backwards"))
+            if (message.toString().equals("backwards"))//Message: wartet auf neuer Befehl
             {
-             saveMachine();
+             saveMachine();//Speichern der Maschine
                 sendM = true;
             }
         }
@@ -390,13 +387,29 @@ public class ExploControll implements MqttCallback,Runnable
 
     public static void main(String[] args) throws MqttException, Exception
     {
-        //erhalten Zonen ab Brocker
         ExploControll ex = new ExploControll();
-        //MqttCom mqttc = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "MainExplo");
-        //mqttc.sendString("/robo/local/pos/inpos", "field");
-       // ex.saveMachine(1, new Coord(1,1,1),new Lamps(false, false, false, true, true, false));
-        System.out.println(hmMachine.get("CS1In"));
-        System.out.println(hmMachine.get("CS1Out"));
+       
+        ex.coordIn=new Coord(32,32,90);
+        ex.coordOut=new Coord(40,40,180);
+        ex.lamps=new Lamps(false, false, false, true, true, false);
+        ex.idNr=1;
+        
+
+        
+        //erhalten Zonen ab Brocker
+       
+        MqttCom mqttc = new MqttCom("tcp://127:1883", "MainExplo");
+        //mqttc.sendString("/robo/local/cam/tag", "1");//sende von input Tag ID
+   
+       // mqttc.sendString("/robo/local/pos/actions", "backwards");//befehl zum speichern der Maschine
+        ex.saveMachine();
+        
+        System.out.println(Machine.hmMachine.get("CS1In").getCoord());
+        System.out.println(Machine.hmMachine.get("CS1In").getId());
+        System.out.println(Machine.hmMachine.get("CS1In").getLamps());
+        
+
+        
         
         //mqttc.send("/robo/local/pos/inpos", "field");
         //mqttc.send("/robo/local/refbox/zones", "-Z6-Z2-Z3-Z4-Z5-Z7");

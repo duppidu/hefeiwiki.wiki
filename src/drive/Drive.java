@@ -1,4 +1,4 @@
-/*
+/**
  *Die Drive Class wird nur von der WayController Class benutzt. Die dirve Class regelt nur das Anfahren, Fahren und Abbremsen des Robotinos.
  *Dies ist nötig um mögichst wenig Schlupf zu haben.
  */
@@ -24,8 +24,10 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 import rec.robotino.api2.*;
 
 /**
- *
- * @author Bryan, Ramon
+ *Die Drive Class wird nur von der WayController Class benutzt. Die dirve Class regelt nur das Anfahren, Fahren und Abbremsen des Robotinos.
+ *Dies ist nötig um mögichst wenig Schlupf zu haben.
+ * 
+ * @author Bryan
  */
 public class Drive implements MqttCallback
 {
