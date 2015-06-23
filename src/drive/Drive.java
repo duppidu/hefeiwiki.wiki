@@ -72,10 +72,10 @@ public class Drive implements MqttCallback
     private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
     private int explore = 0; //Wird in Switch Case benötigt um zu entscheiden in welche Ecke der Robotino gehen muss.
     private int pixelTol; //Toleranz für das ausrichten mittels Kamera.
-    private int cntInit = 0;
-    private int tmpLaserY;
-    private int tmpLaserX;
-    private int laserShift;
+    private int cntInit = 0;    //Zähler für die Zyklen, welche für den Durchschnitt der Laserwerte gebraucht werden
+    private int tmpLaserY;      //Temporärer Durchschnitt der Laserwerte in Y
+    private int tmpLaserX;      //Temporärer Durchschnitt der Laserwerte in Y
+    private int laserShift;     //Verschiebung des Lasers von der Mitte des Robotinos
 
     private MqttCom mqtt;
     private OmniDrive od;
@@ -529,7 +529,7 @@ public class Drive implements MqttCallback
      *
      * @author michael johner
      * @param laserDist
-     * @return
+     * @return true, wenn der Robotino eine bestimmte Anzahl Zyklen gerade steht
      */
     private boolean laserAlign(int[] laserDist)
     {
@@ -557,6 +557,7 @@ public class Drive implements MqttCallback
         {
             done = true;
         }
+        //setzen der Drehgeschwindigkeit
         od.setVelocity(0, 0, omega);
         return done;
     }
@@ -569,14 +570,16 @@ public class Drive implements MqttCallback
      *
      * @author michael johner
      * @param laserDist
-     * @return
+     * @return true, wenn die Position gesetzt wurde
      */
     public boolean initPos(int[] laserDist)
     {
         boolean done = false;
 
+        //Ablauf zum setzen der Position
         switch (initState)
         {
+            //Vorwärtsfahren bis Wert erreicht
             case "forward":
                 if (laserDist[134] > 440)
                 {
@@ -587,6 +590,7 @@ public class Drive implements MqttCallback
                     initState = "align";
                 }
                 break;
+            //Ausrichten mithilfe der LaserAlign Methode
             case "align":
                 if (laserAlign(laserDist))
                 {
@@ -594,6 +598,7 @@ public class Drive implements MqttCallback
                     initState = "measure";
                 }
                 break;
+            //Messen der Durchschnittswerte des Lasers
             case "measure":
                 tmpLaserY = (laserDist[134] + tmpLaserY) / 2;
                 switch (Main.cfg.teamColor)
@@ -615,15 +620,16 @@ public class Drive implements MqttCallback
                     cntInit = 0;
                 }
                 break;
+            //Schreiben der Durchschnittswerte als neue Position
             case "write":
                 switch (Main.cfg.teamColor)
                 {
                     case "Cyan":
-                        pc.setPos(new Coord(bandDistX + (laserDist[134] + laserShift / 1000), bandDistY + (laserDist[224] / 1000), 180));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
+                        pc.setPos(new Coord(bandDistX + (tmpLaserY + laserShift / 1000), bandDistY + (tmpLaserX / 1000), 180));     //Setzen der aktuell errechneten Werte.
                         done = true;
                         break;
                     case "Magenta":
-                        pc.setPos(new Coord(bandDistX - (laserDist[134] - laserShift / 1000), bandDistY + (laserDist[44] / 1000), 0));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
+                        pc.setPos(new Coord(bandDistX - (tmpLaserY - laserShift / 1000), bandDistY + (tmpLaserX / 1000), 0));     //Setzen der aktuell errechneten Werte.
                         done = true;
                         break;
                     default:
@@ -635,7 +641,6 @@ public class Drive implements MqttCallback
                 initState = "forward";
                 break;
         }
-
         return done;
     }
 
@@ -644,7 +649,7 @@ public class Drive implements MqttCallback
      * einen Punkt auf dem absoluten Koordinatenfeld zu berechnen.
      *
      * @author michael johner
-     * @return
+     * @return String "notDetected", wenn keine Maschine gefunden wurde, String "detected", wenn eine Maschine gefunden wurde
      */
     public String recognizeMachine()
     {
@@ -774,8 +779,9 @@ public class Drive implements MqttCallback
     }
 
     /**
-     * MessageArrived wird aufgerufen sobald eine Meldung auf dem Broker angekommen ist.
-     * Die Topics werden mittels topic.equals überprüft und auf die entsprechenden Objekte geschrieben.
+     * MessageArrived wird aufgerufen sobald eine Meldung auf dem Broker
+     * angekommen ist. Die Topics werden mittels topic.equals überprüft und auf
+     * die entsprechenden Objekte geschrieben.
      *
      * @param topic
      * @param message
