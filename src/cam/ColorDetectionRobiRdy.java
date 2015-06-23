@@ -26,7 +26,10 @@ import org.opencv.core.Scalar;
 import org.opencv.core.Size;
 import org.opencv.highgui.*;
 import org.opencv.imgproc.*;
-
+/**
+ * 
+ * @author thomas.duppenthaler
+ */
 public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
 {
 
@@ -63,7 +66,11 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     int countRed = 0, countOrange = 0, countGreen = 0;
     //startet die Lampen detektierung
     boolean startDetection = false;
-
+/**
+ * Konstruktor der das Programm automatisch beim instanzieren startet
+ * @throws MqttException
+ * @throws InterruptedException 
+ */
     public ColorDetectionRobiRdy() throws MqttException, InterruptedException
     {
 
@@ -117,8 +124,10 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     }
 
     /**
-     * Es wird immer nach nichtleuchtenden Farben gesucht da diese einfacher
-     * einzustellen sind
+     * In trackColor wird mit den vorgegebenen Farben nach Konturen gesucht.
+     * zuerst wird auf dem RGB Bild(das normale) mit den Werten der hsv_min und hsv_max gesucht
+     * danach wird auf dem HSV Konvertierten Bild mit den Werten hsv_min2 und hsv_max2 gesucht
+     * Wenn eine Farbe auf beiden Bidlern gefunden wird wird sie durch das Programm dedektiert.
      */
     private void trackColor()
     {
@@ -186,20 +195,26 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     /**
      * Verändert die hsv Variablen so das sie auf die Rotefabe zutreffen grenzt
      * mit X und Y den suchbereich auf dem Bild ein
+     * Die Farb Scalars sind auf ein leuchtenden Weiss eingestellt so dass das leuchten der Lampe detektiert werden kann.
+     * Die suche wird nur durch die Position eingeschränkt.
      */
     public void surchRed()
-    {/*
+    {
+        //Werte für Rot nicht leuchtend
+        /*
          hsv_min = new Scalar(0, 80, 62, 0);
          hsv_max = new Scalar(2, 255, 255, 0);
          hsv_min2 = new Scalar(175, 180, 14, 0);
          hsv_max2 = new Scalar(179, 255, 235, 0);
          */
 
+        //Werte für Licht
         hsv_min = new Scalar(0, 0, 160, 0);
         hsv_max = new Scalar(255, 55, 255, 0);
         hsv_min2 = new Scalar(0, 0, 160, 0);
         hsv_max2 = new Scalar(255, 55, 255, 0);
 
+        //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
         startXMin = 280;
         startXMax = 390;
         startYMin = 80;
@@ -233,9 +248,12 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     /**
      * Verändert die hsv Variablen so das sie auf die Orangefabe zutreffen
      * grenzt mit X und Y den suchbereich auf dem Bild ein
+     * Die Farb Scalars sind auf ein leuchtenden Weiss eingestellt so dass das leuchten der Lampe detektiert werden kann.
+     * Die suche wird nur durch die Position eingeschränkt.
      */
     public void surchOrange()
     {
+        //Werte für Orange nicht leuchtend
         /*
          hsv_min = new Scalar(3, 140, 100, 0);
          hsv_max = new Scalar(20, 255, 255, 0);
@@ -243,11 +261,13 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
          hsv_max2 = new Scalar(33, 255, 255, 0);
          */
 
+        //Werte für Licht
         hsv_min = new Scalar(0, 0, 160, 0);
         hsv_max = new Scalar(255, 55, 255, 0);
         hsv_min2 = new Scalar(0, 0, 160, 0);
         hsv_max2 = new Scalar(255, 55, 255, 0);
 
+        //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
         startXMin = 280;
         startXMax = 390;
         startYMin = 200;
@@ -280,20 +300,26 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     /**
      * Verändert die hsv Variablen so das sie auf die Grünefabe zutreffen grenzt
      * mit X und Y den suchbereich auf dem Bild ein
+     * Die Farb Scalars sind auf ein leuchtenden Weiss eingestellt so dass das leuchten der Lampe detektiert werden kann.
+     * Die suche wird nur durch die Position eingeschränkt.
      */
     public void surchGreen()
-    {   /*
+    {  
+        //Werte für Grün nicht Leuchtnend
+        /*
          hsv_min = new Scalar(52, 62, 43, 0);
          hsv_max = new Scalar(95, 146, 174, 0);
          hsv_min2 = new Scalar(38, 11, 0, 0);
          hsv_max2 = new Scalar(79, 255, 103, 0);
          */
 
+        //Werte für Licht
         hsv_min = new Scalar(0, 0, 160, 0);
         hsv_max = new Scalar(255, 55, 255, 0);
         hsv_min2 = new Scalar(0, 0, 160, 0);
         hsv_max2 = new Scalar(255, 55, 255, 0);
 
+        //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
         startXMin = 280;
         startXMax = 390;
         startYMin = 340;
@@ -324,7 +350,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     }
 
     /**
-     * In dieser Methode wird die anzahl der zu überprüfenden Bilder gehandhabt
+     * In dieser Methode wird die Anzahl der zu überprüfenden Bilder gehandhabt
      * Jede Farbe wird gleich oft überprüft Der Vorgang des überprüfens läuft
      * nacheinender ab
      *
@@ -373,7 +399,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
         } else if (trackCount >= 3 * ANZCOUNTS + 1)
         {
 
-            //auswertung der erfassten Resultate
+            //auswertung der erfassten Farbresultate
             //colorAnalyze();
             
             //auswerten von Licht
@@ -418,8 +444,8 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     }
 
     /**
-     * Auswertung der Gefundenen Farben Je nach anzahl kann ermittelt werden ob
-     * die Lampe Leuchtet, Blinkt oder aus ist Ist kein Licht an, so wird die
+     * Auswertung der Gefundenen Farben. Je nach anzahl kann ermittelt werden ob
+     * die Lampe Leuchtet, Blinkt oder aus ist. Ist Licht an, so wird die
      * Variabel hochgezählt
      */
     public void lightAnalyze()
@@ -550,8 +576,10 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     }
 
     /**
-     * Baustein zum Senden eines Lampen Objektes an den Broker
-     *
+     * Methode zum Senden eines Lampen Objektes an den Broker
+     * Die Lampe wird zuerst in ein für den Broker gut verarbeitbares Format konvertiert
+     * einen sogenannten ByteStream.
+     * Dieser ByteStream wird dan auf den Broker gesendet
      * @throws IOException
      * @throws InterruptedException
      */
@@ -663,7 +691,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
      * gestartet
      *
      * @param topic eingeschriebenes Topic
-     * @param message Brocker nachricht
+     * @param message Brocker Nachricht
      */
     @Override
     public void messageArrived(String topic, MqttMessage message)
