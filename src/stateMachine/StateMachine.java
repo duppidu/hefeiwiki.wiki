@@ -46,6 +46,10 @@ public class StateMachine implements Runnable, MqttCallback
     private String zones;
     private String side;
 
+    /**
+     * Die Methode verbindet sich mit dem Broker und subscribet sich auf die
+     * richtigen Topics. Ausserdem startet sie einen Scheduler.
+     */
     public void connectMqtt()
     {
         mqtt = new MqttCom(BROKERIP, CLIENTID);
@@ -70,14 +74,6 @@ public class StateMachine implements Runnable, MqttCallback
     }
 
     /**
-     * Hier wird die Spielphase von der Refbox ausgelesen.
-     */
-    public void getStateFromRef()
-    {
-
-    }
-
-    /**
      * In dieser Methode werden die verschiedenen Zustände im Spiel und deren
      * Subzustände des Robotinos gehandelt.
      */
@@ -86,149 +82,197 @@ public class StateMachine implements Runnable, MqttCallback
         switch (state)
         {
             case "Setup":
-
-                switch (subState)
-                {
-                    case "Wait":
-
-                        break;
-                    case "InitCoords":
-                    {
-                        if (sent == false)
-                        {
-                            try
-                            {
-                                mqtt.sendString(PATHACTIONS, "setCoords");
-                            } catch (MqttException ex)
-                            {
-                                Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                            }
-                            sent = true;
-                        }
-                    }
-                    break;
-                    case "DriveToField":
-                    {
-                        Coord target = null;
-                        switch (roboNr)
-                        {
-                            case 1:
-                                target = new Coord(0.4, 0.5, 90);
-                                break;
-                            case 2:
-                                target = new Coord(1, 0.5, 90);
-                                break;
-                            case 3:
-                                target = new Coord(1.6, 0.5, 90);
-                                break;
-                            default:
-                                System.out.println("Ungültige roboNr!");
-                                break;
-                        }
-                        if (team.equals("Magenta"))
-                        {
-                            target.setX(-target.getX());
-                        }
-                        try
-                        {
-                            mqtt.send(PATHTARGET, target);
-                            Thread.sleep(100);
-                            mqtt.sendString(PATHACTIONS, "goToTarget");
-                        } catch (MqttException | InterruptedException ex)
-                        {
-                            Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                        }
-                        subState = "Wait";
-                    }
-                    break;
-                    case "Break":
-
-                        break;
-                    default:
-
-                        break;
-                }
+                handleSetup();
                 break;
             case "Exploration":
-
-                switch (subState)
-                {
-                    case "Wait":
-
-                        break;
-                    case "StartExplo":
-                    {
-                        try
-                        {
-                            mqtt.sendString(PATHSTATEZONES, zones);
-                        } catch (MqttException ex)
-                        {
-                            Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                        }
-                        subState = "Explo";
-                    }
-                    break;
-                    case "Explo":
-
-                        break;
-                    case "field":
-                        try
-                        {
-                            mqtt.sendString(PATHACTIONS, "explore");
-                        } catch (MqttException ex)
-                        {
-                            Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                        }
-                        subState = "Explo";
-                        break;
-                    case "mps":
-                        try
-                        {
-                            md = new MarkerDetection();
-                        } catch (IOException ex)
-                        {
-                            Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                        }
-                        subState = "Explo";
-                        break;
-                    case "HandleTag":
-                        if (side.equals("Input"))
-                        {
-                            subState="Approach";
-                        } else if (side.equals("Output"))
-                        {
-                            subState="DriveToOtherSide";
-                        }
-                        break;
-                    case "RecognizeLamp":
-
-                        break;
-                    case "Break":
-
-                        break;
-                    default:
-
-                        break;
-                }
-
+                handleExplo();
                 break;
             case "Production":
+                handleProd();
+                break;
+            default:
 
-                switch (subState)
+                break;
+        }
+    }
+
+    public void handleSetup()
+    {
+        switch (subState)
+        {
+            case "Wait":
+
+                break;
+            case "InitCoords":
+            {
+                if (sent == false)
                 {
-                    case "Work":
-
+                    try
+                    {
+                        mqtt.sendString(PATHACTIONS, "setCoords");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    sent = true;
+                }
+            }
+            break;
+            case "DriveToField":
+            {
+                Coord target = null;
+                switch (roboNr)
+                {
+                    case 1:
+                        target = new Coord(0.4, 0.5, 90);
                         break;
-                    case "Break":
-
+                    case 2:
+                        target = new Coord(1, 0.5, 90);
                         break;
-                    case "Error":
-
+                    case 3:
+                        target = new Coord(1.6, 0.5, 90);
                         break;
                     default:
-
+                        System.out.println("Ungültige roboNr!");
                         break;
                 }
+                if (team.equals("Magenta"))
+                {
+                    target.setX(-target.getX());
+                }
+                try
+                {
+                    mqtt.send(PATHTARGET, target);
+                    Thread.sleep(100);
+                    mqtt.sendString(PATHACTIONS, "goToTarget");
+                } catch (MqttException | InterruptedException ex)
+                {
+                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                subState = "Wait";
+            }
+            break;
+            case "Break":
+
+                break;
+            default:
+
+                break;
+        }
+    }
+
+    public void handleExplo()
+    {
+        switch (subState)
+        {
+            case "Wait":
+
+                break;
+            case "StartExplo":
+            {
+                try
+                {
+                    mqtt.sendString(PATHSTATEZONES, zones);
+                } catch (MqttException ex)
+                {
+                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                subState = "Explo";
+            }
+            break;
+            case "Explo":
+
+                break;
+            case "field":
+                try
+                {
+                    mqtt.sendString(PATHACTIONS, "explore");
+                } catch (MqttException ex)
+                {
+                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                subState = "Explo";
+                break;
+            case "mps":
+                try
+                {
+                    md = new MarkerDetection();
+                } catch (IOException ex)
+                {
+                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                subState = "Explo";
+                break;
+            case "HandleTag":
+                if (side.equals("Input"))
+                {
+                    subState = "Approach";
+                } else if (side.equals("Output"))
+                {
+                    subState = "DriveToOtherSide";
+                }
+                break;
+            case "Approach":
+                try
+                {
+                    mqtt.sendString(PATHACTIONS, "approach");
+                } catch (MqttException ex)
+                {
+                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                subState = "Explo";
+                break;
+            case "DriveToOtherSide":
+                try
+                {
+                    mqtt.sendString(PATHACTIONS, "toOtherSide");
+                } catch (MqttException ex)
+                {
+                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                subState = "Explo";
+                break;
+            case "belt":
+                try
+                {
+                    mqtt.sendString(PATHCOLOR, "start");
+                } catch (MqttException ex)
+                {
+                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                subState = "Explo";
+                break;
+            case "Backwards":
+                try
+                {
+                    mqtt.sendString(PATHACTIONS, "backwards");
+                } catch (MqttException ex)
+                {
+                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                subState = "Explo";
+                break;
+            case "Break":
+
+                break;
+            default:
+
+                break;
+        }
+    }
+
+    public void handleProd()
+    {
+        switch (subState)
+        {
+            case "Work":
+
+                break;
+            case "Break":
+
+                break;
+            case "Error":
+
                 break;
             default:
 
@@ -253,9 +297,11 @@ public class StateMachine implements Runnable, MqttCallback
     {
         switch (topic)
         {
+            //Empfängt die aktuelle Spielphase von der Refbox.
             case PATHSTATE:
                 state = message.toString();
                 break;
+            //Empfängt die Bestätigung, dass die Position gesetzt wurde.
             case PATHINIT:
                 if (message.toString().equals("coordsSetted"))
                 {
@@ -265,24 +311,29 @@ public class StateMachine implements Runnable, MqttCallback
                     System.out.println("Ungültige message!");
                 }
                 break;
+            //Empfängt der PausenStatus von der Refbox.
             case PATHBREAK:
                 subState = message.toString();
                 break;
+            //Empfängt die Zielzonen von der Refbox und speichtert sie zwischen.
             case PATHREFZONES:
                 zones = message.toString();
                 break;
+            //Empfängt die aktuelle Position des Robotinos.
             case PATHINPOS:
                 subState = message.toString();
                 break;
-            case PATHACTIONS:
-                if (message.toString().equals("mps"))
-                {
-                    subState = message.toString();
-                }
-                break;
+            //Empfängt das erkannte Tag von der Kamera.
             case PATHTAG:
                 side = handleTag(message);
                 subState = "HandleTag";
+                break;
+            //Empfängt die Meldung, wenn die Farben erkannt wurden.
+            case PATHCOLOR:
+                if (!message.toString().equals("start"))
+                {
+                    subState = "Backwards";
+                }
                 break;
             default:
                 System.out.println("Ungültiges topic!");
@@ -300,7 +351,7 @@ public class StateMachine implements Runnable, MqttCallback
      * handle Tag: Wird durch die Message arrived Methode aufgerufen und
      * überprüft das erkannte ALVAR Tag auf Input oder Output. Wird ein Input
      * erkannt, wird die Maschine angefahren. Wird ein Output erkannt wird um
-     * die Maschine herum gefahren
+     * die Maschine herum gefahren.
      *
      * @param message MQTT Nachricht die Vom Broker kam
      * @return
