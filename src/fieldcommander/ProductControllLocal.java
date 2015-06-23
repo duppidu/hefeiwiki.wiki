@@ -48,10 +48,11 @@ public class ProductControllLocal implements MqttCallback, Runnable {
     public ProductControllLocal() throws MqttException {
 
         System.out.println("Scheduler startet");
-        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
+       // mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
+        mqtt = new MqttCom("tcp://172.26.1.1:1883", PathMqttUser);//IP von dem Main Computer
         //mqtt = new MqttCom("tcp://172.26.1.1:1883", PathMqttUser);
         mqttMain = new MqttCom("tcp://172.26.0.2:1883", PathMqttUser);//IP von dem Main Computer
-
+       
         try {
             mqtt.setCallback(this, PathNewJob);
             mqtt.setCallback(this, PathInPos);
@@ -59,7 +60,7 @@ public class ProductControllLocal implements MqttCallback, Runnable {
             System.out.println("Callback Exception");
         }
 
-        Main.exSrv.scheduleAtFixedRate(this, 0, 500, TimeUnit.MILLISECONDS);
+        Main.exSrv.scheduleAtFixedRate(this, 0, 2000, TimeUnit.MILLISECONDS);
     }
 
     /**
@@ -100,11 +101,12 @@ public class ProductControllLocal implements MqttCallback, Runnable {
          try
          {
                 
-         mqttMain.sendString(PathGetJob, main.Main.cfg.roboNr + "");//Senden von Robo ID um neuen Job zu erhalten
-
+         mqttMain.sendString(PathGetJob, Main.cfg.roboNr + "");//Senden von Robo ID um neuen Job zu erhalten
+         
                 
          } catch (MqttException ex)
          {
+         System.out.println("1");
          System.out.println(ex);
          }
          // prodStep=0;
@@ -122,6 +124,7 @@ public class ProductControllLocal implements MqttCallback, Runnable {
                     mqtt.sendString(PathActions, "goToTarget");
 
                 } catch (MqttException ex) {
+                    System.out.println("2");
                     System.out.println(ex);
                 }
             }
@@ -228,7 +231,7 @@ public class ProductControllLocal implements MqttCallback, Runnable {
 
     }
 
-    public static void main(String[] args) throws MqttException {
+    public static void main(String[] args) throws MqttException, InterruptedException {
 
         System.out.println("Test");
         ProductControllLocal pc = new ProductControllLocal();
@@ -243,10 +246,10 @@ public class ProductControllLocal implements MqttCallback, Runnable {
         hmMachine.put("CS2In", machine2);
         hmMachine.put("DSIn", machine3);
 
-        MqttCom mc = new MqttCom("tcp://172.26.1.1:1883", "hugogaga");
-
-        mc.sendString("/robo/local/job/newjob1", "0");
-        mc.sendString("/robo/local/pos/inpos", "backwards");
+        MqttCom mc = new MqttCom("tcp://172.26.0.2:1883", "hugogaga");
+Thread.sleep(4000);
+       // mc.sendString("/robo/local/job/newjob1", "0");
+        mc.sendString("/robo/local/pos/actions", "backwards");
 
         /*
          System.out.println(pc.initAssignement(0));
