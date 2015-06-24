@@ -49,7 +49,8 @@ public class ServoControl implements MqttCallback
     private static final int Periode = 19500; // periode value
     private static final int openAcceleration = 0x7777, closeAcceleration = 0xFFFF; // open and close acceleration value
     private static final int openVelocity = 0x8888, closeVelocity = 0xFFFF; // open and close Verlocity value
-    private static final int servoNr = 0; // servo connection port
+    private static final int servoNr = 0; // servo connection port0
+     private static final int servoNr2 = 1; // servo connection port0
     IPConnection ipcon = new IPConnection(); // Create IP connection
     BrickServo servo = new BrickServo(UID, ipcon); // Create device object
     //MqttCom com = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "GripperControl"); //MqttCom for Robotino
@@ -78,7 +79,16 @@ public class ServoControl implements MqttCallback
             servo.setPeriod((short) servoNr, Periode); // set Period parameter
             servo.setAcceleration((short) servoNr, openAcceleration); // set Acceleration parameter
             servo.setVelocity((short) servoNr, openVelocity); // set Velocity parameter
-            servo.enable((short) servoNr); //active Servo
+            servo.enable((short) servoNr); //active Servo1
+            
+            
+            servo.setDegree((short) servoNr2, (short) minDegree, (short) maxDegree); // set Degree parameter
+            servo.setPulseWidth((short) servoNr2, minPulse, maxPulse); // set PulseWidth parameter
+            servo.setPeriod((short) servoNr2, Periode); // set Period parameter
+            servo.setAcceleration((short) servoNr2, openAcceleration); // set Acceleration parameter
+            servo.setVelocity((short) servoNr2, openVelocity); // set Velocity parameter
+            servo.enable((short) servoNr2); //active Servo2
+            
             Thread.sleep(500);
             System.out.println("Initialized!");
         } catch (InterruptedException ex)
@@ -91,14 +101,17 @@ public class ServoControl implements MqttCallback
     public void openGripper(int pos) throws IOException, UnknownHostException, AlreadyConnectedException, TimeoutException, NotConnectedException
     {
 
-        servo.setPosition((short) servoNr, (short) pos); // set Position parameter
+        servo.setPosition((short) servoNr, (short) pos); // set Position of left Servo
+        servo.setPosition((short) servoNr2, (short) -pos); // set Position of Right Servo
+        
 
     }
 
     public void closeGripper(int pos) throws IOException, UnknownHostException, AlreadyConnectedException, TimeoutException, NotConnectedException
     {
 
-        servo.setPosition((short) servoNr, (short) -pos); // setPositon parameter
+        servo.setPosition((short) servoNr, (short) -pos); // setPositon of LeftServo
+        servo.setPosition((short) servoNr2, (short) pos); // setPositon Right Servo
 
     }
 
