@@ -30,7 +30,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  *
  * Der Waycontroller wird in der Main Klasse instanziert
  *
- *
+ *@author Ken Kaufmann
  */
 public class WayController implements MqttCallback, Runnable {
 
@@ -91,26 +91,30 @@ public class WayController implements MqttCallback, Runnable {
 
     }
 
+         /**In der Run-Methode wird alles um die eingestellte Scheduler Zeit zyklisch abgearbeitet
+         * Die crash Methode wird während jedem Zykluss aufgerufen.
+         * Sobald die Methode True zurückgibt, fällt der Wycontroller in den Stopp-Zustand
+         * Das Aufrags-Case muss ebenfalls nach jedem Durchgang auf änderungen überprüft werden.
+         * 
+         * @author Ken Kaufmann
+         */
     @Override
     public void run() { //Run Methode des Schedulers, wird immer nach eingestellter Zeit aufgerufen
         memoryQuest = quest;    //Der Aktuelle Auftrag zyklisch gespeichert
-        
-        /**
-         * Die crash Methode wird während jedem Zykluss aufgerufen.
-         * Sobald die Methode True zurückgibt, fällt der Wycontroller in den Stopp-Zustand
-         */
+   
+        /*
+         Die crash Methode wird während jedem Zykluss aufgerufen.
+         Sobald die Methode True zurückgibt, fällt der Wycontroller in den Stopp-Zustand
+        */
         if (cc.crash()) {
             quest = "stop";
         } 
-        
-        
-         
          
         switch (quest) {    //Auftrags-Case. Der String "quest" schaltet das case in den richtigen Ablauf
-            /**
-             * Der Auftrag goToTarget gibt der Driveklasse den Auftrag zur Zielkoordinate zu fahren.
-             * Es wird die Methode "goToTarget" der Driveklasse aufgerufen. Sobald diese den Wert "true"
-             * zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
+            /*
+              Der Auftrag goToTarget gibt der Driveklasse den Auftrag zur Zielkoordinate zu fahren.
+              Es wird die Methode "goToTarget" der Driveklasse aufgerufen. Sobald diese den Wert "true"
+              zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
              */
             case "goToTarget":  
 
@@ -126,10 +130,10 @@ public class WayController implements MqttCallback, Runnable {
                 }
 
                 break;
-                /**
-             * Der Auftrag "goToTarget" gibt der Driveklasse den Auftrag das Aktuelle Feld zu erkunden.
-             * Es wird die Methode "explore" der Driveklasse aufgerufen. Sobald diese den Wert "true"
-             * zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
+                /*
+              Der Auftrag "goToTarget" gibt der Driveklasse den Auftrag das Aktuelle Feld zu erkunden.
+              Es wird die Methode "explore" der Driveklasse aufgerufen. Sobald diese den Wert "true"
+              zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
              */
             case "explore":
 
@@ -143,10 +147,10 @@ public class WayController implements MqttCallback, Runnable {
                 }
 
                 break;
-                /**
-             * Der Auftrag "stop" gibt der Driveklasse den Auftrag das Aktuelle Feld zu erkunden.
-             * Es wird die Methode "stop" der Driveklasse aufgerufen. Dannach wird der Thread um 1 Sekunde gestoppt.
-             * Wenn der Roboter nicht verfährt, wird der zuletzt aktive Auftrag wieder gesetzt.
+                /*
+              Der Auftrag "stop" gibt der Driveklasse den Auftrag das Aktuelle Feld zu erkunden.
+              Es wird die Methode "stop" der Driveklasse aufgerufen. Dannach wird der Thread um 1 Sekunde gestoppt.
+              Wenn der Roboter nicht verfährt, wird der zuletzt aktive Auftrag wieder gesetzt.
              */
             case "stop":
 
@@ -162,20 +166,23 @@ public class WayController implements MqttCallback, Runnable {
                     }
                 }
                 break;
-                /**
-             * Der Befehl "round" gibt der Driveklasse den Auftrag die Maschinenseite zu wechseln.
-             * Es wird die Methode "round" der Driveklasse aufgerufen. Sobald diese den Wert "true"
-             * zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
+                /*
+              Der Befehl "round" gibt der Driveklasse den Auftrag die Maschinenseite zu wechseln.
+              Es wird die Methode "round" der Driveklasse aufgerufen. Sobald diese den Wert "true"
+              zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
              */
-            case "round":
+            case "toOtherSide":
 
                 /* Maschinenseite wechseln Methode  */
+                
+                
+                //diewoufdieangersitefahrt()
                 break;
 
-                /**
-             * Der Auftrag "approach" gibt der Driveklasse den Auftrag die MPS anzufahren und sich dabei auszurichten.
-             * Es wird die Methode "approach" der Driveklasse aufgerufen. Sobald diese den Wert "true"
-             * zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
+                /*
+              Der Auftrag "approach" gibt der Driveklasse den Auftrag die MPS anzufahren und sich dabei auszurichten.
+              Es wird die Methode "approach" der Driveklasse aufgerufen. Sobald diese den Wert "true"
+              zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
              */
             case "approach":
 
@@ -191,10 +198,10 @@ public class WayController implements MqttCallback, Runnable {
 
                 break;
 
-                   /**
-             * Der Auftrag "backward" gibt der Driveklasse den Auftrag rüchwärts zu fahren.
-             * Es wird die Methode "backwards" der Driveklasse aufgerufen. Sobald diese den Wert "true"
-             * zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
+                   /*
+              Der Auftrag "backward" gibt der Driveklasse den Auftrag rüchwärts zu fahren.
+              Es wird die Methode "backwards" der Driveklasse aufgerufen. Sobald diese den Wert "true"
+              zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
              */
             case "backwards":
 
@@ -209,10 +216,10 @@ public class WayController implements MqttCallback, Runnable {
 
                 break;
 
-                   /**
-             * Der Auftrag "initCoords" gibt der Driveklasse den Auftrag sich in der Einfahrschneise zu positionieren.
-             * Es wird die Methode "initCoords" der Driveklasse aufgerufen. Sobald diese den Wert "true"
-             * zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
+                   /*
+              Der Auftrag "initCoords" gibt der Driveklasse den Auftrag sich in der Einfahrschneise zu positionieren.
+              Es wird die Methode "initCoords" der Driveklasse aufgerufen. Sobald diese den Wert "true"
+              zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
              */
             case "initCoords":
 
@@ -229,19 +236,19 @@ public class WayController implements MqttCallback, Runnable {
 
                 break;
                 
-                      /**
-             * Der Auftrag "awaiting" lässt den Waycontroller abwarten auf einen neuen Auftrag.
-             * Es wird kein Methode in diesem Zustand aufgerufen
+                      /*
+              Der Auftrag "awaiting" lässt den Waycontroller abwarten auf einen neuen Auftrag.
+              Es wird kein Methode in diesem Zustand aufgerufen
              */
             case "awaiting":
                 //Awaiting Command 
 
                 break;
 
-                      /**
-             * Sollte der Broker einen ungültigen Auftrag setzten wird im deafult-Fall
-             * "fail" auf das Broker Topic zurückgesendet.
-             * Anschliessend wird der Auftrag auf "awaiting" gesetzt.
+                      /*
+              Sollte der Broker einen ungültigen Auftrag setzten wird im deafult-Fall
+              "fail" auf das Broker Topic zurückgesendet.
+              Anschliessend wird der Auftrag auf "awaiting" gesetzt.
              */
             default:
                 
@@ -262,6 +269,8 @@ public class WayController implements MqttCallback, Runnable {
  * Damit die berechnungen stimmen muss der Roboter rechtwinklig vor der Input Seite der MPS stehen
  * 
  * @throws IOException 
+ * 
+ * @author Ken Kaufmann
  */
     public void calcInOutCoord() throws IOException {
 
@@ -431,6 +440,8 @@ public class WayController implements MqttCallback, Runnable {
      * @param topic
      * @param message
      * @throws Exception 
+     * 
+     * @author Ken Kaufmann
      */
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception {

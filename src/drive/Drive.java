@@ -1,6 +1,7 @@
 /**
- *Die Drive Class wird nur von der WayController Class benutzt. Die dirve Class regelt nur das Anfahren, Fahren und Abbremsen des Robotinos.
- *Dies ist nötig um mögichst wenig Schlupf zu haben.
+ * Die Drive Class wird nur von der WayController Class benutzt. Die dirve Class
+ * regelt nur das Anfahren, Fahren und Abbremsen des Robotinos. Dies ist nötig
+ * um mögichst wenig Schlupf zu haben.
  */
 package drive;
 
@@ -24,9 +25,14 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 import rec.robotino.api2.*;
 
 /**
- *Die Drive Class wird nur von der WayController Class benutzt. Die dirve Class regelt nur das Anfahren, Fahren und Abbremsen des Robotinos.
- *Dies ist nötig um mögichst wenig Schlupf zu haben.
- * 
+ * Die Drive Klasse steuert "nur" die Bewegungen des Robotinos. Damit der
+ * Robotino ohne zu Stocken auf dem Spielfeld fährt müssen die gewünschten
+ * Methoden mindestens alle 100ms aufgerufen werden. Damit der Robotino genau
+ * verfahren kann muss diese Zeit kleiner sein, dies bewirkt aber ein Anstieg
+ * der CPU Belstung. Während den ersten Tests (POE 2015) wurde mit einer
+ * Zykluszeit von 50-75ms gearbeitet. Die Drive Class wird nur von der
+ * WayController Class benutzt.
+ *
  * @author Bryan
  */
 public class Drive implements MqttCallback
@@ -66,10 +72,10 @@ public class Drive implements MqttCallback
     private int cntDone;              //Zählt die Zyklen welche der Robotino gerade steht
     private int explore = 0; //Wird in Switch Case benötigt um zu entscheiden in welche Ecke der Robotino gehen muss.
     private int pixelTol; //Toleranz für das ausrichten mittels Kamera.
-    private int cntInit = 0;
-    private int tmpLaserY;
-    private int tmpLaserX;
-    private int laserShift;
+    private int cntInit = 0;    //Zähler für die Zyklen, welche für den Durchschnitt der Laserwerte gebraucht werden
+    private int tmpLaserY;      //Temporärer Durchschnitt der Laserwerte in Y
+    private int tmpLaserX;      //Temporärer Durchschnitt der Laserwerte in Y
+    private int laserShift;     //Verschiebung des Lasers von der Mitte des Robotinos
 
     private MqttCom mqtt;
     private OmniDrive od;
@@ -79,22 +85,24 @@ public class Drive implements MqttCallback
     private MarkerCoordinates mc;
 
     /**
-     * Alle Klassen werden instanziert und Drivedaten werden aus der config
-     * Datei gelesen.
+     * Alle benötigten Klassen werden instanziert und initialisiert. Die
+     * drive.xml Datei wird gelesen. MQTT Kommunikation wird aufgebaut.
      *
      * @author Bryan
      */
     public Drive()
     {
-        actual = new Coord(0, 0, 0);
-        target = new Coord(0, 0, 0);
+        actual = new Coord(0, 0, 0); //actual wird instanziert und auf 0,0,0 gesetzt.
+        target = new Coord(0, 0, 0);//target wird instanziert und auf 0,0,0 gesetzt.
         od = new OmniDrive();
         pc = new PositionController();
         ls = Laserscanner.getINSTANCE();
-        ls.continiousScan();
+        ls.continiousScan();//Laser fängt an zu messen.
         ds = new DistanceSensor();
-        ds.setSensorNumber(0);
+        ds.setSensorNumber(0);//Der vordere Infrarotsensor wird ausgewählt.
         mc = new MarkerCoordinates();
+
+        //Properties Datei wird eingelesen
         Properties prop = new Properties();
         try
         {
@@ -115,11 +123,13 @@ public class Drive implements MqttCallback
             pixelTol = Integer.valueOf(prop.getProperty("pixelTolerance"));
             infraredOffset = Double.valueOf(prop.getProperty("infraredOffset"));
             mpsSafetyDis = Double.valueOf(prop.getProperty("mpsSafetyDis"));
-            laserShift=Integer.valueOf(prop.getProperty("laserShift"));
+            laserShift = Integer.valueOf(prop.getProperty("laserShift"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
         }
+
+        //MQTT Kommunikation aufbauen und einschreiben
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "Drive");
         try
         {
@@ -132,31 +142,38 @@ public class Drive implements MqttCallback
     }
 
     /**
+     * Ziel wird gesetzt. Übergabewert muss eine Coord Klasse sein.
+     *
+     * @param target Übergabewert muss eine Coord Klasse sein.
      * @author Bryan
      */
     public void setTarget(Coord target)
     {
         this.target = target;
         goToTargetCase = "targetAlign";
-        System.out.println("Target: "+target);
+        System.out.println("Target: " + target);
     }
 
     /**
+     * Robotino fährt solange Rückwärts bis der Infrarotsensor den gewünschten
+     * Wert erreicht hat.
+     *
+     * @return True wenn Infrarotwert in der sich ni der Toleranz befindet.
      * @author Bryan
      */
     public boolean backwards()
     {
         boolean done = false;
         double dis = ds.distance();
+        //Wert grösser als Soll => Robotino fährt vorwärts
         if (dis > mpsSafetyDis + infraredOffset)
         {
             xSpeed = aproachSpeed;
-        }
-        if (dis < mpsSafetyDis + infraredOffset)
+        } else//Wert kleiner als Soll => Robotino fährt rückwärts
         {
             xSpeed = -aproachSpeed;
         }
-        if (dis < mpsSafetyDis + infraredOffset + toleranz / 2 && dis > mpsSafetyDis + infraredOffset - toleranz / 2)
+        if (dis < mpsSafetyDis + infraredOffset + toleranz / 2 && dis > mpsSafetyDis + infraredOffset - toleranz / 2)//Wert liegt in der Toleranz. Geschwindigkeit wird auf 0 gesetzt.
         {
             xSpeed = 0f;
             done = true;
@@ -168,11 +185,12 @@ public class Drive implements MqttCallback
      * Die targetAlign Methode rechnet den Winkel aus den es braucht um das Ziel
      * möglichst schnell erreichen zu können und richtet danach den Robotino
      * aus. Das Drehen geschieht mit zwei verschiedenen Geschwindigkeiten, da
-     * sonst der Robotino zu lange hätte oder nicht genau genug ist. Das
-     * Anfahren wird nicht durch eine Rampe gesteuert.
+     * sonst der Robotino zu lange hätte oder nicht genau genug verfahren würde.
+     * Das Anfahren wird nicht durch eine Rampe gesteuert, da der Schlupf beim
+     * Drehen sehr klein ist.
      *
      * @author Bryan
-     * @return done wenn Robotino ausgerichtet
+     * @return True wenn Robotino ausgerichtet
      */
     private boolean targetAlign()
     {
@@ -183,7 +201,8 @@ public class Drive implements MqttCallback
          * Toleranz befindet. Dabei wurde die Toleranz noch durch einen Faktor
          * für das "grobe" Fahren multipliziert. Danach wird ermittelt in welche
          * Richtung sich der Robotino bewegen muss damit er einen möglichst
-         * kleinen Weg hinterlegt.
+         * kleinen Weg hinterlegt. Die Geschwindigkeit wird mit 10 multipliziert
+         * damit dieser Vorgang nicht zu lange dauert.
          */
         if (target.targetAlignInRange(new Coord(0, 0, target.calcAngle(actual)), rotationTol, rotationFac) == false)
         {
@@ -212,16 +231,17 @@ public class Drive implements MqttCallback
                     omega = -rotationSpeed;
                 }
                 done = false;
-            } else
+            } else//Wurde die Toleranz erreicht wird die Geschwindigkeit auf 0 gestzt.
             {
                 omega = 0f;
                 done = true;
             }
         }
-        if (target.inRangeXY(actual, 0.01)) // Damit der Robotino gegen Schluss nicht schwenkt.
+        if (target.inRangeXY(actual, 0.01)) // Befindet sich der Robotino innerhalb der Zielfeldes richtet er sich nicht mehr aus da durch die kleinen Distanzen grössere Winkelunterschiede entstehen können.
         {
             omega = 0f;
         }
+        //Geschwindigkeiten werden an den Omnidrive weitergeleitet
         od.setVelocity(xSpeed, ySpeed, omega);
 
         return done;
@@ -230,10 +250,10 @@ public class Drive implements MqttCallback
     /**
      * Gleiche Methode wie targetAlign() ausser dass hier nicht der Winkel
      * zwischen der aktuellen Position und dem Ziel berechnet wird sondern der
-     * Winkel aus dem Ziel berücksichtigt wird.
+     * Winkel aus dem target berücksichtigt wird.
      *
      * @author Bryan
-     * @return done wenn Robotino ausgerichtet
+     * @return True wenn Robotino ausgerichtet
      */
     private boolean machineAlign()
     {
@@ -276,7 +296,7 @@ public class Drive implements MqttCallback
      * dazu addiert. Wird maxSpeed erreicht wird ein true zurückgegeben.
      *
      * @author Bryan
-     * @return done wenn Robotino maxSpeed erreicht hat
+     * @return True wenn Robotino maxSpeed erreicht hat
      */
     private boolean accelerate()
     {
@@ -298,7 +318,7 @@ public class Drive implements MqttCallback
      * hat. Danach wird die Geschwindigkeit auf approachSpeed gesetzt.
      *
      * @autor Bryan
-     * @return done wennn sich der Robotino im breakDistance Feld befindet
+     * @return True wennn sich der Robotino im breakDistance Feld befindet
      */
     private boolean travel()
     {
@@ -319,7 +339,7 @@ public class Drive implements MqttCallback
      * Der Robotino fährt so lange bis er sich in der Angegebenen Toleranz
      * befindet
      *
-     * @return
+     * @return True wenn sich der Robotino in der gewünschten Toleranz befindet
      */
     private boolean decelerate()
     {
@@ -340,12 +360,12 @@ public class Drive implements MqttCallback
 
     /**
      * Die approach Methode richtet den Robotino aus mittels Laseralign. Mittels
-     * Tagerkennung wird die Position des Tags erkannt und der Robotin fährt vos
-     * des Tag hin. Der Infrarot Sensor misst die Distanz zwischen MPS und
+     * Tagerkennung wird die Position des Tags erkannt und der Robotin fährt vor
+     * das Tag hin. Der Infrarotsensor misst die Distanz zwischen MPS und
      * Robotino.
      *
      * @autor Bryan
-     * @return done wenn sich der Robotino vor der MPS befindet.
+     * @return True wenn sich der Robotino vor der MPS befindet.
      */
     public boolean approach()
     {
@@ -376,8 +396,7 @@ public class Drive implements MqttCallback
                     if (x > 320)
                     {
                         ySpeed = -aproachSpeed / 4;
-                    }
-                    if (x < 320)
+                    } else
                     {
                         ySpeed = aproachSpeed / 4;
                     }
@@ -397,8 +416,7 @@ public class Drive implements MqttCallback
                     if (x > 320)
                     {
                         ySpeed = -aproachSpeed / 4;
-                    }
-                    if (x < 320)
+                    } else
                     {
                         ySpeed = aproachSpeed / 4;
                     }
@@ -412,8 +430,7 @@ public class Drive implements MqttCallback
                     if (dis > distToMachine + infraredOffset)
                     {
                         xSpeed = aproachSpeed;
-                    }
-                    if (dis < distToMachine + infraredOffset)
+                    } else
                     {
                         xSpeed = -aproachSpeed;
                     }
@@ -439,7 +456,6 @@ public class Drive implements MqttCallback
         {
             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
         }
-        //Geschwindigkeiten werden an den Omnidrive weitergeleitet
         od.setVelocity(xSpeed, ySpeed, omega);
         return done;
     }
@@ -449,12 +465,12 @@ public class Drive implements MqttCallback
      * können.
      *
      * @autor Bryan
-     * @return
+     * @return True wenn sich der Robotino auf dem Ziel befindet
      */
     public boolean goToTarget()
     {
         boolean done = false;
-        
+
         switch (goToTargetCase)
         {
             case "targetAlign":
@@ -493,7 +509,7 @@ public class Drive implements MqttCallback
                 break;
 
             case "machineAlign":
-                //An MPS ausrichten
+                //An target ausrichten
                 done = machineAlign();
                 break;
 
@@ -513,7 +529,7 @@ public class Drive implements MqttCallback
      *
      * @author michael johner
      * @param laserDist
-     * @return
+     * @return true, wenn der Robotino eine bestimmte Anzahl Zyklen gerade steht
      */
     private boolean laserAlign(int[] laserDist)
     {
@@ -541,6 +557,7 @@ public class Drive implements MqttCallback
         {
             done = true;
         }
+        //setzen der Drehgeschwindigkeit
         od.setVelocity(0, 0, omega);
         return done;
     }
@@ -553,14 +570,16 @@ public class Drive implements MqttCallback
      *
      * @author michael johner
      * @param laserDist
-     * @return
+     * @return true, wenn die Position gesetzt wurde
      */
     public boolean initPos(int[] laserDist)
     {
         boolean done = false;
 
+        //Ablauf zum setzen der Position
         switch (initState)
         {
+            //Vorwärtsfahren bis Wert erreicht
             case "forward":
                 if (laserDist[134] > 440)
                 {
@@ -571,6 +590,7 @@ public class Drive implements MqttCallback
                     initState = "align";
                 }
                 break;
+            //Ausrichten mithilfe der LaserAlign Methode
             case "align":
                 if (laserAlign(laserDist))
                 {
@@ -578,6 +598,7 @@ public class Drive implements MqttCallback
                     initState = "measure";
                 }
                 break;
+            //Messen der Durchschnittswerte des Lasers
             case "measure":
                 tmpLaserY = (laserDist[134] + tmpLaserY) / 2;
                 switch (Main.cfg.teamColor)
@@ -596,30 +617,30 @@ public class Drive implements MqttCallback
                 if (cntInit == 10)
                 {
                     initState = "write";
-                    cntInit=0;
+                    cntInit = 0;
                 }
                 break;
+            //Schreiben der Durchschnittswerte als neue Position
             case "write":
                 switch (Main.cfg.teamColor)
                 {
                     case "Cyan":
-                        pc.setPos(new Coord(bandDistX + (laserDist[134] + laserShift / 1000), bandDistY + (laserDist[224] / 1000), 180));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
+                        pc.setPos(new Coord(bandDistX + (tmpLaserY + laserShift / 1000), bandDistY + (tmpLaserX / 1000), 180));     //Setzen der aktuell errechneten Werte.
                         done = true;
                         break;
                     case "Magenta":
-                        pc.setPos(new Coord(bandDistX - (laserDist[134] - laserShift / 1000), bandDistY + (laserDist[44] / 1000), 0));     //Setzen der aktuell errechneten Werte. 102.66 ist die Distanz des Lesers zum Mittelpunkt
+                        pc.setPos(new Coord(bandDistX - (tmpLaserY - laserShift / 1000), bandDistY + (tmpLaserX / 1000), 0));     //Setzen der aktuell errechneten Werte.
                         done = true;
                         break;
                     default:
                         System.out.println("Invalid Teamcolor!!!");
                         break;
                 }
-            break;
+                break;
             default:
-                initState="forward";
+                initState = "forward";
                 break;
         }
-
         return done;
     }
 
@@ -628,7 +649,7 @@ public class Drive implements MqttCallback
      * einen Punkt auf dem absoluten Koordinatenfeld zu berechnen.
      *
      * @author michael johner
-     * @return
+     * @return String "notDetected", wenn keine Maschine gefunden wurde, String "detected", wenn eine Maschine gefunden wurde
      */
     public String recognizeMachine()
     {
@@ -648,7 +669,7 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    public boolean round()
+    public boolean round() //wird vielleicht durch WayAnalyzer ersetzt
     {
 
         return false;
@@ -661,7 +682,7 @@ public class Drive implements MqttCallback
      * vorne. Nach mindestens 3 Punkten sollte der Laser eine Kante gefunden
      * haben.
      *
-     * @return
+     * @return True wenn der Robotino vor der MPS steht.
      */
     public boolean explore()
     {
@@ -675,7 +696,6 @@ public class Drive implements MqttCallback
                     exploreCase = "goToMPS";
                 } else if (tmp.equals("notDetected"))
                 {
-
                     exploreCase = "setTarget";
                 }
 
@@ -683,6 +703,13 @@ public class Drive implements MqttCallback
 
             case "goToMPS":
                 if (goToTarget())
+                {
+                    exploreCase = "back";
+                }
+                break;
+
+            case "back":
+                if (backwards())
                 {
                     explore = 0;
                     done = true;
@@ -751,6 +778,15 @@ public class Drive implements MqttCallback
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
+    /**
+     * MessageArrived wird aufgerufen sobald eine Meldung auf dem Broker
+     * angekommen ist. Die Topics werden mittels topic.equals überprüft und auf
+     * die entsprechenden Objekte geschrieben.
+     *
+     * @param topic
+     * @param message
+     * @throws Exception
+     */
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception
     {

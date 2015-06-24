@@ -160,6 +160,7 @@ public class Machine {
         if (!hmMachine.containsKey(Name))//Testen ob MAschine vorhanden ist
         {
             hmMachine.put(Name, (machine));//neue Maschine erstellen
+            System.out.println("fill: "+ Name+" "+machine);
 
         } else {
             hmMachine.replace(Name, (machine));//ersetzen von alter Maschine

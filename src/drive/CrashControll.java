@@ -11,171 +11,175 @@ import java.io.IOException;
 import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import rec.robotino.api2.*;
+import rec.robotino.api2.Bumper;
+import rec.robotino.api2.DistanceSensor;
 
 /**
- *
- * @author Bryan
+ * Die Klasse CrashControll ist die Schnittstelle zu den Infrarot-Sensoren und Bumper.
+ * Sie wertet die Signale des Infrarotsensoren und das Bumpersignal aus.
+ * Sobald der Bumper unter Druck steht wird ein "true" zurückgegeben.
+ * Es werden acht Infrarotsensoren ausgewertet. Der Infrarot Sensor wird mit einem parametrierbaren Wert
+ * verglichen. Wird dieser Wert unterschritten, wird ein "true" zurückgegeben.
+ * 
+ * @author Ken Kaufmann
  */
-public class CrashControll 
+public class CrashControll {
 
+    Bumper bumper;          //Def Bumper
+    DistanceSensor sensor1; //Def Sensor1
+    DistanceSensor sensor2; //Def Sensor2
+    DistanceSensor sensor3; //Def Sensor3
+    DistanceSensor sensor4; //Def Sensor4
+    DistanceSensor sensor5; //Def Sensor5
+    DistanceSensor sensor6; //Def Sensor6
+    DistanceSensor sensor7; //Def Sensor7
+    DistanceSensor sensor8; //Def Sensor8
 
+    double infraredSafetyDistance = 0;  //Def Infrarot sicherheits Abstand
+    
+    Properties prop;        //Def Persistierung
+    FileInputStream fis;    //Def Input Stream
 
-{
-    Bumper b;
-    DistanceSensor sensor1;
-    DistanceSensor sensor2;
-    DistanceSensor sensor3;
-    DistanceSensor sensor4;
-    DistanceSensor sensor5;
-    DistanceSensor sensor6;
-    DistanceSensor sensor7;
-    DistanceSensor sensor8;
-   // DistanceSensorArray a;
-    
-    
-    
-    double infraredSafetyDistance = 0;
-    boolean stop = false, stopFromBumper = false, stopFromSensors = false;
-    
-    
-    Properties prop;
-    FileInputStream fis;
-    
-    public CrashControll()
-    {
-        b = new Bumper();
-        sensor1 = new DistanceSensor();
-        sensor2 = new DistanceSensor();
-        sensor3 = new DistanceSensor();
-        sensor4 = new DistanceSensor();
-        sensor5 = new DistanceSensor();
-        sensor6 = new DistanceSensor();
-        sensor7 = new DistanceSensor();
-        sensor8 = new DistanceSensor();
-       // a = new DistanceSensorArray();
-        
-        prop = new Properties();
+    public CrashControll() {
+        bumper  = new Bumper();          //Instanz Bumper
+        sensor1 = new DistanceSensor(); //Instanz Infrarotsensor 1
+        sensor2 = new DistanceSensor(); //Instanz Infrarotsensor 2
+        sensor3 = new DistanceSensor(); //Instanz Infrarotsensor 3
+        sensor4 = new DistanceSensor(); //Instanz Infrarotsensor 4
+        sensor5 = new DistanceSensor(); //Instanz Infrarotsensor 5
+        sensor6 = new DistanceSensor(); //Instanz Infrarotsensor 6
+        sensor7 = new DistanceSensor(); //Instanz Infrarotsensor 7
+        sensor8 = new DistanceSensor(); //Instanz Infrarotsensor 8
+
+        prop = new Properties();        //Laden von File via Input Stream
         try {
 
-            fis = new FileInputStream("./config/drive.xml");
+            fis = new FileInputStream("./config/drive.xml");//Instanzeirung des InputStreams auf Pfad "./config/drive.xml"
 
-            prop.loadFromXML(fis);
+            prop.loadFromXML(fis);                          //Auslesen von XML File
 
         } catch (FileNotFoundException ex) {
             Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
         } catch (IOException ex) {
             Logger.getLogger(CrashControll.class.getName()).log(Level.SEVERE, null, ex);
         }
-        
-        infraredSafetyDistance = Double.valueOf(prop.getProperty("infraredSafetyDistance"));
-        
+
+        infraredSafetyDistance = Float.valueOf(prop.getProperty("infraredSafetyDistance"));//Zuweisen des Infrarot Sicherheits Wertes
+
     }
-   
-    
-    
-    public  synchronized boolean  crash()
-    {
-        bumperControl();
-        infraredSensoring();
-        if (stopFromBumper == true || stopFromSensors == true)
-        {
+
+    /**Die Methode "crash()" ruft die Methoden "bumperControll()" und "infraredSensoring()" auf
+     * und wertet diese dann aus. Wenn eine der beiden aufgerufenen Methoden "true" zurückgibt, gibt "crash()"
+     * ebenfalls "true" zurück.
+     * 
+     * @return "true" wenn wenn Bumper = "true"  oder Infrarot = "true"
+     * 
+     * @author Ken Kaufmann
+     */
+    public synchronized boolean crash() {
+    boolean stop;
+        if (bumperControl() == true || infraredSensoring() == true) {
             stop = true;
-        }
-        else{
+        } else {
             stop = false;
         }
         return stop;
     }
 
-   
-     public void bumperControl() {
+    /**
+     * "bumperControl()" wertet den Bumper aus.
+     * @return "true" wenn Bumper unter Druck, "false" wenn Bumper unbetätigt.
+     * 
+     * @author Ken Kaufmann
+     */
+    public synchronized boolean bumperControl() {
+        boolean stopFromBumper;
+        if (bumper.value()) {
 
-        //System.out.println(b.value());
-         if (b.value())
-         {
-         
-         stopFromBumper = true;
+            stopFromBumper = true;
 
-         }else
-         {
-             stopFromBumper = false;
-         }
-         
+        } else {
+            stopFromBumper = false;
+        }
+        return stopFromBumper;
+
     }
-    
-     public void infraredSensoring() {
+
+    /**
+     * "infraredSensoring()" wertet acht von neun Infrarot Sensoren aus. 
+     * Der Frontale Infrarotsensor wird nicht ausgewertet.
+     * @return "true" wenn einer der Sensoren den parametrierten Wert unterschreitet, ansonsten "false"
+     * 
+     * @author Ken Kaufmann
+     */
+    public synchronized boolean infraredSensoring() {
         
-            stopFromSensors = false;
-         sensor1.setSensorNumber(1);
-      
-            if (sensor1.distance() < (float)infraredSafetyDistance) {
+       boolean stopFromSensors = false;
+        sensor1.setSensorNumber(1);
 
-             stopFromSensors = true;
+        if (sensor1.distance() < infraredSafetyDistance) {
 
-            }
-            
-             sensor2.setSensorNumber(2);
-      
-            if (sensor2.distance() < (float)infraredSafetyDistance) {
+            stopFromSensors = true;
 
-             stopFromSensors = true;
+        }
 
-            }
-            
-             sensor3.setSensorNumber(3);
-      
-            if (sensor3.distance() < (float)infraredSafetyDistance) {
+        sensor2.setSensorNumber(2);
 
-             stopFromSensors = true;
+        if (sensor2.distance() < infraredSafetyDistance) {
 
-            }
-            
-             sensor4.setSensorNumber(4);
-      
-            if (sensor4.distance() < (float)infraredSafetyDistance) {
+            stopFromSensors = true;
 
-             stopFromSensors = true;
+        }
 
-            }
-            
-             sensor5.setSensorNumber(5);
-      
-            if (sensor5.distance() < (float)infraredSafetyDistance) {
+        sensor3.setSensorNumber(3);
 
-             stopFromSensors = true;
+        if (sensor3.distance() < infraredSafetyDistance) {
 
-            }
-           
-             sensor6.setSensorNumber(6);
-      
-            if (sensor6.distance() < (float)infraredSafetyDistance) {
+            stopFromSensors = true;
 
-             stopFromSensors = true;
+        }
 
-            }
-           
-             sensor7.setSensorNumber(7);
-      
-            if (sensor7.distance() < (float)infraredSafetyDistance) {
+        sensor4.setSensorNumber(4);
 
-             stopFromSensors = true;
+        if (sensor4.distance() < infraredSafetyDistance) {
 
-            }
-            
-             sensor8.setSensorNumber(8);
-      
-            if (sensor8.distance() < (float)infraredSafetyDistance) {
+            stopFromSensors = true;
 
-             stopFromSensors = true;
+        }
 
-            }
-           
-     
-           
-            
-            
-            
+        sensor5.setSensorNumber(5);
+
+        if (sensor5.distance() < infraredSafetyDistance) {
+
+            stopFromSensors = true;
+
+        }
+
+        sensor6.setSensorNumber(6);
+
+        if (sensor6.distance() < infraredSafetyDistance) {
+
+            stopFromSensors = true;
+
+        }
+
+        sensor7.setSensorNumber(7);
+
+        if (sensor7.distance() < infraredSafetyDistance) {
+
+            stopFromSensors = true;
+
+        }
+
+        sensor8.setSensorNumber(8);
+
+        if (sensor8.distance() < infraredSafetyDistance) {
+
+            stopFromSensors = true;
+
+        }
+        return stopFromSensors;
+
     }
-     
+
 }
