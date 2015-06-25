@@ -133,10 +133,12 @@ public class Drive implements MqttCallback
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "Drive");
         try
         {
+            System.out.println("setze callback");
             mqtt.setCallback(this, topicActual);
             mqtt.setCallback(this, topicAvoidingSpeed);
         } catch (MqttException ex)
         {
+            System.out.println("fail");
             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
@@ -802,6 +804,7 @@ public class Drive implements MqttCallback
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 actual = (Coord) d;
+                System.out.println(actual);
             } catch (IOException | ClassNotFoundException ex)
             {
                 System.out.println(ex);
