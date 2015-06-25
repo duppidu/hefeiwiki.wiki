@@ -811,8 +811,14 @@ public class Drive implements MqttCallback
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 avoidSpeed = (Speed) d;
-                xSpeed = avoidSpeed.getVx();
-                ySpeed = avoidSpeed.getVy();
+                if (avoidSpeed.getVx() != 10f)
+                {
+                    xSpeed = avoidSpeed.getVx();
+                }
+                if (avoidSpeed.getVy() != 10f)
+                {
+                    ySpeed = avoidSpeed.getVy();
+                }
             } catch (IOException | ClassNotFoundException ex)
             {
                 System.out.println(ex);
