@@ -168,9 +168,11 @@ public class Drive implements MqttCallback
         //Wert grösser als Soll => Robotino fährt vorwärts
         if (dis > mpsSafetyDis + infraredOffset)
         {
+            System.out.println("forward");
             xSpeed = aproachSpeed;
         } else//Wert kleiner als Soll => Robotino fährt rückwärts
         {
+            System.out.println("backwards");
             xSpeed = -aproachSpeed;
         }
         if (dis < mpsSafetyDis + infraredOffset + toleranz / 2 && dis > mpsSafetyDis + infraredOffset - toleranz / 2)//Wert liegt in der Toleranz. Geschwindigkeit wird auf 0 gesetzt.
@@ -317,7 +319,7 @@ public class Drive implements MqttCallback
      * Der Robotino fährt solange gerade aus bis er die breakDistance erreicht
      * hat. Danach wird die Geschwindigkeit auf approachSpeed gesetzt.
      *
-     * @autor Bryan
+     * @author Bryan
      * @return True wennn sich der Robotino im breakDistance Feld befindet
      */
     private boolean travel()
@@ -364,7 +366,7 @@ public class Drive implements MqttCallback
      * das Tag hin. Der Infrarotsensor misst die Distanz zwischen MPS und
      * Robotino.
      *
-     * @autor Bryan
+     * @author Bryan
      * @return True wenn sich der Robotino vor der MPS befindet.
      */
     public boolean approach()
@@ -464,7 +466,7 @@ public class Drive implements MqttCallback
      * Diese Methode steuert die korrekte abfolge um ein Ziel erreichen zu
      * können.
      *
-     * @autor Bryan
+     * @author Bryan
      * @return True wenn sich der Robotino auf dem Ziel befindet
      */
     public boolean goToTarget()
@@ -649,7 +651,8 @@ public class Drive implements MqttCallback
      * einen Punkt auf dem absoluten Koordinatenfeld zu berechnen.
      *
      * @author michael johner
-     * @return String "notDetected", wenn keine Maschine gefunden wurde, String "detected", wenn eine Maschine gefunden wurde
+     * @return String "notDetected", wenn keine Maschine gefunden wurde, String
+     * "detected", wenn eine Maschine gefunden wurde
      */
     public String recognizeMachine()
     {
@@ -709,6 +712,7 @@ public class Drive implements MqttCallback
                 break;
 
             case "back":
+                System.out.println("back");
                 if (backwards())
                 {
                     explore = 0;
@@ -755,7 +759,7 @@ public class Drive implements MqttCallback
      * Als Crasherkennung kann ein Infrarotsensor oder der Bumper benötigt
      * werden.
      *
-     * @autor Bryan
+     * @author Bryan
      */
     public void stop()
     {
@@ -811,13 +815,16 @@ public class Drive implements MqttCallback
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 avoidSpeed = (Speed) d;
-                if (avoidSpeed.getVx() != 10f)
+                if (goToTargetCase != "machineAlign" && goToTargetCase != "targetAlign")
                 {
-                    xSpeed = avoidSpeed.getVx();
-                }
-                if (avoidSpeed.getVy() != 10f)
-                {
-                    ySpeed = avoidSpeed.getVy();
+                    if (avoidSpeed.getVx() != 10f)
+                    {
+                        xSpeed = avoidSpeed.getVx();
+                    }
+                    if (avoidSpeed.getVy() != 10f)
+                    {
+                        ySpeed = avoidSpeed.getVy();
+                    }
                 }
             } catch (IOException | ClassNotFoundException ex)
             {
