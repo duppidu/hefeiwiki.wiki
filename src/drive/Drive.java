@@ -168,9 +168,11 @@ public class Drive implements MqttCallback
         //Wert grösser als Soll => Robotino fährt vorwärts
         if (dis > mpsSafetyDis + infraredOffset)
         {
+            System.out.println("forward");
             xSpeed = aproachSpeed;
         } else//Wert kleiner als Soll => Robotino fährt rückwärts
         {
+            System.out.println("backwards");
             xSpeed = -aproachSpeed;
         }
         if (dis < mpsSafetyDis + infraredOffset + toleranz / 2 && dis > mpsSafetyDis + infraredOffset - toleranz / 2)//Wert liegt in der Toleranz. Geschwindigkeit wird auf 0 gesetzt.
@@ -649,7 +651,8 @@ public class Drive implements MqttCallback
      * einen Punkt auf dem absoluten Koordinatenfeld zu berechnen.
      *
      * @author michael johner
-     * @return String "notDetected", wenn keine Maschine gefunden wurde, String "detected", wenn eine Maschine gefunden wurde
+     * @return String "notDetected", wenn keine Maschine gefunden wurde, String
+     * "detected", wenn eine Maschine gefunden wurde
      */
     public String recognizeMachine()
     {
@@ -709,6 +712,7 @@ public class Drive implements MqttCallback
                 break;
 
             case "back":
+                System.out.println("back");
                 if (backwards())
                 {
                     explore = 0;
@@ -811,8 +815,17 @@ public class Drive implements MqttCallback
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 avoidSpeed = (Speed) d;
-                xSpeed = avoidSpeed.getVx();
-                ySpeed = avoidSpeed.getVy();
+                if (goToTargetCase != "machineAlign" && goToTargetCase != "targetAlign")
+                {
+                    if (avoidSpeed.getVx() != 10f)
+                    {
+                        xSpeed = avoidSpeed.getVx();
+                    }
+                    if (avoidSpeed.getVy() != 10f)
+                    {
+                        ySpeed = avoidSpeed.getVy();
+                    }
+                }
             } catch (IOException | ClassNotFoundException ex)
             {
                 System.out.println(ex);
