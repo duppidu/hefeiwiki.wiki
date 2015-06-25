@@ -237,6 +237,7 @@ public class WayAnalyzer implements Runnable
         {
             try
             {
+                System.out.println("Geschwindigkeit"+speed);
                 mqtt.send("/robo/local/pos/avoidingSpeed", speed);
             } catch (MqttException ex)
             {
@@ -261,7 +262,8 @@ public class WayAnalyzer implements Runnable
     public void avoidLeft(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach links wenn ein Hindernis detektiert wird
     {
         double calcDisObstacle = disObstacle; // * Math.sin(angle);//Berechnung effektive Hindernisdistanz
-
+        System.out.println("Winkel links    "+Math.toDegrees(angle));
+        System.out.println("Distanz   "+ disObstacle);
         //Je nach Distanz zum Hindernis werden di Geschwindigkeiten angepasst
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong)
         {
@@ -304,7 +306,8 @@ public class WayAnalyzer implements Runnable
     {
 
         double calcDisObstacle = disObstacle;// * Math.cos(angle);
-
+        System.out.println("Winkel techts    "+Math.toDegrees(angle));
+        System.out.println("Distanz   "+ disObstacle);
         //Je nach Distanz zum Hindernis werden di Geschwindigkeiten angepasst
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong)
         {

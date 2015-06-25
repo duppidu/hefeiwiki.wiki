@@ -821,6 +821,21 @@ public class Drive implements MqttCallback
                     {
                         xSpeed = avoidSpeed.getVx();
                     }
+                    else
+                    {
+                        switch (goToTargetCase)
+                        {
+                            case "accelerate":
+                                xSpeed=maxSpeed;
+                                break;
+                            case "travel":
+                                xSpeed=maxSpeed;
+                                break;
+                            case "decelerate":
+                                xSpeed=aproachSpeed;
+                                break;
+                        }
+                    }
                     if (avoidSpeed.getVy() != 10f)
                     {
                         ySpeed = avoidSpeed.getVy();

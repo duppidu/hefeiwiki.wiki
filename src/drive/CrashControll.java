@@ -36,7 +36,8 @@ public class CrashControll {
     DistanceSensor sensor7; //Def Sensor7
     DistanceSensor sensor8; //Def Sensor8
 
-    double infraredSafetyDistance = 0;  //Def Infrarot sicherheits Abstand
+    float infraredSafetyDistance = 0f;      //Def Infrarot sicherheits Abstand
+    float frontInfraredSafetyDistance = 0f; //Def Front Infrarot sicherheits Abstand
     
     Properties prop;        //Def Persistierung
     FileInputStream fis;    //Def Input Stream
@@ -57,10 +58,8 @@ public class CrashControll {
         try {
 
             fis = new FileInputStream("./config/drive.xml");//Instanzeirung des InputStreams auf Pfad "./config/drive.xml"
-            
-
             prop.loadFromXML(fis);                          //Auslesen von XML File
-            infraredSafetyDistance = Float.valueOf(prop.getProperty("infraredSafetyDistance"));//Zuweisen des Infrarot Sicherheits Wertes
+            
 
         } catch (FileNotFoundException ex) {
             Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
@@ -68,8 +67,8 @@ public class CrashControll {
             Logger.getLogger(CrashControll.class.getName()).log(Level.SEVERE, null, ex);
         }
 
-        
-        infraredSafetyDistance = Float.valueOf(prop.getProperty("FrontInfraredSafetyDistance"));//Zuweisen des Front Infrarot Sicherheits Wertes
+        infraredSafetyDistance = Float.valueOf(prop.getProperty("infraredSafetyDistance"));//Zuweisen des Infrarot Sicherheits Wertes
+        frontInfraredSafetyDistance = Float.valueOf(prop.getProperty("frontInfraredSafetyDistance"));//Zuweisen des Front Infrarot Sicherheits Wertes
 
     }
 
@@ -124,7 +123,7 @@ public class CrashControll {
        
        sensor1.setSensorNumber(1);
 
-        if (sensor0.distance() < infraredSafetyDistance) {
+        if (sensor0.distance() < frontInfraredSafetyDistance) {
 
             stopFromSensors = true;
 
