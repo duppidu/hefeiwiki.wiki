@@ -43,33 +43,39 @@ import main.Main;
  */
 public class Laserscanner implements ILaserscannerListener, ILaserscannerOperator
 {
+    //Die Klasse wird Singleton gemacht
     private static final Laserscanner INSTANCE = new Laserscanner();
 
+    /**
+     * Methode zum Aufrufen der SingletonKlasse
+     *
+     * @return
+     */
     public static Laserscanner getINSTANCE()
     {
         return INSTANCE;
     }
 
     //CoordinatesScandata cs;
-    private LineExtracter le = new LineExtracter(100);
+    private LineExtracter le = new LineExtracter(100); //Instanzierung des Lineextracters mit Übergabe der Toleranz im Konstruktor
     private ZoneCommander zc = new ZoneCommander();
     private AverageFilter averageFilter;
     private ThresholdValueFilter thresholdValueFilter;
     private DefaultSettingsManager defaultSettingsManager;
     private List<IScanReflectionData> calculatedAverage;
-    private int[] distances;
-    private int cntMachine = 0;
-    private int laserShift;
-
-    List<CoordinatesScandata> coordinates;
-
     private ILaserscanner tim;
 
+    private List<CoordinatesScandata> coordinates;
     private List<ExtractedLine> vectors;
+
     private Point targetPoint, middlePoint;
+    private int[] distances;
+    private int cntMachine = 0;         //Zähler für die Unterscheidung der Maschinen in der Explorationsphase
+    private int laserShift;             //Verschiebung des Lasers vom Mittelpunkt des Robotinos
 
     /**
-     * Konstruktor. Verbindung zum Laser wird aufgebaut.
+     * Konstruktor. Verbindung zum Laser wird aufgebaut und die Verschiebung des
+     * Lasers aus dem File ausgelesen.
      */
     private Laserscanner()
     {
@@ -77,7 +83,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         middlePoint = new Point();
         try
         {
-
             this.defaultSettingsManager = new DefaultSettingsManager();
             this.averageFilter = new AverageFilter(this.defaultSettingsManager.getBufferSizeAverageFilter(), true);
             Properties prop = new Properties();
@@ -146,28 +151,28 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
 
     /**
      * Die Methode filter filtert alle gemessenen Kanten nach Anzahl Punkte,
-     * nach Toleranz in den Punkteverschiebung und nach tatsächlichen
+     * nach Toleranz in den Punkteverschiebungen und nach tatsächlichen
      * Kantenlänge.
      *
-     * @return
+     * @return noLine wenn keine Linie durch den Filter findet
      */
     public String filter()
     {
-        System.out.println("Start filtering");
-        String status = null;
-        List<ExtractedLine> extractVectors = le.extractLines(coordinates);
-        MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(15);
-        extractVectors = mn.filter(extractVectors);
+        List<ExtractedLine> extractVectors = le.extractLines(coordinates);      //Linien werden extrahiert
+        MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(15);     //Instanzierung des Filters nach minimaler Punkteanzahl mit Übergabe der Anzahl Punkte im Konstruktor
+        extractVectors = mn.filter(extractVectors);          //Filtert die Linien nach minimaler Punkteanzahl
         this.vectors = extractVectors;
+        String status = null;
         boolean[] tmp1 = new boolean[vectors.size()];
-
         int cnt = 0;
+        //Überprüfen ob bis jetzt relevante Linien gefunden wurden
         if (vectors.isEmpty())
         {
             System.out.println("No Line detected!");
             status = "noLine";
         } else
         {
+            //Filtert die Linien nach Länge der zu erkennenden Maschine
             for (ExtractedLine line : vectors)
             {
                 int x, y;
@@ -176,11 +181,11 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 line.getEndReflection().getPoint().y = line.getEndReflection().getPoint().y + laserShift;
                 line.getStartReflection().getPoint().y = line.getStartReflection().getPoint().y + laserShift;
 
+                //Berechnet die Länge der Linien mithilfe von Phytagoras
                 x = line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x;
                 y = line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y;
                 x = (int) Math.pow(x, 2);
                 y = (int) Math.pow(y, 2);
-
                 lenght = Math.sqrt(x + y);
                 System.out.println("Länge: " + lenght);
 
@@ -194,6 +199,8 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 cnt++;
 
             }
+            /*Löscht die zuvor gefilterten Linien aus der Liste mithilfe des 
+            Array of boolean.*/
             int ii = 0;
             int i = 0;
             while (ii <= tmp1.length - 1)
@@ -206,6 +213,9 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 ii++;
                 i++;
             }
+            /*Filtert die Linien mithilfe der calcPoint Methode und löscht sie
+            auf die selbe Art wie bei der Längenfilterung.
+            */
             boolean[] tmp2 = new boolean[vectors.size()];
             cnt = 0;
             for (ExtractedLine line : vectors)
@@ -218,6 +228,8 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             }
             cntMachine++;
 
+            /*Löscht die zuvor gefilterten Linien aus der Liste mithilfe des 
+            Array of boolean.*/
             ii = 0;
             i = 0;
             while (ii <= tmp2.length - 1)
@@ -230,6 +242,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 ii++;
                 i++;
             }
+            //Überprüfung ob relevante Linien existieren
             if (vectors.isEmpty())
             {
                 System.out.println("No relevant Line detected!");
@@ -248,14 +261,18 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     /**
      * Die Methode berechnet den Mittelpunkt einer Kante und daraus dann einen
      * Punkt rechtwinklig vor der Kante, der um die Hälfte der Kante entfernt
-     * ist.
+     * ist. Überprüft ausserdem, ob sich der berechnete Punkt im richtigen Feld
+     * befindet.
+     * @param line
+     * @return true, wenn der berechnete Punkt ausserhalb des richtigen Feldes ist
      */
     public boolean calcPoint(ExtractedLine line)
     {
-        System.out.println("Calculating Point");
         int tmpx, tmpy, x, y, tmp;
         String actZone = null;
         String[] actZones = actParts;
+        boolean outOfZone;
+        //Übernimmt je nach Robotinonummer ein anderes Feld
         switch (Main.cfg.roboNr)
         {
             case 1:
@@ -272,34 +289,33 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 break;
         }
         actZone = "Z" + actZone;
+        System.out.println("Zielzone: " + actZone);
+        //Berechnung des Mittelpunktes von der Maschine
         tmpx = (line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x) / 2;
         tmpy = (line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y) / 2;
         tmpx = line.getStartReflection().getPoint().x + tmpx;
         tmpy = line.getStartReflection().getPoint().y + tmpy;
-
-        System.out.println("Zielzone: " + actZone);
-
         middlePoint.x = tmpx;
         middlePoint.y = tmpy;
 
-        //Vektor von Mitte zu Rand
+        //Berechnung des Vektors von Mitte zu Rand
         x = tmpx - line.getEndReflection().getPoint().x;
         y = tmpy - line.getEndReflection().getPoint().y;
-
+        /*Berechnung des Punktes vor der Maschine indem der halbe Maschinenvektor
+        um 90 Grad gedreht wird.
+        */
         tmp = -x;
         x = y;
         y = tmp;
-
         x = tmpx + x;
         y = tmpy + y;
 
         targetPoint.x = x;
         targetPoint.y = y;
 
-        System.out.println("Point: " + x + " " + y);
-
-        //Neu
-        boolean outOfZone;
+        /*Rechnet den berechneten Punkt auf das absolute Koordinatenfeld um und
+        überprüft mit dem zoneDetector ob der Punkt im richtigen Feld liegt.
+        */
         if (actZone.equals(zc.zoneDedector(calcPointField(targetPoint, middlePoint, actual))))
         {
             outOfZone = false;
@@ -311,6 +327,15 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         return outOfZone;
     }
 
+    /**
+     * Berechnet mithilfe zweier Punkte und der aktuellen Koordinate des Robotinos,
+     * welche die Koordinaten vom Laser aus haben, einen Punkt auf dem Spielfeld
+     * und den dazu gehörigen Winkel.
+     * @param targetPoint
+     * @param middlePoint
+     * @param actualPos
+     * @return die berechnete Koordinate auf dem Spielfeld
+     */
     public Coord calcPointField(Point targetPoint, Point middlePoint, Coord actualPos)
     {
         double actX, actY, actPhi, tX, tY, mX, mY, phi = 0, tmpT, tmpM;
@@ -318,13 +343,16 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         actY = actualPos.getY();
         actPhi = actualPos.getPhi();
 
+        /*Überschreiben der Werte auf das zum Laserkoordinatenfeld um 90 Grad
+        verschobene Spielfeld*/
         tX = targetPoint.y;
         tY = -targetPoint.x;
         mX = middlePoint.y;
         mY = -middlePoint.x;
         actPhi = -actPhi;
-        tmpT = tX;
+        
         //Drehung (Rotation) der Koordinaten
+        tmpT = tX;
         tX = tX * Math.cos(Math.toRadians(actPhi)) + tY * Math.sin(Math.toRadians(actPhi));
         tY = -tmpT * Math.sin(Math.toRadians(actPhi)) + tY * Math.cos(Math.toRadians(actPhi));
 
@@ -360,6 +388,12 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
 
     }
 
+    /**
+     * Gettermethode für den Zielpunkt, welche noch die richtige Methode ausführt,
+     * um den Punkt zu bekommen. Wenn der Filter keine Linie durchlässt, schreibt
+     * die Methode den Punkt mit 0, 0.
+     * @return Berechneter Zielpunkt für den Robotino vom Laser aus
+     */
     public Point getTargetPoint()
     {
         if (filter().equals("noLine"))
@@ -373,11 +407,20 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         return targetPoint;
     }
 
+    /**
+     * Gettermethode für den Mittelpunkt der Maschine. Um den Mittelpunkt zu bekommen,
+     * muss zuerst die getTargetPoint() Methode aufgerufen werden.
+     * @return Berechneter Mittelpunkt der Kante von der Maschine vom Laser aus
+     */
     public Point getMiddlePoint()
     {
         return middlePoint;
     }
 
+    /**
+     *
+     * @param data
+     */
     @Override
     public void newMeasurementData(ILaserscannerMeasurementData data)
     {
@@ -405,6 +448,10 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         distances = data.getAllDistanceValues();
     }
 
+    /**
+     *
+     * @param state
+     */
     @Override
     public void newStateActice(State state)
     {
@@ -417,6 +464,10 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         System.out.println("Laser ERROR");
     }
 
+    /**
+     * Gettermethode für das Array of ints.
+     * @return das Array of int mit 270 Werten in mm
+     */
     public int[] getDistances()
     {
         return distances;

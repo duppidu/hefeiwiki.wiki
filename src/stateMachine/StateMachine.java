@@ -74,8 +74,7 @@ public class StateMachine implements Runnable, MqttCallback
     }
 
     /**
-     * In dieser Methode werden die verschiedenen Zustände im Spiel und deren
-     * Subzustände des Robotinos gehandelt.
+     * In dieser Methode werden die verschiedenen Spielphasen gehandelt.
      */
     public void handle()
     {
@@ -96,6 +95,9 @@ public class StateMachine implements Runnable, MqttCallback
         }
     }
 
+    /**
+     * Diese Methode handelt die Setupphase.
+     */
     public void handleSetup()
     {
         switch (subState)
@@ -161,6 +163,9 @@ public class StateMachine implements Runnable, MqttCallback
         }
     }
 
+    /**
+     * Die Methode handelt die Explorationsphase.
+     */
     public void handleExplo()
     {
         switch (subState)
@@ -261,6 +266,9 @@ public class StateMachine implements Runnable, MqttCallback
         }
     }
 
+    /**
+     * Diese Methode handelt die Produktionsphase.
+     */
     public void handleProd()
     {
         switch (subState)
