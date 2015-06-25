@@ -77,10 +77,10 @@ public class WayController implements MqttCallback, Runnable {
         InToOutLenghtFromFile = Float.valueOf(prop.getProperty("InToOutLenghtFromFile"));//Auslesen von Distanz zwischen MPS Input- und Outputpunkt
 
         ls = Laserscanner.getINSTANCE();  // Instanzierung der aktuellen Laserdaten Singelton  
-        wa = new WayAnalyzer();//Instanz des Wayanalyzers
-        drive = new Drive();//Instanz der Driveklasse
+        wa = new WayAnalyzer();           //Instanz des Wayanalyzers
+        drive = new Drive();              //Instanz der Driveklasse
         drive.temp();
-        cc = new CrashControll();//Instanz des Crashcontrollers
+        cc = new CrashControll();         //Instanz des Crashcontrollers
 
         mqtt.setCallback(this, pathTarget);//Anmeldung auf Broker mit Klasse(Waycontroller) und Pfad(/robo/local/pos/target)
         mqtt.setCallback(this, pathActions);//Anmeldung auf Broker mit Klasse(Waycontroller) und Pfad(/robo/local/pos/actions)
@@ -155,7 +155,8 @@ public class WayController implements MqttCallback, Runnable {
             case "stop":
 
                 drive.stop();
-                 {
+                 {  
+                     System.out.println("stop!");
                     try {
                         Thread.sleep(1000);
                     } catch (InterruptedException ex) {
