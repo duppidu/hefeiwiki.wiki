@@ -168,9 +168,11 @@ public class Drive implements MqttCallback
         //Wert grösser als Soll => Robotino fährt vorwärts
         if (dis > mpsSafetyDis + infraredOffset)
         {
+            System.out.println("forward");
             xSpeed = aproachSpeed;
         } else//Wert kleiner als Soll => Robotino fährt rückwärts
         {
+            System.out.println("backwards");
             xSpeed = -aproachSpeed;
         }
         if (dis < mpsSafetyDis + infraredOffset + toleranz / 2 && dis > mpsSafetyDis + infraredOffset - toleranz / 2)//Wert liegt in der Toleranz. Geschwindigkeit wird auf 0 gesetzt.
@@ -710,6 +712,7 @@ public class Drive implements MqttCallback
                 break;
 
             case "back":
+                System.out.println("back");
                 if (backwards())
                 {
                     explore = 0;
