@@ -1,7 +1,7 @@
 /*
- * Verwaltung von Produkte-Typen
- * Hier wird zugewiesen welche Maschienen in welcher Reienfolge 
- * benötigt werden, um das jeweilige Product zu erstellen.
+ * Die hier enthaltenen Listen beschreiben den zusammenbau (Komponente) der einzelnen Produkte.  
+ * Hier werden alle Maschinen in genau der Reihenfolge aufgerufen, in der der Robie diese anfahren muss, um das entsprechende Produkt fertigzustellen.  
+ * Die Reihenfolge der Produkte die angefahren werden müssen, werden Statisch einprogrammiert.
  */
 package fieldcommander;
 
@@ -16,13 +16,12 @@ import java.util.List;
 public class ProductAssembly
 {
 
-   static List[] product = new ArrayList[4];
+    static List[] product = new ArrayList[4];
 
     int products;
 
     /**
-     * Generieren von anz benötigten Arrays
-     * Pro Product ein Array
+     * Generieren von anz benötigten Arrays Pro Product ein Array
      */
     public void initProdPlan()
     {
@@ -94,15 +93,10 @@ public class ProductAssembly
     public static void main(String[] args)
     {
         ProductAssembly ph = new ProductAssembly();
-        Machine m1=new Machine();
-        
-         
+        Machine m1 = new Machine();
 
         ph.products = 2;
         ph.initProdPlan();
-
-      
-       
 
     }
 }
