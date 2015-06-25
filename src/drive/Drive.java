@@ -649,7 +649,8 @@ public class Drive implements MqttCallback
      * einen Punkt auf dem absoluten Koordinatenfeld zu berechnen.
      *
      * @author michael johner
-     * @return String "notDetected", wenn keine Maschine gefunden wurde, String "detected", wenn eine Maschine gefunden wurde
+     * @return String "notDetected", wenn keine Maschine gefunden wurde, String
+     * "detected", wenn eine Maschine gefunden wurde
      */
     public String recognizeMachine()
     {
@@ -811,13 +812,16 @@ public class Drive implements MqttCallback
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 avoidSpeed = (Speed) d;
-                if (avoidSpeed.getVx() != 10f)
+                if (goToTargetCase != "machineAlign" && goToTargetCase != "targetAlign")
                 {
-                    xSpeed = avoidSpeed.getVx();
-                }
-                if (avoidSpeed.getVy() != 10f)
-                {
-                    ySpeed = avoidSpeed.getVy();
+                    if (avoidSpeed.getVx() != 10f)
+                    {
+                        xSpeed = avoidSpeed.getVx();
+                    }
+                    if (avoidSpeed.getVy() != 10f)
+                    {
+                        ySpeed = avoidSpeed.getVy();
+                    }
                 }
             } catch (IOException | ClassNotFoundException ex)
             {
