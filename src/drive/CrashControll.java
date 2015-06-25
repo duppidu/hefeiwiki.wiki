@@ -26,6 +26,7 @@ import rec.robotino.api2.DistanceSensor;
 public class CrashControll {
 
     Bumper bumper;          //Def Bumper
+    DistanceSensor sensor0; //Def Sensor0
     DistanceSensor sensor1; //Def Sensor1
     DistanceSensor sensor2; //Def Sensor2
     DistanceSensor sensor3; //Def Sensor3
@@ -42,6 +43,7 @@ public class CrashControll {
 
     public CrashControll() {
         bumper  = new Bumper();          //Instanz Bumper
+        sensor0 = new DistanceSensor(); //Instanz Infrarotsensor 0
         sensor1 = new DistanceSensor(); //Instanz Infrarotsensor 1
         sensor2 = new DistanceSensor(); //Instanz Infrarotsensor 2
         sensor3 = new DistanceSensor(); //Instanz Infrarotsensor 3
@@ -55,8 +57,10 @@ public class CrashControll {
         try {
 
             fis = new FileInputStream("./config/drive.xml");//Instanzeirung des InputStreams auf Pfad "./config/drive.xml"
+            
 
             prop.loadFromXML(fis);                          //Auslesen von XML File
+            infraredSafetyDistance = Float.valueOf(prop.getProperty("infraredSafetyDistance"));//Zuweisen des Infrarot Sicherheits Wertes
 
         } catch (FileNotFoundException ex) {
             Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
@@ -64,7 +68,8 @@ public class CrashControll {
             Logger.getLogger(CrashControll.class.getName()).log(Level.SEVERE, null, ex);
         }
 
-        infraredSafetyDistance = Float.valueOf(prop.getProperty("infraredSafetyDistance"));//Zuweisen des Infrarot Sicherheits Wertes
+        
+        infraredSafetyDistance = Float.valueOf(prop.getProperty("FrontInfraredSafetyDistance"));//Zuweisen des Front Infrarot Sicherheits Wertes
 
     }
 
@@ -115,6 +120,16 @@ public class CrashControll {
     public synchronized boolean infraredSensoring() {
         
        boolean stopFromSensors = false;
+       
+       
+       sensor1.setSensorNumber(1);
+
+        if (sensor0.distance() < infraredSafetyDistance) {
+
+            stopFromSensors = true;
+
+        }
+       
         sensor1.setSensorNumber(1);
 
         if (sensor1.distance() < infraredSafetyDistance) {
