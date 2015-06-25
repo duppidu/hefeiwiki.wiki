@@ -1,9 +1,11 @@
 /*
+ * Zuständig für das speichern und Verwaltet neuer Maschinen.
+ * Weiste den erkannten ID`s den richtigen Maschinen Name zu.
  * Sind alle Daten gesammelt und im ExploControll gesichert, dann werden die Daten
  * in der Entschprechenden Map hinterlegt.
+
  */
 package fieldcommander;
-
 import java.util.HashMap;
 import java.util.Map;
 import drive.Coord;
@@ -13,7 +15,8 @@ import cam.colorDetection.Lamps;
  *
  * @author Felix Baertschi
  */
-public class Machine {
+public class Machine
+{
 
     private Coord coord;
     private int id;
@@ -26,7 +29,8 @@ public class Machine {
      *
      * Default Konstruktor
      */
-    public Machine() {
+    public Machine()
+    {
 
     }
 
@@ -41,7 +45,8 @@ public class Machine {
      * @param lamps -Objekt Lampen der Maschie
      * @param id -Input oder Outputag der Maschine
      */
-    public Machine(Coord coord, Lamps lamps, int id) {
+    public Machine(Coord coord, Lamps lamps, int id)
+    {
         this.coord = coord;
         this.id = id;
         this.lamps = lamps;
@@ -53,7 +58,8 @@ public class Machine {
      * @return coord -gibt die Koordianten des gespeicherten Maschinenteils
      * Zurück
      */
-    public Coord getCoord() {
+    public Coord getCoord()
+    {
         return coord;
     }
 
@@ -62,7 +68,8 @@ public class Machine {
      *
      * @return lamps -gibt die erkannte Lampensignatur des Maschinenteils zurück
      */
-    public Lamps getLamps() {
+    public Lamps getLamps()
+    {
         return lamps;
     }
 
@@ -71,7 +78,8 @@ public class Machine {
      *
      * @return hmMachine
      */
-    public static Map<String, Machine> getHmMachine() {
+    public static Map<String, Machine> getHmMachine()
+    {
         return hmMachine;
     }
 
@@ -80,7 +88,8 @@ public class Machine {
      *
      * @return id
      */
-    public int getId() {
+    public int getId()
+    {
         return id;
     }
 
@@ -90,9 +99,11 @@ public class Machine {
      * @param idToName -erkanntes Tag
      * @return IdToName -String mit dem Namen der Maschine
      */
-    public static String idToName(int idToName) {
+    public static String idToName(int idToName)
+    {
         String IdToName;
-        switch (idToName) {
+        switch (idToName)
+        {
 
             case 1:
             case 97:
@@ -154,15 +165,17 @@ public class Machine {
      *
      * @param machine -Speichert eine Maschine in der Hash Map
      */
-    public void fill(Machine machine) {
+    public void fill(Machine machine)
+    {
         String Name = idToName(machine.getId());//Wechseln von ID zu MaschinenName
 
         if (!hmMachine.containsKey(Name))//Testen ob MAschine vorhanden ist
         {
             hmMachine.put(Name, (machine));//neue Maschine erstellen
-            System.out.println("fill: "+ Name+" "+machine);
+            System.out.println("fill: " + Name + " " + machine);
 
-        } else {
+        } else
+        {
             hmMachine.replace(Name, (machine));//ersetzen von alter Maschine
 
         }
@@ -176,11 +189,13 @@ public class Machine {
      * @return otherMachine -Gibt eine Maschine mit allen Lampen auf False
      * Zurück
      */
-    public Machine machineSecondSideGenerator(int id, Coord secondCoord) {
+    public Machine machineSecondSideGenerator(int id, Coord secondCoord)
+    {
         Machine otherMachine;
         int secondId;
         Lamps defauldLamps = new Lamps(false, false, false, false, false, false);
-        switch (id) {
+        switch (id)
+        {
 
             case 1:
                 secondId = 2;
@@ -241,11 +256,13 @@ public class Machine {
     }
 
     @Override
-    public String toString() {
+    public String toString()
+    {
         return "Machine{" + "coord=" + coord + ", id=" + id + ", lamps=" + lamps + '}';
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args)
+    {
 
         Machine m = new Machine();
         //m.fill(1, new Coord(32, 32, 32), new Lamps(true, true, true, false, false, true));

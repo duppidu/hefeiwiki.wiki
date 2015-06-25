@@ -46,14 +46,18 @@ public class StateMachine implements Runnable, MqttCallback
     private String zones;
     private String side;
 
+    public StateMachine()
+    {
+        StartUp.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
+        mqtt = new MqttCom(BROKERIP, CLIENTID);
+    }
+
     /**
      * Die Methode verbindet sich mit dem Broker und subscribet sich auf die
-     * richtigen Topics. Ausserdem startet sie einen Scheduler.
+     * richtigen Topics.
      */
     public void connectMqtt()
     {
-        mqtt = new MqttCom(BROKERIP, CLIENTID);
-        StartUp.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
         try
         {
             mqtt.setCallback(this, PATHACTIONS);
@@ -298,6 +302,15 @@ public class StateMachine implements Runnable, MqttCallback
     public void connectionLost(Throwable thrwbl)
     {
         System.out.println("Fehler! Verbindung zu Broker verloren!");
+        System.out.println("Versuche Verbindungsaufbau");
+        try
+        {
+            Thread.sleep(500);
+        } catch (InterruptedException ex)
+        {
+            Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        connectMqtt();
     }
 
     @Override
@@ -316,11 +329,25 @@ public class StateMachine implements Runnable, MqttCallback
                     subState = "DriveToField";
                 } else
                 {
-                    System.out.println("Ungültige message!");
+                    System.out.println("Ungültige message von " + PATHINIT);
                 }
                 break;
             //Empfängt der PausenStatus von der Refbox.
             case PATHBREAK:
+                String lastState = null;
+                switch (message.toString())
+                {
+                    case "startBreak":
+                        lastState = subState;
+                        subState = "Break";
+                        break;
+                    case "endBreak":
+                        subState = lastState;
+                        break;
+                    default:
+                        System.out.println("Ungültige message von " + PATHBREAK);
+                        break;
+                }
                 subState = message.toString();
                 break;
             //Empfängt die Zielzonen von der Refbox und speichtert sie zwischen.
@@ -361,7 +388,7 @@ public class StateMachine implements Runnable, MqttCallback
      * erkannt, wird die Maschine angefahren. Wird ein Output erkannt wird um
      * die Maschine herum gefahren.
      *
-     * @param message MQTT Nachricht die Vom Broker kam
+     * @param message MQTT Nachricht die vom Broker kam
      * @return
      */
     public String handleTag(MqttMessage message)
@@ -372,7 +399,6 @@ public class StateMachine implements Runnable, MqttCallback
 
         if (id == 1 || id == 17 || id == 33 || id == 177 || id == 65 || id == 81 || id == 97 || id == 113 || id == 129 || id == 145 || id == 161 || id == 49)
         {
-
             side = "Input";
         } else if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50)
         {
