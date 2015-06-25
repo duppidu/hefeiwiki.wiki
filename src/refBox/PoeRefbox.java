@@ -9,7 +9,6 @@ import comm.MqttCom;
 import java.util.Scanner;
 import main.Main;
 import org.eclipse.paho.client.mqttv3.MqttException;
-import java.lang.String;
 
 /**
  *
