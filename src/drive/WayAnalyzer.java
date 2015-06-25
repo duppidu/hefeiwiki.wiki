@@ -261,7 +261,7 @@ public class WayAnalyzer implements Runnable
      */
     public void avoidLeft(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach links wenn ein Hindernis detektiert wird
     {
-        double calcDisObstacle = disObstacle * Math.sin(angle);//Berechnung effektive Hindernisdistanz
+        double calcDisObstacle = disObstacle; // * Math.sin(angle);//Berechnung effektive Hindernisdistanz
 
         //Je nach Distanz zum Hindernis werden di Geschwindigkeiten angepasst
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong)
@@ -304,7 +304,7 @@ public class WayAnalyzer implements Runnable
     public void avoidRight(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach rechts wenn ein Hindernis detektiert wird
     {
 
-        double calcDisObstacle = disObstacle * Math.cos(angle);
+        double calcDisObstacle = disObstacle;// * Math.cos(angle);
 
         //Je nach Distanz zum Hindernis werden di Geschwindigkeiten angepasst
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong)
