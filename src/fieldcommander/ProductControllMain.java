@@ -259,7 +259,7 @@ public class ProductControllMain implements MqttCallback, Runnable
         MqttCom mqtt = new MqttCom("tcp://172.26.0.2:1883", "test");
         mqtt.sendString("/field/job/getjob", "1");
         
-            
+            //testcommit
         /*
         System.out.println("Size: " + pc.jobs.size());
         System.out.println(pc.jobHandler());
