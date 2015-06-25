@@ -207,7 +207,7 @@ public class WayAnalyzer implements Runnable
         */
         if (avoidLeftCounter == 0 && avoidRightCounter == 0 && !actCoord.inRangePhi(Drive.target, 20))
         {
-            speed.setSpeed(10f, 10f, 10f);// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
+            speed.setSpeed(10f, 0f, 10f);// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
 
         } else
         {
@@ -286,7 +286,7 @@ public class WayAnalyzer implements Runnable
         }
         if (calcDisObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
-            speed.setSpeed(10f, 10f, 10f);
+            speed.setSpeed(10f, 0f, 10f);
         }
     }
 
@@ -329,7 +329,7 @@ public class WayAnalyzer implements Runnable
         }
         if (calcDisObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
-            speed.setSpeed(10f, 10f, 10f);
+            speed.setSpeed(10f, 0f, 10f);
         }
     }
 
