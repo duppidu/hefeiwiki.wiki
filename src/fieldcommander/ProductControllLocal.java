@@ -30,7 +30,7 @@ public class ProductControllLocal implements MqttCallback, Runnable {
 
     //MQTT Section
     MqttCom mqtt, mqttMain;
-    private String PathMqttUser = "ProductControll";
+    private String PathMqttUser = "ProductControllLocal";
     //public String PathNewJob = "/robo/local/job/newjob" + main.Main.cfg.roboNr;// Bsp: ../job/newJob1 or ../job/newJob2 
     public String PathNewJob = "/robo/local/job/newjob1";
     public String PathGetJob = "/field/job/getjob";//auf dem Master Computer
