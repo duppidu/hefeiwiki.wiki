@@ -207,7 +207,7 @@ public class WayAnalyzer implements Runnable
         */
         if (avoidLeftCounter == 0 && avoidRightCounter == 0 && !actCoord.inRangePhi(Drive.target, 20))
         {
-            speed.setSpeed(Drive.xSpeed, 0f, 0f);
+            speed.setSpeed(10f, 10f, 10f);// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
 
         } else
         {
@@ -237,7 +237,6 @@ public class WayAnalyzer implements Runnable
         {
             try
             {
-                System.out.println("send");
                 mqtt.send("/robo/local/pos/avoidingSpeed", speed);
             } catch (MqttException ex)
             {
@@ -261,7 +260,7 @@ public class WayAnalyzer implements Runnable
      */
     public void avoidLeft(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach links wenn ein Hindernis detektiert wird
     {
-        double calcDisObstacle = disObstacle * Math.sin(angle);//Berechnung effektive Hindernisdistanz
+        double calcDisObstacle = disObstacle; // * Math.sin(angle);//Berechnung effektive Hindernisdistanz
 
         //Je nach Distanz zum Hindernis werden di Geschwindigkeiten angepasst
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong)
@@ -285,9 +284,9 @@ public class WayAnalyzer implements Runnable
             speed.setSpeed(0.01f, (maxSpeed), 0f);
 
         }
-        if (calcDisObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, bleiben die Geschwindigkeiten unverändert
+        if (calcDisObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
-            speed.setSpeed(maxSpeed, 0f, 0f);
+            speed.setSpeed(10f, 10f, 10f);
         }
     }
 
@@ -304,7 +303,7 @@ public class WayAnalyzer implements Runnable
     public void avoidRight(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach rechts wenn ein Hindernis detektiert wird
     {
 
-        double calcDisObstacle = disObstacle * Math.cos(angle);
+        double calcDisObstacle = disObstacle;// * Math.cos(angle);
 
         //Je nach Distanz zum Hindernis werden di Geschwindigkeiten angepasst
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong)
@@ -328,9 +327,9 @@ public class WayAnalyzer implements Runnable
             speed.setSpeed((0.01f), (maxSpeed / -1), 0f);
 
         }
-        if (calcDisObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, bleiben die Geschwindigkeiten unverändert
+        if (calcDisObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
-            speed.setSpeed(maxSpeed, 0f, 0f);
+            speed.setSpeed(10f, 10f, 10f);
         }
     }
 
