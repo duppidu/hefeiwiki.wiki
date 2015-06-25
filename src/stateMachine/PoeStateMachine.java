@@ -56,7 +56,6 @@ public class PoeStateMachine implements Runnable, MqttCallback
         mqtt.setCallback(this, pathInPos);
         mqtt.setCallback(this, pathTag);
         mqtt.setCallback(this, pathColor);
-
     }
 
     /**
