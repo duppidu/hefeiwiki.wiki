@@ -38,23 +38,28 @@ public class MarkerCoordinates
     private Process proc;//Process of the C++ programm
     File f = new File(DataName);
 
-//Starts a cpp programm
+/**
+ * Starts the C++ program to detect the coordinates of the marker
+ * @throws IOException 
+ */
     public void startCoordinateDetection() throws IOException
       {
         System.out.println("Robotino ALVAR MarkerCoordinates started...");
         try
           {
-            ProcessBuilder builder = new ProcessBuilder("./samplemarkerhide");
-            builder.directory(new File(PathToProgram));
-            proc = builder.start();
+            ProcessBuilder builder = new ProcessBuilder("./samplemarkerhide"); // Creates a new process with the C++ program 
+            builder.directory(new File(PathToProgram));//Sets the directory in which the program is working 
+            proc = builder.start(); //starts the program
 
-            Thread.sleep(2500);
+            Thread.sleep(2500);//sleep to make sure the program has enough time to run properly
           } catch (InterruptedException ex)
           {
             System.out.println("Error start C++ program!");
           }
       }
-
+/**
+ * Method to terminate everything of this program
+ */
     public void terminateCoordinateDetection()
       {
 
@@ -65,7 +70,11 @@ public class MarkerCoordinates
 
       }
 
-    //Reads the file which is created by the cpp program and saves the files input to the variable result
+    /**
+     * Method to get the coordinates from the file the C++ program created and saves the input to variables and returns the coordinates value
+     * @return
+     * @throws IOException 
+     */
     public double coordinatesDetection() throws IOException
       {
 
@@ -103,14 +112,21 @@ public class MarkerCoordinates
           }
         return tagCoordinatesXDouble; //Returns the Coordinates for another class
       }
-
-    public void convertStringToDouble(String machine) //Can convert a string to a double
+/**
+ * Converts a string to a double value
+ * @param machine 
+ */
+    public void convertStringToDouble(String machine) 
       {
         tagCoordinatesXDouble = Double.parseDouble(machine);
       }
 
     
-
+/**
+ * Instance of the program itself
+ * @param args
+ * @throws IOException 
+ */
     public static void main(String[] args) throws IOException
       {
         MarkerCoordinates mc = new MarkerCoordinates();

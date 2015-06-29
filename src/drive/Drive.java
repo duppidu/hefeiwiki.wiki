@@ -43,7 +43,7 @@ public class Drive implements MqttCallback
 
     private Speed avoidSpeed; //Ausweichgeschwindigkeit wird durch Broker gesetzt
 
-    private String goToTargetCase; //String für Switch Case im goToTarget
+    private String goToTargetCase = "targetAlign"; //String für Switch Case im goToTarget
     private String exploreCase = "recMachine"; //String für Switch Case im explore
     private String approachCase = "start"; //String für Switch Case im approach
     private String topicActual = "/robo/local/pos/actual"; //Topic für aktuelle Position
@@ -170,11 +170,9 @@ public class Drive implements MqttCallback
         //Wert grösser als Soll => Robotino fährt vorwärts
         if (dis > mpsSafetyDis + infraredOffset)
         {
-            System.out.println("forward");
             xSpeed = aproachSpeed;
         } else//Wert kleiner als Soll => Robotino fährt rückwärts
         {
-            System.out.println("backwards");
             xSpeed = -aproachSpeed;
         }
         if (dis < mpsSafetyDis + infraredOffset + toleranz / 2 && dis > mpsSafetyDis + infraredOffset - toleranz / 2)//Wert liegt in der Toleranz. Geschwindigkeit wird auf 0 gesetzt.
@@ -182,6 +180,7 @@ public class Drive implements MqttCallback
             xSpeed = 0f;
             done = true;
         }
+        od.setVelocity(xSpeed, ySpeed, omega);
         return done;
     }
 
@@ -521,7 +520,7 @@ public class Drive implements MqttCallback
                 done = false;
                 break;
         }
-
+        System.out.println(goToTargetCase);
         return done;
     }
 
@@ -714,7 +713,6 @@ public class Drive implements MqttCallback
                 break;
 
             case "back":
-                System.out.println("back");
                 if (backwards())
                 {
                     explore = 0;
@@ -804,7 +802,6 @@ public class Drive implements MqttCallback
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 actual = (Coord) d;
-                System.out.println(actual);
             } catch (IOException | ClassNotFoundException ex)
             {
                 System.out.println(ex);
@@ -829,20 +826,26 @@ public class Drive implements MqttCallback
                         switch (goToTargetCase)
                         {
                             case "accelerate":
+                                System.out.println("accelerate");
                                 xSpeed=maxSpeed;
                                 break;
                             case "travel":
+                                System.out.println("travel");
                                 xSpeed=maxSpeed;
                                 break;
                             case "decelerate":
+                                System.out.println("decelerate");
                                 xSpeed=aproachSpeed;
+                                break;
+                            default:
                                 break;
                         }
                     }
-                    if (avoidSpeed.getVy() != 10f)
-                    {
-                        ySpeed = avoidSpeed.getVy();
-                    }
+                    ySpeed = avoidSpeed.getVy();
+                }
+                else
+                {
+                    xSpeed=0f;
                 }
             } catch (IOException | ClassNotFoundException ex)
             {

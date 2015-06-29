@@ -9,13 +9,14 @@ package fieldcommander;
 import java.util.HashMap;
 import java.util.Map;
 import drive.Coord;
-import cam.colorDetection.Lamps;
+import cam.Lamps;
+import java.io.Serializable;
 
 /**
  *
  * @author Felix Baertschi
  */
-public class Machine
+public class Machine implements Serializable
 {
 
     private Coord coord;
