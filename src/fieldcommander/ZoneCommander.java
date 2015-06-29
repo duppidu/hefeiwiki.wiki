@@ -86,7 +86,7 @@ public class ZoneCommander
             return "Z21";
         }else if ((coord.getX() >= z.getCoord(22).getX()-z.getLength() && coord.getX() < z.getCoord(22).getX()) && (coord.getY() > z.getCoord(22).getY() && coord.getY() <= z.getCoord(22).getY()+z.getHeight()))// Zone Z22
         {
-            return "Z2";
+            return "Z22";
         }else if ((coord.getX() >= z.getCoord(23).getX()-z.getLength() && coord.getX() < z.getCoord(23).getX()) && (coord.getY() > z.getCoord(23).getY() && coord.getY() <= z.getCoord(23).getY()+z.getHeight()))// Zone Z23
         {
             return "Z23";
