@@ -1,6 +1,5 @@
 package cam;
 
-import cam.colorDetection.Lamps;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.ObjectOutputStream;
@@ -420,25 +419,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
 
            
 
-            /*
-             //löscht den Viedeostrem
-             capture.release();
-             Thread.sleep(1000);
-             if (capture.isOpened() == false)
-             {
-             System.out.println("Capture released");
-             }
-
-             System.out.println("schaut ab");
-             Main.exSrv.shutdownNow();
-             //scheduler.shutdownNow();
-             System.out.println("has probier!");
-             if (Main.exSrv.isShutdown() == true)
-             {
-             System.out.println("Scheduler Terminated");
-             }
-             Thread.sleep(1000);
-             */
+            
         }
 
     }

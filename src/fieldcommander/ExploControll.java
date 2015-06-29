@@ -9,7 +9,7 @@
  */
 package fieldcommander;
 
-import cam.colorDetection.Lamps;
+import cam.Lamps;
 import comm.MqttCom;
 import drive.Coord;
 import static fieldcommander.Machine.hmMachine;

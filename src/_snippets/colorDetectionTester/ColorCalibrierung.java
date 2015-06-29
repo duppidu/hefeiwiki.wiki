@@ -1,4 +1,4 @@
-package cam.colorDetection;
+package _snippets.colorDetectionTester;
 
 import java.util.ArrayList;
 import java.util.List;
