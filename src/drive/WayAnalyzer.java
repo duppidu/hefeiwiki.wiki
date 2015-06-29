@@ -6,7 +6,7 @@
 package drive;
 
 import comm.MqttCom;
-import environmentSensing.Laserscanner;
+import Laser.Laserscanner;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
