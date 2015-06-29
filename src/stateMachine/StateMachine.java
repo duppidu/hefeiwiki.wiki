@@ -389,7 +389,7 @@ public class StateMachine implements Runnable, MqttCallback
      * die Maschine herum gefahren.
      *
      * @param message MQTT Nachricht die vom Broker kam
-     * @return
+     * @return String Input oder Output
      */
     public String handleTag(MqttMessage message)
     {

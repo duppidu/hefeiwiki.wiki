@@ -1,0 +1,94 @@
+﻿Allgemeine Anmerkungen
+----------------------
+- alte nicht benötigte Files löschen und Demos/Tests in _snippets. 
+  in der Hauptpaketstruktur sind nur aktuelle und aktive Robocup-Files.
+- Optimieren von Code unabdingbar (wir werden an die Grenzen stossen)
+  -identische Berechnungen nicht mehrfach ausführen --> zwischenspeichern
+- Broker konsequenter nutzen --> Übersichtsdiagramm (UML/Datenfluss)
+- Loggen über Logger nicht über System.out.println()  -->(langsam)
+  -Logger log4j benutzen -> siehe main.LogFact
+- mehr Interfaces brauchen
+- JavaDoc verwenden /**(unmittelbar über Klasse&Methoden)*/
+- einzelne Zeilen am Ende oder Zeile vorher mit //kommentieren 
+
+
+Paket-/Filespez. Korrekturen
+________________________________________________________________________________
+cam
+|-colorDetection
+  |-? was braucht es hier --> ev. in _snippets
+ColorDetectionRobiRdy
+  -Klassenkommentar fehlt, sonst gut kommentiert
+  -gut gemacht mit Datenstruktur in Lampenklasse
+MarkerDetection
+  -schlecht kommentiert
+RobotCom
+  -Kommentar und Inhalt nicht mehr à jour / konsistent
+________________________________________________________________________________
+
+drive
+|-Coord
+|-CrashControll
+  mit Array of DistanceSensor lösen 
+  --> einfacher, kürzer (und der entsp. Sensor kann detektiert werden.)
+|-Drive
+  -gut kommentiert
+  -targetAlign bei if-Bed. (target.calcAngle(actual) nur einmal rechnen -> in var
+  -in approach() Maschinenbreite als Konstante ersetzen. (center & approache ähnlich)
+  -if Fall der stop()-Methode leer.
+|-PositionController
+  -bei setPos wird immer wieder in Grad umgerechnet --> Methode verwenden
+|-WayAnalyzer
+  sehr gut dokumentiert
+|-WayController
+  wieso empfängt Target über mqtt und dann über Methode an drive ?
+________________________________________________________________________________
+environmentSensing --> umbenennen in Laser 
+|-LaserScanner
+  -schlecht kommentiert
+  -IP aus Hauptkonfig (main) lesen, nicht fix codieren.
+________________________________________________________________________________
+fieldcommander
+|-ExploControl
+  -JavaDoc verwenden /** (unmittelbar über Klasse)
+  -MQTT Handling sehr schön gemacht
+  -jobHandler() könnte mit switch oder Schleife optimiert werden. (kein Kopieren)
+|-Machine  
+  -sauberes Listenhandling
+  -machineSecondSideGenerator(..  wenn nur die secondId ändert und jedesmal eins
+   höher ist, dann brauchst du kein switch, sondern nur +1 rechnen für alle.
+|-Machine
+  |-anstatt so viele if else if --> switch case 
+  |-ProductAssembly
+    |-Array of products(0-3) of ArrayList
+    |-products() nicht aussagekräftiger Name --> initProdPlan()
+|-ProductControllLocal
+  -schlecht dokumentiert
+  -wieso einige Attribute public, andere private?
+  -Scheduler über main starten
+|-ProductControllMain
+  -warum diese zentrale Stelle? werden ja nur messages weitergeleitet, 
+   könnten sich nicht die Robi's direkt an ihren Topics anhängen?
+  -wieso einige Attribute public, andere private?
+  -IP's aus main (Konfig-file) holen
+  -schlecht dokumentiert
+|-ZoneCommander
+  -in Zone 22 ist noch ein Fehler  
+  -hier könnte mit einer Methode gearbeitet werden, in ExploCoords sind ja die Zonen bekannt.
+   durchiterieren und bei Treffer aktuelle Zone zurückgeben (ev. ganzes. Obj)-> Alain fragen
+________________________________________________________________________________
+|-main
+Main oder StartUp ?
+________________________________________________________________________________
+servo
+|-ServoControl
+  -Konstanten (bei final) GROSS schreiben
+  -wenn die Var immer short sein müssem delarier sie gleich so (Casting weglassen)
+
+________________________________________________________________________________  
+stateMachine
+|-PoeStateMachine
+  -häufigster Fall zuoberst, seltenster zuunterst, dann immer mit else if ->(Performance)
+|-StateMachine
+  -Topics schön gelöst
+  -case "DriveToField" keine Zahlen in Code (Array oder Konst)

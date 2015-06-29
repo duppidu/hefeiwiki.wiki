@@ -6,7 +6,7 @@
 package drive;
 
 import comm.MqttCom;
-import environmentSensing.Laserscanner;
+import Laser.Laserscanner;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -59,7 +59,7 @@ public class WayAnalyzer implements Runnable
     {
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayAnalyzer");   // Anmelden auf Broker über hinterlegte IP und Benutzername
         prop = new Properties();//Laden von File via Input Stream
-        speed = new Speed();      // Instanzierung der Übergabeklasse Speed für Auslesen der Geschwindigkeit
+        speed = new Speed(0f, 0f, 0f);      // Instanzierung der Übergabeklasse Speed für Auslesen der Geschwindigkeit
         actCoord = new Coord();      // Instanzierung der Coord-Klasse um das aktuelle Ziel zu berechnen
         tmpSpeed = new Speed(0f, 0f, 0f);//Insatnzierung der Vegleichsgeschwindigkeitsklasse
         ls = Laserscanner.getINSTANCE();// Instanzierung der aktuellen Laserdaten Singelton
@@ -143,7 +143,7 @@ public class WayAnalyzer implements Runnable
             Anschliessend wird überprüft ob der Zähler der kritischen Werte den Parameterwert überschreitet.
             Ist dies der Fall, wird die Ausweichspriorität rechts um 1 erhöht
             */
-            if (tmpLaserValueLeft * Math.sin(angleLeftRad) <= widthOfLane && Drive.target.targetAlignInRange(new Coord(0, 0, Drive.target.calcAngle(actCoord)), 20,1) && ((double) tmpLaserValueLeft / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einen ungültigen Wert aufweisen, wrid alternative Route engeleitet
+            if (tmpLaserValueLeft * Math.sin(angleLeftRad) <= widthOfLane && Drive.actual.inRangePhi(Drive.tmpCoord,20) && ((double) tmpLaserValueLeft / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einen ungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
                 criticalCounterLeft++;
             } else
@@ -182,7 +182,7 @@ public class WayAnalyzer implements Runnable
             Anschliessend wird überprüft ob der Zähler der kritischen Werte den Parameterwert überschreitet.
             Ist dies der Fall, wird die Ausweichspriorität nach links um 1 erhöht
             */
-            if (tmpLaserValueRight * Math.cos(angleRightRad) <= widthOfLane && Drive.target.targetAlignInRange(new Coord(0, 0, Drive.target.calcAngle(actCoord)), 20,1) && ((double) tmpLaserValueRight / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
+            if (tmpLaserValueRight * Math.cos(angleRightRad) <= widthOfLane && Drive.actual.inRangePhi(Drive.tmpCoord,20) && ((double) tmpLaserValueRight / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
                 criticalCounterRight++;
             } else
@@ -237,6 +237,7 @@ public class WayAnalyzer implements Runnable
         {
             try
             {
+                System.out.println("Send:                                "+speed);
                 System.out.println("Geschwindigkeit"+speed);
                 mqtt.send("/robo/local/pos/avoidingSpeed", speed);
             } catch (MqttException ex)
@@ -262,32 +263,37 @@ public class WayAnalyzer implements Runnable
     public void avoidLeft(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach links wenn ein Hindernis detektiert wird
     {
         double calcDisObstacle = disObstacle; // * Math.sin(angle);//Berechnung effektive Hindernisdistanz
-        System.out.println("Winkel links    "+Math.toDegrees(angle));
-        System.out.println("Distanz   "+ disObstacle);
+        //System.out.println("Winkel links    "+Math.toDegrees(angle));
+        //System.out.println("Distanz   "+ disObstacle);
         //Je nach Distanz zum Hindernis werden di Geschwindigkeiten angepasst
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong)
         {
+            //System.out.println("1");
             speed.setSpeed(maxSpeed / 3, (maxSpeed / 5), 0f);
 
         } else if (calcDisObstacle <= middlelong && calcDisObstacle >= middle)
         {
+            //System.out.println("2");
             speed.setSpeed(maxSpeed / 4, (maxSpeed / 4), 0f);
 
         } else if (calcDisObstacle <= middle && calcDisObstacle >= middlesmall)
         {
+            //System.out.println("3");
             speed.setSpeed(maxSpeed / 5, (maxSpeed / 3), 0f);
 
         } else if (calcDisObstacle <= middlesmall && calcDisObstacle >= small)
         {
+            //System.out.println("4");
             speed.setSpeed(maxSpeed / 6, (maxSpeed / 2), 0f);
 
         } else if (calcDisObstacle <= small)
         {
+            //System.out.println("5");
             speed.setSpeed(0.01f, (maxSpeed), 0f);
-
         }
         if (calcDisObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
+            //System.out.println("nichts++++++++++++++++++++++++++++++++++++++++++");
             speed.setSpeed(10f, 0f, 10f);
         }
     }
@@ -306,32 +312,37 @@ public class WayAnalyzer implements Runnable
     {
 
         double calcDisObstacle = disObstacle;// * Math.cos(angle);
-        System.out.println("Winkel techts    "+Math.toDegrees(angle));
-        System.out.println("Distanz   "+ disObstacle);
+        //System.out.println("Winkel rechts    "+Math.toDegrees(angle));
+        //System.out.println("Distanz   "+ disObstacle);
         //Je nach Distanz zum Hindernis werden di Geschwindigkeiten angepasst
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong)
         {
+            //System.out.println("1");
             speed.setSpeed((maxSpeed / 3), (maxSpeed / -5), 0f);
 
         } else if (calcDisObstacle <= middlelong && calcDisObstacle >= middle)
         {
+            //System.out.println("2");
             speed.setSpeed((maxSpeed / 4), (maxSpeed / -4), 0f);
 
         } else if (calcDisObstacle <= middle && calcDisObstacle >= middlesmall)
         {
+            //System.out.println("3");
             speed.setSpeed((maxSpeed / 5), (maxSpeed / -3), 0f);
 
         } else if (calcDisObstacle <= middlesmall && calcDisObstacle >= small)
         {
+            //System.out.println("4");
             speed.setSpeed((maxSpeed / 6), (maxSpeed / -2), 0f);
 
         } else if (calcDisObstacle <= small)
         {
+            //System.out.println("5");
             speed.setSpeed((0.01f), (maxSpeed / -1), 0f);
-
         }
         if (calcDisObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
+            //System.out.println("nichts-----------------------------------------");
             speed.setSpeed(10f, 0f, 10f);
         }
     }
