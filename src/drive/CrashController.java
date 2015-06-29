@@ -13,20 +13,22 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import rec.robotino.api2.Bumper;
 import rec.robotino.api2.DistanceSensor;
+import rec.robotino.api2.DistanceSensorArray;
 
 /**
- * Die Klasse CrashControll ist die Schnittstelle zu den Infrarot-Sensoren und Bumper.
- * Sie wertet die Signale des Infrarotsensoren und das Bumpersignal aus.
- * Sobald der Bumper unter Druck steht wird ein "true" zurückgegeben.
- * Es werden acht Infrarotsensoren ausgewertet. Der Infrarot Sensor wird mit einem parametrierbaren Wert
- * verglichen. Wird dieser Wert unterschritten, wird ein "true" zurückgegeben.
- * 
+ * Die Klasse CrashControll ist die Schnittstelle zu den Infrarot-Sensoren und
+ * Bumper. Sie wertet die Signale des Infrarotsensoren und das Bumpersignal aus.
+ * Sobald der Bumper unter Druck steht wird ein "true" zurückgegeben. Es werden
+ * acht Infrarotsensoren ausgewertet. Der Infrarot Sensor wird mit einem
+ * parametrierbaren Wert verglichen. Wird dieser Wert unterschritten, wird ein
+ * "true" zurückgegeben.
+ *
  * @author Ken Kaufmann
  */
-public class CrashControll {
+public class CrashController {
 
     Bumper bumper;          //Def Bumper
-    DistanceSensor sensor0; //Def Sensor0
+  /*  DistanceSensor sensor0; //Def Sensor0
     DistanceSensor sensor1; //Def Sensor1
     DistanceSensor sensor2; //Def Sensor2
     DistanceSensor sensor3; //Def Sensor3
@@ -34,17 +36,24 @@ public class CrashControll {
     DistanceSensor sensor5; //Def Sensor5
     DistanceSensor sensor6; //Def Sensor6
     DistanceSensor sensor7; //Def Sensor7
-    DistanceSensor sensor8; //Def Sensor8
+    DistanceSensor sensor8; //Def Sensor8*/
+    DistanceSensor[] sensors = new DistanceSensor[9];
+    DistanceSensorArray dsa;
+    int laserArrayPos = 1;
 
     float infraredSafetyDistance = 0f;      //Def Infrarot sicherheits Abstand
     float frontInfraredSafetyDistance = 0f; //Def Front Infrarot sicherheits Abstand
-    
+
     Properties prop;        //Def Persistierung
     FileInputStream fis;    //Def Input Stream
 
-    public CrashControll() {
-        bumper  = new Bumper();          //Instanz Bumper
-        sensor0 = new DistanceSensor(); //Instanz Infrarotsensor 0
+    public CrashController() {
+        bumper = new Bumper();          //Instanz Bumper
+
+        for (int i = 0; i < sensors.length; i++) {
+            sensors[i] = new DistanceSensor();
+        }
+        /*sensor0 = new DistanceSensor(); //Instanz Infrarotsensor 0
         sensor1 = new DistanceSensor(); //Instanz Infrarotsensor 1
         sensor2 = new DistanceSensor(); //Instanz Infrarotsensor 2
         sensor3 = new DistanceSensor(); //Instanz Infrarotsensor 3
@@ -52,19 +61,19 @@ public class CrashControll {
         sensor5 = new DistanceSensor(); //Instanz Infrarotsensor 5
         sensor6 = new DistanceSensor(); //Instanz Infrarotsensor 6
         sensor7 = new DistanceSensor(); //Instanz Infrarotsensor 7
-        sensor8 = new DistanceSensor(); //Instanz Infrarotsensor 8
+        sensor8 = new DistanceSensor(); //Instanz Infrarotsensor 8*/
+        sensors = new DistanceSensor[9]; 
 
         prop = new Properties();        //Laden von File via Input Stream
         try {
 
             fis = new FileInputStream("./config/drive.xml");//Instanzeirung des InputStreams auf Pfad "./config/drive.xml"
             prop.loadFromXML(fis);                          //Auslesen von XML File
-            
 
         } catch (FileNotFoundException ex) {
             Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
         } catch (IOException ex) {
-            Logger.getLogger(CrashControll.class.getName()).log(Level.SEVERE, null, ex);
+            Logger.getLogger(CrashController.class.getName()).log(Level.SEVERE, null, ex);
         }
 
         infraredSafetyDistance = Float.valueOf(prop.getProperty("infraredSafetyDistance"));//Zuweisen des Infrarot Sicherheits Wertes
@@ -72,16 +81,18 @@ public class CrashControll {
 
     }
 
-    /**Die Methode "crash()" ruft die Methoden "bumperControll()" und "infraredSensoring()" auf
-     * und wertet diese dann aus. Wenn eine der beiden aufgerufenen Methoden "true" zurückgibt, gibt "crash()"
-     * ebenfalls "true" zurück.
-     * 
-     * @return "true" wenn wenn Bumper = "true"  oder Infrarot = "true"
-     * 
+    /**
+     * Die Methode "crash()" ruft die Methoden "bumperControll()" und
+     * "infraredSensoring()" auf und wertet diese dann aus. Wenn eine der beiden
+     * aufgerufenen Methoden "true" zurückgibt, gibt "crash()" ebenfalls "true"
+     * zurück.
+     *
+     * @return "true" wenn wenn Bumper = "true" oder Infrarot = "true"
+     *
      * @author Ken Kaufmann
      */
     public synchronized boolean crash() {
-    boolean stop;
+        boolean stop;
         if (bumperControl() == true || infraredSensoring() == true) {
             stop = true;
         } else {
@@ -92,8 +103,9 @@ public class CrashControll {
 
     /**
      * "bumperControl()" wertet den Bumper aus.
+     *
      * @return "true" wenn Bumper unter Druck, "false" wenn Bumper unbetätigt.
-     * 
+     *
      * @author Ken Kaufmann
      */
     public synchronized boolean bumperControl() {
@@ -110,25 +122,43 @@ public class CrashControll {
     }
 
     /**
-     * "infraredSensoring()" wertet acht von neun Infrarot Sensoren aus. 
-     * Der Frontale Infrarotsensor wird nicht ausgewertet.
-     * @return "true" wenn einer der Sensoren den parametrierten Wert unterschreitet, ansonsten "false"
-     * 
+     * "infraredSensoring()" wertet acht von neun Infrarot Sensoren aus. Der
+     * Frontale Infrarotsensor wird nicht ausgewertet.
+     *
+     * @return "true" wenn einer der Sensoren den parametrierten Wert
+     * unterschreitet, ansonsten "false"
+     *
      * @author Ken Kaufmann
      */
     public synchronized boolean infraredSensoring() {
+
+        boolean stopFromSensors = false;
+
+        while (laserArrayPos <= 9) {
+            sensors[laserArrayPos].setSensorNumber(laserArrayPos);
+
+            if (sensors[laserArrayPos].distance() < infraredSafetyDistance) {
+
+                stopFromSensors = true;
+
+            }
+        }
+        laserArrayPos = 1;
         
-       boolean stopFromSensors = false;
-       
-       
-       sensor1.setSensorNumber(1);
+        if (sensors[0].distance() < frontInfraredSafetyDistance) {
+
+            stopFromSensors = true;
+
+        }
+        
+    /*    sensor1.setSensorNumber(1);
 
         if (sensor0.distance() < frontInfraredSafetyDistance) {
 
             stopFromSensors = true;
 
         }
-       
+
         sensor1.setSensorNumber(1);
 
         if (sensor1.distance() < infraredSafetyDistance) {
@@ -191,7 +221,7 @@ public class CrashControll {
 
             stopFromSensors = true;
 
-        }
+        }*/
         return stopFromSensors;
 
     }

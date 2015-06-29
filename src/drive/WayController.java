@@ -42,7 +42,7 @@ public class WayController implements MqttCallback, Runnable {
     private RobotCom com;           //Def Hardware Kommunikation
     private Drive drive;            //Def Driveklasse
     private WayAnalyzer wa;         //Def Wayanalyzer
-    private CrashControll cc;       //Def Crashcontroller
+    private CrashController cc;       //Def Crashcontroller
 
     private MqttCom mqtt;           //Def Mosquito Broker
     private Properties prop;        //Def Persistierung
@@ -80,7 +80,7 @@ public class WayController implements MqttCallback, Runnable {
         wa = new WayAnalyzer();           //Instanz des Wayanalyzers
         drive = new Drive();              //Instanz der Driveklasse
         drive.temp();
-        cc = new CrashControll();         //Instanz des Crashcontrollers
+        cc = new CrashController();         //Instanz des Crashcontrollers
 
         mqtt.setCallback(this, pathTarget);//Anmeldung auf Broker mit Klasse(Waycontroller) und Pfad(/robo/local/pos/target)
         mqtt.setCallback(this, pathActions);//Anmeldung auf Broker mit Klasse(Waycontroller) und Pfad(/robo/local/pos/actions)
