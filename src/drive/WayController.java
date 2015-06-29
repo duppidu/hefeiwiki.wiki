@@ -93,8 +93,15 @@ public class WayController implements MqttCallback, Runnable {
 
          /**In der Run-Methode wird alles um die eingestellte Scheduler Zeit zyklisch abgearbeitet
          * Die crash Methode wird während jedem Zykluss aufgerufen.
-         * Sobald die Methode True zurückgibt, fällt der Wycontroller in den Stopp-Zustand
-         * Das Aufrags-Case muss ebenfalls nach jedem Durchgang auf änderungen überprüft werden.
+         * Die cc.crash()-Methode wird auf ihren Wert abgefragt. Sobald diese Methode True zurückgibt, fällt der Wycontroller in den Stopp-Zustand
+         * Das Aufrags-Case wird nach jedem Durchgang auf änderungen überprüft. 
+         * Wenn drive.goToTarget() true zurückgibt, wird die Meldung auf den Broker gesendet und der Zustand fällt auf "awaiting"
+         * Wenn drive.explore() true zurückgibt wird, die Meldung auf den Broker gesendet und der Zustand fällt auf "awaiting"
+         * Wenn drive.toOtherSide() true zurückgibt, wird die Meldung auf den Broker gesendet und der Zustand fällt auf "awaiting"
+         * Wenn drive.approach() true zurückgibt, wird die Meldung auf den Broker gesendet und der Zustand fällt auf "awaiting"
+         * Wenn drive.backwards() true zurückgibt, wird die Meldung auf den Broker gesendet und der Zustand fällt auf "awaiting"
+         * Wenn drive.initCoords() true zurückgibt, wird die Meldung auf den Broker gesendet und der Zustand fällt auf "awaiting"
+         * Wenn drive.stop() true zurückgibt wird, diese Methode eine Sekunde ausgeführt.
          * 
          * @author Ken Kaufmann
          */
@@ -168,7 +175,7 @@ public class WayController implements MqttCallback, Runnable {
                 }
                 break;
                 /*
-              Der Befehl "round" gibt der Driveklasse den Auftrag die Maschinenseite zu wechseln.
+              Der Befehl "toOtherSide" gibt der Driveklasse den Auftrag die Maschinenseite zu wechseln.
               Es wird die Methode "round" der Driveklasse aufgerufen. Sobald diese den Wert "true"
               zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
              */
@@ -434,7 +441,7 @@ public class WayController implements MqttCallback, Runnable {
     public void connectionLost(Throwable thrwbl) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
-
+   
     /**
      * Methode Broker Meldungen empfangen
      * Aufträge der State Machine werden durch den Broker empfangen
