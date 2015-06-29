@@ -128,13 +128,13 @@ public class Coord implements Serializable
      * beliebige negative oder positive Werte herauskommen, jedoch bei Phi nur
      * von -360 bis 360.
      *
-     * @param pos
+     * @param coord
      * @return Coord Klasse mit den Differenzen.
      * @autor Bryan
      */
-    public Coord sub(Coord pos)
+    public Coord sub(Coord coord)
     {
-        return new Coord(this.x - pos.getX(), this.y - pos.getY(), this.phi - pos.getPhi());
+        return new Coord(this.x - coord.getX(), this.y - coord.getY(), this.phi - coord.getPhi());
     }
     /*
      public Coord add(Coord pos)
@@ -154,11 +154,11 @@ public class Coord implements Serializable
      * @return
      * @autor Ramon
      */
-    public double calcAngle(Coord actual)
+    public double calcAngle(Coord coord)
     {
         double angle = 0;
         Coord diff = new Coord();
-        diff = this.sub(actual);
+        diff = this.sub(coord);
 
         if (diff.getX() > 0 && diff.getY() == 0)    //Spezialfall 0°
         {
@@ -213,14 +213,14 @@ public class Coord implements Serializable
      * befinden. Dabei wird die Differenz der beiden berechnet und dann mit der
      * Toleranz geprüft. Diese Methode wird für die Werte X und Y verwendet.
      *
-     * @param actual
+     * @param coord
      * @param toleranz
      * @return
      * @autor Bryan
      */
-    public boolean inRangeXY(Coord actual, double toleranz)
+    public boolean inRangeXY(Coord coord, double toleranz)
     {
-        return (this.sub(actual).getX() < toleranz && this.sub(actual).getX() > -toleranz && this.sub(actual).getY() < toleranz && this.sub(actual).getY() > -toleranz);
+        return (this.sub(coord).getX() < toleranz && this.sub(coord).getX() > -toleranz && this.sub(coord).getY() < toleranz && this.sub(coord).getY() > -toleranz);
     }
 
     /**
@@ -229,14 +229,14 @@ public class Coord implements Serializable
      * geprüft. Die Differenz von 360° - Toleranz und -360° + Toleranz wird
      * ebenfals überprüft.
      *
-     * @param actual
+     * @param coord
      * @param tolerance
      * @return
      * @autor Bryan
      */
-    public boolean inRangePhi(Coord actual, double tolerance)
+    public boolean inRangePhi(Coord coord, double tolerance)
     {
-        return (this.sub(actual).getPhi() < tolerance && this.sub(actual).getPhi() > -tolerance || (this.sub(actual).getPhi() < -360 + tolerance || this.sub(actual).getPhi() > 360 - tolerance));
+        return (this.sub(coord).getPhi() < tolerance && this.sub(coord).getPhi() > -tolerance || (this.sub(coord).getPhi() < -360 + tolerance || this.sub(coord).getPhi() > 360 - tolerance));
     }
 
     /**
@@ -246,29 +246,29 @@ public class Coord implements Serializable
      * geprüft. Die Differenz von 360° - Toleranz * Faktor und -360° + Toleranz
      * * Faktor wird ebenfals überprüft
      *
-     * @param actual
+     * @param coord
      * @param toleranz
      * @param faktor
      * @return
      * @autor Bryan
      */
-    public boolean inRangePhi(Coord actual, double toleranz, double faktor)
+    public boolean inRangePhi(Coord coord, double toleranz, double faktor)
     {
-        return ((this.sub(actual).getPhi() < toleranz * faktor && this.sub(actual).getPhi() > -toleranz * faktor) || (this.sub(actual).getPhi() < -360 + toleranz * faktor || this.sub(actual).getPhi() > 360 - toleranz * faktor));
+        return ((this.sub(coord).getPhi() < toleranz * faktor && this.sub(coord).getPhi() > -toleranz * faktor) || (this.sub(coord).getPhi() < -360 + toleranz * faktor || this.sub(coord).getPhi() > 360 - toleranz * faktor));
     }
 
     /**
-     * 
+     * Wird nicht mehr benötigt.
      * @param actual
      * @param toleranz
      * @param faktor
      * @return 
      * @autor Bryan
      */
-    public boolean targetAlignInRange(Coord actual, double toleranz, double faktor)
-    {
-        return (((actual.getPhi()) < (toleranz * faktor) && (actual.getPhi()) > -(toleranz * faktor)) || (actual.getPhi()) < (-360 + toleranz * faktor) || (actual.getPhi()) > (360 - toleranz * faktor));
-    }
+//    public boolean targetAlignInRange(Coord actual, double toleranz, double faktor)
+//    {
+//        return (((actual.getPhi()) < (toleranz * faktor) && (actual.getPhi()) > -(toleranz * faktor)) || (actual.getPhi()) < (-360 + toleranz * faktor) || (actual.getPhi()) > (360 - toleranz * faktor));
+//    }
 
     @Override
     public String toString()

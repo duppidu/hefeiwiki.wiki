@@ -143,7 +143,7 @@ public class WayAnalyzer implements Runnable
             Anschliessend wird überprüft ob der Zähler der kritischen Werte den Parameterwert überschreitet.
             Ist dies der Fall, wird die Ausweichspriorität rechts um 1 erhöht
             */
-            if (tmpLaserValueLeft * Math.sin(angleLeftRad) <= widthOfLane && Drive.target.targetAlignInRange(new Coord(0, 0, Drive.target.calcAngle(actCoord)), 20,1) && ((double) tmpLaserValueLeft / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einen ungültigen Wert aufweisen, wrid alternative Route engeleitet
+            if (tmpLaserValueLeft * Math.sin(angleLeftRad) <= widthOfLane && Drive.actual.inRangePhi(Drive.tmpCoord,20) && ((double) tmpLaserValueLeft / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einen ungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
                 criticalCounterLeft++;
             } else
@@ -182,7 +182,7 @@ public class WayAnalyzer implements Runnable
             Anschliessend wird überprüft ob der Zähler der kritischen Werte den Parameterwert überschreitet.
             Ist dies der Fall, wird die Ausweichspriorität nach links um 1 erhöht
             */
-            if (tmpLaserValueRight * Math.cos(angleRightRad) <= widthOfLane && Drive.target.targetAlignInRange(new Coord(0, 0, Drive.target.calcAngle(actCoord)), 20,1) && ((double) tmpLaserValueRight / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
+            if (tmpLaserValueRight * Math.cos(angleRightRad) <= widthOfLane && Drive.actual.inRangePhi(Drive.tmpCoord,20) && ((double) tmpLaserValueRight / 1000) < (targetDistance + spareDistance)) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
                 criticalCounterRight++;
             } else
