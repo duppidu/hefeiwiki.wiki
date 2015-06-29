@@ -198,6 +198,8 @@ public class Drive implements MqttCallback
     private boolean targetAlign()
     {
         boolean done;
+        double tmp = target.calcAngle(actual);
+        Coord tmpCoord = new Coord(0,0,tmp);
 
         /**
          * Das erste IF überprüft ob sich der Robotino in der Gewünschten
@@ -207,9 +209,9 @@ public class Drive implements MqttCallback
          * kleinen Weg hinterlegt. Die Geschwindigkeit wird mit 10 multipliziert
          * damit dieser Vorgang nicht zu lange dauert.
          */
-        if (target.targetAlignInRange(new Coord(0, 0, target.calcAngle(actual)), rotationTol, rotationFac) == false)
+        if (tmpCoord.inRangePhi(actual, rotationTol, rotationFac) == false)
         {
-            if ((target.calcAngle(actual) > 0 && target.calcAngle(actual) < 180) || target.calcAngle(actual) < -180)
+            if ((tmp > 0 && tmp < 180) || tmp < -180)
             {
                 omega = rotationSpeed * 10;
             } else
@@ -224,9 +226,9 @@ public class Drive implements MqttCallback
              * befindet, wenn nicht dreht sich der Robotino in die entsprechende
              * Richtung um die Position zu erreichen.
              */
-            if (target.targetAlignInRange(new Coord(0, 0, target.calcAngle(actual)), rotationTol, 1) == false)
+            if (tmpCoord.inRangePhi(actual, rotationTol) == false)
             {
-                if ((target.calcAngle(actual) > 0 && target.calcAngle(actual) < 180) || target.calcAngle(actual) < -180)
+                if ((tmp > 0 && tmp < 180) || tmp < -180)
                 {
                     omega = rotationSpeed;
                 } else
