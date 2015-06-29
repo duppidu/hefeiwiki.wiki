@@ -7,7 +7,7 @@ package drive;
 
 import cam.MarkerCoordinates;
 import comm.MqttCom;
-import environmentSensing.Laserscanner;
+import Laser.Laserscanner;
 import java.awt.Point;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
