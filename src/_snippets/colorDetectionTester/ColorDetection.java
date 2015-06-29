@@ -1,5 +1,6 @@
-package cam.colorDetection;
+package _snippets.colorDetectionTester;
 
+import cam.Lamps;
 import comm.MqttCom;
 import java.awt.Graphics;
 import java.awt.image.BufferedImage;

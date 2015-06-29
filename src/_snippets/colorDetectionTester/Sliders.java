@@ -1,4 +1,4 @@
-package cam.colorDetection;
+package _snippets.colorDetectionTester;
 
 import java.awt.Color;
 import javax.swing.JSlider;
