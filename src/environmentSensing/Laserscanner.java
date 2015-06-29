@@ -250,6 +250,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 cntMachine = 0;
             } else
             {
+                calcPoint(vectors.get(0));
                 status = vectors.size() + " relevant Lines detected!";
             }
             System.out.println(status);
