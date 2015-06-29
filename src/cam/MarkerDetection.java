@@ -14,7 +14,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import main.Main;
+import main.StartUp;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
@@ -22,80 +22,94 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 /**
  *
  * @author simon.zeltner
+ * Robotino Project 2015
+ * ALVAR Markerdetection Java Program
+ * 
  */
+
 public class MarkerDetection implements Runnable
   {
 
-    private String DataName = "/home/robotino/alvar-2.0.0-sdk-linux64-gcc44/bin/MachineID.txt";
-    private String PathToProgram = "/home/robotino/alvar-2.0.0-sdk-linux64-gcc44/bin/";
-    private String machineID;
-    private int machineIDInt;
-    private boolean foundMarker = false;
-    private Process proc;
-    File f = new File(DataName);
-    private ScheduledExecutorService scheduler; //Unschön, kann das anders gelöst werden? Sprich Scheduler an anderem Ort einpflanzen?
+    private String DataName = "/home/robotino/alvar-2.0.0-sdk-linux64-gcc44/bin/MachineID.txt"; //Path to the file which will be read out
+    private String PathToProgram = "/home/robotino/alvar-2.0.0-sdk-linux64-gcc44/bin/"; //Path to the C++ program
+    private String machineID; //Saved Machine ID as String
+    private int machineIDInt; //Saved Machine ID as Int
+    private boolean foundMarker = false; //triggerVariable
+    private Process proc; //Process of the  C++ program
+    File f = new File(DataName); //Storage file of the ID
+    private ScheduledExecutorService scheduler; 
 
     //MQTT Section
     MqttClient mqttClient;
     MqttMessage message;
 
-    private String pathMqtt = "/robo/local/cam/tag";
-    private String ipMqttLocal = "tcp://" + Main.cfg.robotIp + ":1883";
-    private String mqttUser = "MachineTagDetection";
+    private String pathMqtt = "/robo/local/cam/tag"; //Topic in the MQTT Server
+    private String ipMqttLocal = "tcp://" + StartUp.cfg.robotIp + ":1883"; //IP of the MQTT Server
+    private String mqttUser = "MachineTagDetection"; //Username on the MQTT Server
 
-    //Constructor with Init Method
+    /**
+     * Default Constructor which starts automatically the init() Method
+     * @throws IOException 
+     */
     public MarkerDetection() throws IOException
       {
         init();
 
       }
 
-//Starts a cpp programm
+/**
+ * This method starts the C++ program which does the markerdetection
+ * @throws IOException 
+ */
     public void startDetection() throws IOException
       {
 
         try
           {
-            ProcessBuilder builder = new ProcessBuilder("./samplemarkerdetector");
-            builder.directory(new File(PathToProgram));
-            proc = builder.start();
-
-            Thread.sleep(2500);
+            ProcessBuilder builder = new ProcessBuilder("./samplemarkerdetector"); // Instance of a new process with the markerdetectionPorgram
+            builder.directory(new File(PathToProgram)); //Directory in which the process is operating
+            proc = builder.start(); //Start of the process
+            Thread.sleep(2500); //Sleep to make sure the program is properly running
           } catch (InterruptedException ex)
           {
             System.out.println("Error start C++ program!");
           }
       }
-
+/**
+ * This method is used to kill the process and the own thread of this program
+ */
     public void terminateDetection()
       {
 
         System.out.println("terminate MarkerDetection");
         proc.destroy(); //Shut down the C++ Programm
-        f.delete(); //Deletes the file with the ID
+        f.delete(); //Deletes the file with the ID (Safety-> see documentation)
         System.out.println("Shutdown Scheduler");
         scheduler.shutdownNow();//Shuts down the scheduler of the Java program
 
       }
 
-    //Reads the file which is created by the cpp program and saves the files input to the variable result
+    /**
+     *Whis method reads the file which is created by the c++ program and saves the files input to variables
+     * @throws IOException 
+     */
     public void detection() throws IOException
       {
 
         System.out.println("Looking for Marker...");
 
-        if (f.exists() == true)
+        if (f.exists() == true) //Detects if the file of the C++ program exists 
           {
             BufferedReader br = null;
             try
               {
                 br = new BufferedReader(new FileReader(DataName));
-                machineID = br.readLine();
-                if (machineID.length() > 0)
+                machineID = br.readLine(); //Safes the ID to a String
+                if (machineID.length() > 0)//Checks if something is in the file
                   {
-                    convertStringToInt(machineID);
+                    convertStringToInt(machineID); //Safes the ID also as an Int
                     System.out.println("Found Tag: " + machineIDInt);
-                    foundMarker = true;
+                    foundMarker = true; //triggervariable
                   }
               } catch (FileNotFoundException ex)
               {
@@ -111,16 +125,20 @@ public class MarkerDetection implements Runnable
                   }
 
               }
+            
+            /**
+             * As soon as the triggervariable has been triggered, the ID will bi sent to the MQTT Broker
+             */
             if (foundMarker == true)
               {
 
                 try
                   {
 
-                    mqttSend();
-                    Thread.sleep(1000);
+                    mqttSend(); //Sends the Data to the MQTT Broker
+                    Thread.sleep(1000);// Sleep to make sure the data has been arrived
 
-                    terminateDetection();
+                    terminateDetection(); //shut down all
                   } catch (InterruptedException ex)
                   {
 
@@ -131,20 +149,28 @@ public class MarkerDetection implements Runnable
 
       }
 
+    /**
+     * Instance of the program so it runs standalone
+     * @param args
+     * @throws IOException 
+     */
     public static void main(String[] args) throws IOException
       {
         MarkerDetection md = new MarkerDetection();
 
       }
 
+    /**
+     * As long the program is running, this method will be repeated
+     */
     @Override
     public void run()
       {
         try
           {
-            if (proc.isAlive())
+            if (proc.isAlive()) //checks if the process is still running
               {
-                detection();
+                detection(); //runns detection
               } else
               {
                 System.out.println("Error: C++ program not started!");
@@ -156,22 +182,30 @@ public class MarkerDetection implements Runnable
           }
 
       }
-
+/**
+ * This method initializes the thread of the program and runs the startDetection method
+ * @throws IOException 
+ */
     public void init() throws IOException
       {
         System.out.println("Robotino ALVAR MarkerDetection started...");
 
         
-        Main.exSrv.scheduleAtFixedRate(this, 1000, 1000, TimeUnit.MILLISECONDS);
+        StartUp.exSrv.scheduleAtFixedRate(this, 1000, 1000, TimeUnit.MILLISECONDS);
 
         startDetection();
       }
-
+/**
+ * Can convert a string to an int
+ * @param machine 
+ */
     public void convertStringToInt(String machine)
       {
         machineIDInt = Integer.parseInt(machine);
       }
-
+/**
+ * This metho is used to send the data to the MQTT Broker
+ */
     public void mqttSend()
       {
         System.out.println("Send Tag ID to MQTT Brooker...");
@@ -179,23 +213,23 @@ public class MarkerDetection implements Runnable
           {
             try
               {
-                MqttMessage message = new MqttMessage();
-                message.setPayload(machineID.getBytes());
+                MqttMessage message = new MqttMessage();//Creates a new MQTT message
+                message.setPayload(machineID.getBytes());//Defines the MachineID as the content of the message
 
-                mqttClient = new MqttClient(ipMqttLocal, mqttUser);
-                mqttClient.connect();
+                mqttClient = new MqttClient(ipMqttLocal, mqttUser); // Creates the connection to the MQTT Server 
+                mqttClient.connect();//Connects to the MQTT Server
                 if (mqttClient.isConnected())
                   {
-                    mqttClient.publish(pathMqtt, message);
+                    mqttClient.publish(pathMqtt, message); //as soon the as the connection is established the message will bi sent/published to the MQTT Broker
                     try
                       {
-                        Thread.sleep(500);
+                        Thread.sleep(500); // Sleep to make sure the message has enough time to arrive
                       } catch (InterruptedException ex)
                       {
                         Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
                       }
-                    mqttClient.disconnect();
-                    mqttClient.close();
+                    mqttClient.disconnect(); //Disconnect form the MQTT Topic
+                    mqttClient.close();//Close the connection to the MQTT Server
                   }
               } catch (MqttException ex)
               {
