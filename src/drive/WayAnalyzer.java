@@ -105,7 +105,7 @@ public class WayAnalyzer implements Runnable
         actCoord = Drive.actual;//Auslesen der aktuellen Roboter Koordinaten 
         targetDistance = Math.sqrt(Math.pow(Drive.target.sub(Drive.actual).getX(), 2) + Math.pow(Drive.target.sub(Drive.actual).getY(), 2));//Errechnen der Distanz bis zum Ziel
         laserValues = ls.getDistances();//Zuweisen der Laserwerte
-      // routeBlocked();//Aufruf der Methode der welche die direkt Bahn Analysiert
+      // routeBlocked();//Aufruf der Methode der welche die direkte Bahn Analysiert
         smallestLaserValueLeft = 65000;//Hochsetzen des linken Laservergleichswertes, damit ie kleinste Messung korrekt wird
         smallestLaserValueRight = 65000;//Hochsetzen des rechten Laservergleichswertes, damit ie kleinste Messung korrekt wird
         avoidingDetector();//Aufruf des Detectors für die Ausweichrichtung
