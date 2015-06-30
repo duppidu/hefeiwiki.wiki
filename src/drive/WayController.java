@@ -429,23 +429,25 @@ public class WayController implements MqttCallback, Runnable {
             machineCounterPartCoord.setY((machinedirektCoord.getY() - lengthInToOut));//Y Distanz auf Feld mit paramtrierter Distanz subtrahiert
             machineCounterPartCoord.setPhi((phi - 180));
         }
-        if (mpsPosition.equals("input"))
-        {
-        try {
-            mqtt.send("/robo/local/pos/input", machinedirektCoord);
-            mqtt.send("/robo/local/pos/output", machineCounterPartCoord);
-        } catch (MqttException ex) {
-            Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        }
-        else if (mpsPosition.equals("output"))
-        {
-           try {
-            mqtt.send("/robo/local/pos/input", machineCounterPartCoord);
-            mqtt.send("/robo/local/pos/output", machinedirektCoord);
-        } catch (MqttException ex) {
-            Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
-        } 
+        switch (mpsPosition) {
+            case "input":
+                try {
+                    mqtt.send("/robo/local/pos/input", machinedirektCoord);
+                    mqtt.send("/robo/local/pos/output", machineCounterPartCoord);
+                } catch (MqttException ex) {
+                    Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                }       break;
+            case "output":
+                try {
+                    mqtt.send("/robo/local/pos/input", machineCounterPartCoord);
+                    mqtt.send("/robo/local/pos/output", machinedirektCoord);
+                } catch (MqttException ex) {
+                    Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+        }       break;
+                default:
+                
+                
+                break;
         }
     }
 
