@@ -35,8 +35,8 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 public class WayController implements MqttCallback, Runnable {
 
     private Coord coordTarget;      //Def Zielkoordinaten
-    private Coord machineInputCoord;//Def Maschinen Input Koordinaten
-    private Coord machineOutputCoord;//Def Maschine Output Koordinaten
+    private Coord machinedirektCoord;//Def Maschinen Input Koordinaten
+    private Coord machineCounterPartCoord;//Def Maschine Output Koordinaten
     private Coord actualRobotCoord;  //Def Aktueller Roboterstandpunkt
     private Laserscanner ls;        //Def Laser
     private RobotCom com;           //Def Hardware Kommunikation
@@ -197,7 +197,7 @@ public class WayController implements MqttCallback, Runnable {
                 if (drive.approach()) {
                     try {
                         mqtt.sendString(pathInPos, "belt");
-                        calcInOutCoord();
+                        calcInOutCoord("gugus");
                     } catch (MqttException | IOException ex) {
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     }
@@ -276,11 +276,12 @@ public class WayController implements MqttCallback, Runnable {
  * Diese Methode wird für die Exploration benötigt.
  * Damit die berechnungen stimmen muss der Roboter rechtwinklig vor der Input Seite der MPS stehen
  * 
+ * @param mpsPosition String gibt der Methode die Seite an welcher der Roboter steht
  * @throws IOException 
  * 
  * @author Ken Kaufmann
  */
-    public void calcInOutCoord() throws IOException {
+    public void calcInOutCoord(String mpsPosition) throws IOException {
 
         distance = (double) distanceFromFile;//Beschreiben von Distanz zu MPS Input Station
         actualRobotCoord = drive.actual;//auslesen der aktuellen Roboterkoordinaten
@@ -294,17 +295,17 @@ public class WayController implements MqttCallback, Runnable {
         if (phi < 90 && phi > 0) {
             y = (Math.sin(phiRad) * distance);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
             x = (Math.cos(phiRad) * distance);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
-            machineInputCoord.setX((xOnField - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
-            machineInputCoord.setY((yOnField - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
+            machinedirektCoord.setX((xOnField - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
+            machinedirektCoord.setY((yOnField - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
         }
         /*
         Berechnungen zu Input wenn Roboter zwischen 90 bis 180 Grad steht
         */
         else if (phi < 180 && phi > 90) {
-            y = (Math.sin(phiRad) * distance);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
-            x = (Math.cos(phiRad) * distance);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
-            machineInputCoord.setX((xOnField - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
-            machineInputCoord.setY((yOnField - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
+            x = (Math.sin(phiRad) * distance);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
+            y = (Math.cos(phiRad) * distance);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
+            machinedirektCoord.setX((xOnField - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
+            machinedirektCoord.setY((yOnField - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
         } 
         /*
         Berechnungen zu Input wenn Roboter zwischen 180 bis 270 Grad steht
@@ -312,8 +313,8 @@ public class WayController implements MqttCallback, Runnable {
         else if (phi < 270 && phi > 180) {
             x = (Math.sin(phiRad) * distance);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
             y = (Math.cos(phiRad) * distance);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
-            machineInputCoord.setX((xOnField - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
-            machineInputCoord.setY((yOnField - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
+            machinedirektCoord.setX((xOnField - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
+            machinedirektCoord.setY((yOnField - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
         } 
         /*
         Berechnungen zu Input wenn Roboter zwischen 270 bis 360 Grad steht
@@ -321,39 +322,39 @@ public class WayController implements MqttCallback, Runnable {
         else if (phi < 360 && phi > 270) {
             x = (Math.sin(phiRad) * distance);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
             y = (Math.cos(phiRad) * distance);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
-            machineInputCoord.setX((xOnField + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
-            machineInputCoord.setY((yOnField + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
+            machinedirektCoord.setX((xOnField + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
+            machinedirektCoord.setY((yOnField + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
         } 
         /*
         Berechnungen zu Input wenn Roboter auf 0 Grad steht
         */
         else if (phi == 0) {
-            machineInputCoord.setX((xOnField - distance));//X Distanz auf Feld mit paramtrierter Distanz subtrahiert
-            machineInputCoord.setY((yOnField));//Y Distanz wird unverändert auf Koordinaten Klasse geschrieben
+            machinedirektCoord.setX((xOnField - distance));//X Distanz auf Feld mit paramtrierter Distanz subtrahiert
+            machinedirektCoord.setY((yOnField));//Y Distanz wird unverändert auf Koordinaten Klasse geschrieben
         } 
          /*
         Berechnungen zu Input wenn Roboter auf 90 Grad steht
         */
         else if (phi == 90) {
-            machineInputCoord.setX((xOnField));//X Distanz wird unverändert auf Koordinaten Klasse geschrieben
-            machineInputCoord.setY((yOnField + distance));//X Distanz auf Feld mit paramtrierter Distanz addiert
+            machinedirektCoord.setX((xOnField));//X Distanz wird unverändert auf Koordinaten Klasse geschrieben
+            machinedirektCoord.setY((yOnField + distance));//X Distanz auf Feld mit paramtrierter Distanz addiert
         } 
          /*
         Berechnungen zu Input wenn Roboter auf 180 Grad steht
         */
         else if (phi == 180) {
-            machineInputCoord.setX((xOnField + distance));//Y Distanz auf Feld mit paramtrierter Distanz addiert
-            machineInputCoord.setY((yOnField));//Y Distanz wird unverändert auf Koordinaten Klasse geschrieben
+            machinedirektCoord.setX((xOnField + distance));//Y Distanz auf Feld mit paramtrierter Distanz addiert
+            machinedirektCoord.setY((yOnField));//Y Distanz wird unverändert auf Koordinaten Klasse geschrieben
         } 
          /*
         Berechnungen zu Input wenn Roboter auf 270 Grad steht
         */
         else if (phi == 270) {
-            machineInputCoord.setX((xOnField));//X Distanz wird unverändert auf Koordinaten Klasse geschrieben
-            machineInputCoord.setY((yOnField - distance));//Y Distanz auf Feld mit paramtrierter Distanz subtrahiert
+            machinedirektCoord.setX((xOnField));//X Distanz wird unverändert auf Koordinaten Klasse geschrieben
+            machinedirektCoord.setY((yOnField - distance));//Y Distanz auf Feld mit paramtrierter Distanz subtrahiert
         }
 
-        machineInputCoord.setPhi(phi);//Setzen von Phi
+        machinedirektCoord.setPhi(phi);//Setzen von Phi
         lengthInToOut = (double) InToOutLenghtFromFile;//Beschreiben von Distanz MPS Input Station zu MPS Output Station
 
         /*
@@ -362,9 +363,9 @@ public class WayController implements MqttCallback, Runnable {
         if (phi < 90 && phi > 0) {
             y = (Math.sin(phiRad) * lengthInToOut);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
             x = (Math.cos(phiRad) * lengthInToOut);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
-            machineOutputCoord.setX((machineInputCoord.getX() + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
-            machineOutputCoord.setY((machineInputCoord.getY() + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
-            machineOutputCoord.setPhi((phi + 180));
+            machineCounterPartCoord.setX((machinedirektCoord.getX() + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
+            machineCounterPartCoord.setY((machinedirektCoord.getY() + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
+            machineCounterPartCoord.setPhi((phi + 180));
         } 
         /*
         Berechnungen von Input zu Output wenn Roboter zwischen 90 bis 180 Grad steht
@@ -372,9 +373,9 @@ public class WayController implements MqttCallback, Runnable {
         else if (phi < 180 && phi > 90) {
             y = (Math.sin(phiRad) * lengthInToOut);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
             x = (Math.cos(phiRad) * lengthInToOut);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
-            machineOutputCoord.setX((machineInputCoord.getX() + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
-            machineOutputCoord.setY((machineInputCoord.getY() + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
-            machineOutputCoord.setPhi((phi + 180));
+            machineCounterPartCoord.setX((machinedirektCoord.getX() + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
+            machineCounterPartCoord.setY((machinedirektCoord.getY() + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
+            machineCounterPartCoord.setPhi((phi + 180));
         } 
         /*
         Berechnungen von Input zu Output wenn Roboter zwischen 180 bis 270 Grad steht
@@ -382,9 +383,9 @@ public class WayController implements MqttCallback, Runnable {
         else if (phi < 270 && phi > 180) {
             x = (Math.sin(phiRad) * lengthInToOut);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
             y = (Math.cos(phiRad) * lengthInToOut);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
-            machineOutputCoord.setX((machineInputCoord.getX() + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
-            machineOutputCoord.setY((machineInputCoord.getY() + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
-            machineOutputCoord.setPhi((phi - 180));
+            machineCounterPartCoord.setX((machinedirektCoord.getX() + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
+            machineCounterPartCoord.setY((machinedirektCoord.getY() + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
+            machineCounterPartCoord.setPhi((phi - 180));
         } 
         /*
         Berechnungen von Input zu Output wenn Roboter zwischen 270 bis 360 Grad steht
@@ -392,48 +393,59 @@ public class WayController implements MqttCallback, Runnable {
         else if (phi < 360 && phi > 270) {
             x = (Math.sin(phiRad) * lengthInToOut);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
             y = (Math.cos(phiRad) * lengthInToOut);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
-            machineOutputCoord.setX((machineInputCoord.getX() - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert subtrahieren und auf Koordinaten Klasse schreiben
-            machineOutputCoord.setY((machineInputCoord.getY() - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert subtrahieren und auf Koordinaten Klasse schreiben
-            machineOutputCoord.setPhi((phi - 180));
+            machineCounterPartCoord.setX((machinedirektCoord.getX() - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert subtrahieren und auf Koordinaten Klasse schreiben
+            machineCounterPartCoord.setY((machinedirektCoord.getY() - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert subtrahieren und auf Koordinaten Klasse schreiben
+            machineCounterPartCoord.setPhi((phi - 180));
         } 
         /*
         Berechnungen von Input zu Output wenn Roboter auf 0 Grad steht
         */
         else if (phi == 0) {
-            machineOutputCoord.setX((machineInputCoord.getX() + lengthInToOut));//X Distanz auf Feld mit paramtrierter Distanz addiert
-            machineOutputCoord.setY((machineInputCoord.getY()));//Y Distanz wird unverändert auf Koordinaten Klasse geschrieben
-            machineOutputCoord.setPhi((phi + 180));
+            machineCounterPartCoord.setX((machinedirektCoord.getX() + lengthInToOut));//X Distanz auf Feld mit paramtrierter Distanz addiert
+            machineCounterPartCoord.setY((machinedirektCoord.getY()));//Y Distanz wird unverändert auf Koordinaten Klasse geschrieben
+            machineCounterPartCoord.setPhi((phi + 180));
         } 
         /*
         Berechnungen von Input zu Output wenn Roboter auf 90 Grad steht
         */
         else if (phi == 90) {
-            machineOutputCoord.setX((machineInputCoord.getX()));//X Distanz wird unverändert auf Koordinaten Klasse geschrieben
-            machineOutputCoord.setY((machineInputCoord.getY() + lengthInToOut));//Y Distanz auf Feld mit paramtrierter Distanz addiert
-            machineOutputCoord.setPhi((phi + 180));
+            machineCounterPartCoord.setX((machinedirektCoord.getX()));//X Distanz wird unverändert auf Koordinaten Klasse geschrieben
+            machineCounterPartCoord.setY((machinedirektCoord.getY() + lengthInToOut));//Y Distanz auf Feld mit paramtrierter Distanz addiert
+            machineCounterPartCoord.setPhi((phi + 180));
         } 
        /*
         Berechnungen von Input zu Output wenn Roboter auf 180 Grad steht
         */
         else if (phi == 180) {
-            machineOutputCoord.setX((machineInputCoord.getX() - lengthInToOut));//X Distanz auf Feld mit paramtrierter Distanz subtrahiert
-            machineOutputCoord.setY((machineInputCoord.getY()));//Y Distanz wird unverändert auf Koordinaten Klasse geschrieben
-            machineOutputCoord.setPhi((phi - 180));
+            machineCounterPartCoord.setX((machinedirektCoord.getX() - lengthInToOut));//X Distanz auf Feld mit paramtrierter Distanz subtrahiert
+            machineCounterPartCoord.setY((machinedirektCoord.getY()));//Y Distanz wird unverändert auf Koordinaten Klasse geschrieben
+            machineCounterPartCoord.setPhi((phi - 180));
         } 
         /*
         Berechnungen von Input zu Output wenn Roboter auf 270 Grad steht
         */
         else if (phi == 270) {
-            machineOutputCoord.setX((machineInputCoord.getX()));//X Distanz wird unverändert auf Koordinaten Klasse geschrieben
-            machineOutputCoord.setY((machineInputCoord.getY() - lengthInToOut));//Y Distanz auf Feld mit paramtrierter Distanz subtrahiert
-            machineOutputCoord.setPhi((phi - 180));
+            machineCounterPartCoord.setX((machinedirektCoord.getX()));//X Distanz wird unverändert auf Koordinaten Klasse geschrieben
+            machineCounterPartCoord.setY((machinedirektCoord.getY() - lengthInToOut));//Y Distanz auf Feld mit paramtrierter Distanz subtrahiert
+            machineCounterPartCoord.setPhi((phi - 180));
         }
-
+        if (mpsPosition.equals("input"))
+        {
         try {
-            mqtt.send("/robo/local/pos/input", machineInputCoord);
-            mqtt.send("/robo/local/pos/output", machineOutputCoord);
+            mqtt.send("/robo/local/pos/input", machinedirektCoord);
+            mqtt.send("/robo/local/pos/output", machineCounterPartCoord);
         } catch (MqttException ex) {
             Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        }
+        else if (mpsPosition.equals("output"))
+        {
+           try {
+            mqtt.send("/robo/local/pos/input", machineCounterPartCoord);
+            mqtt.send("/robo/local/pos/output", machinedirektCoord);
+        } catch (MqttException ex) {
+            Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+        } 
         }
     }
 
