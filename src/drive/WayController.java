@@ -6,7 +6,7 @@
 package drive;
 
 import comm.*;
-import Laser.Laserscanner;
+import laser.Laserscanner;
 import main.Main;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
