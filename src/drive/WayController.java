@@ -108,7 +108,6 @@ public class WayController implements MqttCallback, Runnable {
     @Override
     public void run() { //Run Methode des Schedulers, wird immer nach eingestellter Zeit aufgerufen
         memoryQuest = quest;    //Der Aktuelle Auftrag zyklisch gespeichert
-   
         /*
          Die crash Methode wird während jedem Zykluss aufgerufen.
          Sobald die Methode True zurückgibt, fällt der Wycontroller in den Stopp-Zustand
@@ -490,9 +489,7 @@ public class WayController implements MqttCallback, Runnable {
         Wenn das Topic auf dem Pfad actions geschrieben wurde, wird ein neuer Auftrag empfangen
         */
         if (topic.equals(pathActions)) {
-
             quest = message.toString();
-
         }
 
     }

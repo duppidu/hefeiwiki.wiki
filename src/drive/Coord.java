@@ -257,19 +257,6 @@ public class Coord implements Serializable
         return ((this.sub(coord).getPhi() < toleranz * faktor && this.sub(coord).getPhi() > -toleranz * faktor) || (this.sub(coord).getPhi() < -360 + toleranz * faktor || this.sub(coord).getPhi() > 360 - toleranz * faktor));
     }
 
-    /**
-     * Wird nicht mehr benötigt.
-     * @param actual
-     * @param toleranz
-     * @param faktor
-     * @return 
-     * @autor Bryan
-     */
-//    public boolean targetAlignInRange(Coord actual, double toleranz, double faktor)
-//    {
-//        return (((actual.getPhi()) < (toleranz * faktor) && (actual.getPhi()) > -(toleranz * faktor)) || (actual.getPhi()) < (-360 + toleranz * faktor) || (actual.getPhi()) > (360 - toleranz * faktor));
-//    }
-
     @Override
     public String toString()
     {
