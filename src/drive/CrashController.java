@@ -13,7 +13,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import rec.robotino.api2.Bumper;
 import rec.robotino.api2.DistanceSensor;
-import rec.robotino.api2.DistanceSensorArray;
+//import rec.robotino.api2.DistanceSensorArray;
 
 /**
  * Die Klasse CrashControll ist die Schnittstelle zu den Infrarot-Sensoren und
@@ -28,7 +28,7 @@ import rec.robotino.api2.DistanceSensorArray;
 public class CrashController {
 
     Bumper bumper;          //Def Bumper
-  /*  DistanceSensor sensor0; //Def Sensor0
+    DistanceSensor sensor0; //Def Sensor0
     DistanceSensor sensor1; //Def Sensor1
     DistanceSensor sensor2; //Def Sensor2
     DistanceSensor sensor3; //Def Sensor3
@@ -36,10 +36,10 @@ public class CrashController {
     DistanceSensor sensor5; //Def Sensor5
     DistanceSensor sensor6; //Def Sensor6
     DistanceSensor sensor7; //Def Sensor7
-    DistanceSensor sensor8; //Def Sensor8*/
-    DistanceSensor[] sensors = new DistanceSensor[9];
+    DistanceSensor sensor8; //Def Sensor8
+  /*  DistanceSensor[] sensors = new DistanceSensor[9];
     DistanceSensorArray dsa;
-    int laserArrayPos = 1;
+    int laserArrayPos = 1;*/
 
     float infraredSafetyDistance = 0f;      //Def Infrarot sicherheits Abstand
     float frontInfraredSafetyDistance = 0f; //Def Front Infrarot sicherheits Abstand
@@ -50,10 +50,10 @@ public class CrashController {
     public CrashController() {
         bumper = new Bumper();          //Instanz Bumper
 
-        for (int i = 0; i < sensors.length; i++) {
+     /*   for (int i = 0; i < sensors.length; i++) {
             sensors[i] = new DistanceSensor();
-        }
-        /*sensor0 = new DistanceSensor(); //Instanz Infrarotsensor 0
+        }*/
+        sensor0 = new DistanceSensor(); //Instanz Infrarotsensor 0
         sensor1 = new DistanceSensor(); //Instanz Infrarotsensor 1
         sensor2 = new DistanceSensor(); //Instanz Infrarotsensor 2
         sensor3 = new DistanceSensor(); //Instanz Infrarotsensor 3
@@ -61,8 +61,22 @@ public class CrashController {
         sensor5 = new DistanceSensor(); //Instanz Infrarotsensor 5
         sensor6 = new DistanceSensor(); //Instanz Infrarotsensor 6
         sensor7 = new DistanceSensor(); //Instanz Infrarotsensor 7
-        sensor8 = new DistanceSensor(); //Instanz Infrarotsensor 8*/
-        sensors = new DistanceSensor[9]; 
+        sensor8 = new DistanceSensor(); //Instanz Infrarotsensor 8
+        
+        
+        /*
+        Zuweisen der Sensornummern
+        */
+        sensor0.setSensorNumber(0); 
+        sensor1.setSensorNumber(1);
+        sensor2.setSensorNumber(2);
+        sensor3.setSensorNumber(3);
+        sensor4.setSensorNumber(4);
+        sensor5.setSensorNumber(5);
+        sensor6.setSensorNumber(6);
+        sensor7.setSensorNumber(7);
+        sensor8.setSensorNumber(8);
+       // sensors = new DistanceSensor[9]; 
 
         prop = new Properties();        //Laden von File via Input Stream
         try {
@@ -134,7 +148,7 @@ public class CrashController {
 
         boolean stopFromSensors = false;
 
-        while (laserArrayPos <= 9) {
+     /*   while (laserArrayPos <= 9) {
             sensors[laserArrayPos].setSensorNumber(laserArrayPos);
 
             if (sensors[laserArrayPos].distance() < infraredSafetyDistance) {
@@ -149,9 +163,9 @@ public class CrashController {
 
             stopFromSensors = true;
 
-        }
+        }*/
         
-    /*    sensor1.setSensorNumber(1);
+       
 
         if (sensor0.distance() < frontInfraredSafetyDistance) {
 
@@ -159,7 +173,7 @@ public class CrashController {
 
         }
 
-        sensor1.setSensorNumber(1);
+       
 
         if (sensor1.distance() < infraredSafetyDistance) {
 
@@ -167,7 +181,7 @@ public class CrashController {
 
         }
 
-        sensor2.setSensorNumber(2);
+  
 
         if (sensor2.distance() < infraredSafetyDistance) {
 
@@ -175,7 +189,7 @@ public class CrashController {
 
         }
 
-        sensor3.setSensorNumber(3);
+      
 
         if (sensor3.distance() < infraredSafetyDistance) {
 
@@ -183,7 +197,7 @@ public class CrashController {
 
         }
 
-        sensor4.setSensorNumber(4);
+       
 
         if (sensor4.distance() < infraredSafetyDistance) {
 
@@ -191,7 +205,7 @@ public class CrashController {
 
         }
 
-        sensor5.setSensorNumber(5);
+      
 
         if (sensor5.distance() < infraredSafetyDistance) {
 
@@ -199,7 +213,7 @@ public class CrashController {
 
         }
 
-        sensor6.setSensorNumber(6);
+       
 
         if (sensor6.distance() < infraredSafetyDistance) {
 
@@ -207,7 +221,7 @@ public class CrashController {
 
         }
 
-        sensor7.setSensorNumber(7);
+        
 
         if (sensor7.distance() < infraredSafetyDistance) {
 
@@ -215,13 +229,13 @@ public class CrashController {
 
         }
 
-        sensor8.setSensorNumber(8);
+       
 
         if (sensor8.distance() < infraredSafetyDistance) {
 
             stopFromSensors = true;
 
-        }*/
+        }
         return stopFromSensors;
 
     }
