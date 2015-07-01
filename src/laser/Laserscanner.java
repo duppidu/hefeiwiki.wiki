@@ -199,7 +199,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                     tmp1[cnt] = true;
                 }
                 cnt++;
-
+                
             }
             /*Löscht die zuvor gefilterten Linien aus der Liste mithilfe des 
             Array of boolean.*/

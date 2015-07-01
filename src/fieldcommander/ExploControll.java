@@ -12,7 +12,6 @@ package fieldcommander;
 import cam.Lamps;
 import comm.MqttCom;
 import drive.Coord;
-import static fieldcommander.Machine.hmMachine;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;

@@ -5,7 +5,6 @@
  */
 package fieldcommander;
 
-import drive.Coord;
 import java.util.ArrayList;
 import java.util.List;
 
