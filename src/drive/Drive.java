@@ -243,55 +243,11 @@ public class Drive implements MqttCallback
                 done = true;
             }
         }
-        if (target.inRangeXY(actual, 0.01)) // Befindet sich der Robotino innerhalb der Zielfeldes richtet er sich nicht mehr aus da durch die kleinen Distanzen grössere Winkelunterschiede entstehen können.
-        {
-            omega = 0f;
-        }
+//        if (this.target.inRangeXY(actual, 0.01)) // Befindet sich der Robotino innerhalb der Zielfeldes richtet er sich nicht mehr aus da durch die kleinen Distanzen grössere Winkelunterschiede entstehen können.
+//        {
+//            omega = 0f;
+//        }
         //Geschwindigkeiten werden an den Omnidrive weitergeleitet
-        od.setVelocity(xSpeed, ySpeed, omega);
-
-        return done;
-    }
-
-    /**
-     * Gleiche Methode wie targetAlign() ausser dass hier nicht der Winkel
-     * zwischen der aktuellen Position und dem Ziel berechnet wird sondern der
-     * Winkel aus dem target berücksichtigt wird.
-     *
-     * @author Bryan
-     * @return True wenn Robotino ausgerichtet
-     */
-    private boolean machineAlign()
-    {
-        boolean done;
-        if (target.inRangePhi(actual, rotationTol, rotationFac) == false)
-        {
-            if ((target.getPhi() - actual.getPhi() > 0 && target.getPhi() - actual.getPhi() < 180) || target.getPhi() - actual.getPhi() < -180)
-            {
-                omega = rotationSpeed * 10;
-            } else
-            {
-                omega = -rotationSpeed * 10;
-            }
-            done = false;
-        } else
-        {
-            if (target.inRangePhi(actual, rotationTol) == false)
-            {
-                if ((target.getPhi() - actual.getPhi() > 0 && target.getPhi() - actual.getPhi() < 180) || target.getPhi() - actual.getPhi() < -180)
-                {
-                    omega = rotationSpeed;
-                } else
-                {
-                    omega = -rotationSpeed;
-                }
-                done = false;
-            } else
-            {
-                omega = 0f;
-                done = true;
-            }
-        }
         od.setVelocity(xSpeed, ySpeed, omega);
 
         return done;

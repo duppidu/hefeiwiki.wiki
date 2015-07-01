@@ -16,7 +16,10 @@ import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
-
+/**
+ * 
+ * @author Felix Bärtschi, Lukas Hofmann
+ */
 public class ProductControllMain implements MqttCallback, Runnable
 {
 

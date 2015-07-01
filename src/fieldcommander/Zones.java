@@ -14,7 +14,7 @@ import drive.Coord;
 
 /**
  *
- * @author Felix Baertschi
+ * @author Felix Baertschi, Lukas Hofmann
  */
 public class Zones
 {
