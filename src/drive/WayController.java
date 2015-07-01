@@ -54,6 +54,8 @@ public class WayController implements MqttCallback, Runnable {
     private String pathActions = "/robo/local/pos/actions"; //Def Link Action Topic
     private String pathTarget = "/robo/local/pos/target";   //Def Link Target Topic
     private String pathInit = "/robo/local/pos/init";       //Def Link Init Topic
+    private String pathTag = "/robo/local/cam/tag";         //Def Link Tag erkennung
+    private String mpsPosition = "";                        //Def String für Input oder Output Seiten Merker
 
     private double x, y, xOnField, yOnField, phi, phiRad, distance, lengthInToOut, infraredSafetyDistance, target;  //Def der Double Datentypen
     private float distanceFromFile = 0, InToOutLenghtFromFile = 0;  //Def der Float Datentypen
@@ -196,7 +198,7 @@ public class WayController implements MqttCallback, Runnable {
                 if (drive.approach()) {
                     try {
                         mqtt.sendString(pathInPos, "belt");
-                        calcInOutCoord("gugus");
+                        calcInOutCoord(mpsPosition);
                     } catch (MqttException | IOException ex) {
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     }
@@ -469,7 +471,7 @@ public class WayController implements MqttCallback, Runnable {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
 
        /*
-        Wenn das Topic auf dem Pfad Target geschrieben wurde, wird die Zielkoordinate empfangen.
+        Wenn das Topic auf dem Pfad "target" geschrieben wurde, wird die Zielkoordinate empfangen.
         Diese wird direkt nach dem Empfang an die Driveklasse übergeben.
         */
         if (topic.equals(pathTarget)) {
@@ -486,10 +488,31 @@ public class WayController implements MqttCallback, Runnable {
         }
 
         /*
-        Wenn das Topic auf dem Pfad actions geschrieben wurde, wird ein neuer Auftrag empfangen
+        Wenn das Topic auf dem Pfad "actions" geschrieben wurde, wird ein neuer Auftrag empfangen
         */
         if (topic.equals(pathActions)) {
             quest = message.toString();
+        }
+        
+        /*
+        Wenn das Topic auf dem Pfad "tag" geschrieben wurde, wir in ein String mit einer ID empfangen, dieser wird zu einem Integer geparst.
+        Je nach dem Was für eine ID erkannt wird wird festgelegt ob der Roboter an einer Input oder Output Position steht
+        */
+        if (topic.equals (pathTag))
+        {
+            int id;
+        id = Integer.parseInt(message.toString());
+
+        if (id == 1 || id == 17 || id == 33 || id == 177 || id == 65 || id == 81 || id == 97 || id == 113 || id == 129 || id == 145 || id == 161 || id == 49)//Input Tag IDs
+        {
+            mpsPosition = "input";
+            
+        }
+        if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50)//Output Tag IDs
+        {
+            mpsPosition = "output";
+            
+        }
         }
 
     }
