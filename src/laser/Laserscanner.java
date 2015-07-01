@@ -7,7 +7,6 @@ package laser;
 
 import drive.Coord;
 import static drive.Drive.actual;
-import laser.gui.settings.DefaultSettingsManager;
 import laser.laserScanner.ILaserscanner;
 import laser.laserScanner.ILaserscannerListener;
 import laser.laserScanner.ILaserscannerMeasurementData;
@@ -61,7 +60,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     private Zones zo = new Zones();
     private AverageFilter averageFilter;
     private ThresholdValueFilter thresholdValueFilter;
-    private DefaultSettingsManager defaultSettingsManager;
     private List<IScanReflectionData> calculatedAverage;
     private ILaserscanner tim;
 
@@ -85,8 +83,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         middlePoint = new Point();
         try
         {
-            this.defaultSettingsManager = new DefaultSettingsManager();
-            this.averageFilter = new AverageFilter(this.defaultSettingsManager.getBufferSizeAverageFilter(), true);
+            this.averageFilter = new AverageFilter(10, true);
             Properties prop = new Properties();
 
             tim = new TiM55x(this, this, laserIp, 2112);
