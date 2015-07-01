@@ -402,7 +402,12 @@ public class ExploControll implements MqttCallback, Runnable {
     }
 
     /**
-     *
+     * Die Methode saveMachine() speichert die erkannten daten als Maschine in einer HashMap ab
+     * zudem wird aus den erkannten daten die Rückseite der Maschine generiert mit dem
+     * machineSecondSideGeneartor() welcher auch die Lampen auf einen Definierten wert setzt
+     * die generierten Maschinen werden zudem an den Master Broker gesendet um die anderen
+     * HashMaps mit diesen Maschinen zu komplettieren
+     * 
      * @throws MqttException
      */
     public void saveMachine() throws MqttException {
@@ -423,14 +428,24 @@ public class ExploControll implements MqttCallback, Runnable {
     }
 
     /**
-     *
-     * @param machine
+     * Überlagerte saveMachine() Methode um alle 
+     * auf dem MQTT ankommenden maschinen in der HashMap zu speichern
+     * 
+     * @param machine -Obiekt Maschine zum Speichern in der HashMap vom MQTT erhalten
      * @throws MqttException
      */
     public void saveMachine(Machine machine) throws MqttException {
         m.fill(machine);
     }
-
+    /**
+     * Main Methode zum Stand alone Testen des Programm Teils
+     * Darin sind einige Codezeilen zum Testen der einzelnen Klasse welche sonst
+     * nicht gebraucht werden
+     * 
+     * @param args
+     * @throws MqttException
+     * @throws Exception 
+     */
     public static void main(String[] args) throws MqttException, Exception {
         ExploControll ex = new ExploControll();
 

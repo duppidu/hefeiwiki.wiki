@@ -21,8 +21,11 @@ import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
-public class ProductControllLocal implements MqttCallback, Runnable
-{
+/**
+ *
+ * @author Felix Bärtschi, Lukas Hofmann
+ */
+public class ProductControllLocal implements MqttCallback, Runnable {
 
     private int assignment;
     private String NewJob = "";
@@ -46,8 +49,7 @@ public class ProductControllLocal implements MqttCallback, Runnable
      *
      * @throws MqttException
      */
-    public ProductControllLocal() throws MqttException
-    {
+    public ProductControllLocal() throws MqttException {
 
         System.out.println("Scheduler startet");
         // mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
@@ -55,13 +57,11 @@ public class ProductControllLocal implements MqttCallback, Runnable
         //mqtt = new MqttCom("tcp://172.26.1.1:1883", PathMqttUser);
         mqttMain = new MqttCom("tcp://172.26.0.2:1883", PathMqttUser);//IP von dem Main Computer
 
-        try
-        {
+        try {
             mqtt.setCallback(this, PathNewJob);
             mqtt.setCallback(this, PathInPos);
             mqtt.setCallback(this, PathActions);
-        } catch (MqttException ex)
-        {
+        } catch (MqttException ex) {
             System.out.println("Callback Exception");
         }
 
@@ -69,78 +69,94 @@ public class ProductControllLocal implements MqttCallback, Runnable
     }
 
     /**
-     * @param topic
-     * @param message
-     * @throws Exception
+     * Diese methode wird immer aufgerufen, wenn auf einem x.setCallback
+     * subscribten Topic eine nachricht gesendet wird. Bei dem Aufruf wird immer
+     * der entsprechende Topic und die nachricht übergeben.
+     *
+     * @param topic -Topic on witch the message is transmitted
+     * @param message -Message Transmitted on the Broker
+     * @throws Exception -MQTT Error
      */
     @Override
-    public void messageArrived(String topic, MqttMessage message) throws Exception
-    {
+    public void messageArrived(String topic, MqttMessage message) throws Exception {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
 
-        if (topic.equals(PathActions))
-        {
-            System.out.println("PathActios Message Arrive=true");
-            if (message.toString().equals("backwards"))//Befehl das neue Coordinaten benötigt werden (Local)
-            {
-                
+        /**
+         * Sobald auf dem Topic PathActions die Nachricht Backwards übermittelt
+         * wird wird die Boolean sendNewCoord auf true gesetzt da neue Target
+         * Koordinaten benötigt werden
+         */
+        if (topic.equals(PathActions)) {
+            if (message.toString().equals("backwards")) {
+
                 sendNewCoord = true;//Senden von neuen Coordinaten im Run
-                System.out.println("sendNewCoord= "+sendNewCoord);
                 System.out.println("NewJob" + NewJob);
-                
+
             }
         }
+        /**
+         * Wird auf dem Topic PathNewJob ein neuer Job erhalten wird dieser
+         * NewJob zugeordnet und Produktionsschritt auf 0 gesetzt
+         */
         if (topic.equals(PathNewJob))//Bei erhalten von neuem Job wird der Produktionsschritt auf 0 gesetzt.
         {
             NewJob = message.toString();
-            System.out.println("Erhaltener Job: "+NewJob+"  >>>>> Produktionsschritt=0");
+            System.out.println("Erhaltener Job: " + NewJob + "  >>>>> Produktionsschritt=0");
             prodStep = 0;
 
         }
 
     }
 
+    /**
+     * Auch in dieser Klasse mussten wir eine Run Methode einfügen, weil aus der
+     * Methode messageArrived() nicht gesendet werden kann. Wird es doch gemacht
+     * Fällt die gesamte Klasse in einen Error welcher nur durch einen Neustart
+     * behoben werden kann
+     */
     @Override
-    public void run()
-    {
-       
+    public void run() {
+        
+        /**
+         * Ist der Produktionsschritt auf 0 oder ist der String NewJob Leer
+         * wird dem ProductControllMain eine Nachricht mit der eigenen Robot Nr
+         * gesendet um einen neuen Job zu erhalten
+         */
         if ((prodStep == -1) || (NewJob.isEmpty()))//Anfordern von neuem Job Extern über ProductControllMain   
         {
 
-            try
-            {
+            try {
 
                 mqttMain.sendString(PathGetJob, Main.cfg.roboNr + "");//Senden von Robo ID um neuen Job zu erhalten
-                System.out.println("Robi Nr."+Main.cfg.roboNr+" hat neuen Job angefordert");
+                System.out.println("Robi Nr." + Main.cfg.roboNr + " hat neuen Job angefordert");
 
-            } catch (MqttException ex)
-            {
+            } catch (MqttException ex) {
                 System.out.println("1");
                 System.out.println(ex);
             }
             // prodStep=0;
         }
-
-        if (!NewJob.isEmpty()&&sendNewCoord)//Senden von neuen Coordinaten Local
+        /**
+         * Ist der NewJob nicht Leer und SendNewCoor true wird auf dem PathTarget eine Neue
+         * Koordinate und auf den PahtActions den String goToTarget gesendet um den nächsten punkt
+         * anzufahren
+         */
+        if (!NewJob.isEmpty() && sendNewCoord)//Senden von neuen Coordinaten Local
         {
-            
-            
-            System.out.println("senden neue Coord");
-                try
-                {
-                    Coord NewCoord=initAssignement(Integer.parseInt(NewJob));
-                    mqtt.send(PathTarget, NewCoord);
-                    mqtt.sendString(PathActions, "goToTarget");
-                    System.out.println("Neue Koordinaten gesendet: "+NewCoord);
-                    sendNewCoord=false;
 
-                } catch (MqttException ex)
-                {
-                    System.out.println("2");
-                    System.out.println(ex);
-                }
-            
-            
+            System.out.println("senden neue Coord");
+            try {
+                Coord NewCoord = initAssignement(Integer.parseInt(NewJob));
+                mqtt.send(PathTarget, NewCoord);
+                mqtt.sendString(PathActions, "goToTarget");
+                System.out.println("Neue Koordinaten gesendet: " + NewCoord);
+                sendNewCoord = false;
+
+            } catch (MqttException ex) {
+                System.out.println("2");
+                System.out.println(ex);
+            }
+
         }
 
     }
@@ -150,32 +166,28 @@ public class ProductControllLocal implements MqttCallback, Runnable
      * die neue Coordinate zum anfahren in "coord" Als übergabewert dient die
      * Produkt Nummer (assignement)
      *
-     * @param assignement
-     * @return
+     * @param assignement -Herzustellendes Produkt
+     * @return -gibt die nächsten anzufahrenden Koordinaten zurück
      */
-    public Coord initAssignement(int assignement)
-    {
+    public Coord initAssignement(int assignement) {
 
         ProductAssembly pa = new ProductAssembly();
         Machine m = new Machine();
         Coord machineCoord = null;
 
-        switch (assignment)
-        {
+        switch (assignment) {
 
             case 0:
                 pa.products = 0;//Case Wahl in ProductAssembly
                 pa.initProdPlan();//Erstelen der 4 Arrays
 
-                for (int i = 0; i < pa.product[assignment].size(); i++)
-                {
+                for (int i = 0; i < pa.product[assignment].size(); i++) {
                     machineCoord = m.hmMachine.get(pa.product[assignment].get(prodStep) + "").getCoord();//Coordinate von Maschine speichern
                 }
 
                 prodStep++;//Erhöhen des Produktionsschrittes
 
-                if (pa.product[assignment].size() <= prodStep)
-                {
+                if (pa.product[assignment].size() <= prodStep) {
                     prodStep = -1;//bedeutet Produkt ist fertiggestellt
                 }
                 break;
@@ -183,15 +195,13 @@ public class ProductControllLocal implements MqttCallback, Runnable
             case 1:
                 pa.products = 1;
                 pa.initProdPlan();
-                for (int i = 0; i < pa.product[assignment].size(); i++)
-                {
+                for (int i = 0; i < pa.product[assignment].size(); i++) {
                     machineCoord = m.hmMachine.get(pa.product[assignment].get(prodStep) + "").getCoord();//Coordinate von Maschine speichern
                 }
 
                 prodStep++;//Erhöhen des Produktionsschrittes
 
-                if (pa.product[assignment].size() <= prodStep)
-                {
+                if (pa.product[assignment].size() <= prodStep) {
                     prodStep = -1;//bedeutet Produkt ist fertiggestellt
                 }
                 break;
@@ -199,15 +209,13 @@ public class ProductControllLocal implements MqttCallback, Runnable
             case 2:
                 pa.products = 2;
                 pa.initProdPlan();
-                for (int i = 0; i < pa.product[assignment].size(); i++)
-                {
+                for (int i = 0; i < pa.product[assignment].size(); i++) {
                     machineCoord = m.hmMachine.get(pa.product[assignment].get(prodStep) + "").getCoord();//Coordinate von Maschine speichern
                 }
 
                 prodStep++;//Erhöhen des Produktionsschrittes
 
-                if (pa.product[assignment].size() <= prodStep)
-                {
+                if (pa.product[assignment].size() <= prodStep) {
                     prodStep = -1;//bedeutet Produkt ist fertiggestellt
                 }
 
@@ -216,15 +224,13 @@ public class ProductControllLocal implements MqttCallback, Runnable
             case 3:
                 pa.products = 3;
                 pa.initProdPlan();
-                for (int i = 0; i < pa.product[assignment].size(); i++)
-                {
+                for (int i = 0; i < pa.product[assignment].size(); i++) {
                     machineCoord = m.hmMachine.get(pa.product[assignment].get(prodStep) + "").getCoord();//Coordinate von Maschine speichern
                 }
 
                 prodStep++;//Erhöhen des Produktionsschrittes
 
-                if (pa.product[assignment].size() <= prodStep)
-                {
+                if (pa.product[assignment].size() <= prodStep) {
                     prodStep = -1;//bedeutet Produkt ist fertiggestellt
                 }
 
@@ -236,28 +242,45 @@ public class ProductControllLocal implements MqttCallback, Runnable
         return machineCoord;
 
     }
-
+    /**
+     * Gibt das aktuell produzierte Produkt aus
+     * @return -Produktnummer
+     */
     @Override
-    public String toString()
-    {
+    public String toString() {
         return "ProductControll{" + "NewJob=" + NewJob + '}';
     }
-
+    
+    /**
+     *  Vom Interface MqttCallback erzwungene Methode
+     * 
+     * @param thrwbl 
+     */
     @Override
-    public void connectionLost(Throwable thrwbl)
-    {
+    public void connectionLost(Throwable thrwbl) {
+        //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+    
+    /**
+     *  Vom Interface MqttCallback erzwungene Methode
+     * 
+     * @param imdt 
+     */
+    @Override
+    public void deliveryComplete(IMqttDeliveryToken imdt) {
         //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
-    @Override
-    public void deliveryComplete(IMqttDeliveryToken imdt)
-    {
-        //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-
-    }
-
-    public static void main(String[] args) throws MqttException, InterruptedException
-    {
+    /**
+     * Main Methode zum Stand alone Testen des Programm Teils
+     * Darin sind einige Codezeilen zum Testen der einzelnen Klasse welche sonst
+     * nicht gebraucht werden
+     * 
+     * @param args
+     * @throws MqttException
+     * @throws InterruptedException 
+     */
+    public static void main(String[] args) throws MqttException, InterruptedException {
 
         System.out.println("Test");
         ProductControllLocal pc = new ProductControllLocal();
@@ -276,7 +299,7 @@ public class ProductControllLocal implements MqttCallback, Runnable
         Thread.sleep(4000);
         // mc.sendString("/robo/local/job/newjob1", "0");
         mc.sendString("/robo/local/pos/actions", "backwards");
-       
+
         /*
          System.out.println(pc.initAssignement(0));
          System.out.println("Produktionsschritt: " + prodStep);

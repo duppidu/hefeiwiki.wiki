@@ -1,8 +1,3 @@
-/*
- * Die hier enthaltenen Listen beschreiben den zusammenbau (Komponente) der einzelnen Produkte.  
- * Hier werden alle Maschinen in genau der Reihenfolge aufgerufen, in der der Robie diese anfahren muss, um das entsprechende Produkt fertigzustellen.  
- * Die Reihenfolge der Produkte die angefahren werden müssen, werden Statisch einprogrammiert.
- */
 package fieldcommander;
 
 import drive.Coord;
@@ -10,32 +5,34 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * Die hier enthaltenen Listen beschreiben den zusammenbau (Komponente) der
+ * einzelnen Produkte. Hier werden alle Maschinen in genau der Reihenfolge
+ * aufgerufen, in der der Robie diese anfahren muss, um das entsprechende
+ * Produkt fertigzustellen. Die Reihenfolge der Produkte die angefahren werden
+ * müssen, werden Statisch einprogrammiert.
  *
- * @author Felix Baertschi
+ * @author Felix Baertschi, Lukas Hofmann
  */
-public class ProductAssembly
-{
+public class ProductAssembly {
 
     static List[] product = new ArrayList[4];
 
     int products;
 
     /**
-     * Generieren von anz benötigten Arrays Pro Product ein Array
+     * Abblilden der benötigten Produktstruktur in einem Array von Arraylisten
+     *
      */
-    public void initProdPlan()
-    {
+    public void initProdPlan() {
 
-        for (int i = 0; i < 3; i++)
-        {
+        for (int i = 0; i < 3; i++) {
             product[i] = new ArrayList();
         }
 
         /**
          * Verwaltung von 4 verschiedenen Producten im Case
          */
-        switch (products)
-        {
+        switch (products) {
             /**
              * Product "C0"
              */
@@ -90,8 +87,14 @@ public class ProductAssembly
         }
     }
 
-    public static void main(String[] args)
-    {
+    /**
+     * Main Methode zum Stand alone Testen des Programm Teils Darin sind einige
+     * Codezeilen zum Testen der einzelnen Klasse welche sonst nicht gebraucht
+     * werden
+     *
+     * @param args
+     */
+    public static void main(String[] args) {
         ProductAssembly ph = new ProductAssembly();
         Machine m1 = new Machine();
 
