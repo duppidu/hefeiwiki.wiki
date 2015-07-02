@@ -26,7 +26,9 @@ import org.opencv.core.Size;
 import org.opencv.highgui.*;
 import org.opencv.imgproc.*;
 /**
- * 
+ * In dieser Klasse wird mit Hilfe der OpenCV Bibliothek die Lampensäule auf Leuchten überprüft.
+ * Die Lampe kann 3 zustände aufweisen leuchten, blinken oder sie kann aus sein.
+ * Nach der überprüfung wird das Lampen Objekt an den Broker gesendet.
  * @author thomas.duppenthaler
  */
 public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
@@ -43,28 +45,40 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
 
     //Matrixen der verschiedenen Bilder
     Mat webcam_image, hsv_image, thresholded, thresholded2;
+    
     //Farbwerte in HSV
     Scalar hsv_min, hsv_max, hsv_min2, hsv_max2;
+    
     //Objekt der Lampensäule die dan an den Broker geschickt wird
     Lamps l1 = new Lamps();
+    
     //Startwerte der Position der gesuchten Farbe
     int startXMin, startXMax, startYMin, startYMax;
+    
     //Schlusswerte der Position der gesuchten Farbe
     int endXMin, endXMax, endYMin, endYMax;
+    
     //wird True wenn eine Farbe erkannt wird
     boolean redDetected, orangeDetected, greenDetected;
+    
     //Farbe die gesucht wird
     String colorToTrack = "red";
+    
     //zählt die anzahl Suchen 
     int trackCount = 1;
+    
     //Anzahl wie oft jede Farbe gesucht wird
     public static final int ANZCOUNTS = 41;
+    
     //Tolleranz wie oft die Farbe nicht erkannt werden darf so dass sie immernoch als nicht leuchtend zählt
     public static final int COUNTTOLLERANZ = 8;
+    
     //Zähler wie oft eine Farbe nicht gefunden wird
     int countRed = 0, countOrange = 0, countGreen = 0;
+    
     //startet die Lampen detektierung
     boolean startDetection = false;
+    
 /**
  * Konstruktor der das Programm automatisch beim instanzieren startet
  * @throws MqttException

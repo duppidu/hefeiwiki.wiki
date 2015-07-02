@@ -1,16 +1,12 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
+
 package cam;
 
 import java.io.Serializable;
 
 /**
  *
- * @author thomas.duppenthaler Falls On und Flashing beides False ist leuchtet
- * die Lampe nicht
+ * @author thomas.duppenthaler 
+ * Falls On und Flashing beides False ist leuchtet die Lampe nicht
  */
 public class Lamps implements Serializable
 {
