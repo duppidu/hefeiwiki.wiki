@@ -18,20 +18,36 @@ public class Coord implements Serializable
     private double y;
     private double phi;
 
+    /**
+     * Leerer Konstruktor
+     *
+     * @autor Bryan
+     */
     public Coord()
     {
     }
 
+    /**
+     * Konstruktor mit Übergabewerten X,Y und Phi. Diese werden direkt mit
+     * setPos(x, y, phi) gesetzt.
+     *
+     * @param x
+     * @param y
+     * @param phi
+     * @autor Bryan
+     */
     public Coord(double x, double y, double phi)
     {
         setPos(x, y, phi);
     }
 
     /**
+     * Setzt die X,Y und Phi Werte.
      *
      * @param x
      * @param y
      * @param phi
+     * @autor Bryan
      */
     public void setPos(double x, double y, double phi)
     {
@@ -40,56 +56,109 @@ public class Coord implements Serializable
         this.phi = phi;
     }
 
+    /**
+     * Get Methode für X Wert
+     *
+     * @return X Wert als Double
+     * @autor Bryan
+     */
     public double getX()
     {
         return x;
     }
 
+    /**
+     * Get Methode für Y Wert
+     *
+     * @return Y Wert als Double
+     * @autor Bryan
+     */
     public double getY()
     {
         return y;
     }
 
+    /**
+     * Get Methode für Phi Wert
+     *
+     * @return Phi Wert als Double
+     * @autor Bryan
+     */
     public double getPhi()
     {
         return phi;
     }
 
-    public void setX(double x) {
+    /**
+     * Set Methode für X Wert
+     *
+     * @param x
+     * @autor Bryan
+     */
+    public void setX(double x)
+    {
         this.x = x;
     }
 
-    public void setY(double y) {
+    /**
+     * Set Methode für Y Wert
+     *
+     * @param y
+     * @autor Bryan
+     */
+    public void setY(double y)
+    {
         this.y = y;
     }
 
-    public void setPhi(double phi) {
+    /**
+     * Set Methode für Phi Wert
+     *
+     * @param phi
+     * @autor Bryan
+     */
+    public void setPhi(double phi)
+    {
         this.phi = phi;
     }
 
-    public Coord sub(Coord pos)
+    /**
+     * Die Differenz zwischen zwei Koordinaten werden berechnet.Die übergene
+     * Coord Klasse wird von der aktuellen subtrahiert. Dabei können bei X und Y
+     * beliebige negative oder positive Werte herauskommen, jedoch bei Phi nur
+     * von -360 bis 360.
+     *
+     * @param coord
+     * @return Coord Klasse mit den Differenzen.
+     * @autor Bryan
+     */
+    public Coord sub(Coord coord)
     {
-        return new Coord(this.x - pos.getX(), this.y - pos.getY(), this.phi - pos.getPhi());
+        return new Coord(this.x - coord.getX(), this.y - coord.getY(), this.phi - coord.getPhi());
     }
-/*
-    public Coord add(Coord pos)
-    {
-        return new Coord(this.x + pos.getX(), this.y + pos.getY(), this.phi + pos.getPhi());
-    }*/
+    /*
+     public Coord add(Coord pos)
+     {
+     return new Coord(this.x + pos.getX(), this.y + pos.getY(), this.phi + pos.getPhi());
+     }*/
 
     /**
-     * Die calcAngle Methode berechnet aus der Positionsdifferenz (Zielposition - aktuelle Position) den
-     * Ausrichtungswinkel und gibt diesen anschliessend zurueck. Diese wird für das Anfahren der neuen Position benoetigt.
-     * Dafuer wird das Winkelkoordinatensystem in folgende vier Quadranten aufgeteilt: Quadrant 1 (1° bis 89°), Quadrant 2 (91° bis 179°),
-     * Quadrant 3 (181° bis 269°) und Quadrant 4 (271° bis 359°) wobei die Fälle (0°, 90°, 180°, 270° und 360°) separat abgefangen sind.
+     * Die calcAngle Methode berechnet aus der Positionsdifferenz (Zielposition
+     * - aktuelle Position) den Ausrichtungswinkel und gibt diesen anschliessend
+     * zurueck. Diese wird für das Anfahren der neuen Position benoetigt. Dafuer
+     * wird das Winkelkoordinatensystem in folgende vier Quadranten aufgeteilt:
+     * Quadrant 1 (1° bis 89°), Quadrant 2 (91° bis 179°), Quadrant 3 (181° bis
+     * 269°) und Quadrant 4 (271° bis 359°) wobei die Fälle (0°, 90°, 180°, 270°
+     * und 360°) separat abgefangen sind.
+     *
      * @return
+     * @autor Ramon
      */
-    
-    public double calcAngle(Coord actual)
+    public double calcAngle(Coord coord)
     {
         double angle = 0;
         Coord diff = new Coord();
-        diff = this.sub(actual);
+        diff = this.sub(coord);
 
         if (diff.getX() > 0 && diff.getY() == 0)    //Spezialfall 0°
         {
@@ -136,27 +205,56 @@ public class Coord implements Serializable
 
             angle = 360 - angle;
         }
-        return angle - actual.getPhi();
-    }
-    
-    public boolean inRangeXY(Coord actual, double toleranz)
-    {
-        return (this.sub(actual).getX() < toleranz && this.sub(actual).getX() > -toleranz && this.sub(actual).getY() < toleranz && this.sub(actual).getY() > -toleranz);
+        return angle;// - actual.getPhi();
     }
 
-    public boolean inRangePhi(Coord actual, double toleranz)
+    /**
+     * Prüft ob sich zwei Koordinaten innerhalb der übergebenen Toleranz
+     * befinden. Dabei wird die Differenz der beiden berechnet und dann mit der
+     * Toleranz geprüft. Diese Methode wird für die Werte X und Y verwendet.
+     *
+     * @param coord
+     * @param toleranz
+     * @return
+     * @autor Bryan
+     */
+    public boolean inRangeXY(Coord coord, double toleranz)
     {
-        return (this.phi - actual.getPhi() < toleranz && this.phi - actual.getPhi() > -toleranz || ((actual.getPhi() - this.phi) < (-360 + toleranz) || (actual.getPhi() - this.phi) > (360 - toleranz)));
-    }
-    
-    public boolean inRangePhi(Coord actual, double toleranz, double faktor)
-    {
-        return (((actual.getPhi() - this.phi) < (toleranz * faktor) && (actual.getPhi() - this.phi) > -(toleranz * faktor)) || (actual.getPhi() - this.phi) < (-360 + toleranz * faktor) || (actual.getPhi() - this.phi) > (360 - toleranz * faktor));
+        return (this.sub(coord).getX() < toleranz && this.sub(coord).getX() > -toleranz && this.sub(coord).getY() < toleranz && this.sub(coord).getY() > -toleranz);
     }
 
-    public boolean targetAlignInRange(Coord actual, double toleranz, double faktor)
+    /**
+     * Prüft ob sich zwei Winkel innerhalb der übergebenen Toleranz befinden.
+     * Dabei wird die Differanz der beiden berechnet und dann mit der Toleranz
+     * geprüft. Die Differenz von 360° - Toleranz und -360° + Toleranz wird
+     * ebenfals überprüft.
+     *
+     * @param coord
+     * @param tolerance
+     * @return
+     * @autor Bryan
+     */
+    public boolean inRangePhi(Coord coord, double tolerance)
     {
-        return (((actual.getPhi()) < (toleranz * faktor) && (actual.getPhi()) > -(toleranz * faktor)) || (actual.getPhi()) < (-360 + toleranz * faktor) || (actual.getPhi()) > (360 - toleranz * faktor));
+        return (this.sub(coord).getPhi() < tolerance && this.sub(coord).getPhi() > -tolerance || (this.sub(coord).getPhi() < -360 + tolerance || this.sub(coord).getPhi() > 360 - tolerance));
+    }
+
+    /**
+     * Prüft ob sich zwei Winkel innerhalb der übergebenen Toleranz, diese wird
+     * durch den übergebenen Faktor multipliziert, befinden. Dabei wird die
+     * Differanz der beiden berechnet und dann mit der Toleranz * Faktor
+     * geprüft. Die Differenz von 360° - Toleranz * Faktor und -360° + Toleranz
+     * * Faktor wird ebenfals überprüft
+     *
+     * @param coord
+     * @param toleranz
+     * @param faktor
+     * @return
+     * @autor Bryan
+     */
+    public boolean inRangePhi(Coord coord, double toleranz, double faktor)
+    {
+        return ((this.sub(coord).getPhi() < toleranz * faktor && this.sub(coord).getPhi() > -toleranz * faktor) || (this.sub(coord).getPhi() < -360 + toleranz * faktor || this.sub(coord).getPhi() > 360 - toleranz * faktor));
     }
 
     @Override

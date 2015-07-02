@@ -8,10 +8,10 @@ public final class GameStateProtos {
   public static void registerAllExtensions(
       com.google.protobuf.ExtensionRegistry registry) {
   }
-  public interface GameStateOrBuilder
-      extends com.google.protobuf.MessageOrBuilder {
+  public interface GameStateOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:llsf_msgs.GameState)
+      com.google.protobuf.MessageOrBuilder {
 
-    // required .llsf_msgs.Time game_time = 1;
     /**
      * <code>required .llsf_msgs.Time game_time = 1;</code>
      *
@@ -27,7 +27,7 @@ public final class GameStateProtos {
      * Time in seconds since game start
      * </pre>
      */
-        org.robocup_logistics.llsf_msgs.TimeProtos.Time getGameTime();
+    org.robocup_logistics.llsf_msgs.TimeProtos.Time getGameTime();
     /**
      * <code>required .llsf_msgs.Time game_time = 1;</code>
      *
@@ -35,9 +35,8 @@ public final class GameStateProtos {
      * Time in seconds since game start
      * </pre>
      */
-        org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder getGameTimeOrBuilder();
+    org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder getGameTimeOrBuilder();
 
-    // required .llsf_msgs.GameState.State state = 3;
     /**
      * <code>required .llsf_msgs.GameState.State state = 3;</code>
      *
@@ -53,9 +52,8 @@ public final class GameStateProtos {
      * Current game state
      * </pre>
      */
-        org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State getState();
+    org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State getState();
 
-    // required .llsf_msgs.GameState.Phase phase = 4;
     /**
      * <code>required .llsf_msgs.GameState.Phase phase = 4;</code>
      *
@@ -71,9 +69,8 @@ public final class GameStateProtos {
      * Current game phase
      * </pre>
      */
-        org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase getPhase();
+    org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase getPhase();
 
-    // optional uint32 points_cyan = 5;
     /**
      * <code>optional uint32 points_cyan = 5;</code>
      *
@@ -91,7 +88,6 @@ public final class GameStateProtos {
      */
     int getPointsCyan();
 
-    // optional string team_cyan = 6;
     /**
      * <code>optional string team_cyan = 6;</code>
      *
@@ -118,7 +114,6 @@ public final class GameStateProtos {
     com.google.protobuf.ByteString
         getTeamCyanBytes();
 
-    // optional uint32 points_magenta = 8;
     /**
      * <code>optional uint32 points_magenta = 8;</code>
      *
@@ -136,7 +131,6 @@ public final class GameStateProtos {
      */
     int getPointsMagenta();
 
-    // optional string team_magenta = 9;
     /**
      * <code>optional string team_magenta = 9;</code>
      *
@@ -163,7 +157,6 @@ public final class GameStateProtos {
     com.google.protobuf.ByteString
         getTeamMagentaBytes();
 
-    // optional .llsf_msgs.GameState.RefBoxMode refbox_mode = 7 [default = STANDALONE];
     /**
      * <code>optional .llsf_msgs.GameState.RefBoxMode refbox_mode = 7 [default = STANDALONE];</code>
      */
@@ -171,14 +164,15 @@ public final class GameStateProtos {
     /**
      * <code>optional .llsf_msgs.GameState.RefBoxMode refbox_mode = 7 [default = STANDALONE];</code>
      */
-        org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode getRefboxMode();
+    org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode getRefboxMode();
   }
   /**
    * Protobuf type {@code llsf_msgs.GameState}
    */
   public static final class GameState extends
-      com.google.protobuf.GeneratedMessage
-      implements GameStateOrBuilder {
+      com.google.protobuf.GeneratedMessage implements
+      // @@protoc_insertion_point(message_implements:llsf_msgs.GameState)
+      GameStateOrBuilder {
     // Use GameState.newBuilder() to construct.
     private GameState(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
       super(builder);
@@ -225,7 +219,7 @@ public final class GameStateProtos {
               break;
             }
             case 10: {
-                        org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder subBuilder = null;
+              org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder subBuilder = null;
               if (((bitField0_ & 0x00000001) == 0x00000001)) {
                 subBuilder = gameTime_.toBuilder();
               }
@@ -239,7 +233,7 @@ public final class GameStateProtos {
             }
             case 24: {
               int rawValue = input.readEnum();
-                        org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State value = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State.valueOf(rawValue);
+              org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State value = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State.valueOf(rawValue);
               if (value == null) {
                 unknownFields.mergeVarintField(3, rawValue);
               } else {
@@ -250,7 +244,7 @@ public final class GameStateProtos {
             }
             case 32: {
               int rawValue = input.readEnum();
-                        org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase value = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase.valueOf(rawValue);
+              org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase value = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase.valueOf(rawValue);
               if (value == null) {
                 unknownFields.mergeVarintField(4, rawValue);
               } else {
@@ -265,13 +259,14 @@ public final class GameStateProtos {
               break;
             }
             case 50: {
+              com.google.protobuf.ByteString bs = input.readBytes();
               bitField0_ |= 0x00000010;
-              teamCyan_ = input.readBytes();
+              teamCyan_ = bs;
               break;
             }
             case 56: {
               int rawValue = input.readEnum();
-                        org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode value = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode.valueOf(rawValue);
+              org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode value = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode.valueOf(rawValue);
               if (value == null) {
                 unknownFields.mergeVarintField(7, rawValue);
               } else {
@@ -286,8 +281,9 @@ public final class GameStateProtos {
               break;
             }
             case 74: {
+              com.google.protobuf.ByteString bs = input.readBytes();
               bitField0_ |= 0x00000040;
-              teamMagenta_ = input.readBytes();
+              teamMagenta_ = bs;
               break;
             }
           }
@@ -310,7 +306,8 @@ public final class GameStateProtos {
     protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
         internalGetFieldAccessorTable() {
       return org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_GameState_fieldAccessorTable
-          .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.class, org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Builder.class);
+          .ensureFieldAccessorsInitialized(
+              org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.class, org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Builder.class);
     }
 
     public static com.google.protobuf.Parser<GameState> PARSER =
@@ -385,7 +382,7 @@ public final class GameStateProtos {
       }
       public static final com.google.protobuf.Descriptors.EnumDescriptor
           getDescriptor() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.getDescriptor().getEnumTypes().get(0);
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.getDescriptor().getEnumTypes().get(0);
       }
 
       private static final CompType[] VALUES = values();
@@ -485,7 +482,7 @@ public final class GameStateProtos {
       }
       public static final com.google.protobuf.Descriptors.EnumDescriptor
           getDescriptor() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.getDescriptor().getEnumTypes().get(1);
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.getDescriptor().getEnumTypes().get(1);
       }
 
       private static final State[] VALUES = values();
@@ -621,7 +618,7 @@ public final class GameStateProtos {
       }
       public static final com.google.protobuf.Descriptors.EnumDescriptor
           getDescriptor() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.getDescriptor().getEnumTypes().get(2);
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.getDescriptor().getEnumTypes().get(2);
       }
 
       private static final Phase[] VALUES = values();
@@ -712,7 +709,7 @@ public final class GameStateProtos {
       }
       public static final com.google.protobuf.Descriptors.EnumDescriptor
           getDescriptor() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.getDescriptor().getEnumTypes().get(3);
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.getDescriptor().getEnumTypes().get(3);
       }
 
       private static final RefBoxMode[] VALUES = values();
@@ -738,7 +735,6 @@ public final class GameStateProtos {
     }
 
     private int bitField0_;
-    // required .llsf_msgs.Time game_time = 1;
     public static final int GAME_TIME_FIELD_NUMBER = 1;
     private org.robocup_logistics.llsf_msgs.TimeProtos.Time gameTime_;
     /**
@@ -772,7 +768,6 @@ public final class GameStateProtos {
       return gameTime_;
     }
 
-    // required .llsf_msgs.GameState.State state = 3;
     public static final int STATE_FIELD_NUMBER = 3;
     private org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State state_;
     /**
@@ -796,7 +791,6 @@ public final class GameStateProtos {
       return state_;
     }
 
-    // required .llsf_msgs.GameState.Phase phase = 4;
     public static final int PHASE_FIELD_NUMBER = 4;
     private org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase phase_;
     /**
@@ -820,7 +814,6 @@ public final class GameStateProtos {
       return phase_;
     }
 
-    // optional uint32 points_cyan = 5;
     public static final int POINTS_CYAN_FIELD_NUMBER = 5;
     private int pointsCyan_;
     /**
@@ -844,7 +837,6 @@ public final class GameStateProtos {
       return pointsCyan_;
     }
 
-    // optional string team_cyan = 6;
     public static final int TEAM_CYAN_FIELD_NUMBER = 6;
     private java.lang.Object teamCyan_;
     /**
@@ -899,7 +891,6 @@ public final class GameStateProtos {
       }
     }
 
-    // optional uint32 points_magenta = 8;
     public static final int POINTS_MAGENTA_FIELD_NUMBER = 8;
     private int pointsMagenta_;
     /**
@@ -923,7 +914,6 @@ public final class GameStateProtos {
       return pointsMagenta_;
     }
 
-    // optional string team_magenta = 9;
     public static final int TEAM_MAGENTA_FIELD_NUMBER = 9;
     private java.lang.Object teamMagenta_;
     /**
@@ -978,7 +968,6 @@ public final class GameStateProtos {
       }
     }
 
-    // optional .llsf_msgs.GameState.RefBoxMode refbox_mode = 7 [default = STANDALONE];
     public static final int REFBOX_MODE_FIELD_NUMBER = 7;
     private org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode refboxMode_;
     /**
@@ -1007,7 +996,8 @@ public final class GameStateProtos {
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
       byte isInitialized = memoizedIsInitialized;
-      if (isInitialized != -1) return isInitialized == 1;
+      if (isInitialized == 1) return true;
+      if (isInitialized == 0) return false;
 
       if (!hasGameTime()) {
         memoizedIsInitialized = 0;
@@ -1179,17 +1169,19 @@ public final class GameStateProtos {
      * Protobuf type {@code llsf_msgs.GameState}
      */
     public static final class Builder extends
-        com.google.protobuf.GeneratedMessage.Builder<Builder>
-       implements org.robocup_logistics.llsf_msgs.GameStateProtos.GameStateOrBuilder {
+        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
+        // @@protoc_insertion_point(builder_implements:llsf_msgs.GameState)
+        org.robocup_logistics.llsf_msgs.GameStateProtos.GameStateOrBuilder {
       public static final com.google.protobuf.Descriptors.Descriptor
           getDescriptor() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_GameState_descriptor;
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_GameState_descriptor;
       }
 
       protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
           internalGetFieldAccessorTable() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_GameState_fieldAccessorTable
-            .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.class, org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Builder.class);
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_GameState_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(
+                org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.class, org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Builder.class);
       }
 
       // Construct using org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.newBuilder()
@@ -1242,15 +1234,15 @@ public final class GameStateProtos {
 
       public com.google.protobuf.Descriptors.Descriptor
           getDescriptorForType() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_GameState_descriptor;
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_GameState_descriptor;
       }
 
       public org.robocup_logistics.llsf_msgs.GameStateProtos.GameState getDefaultInstanceForType() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.getDefaultInstance();
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.getDefaultInstance();
       }
 
       public org.robocup_logistics.llsf_msgs.GameStateProtos.GameState build() {
-                org.robocup_logistics.llsf_msgs.GameStateProtos.GameState result = buildPartial();
+        org.robocup_logistics.llsf_msgs.GameStateProtos.GameState result = buildPartial();
         if (!result.isInitialized()) {
           throw newUninitializedMessageException(result);
         }
@@ -1258,7 +1250,7 @@ public final class GameStateProtos {
       }
 
       public org.robocup_logistics.llsf_msgs.GameStateProtos.GameState buildPartial() {
-                org.robocup_logistics.llsf_msgs.GameStateProtos.GameState result = new org.robocup_logistics.llsf_msgs.GameStateProtos.GameState(this);
+        org.robocup_logistics.llsf_msgs.GameStateProtos.GameState result = new org.robocup_logistics.llsf_msgs.GameStateProtos.GameState(this);
         int from_bitField0_ = bitField0_;
         int to_bitField0_ = 0;
         if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
@@ -1369,7 +1361,7 @@ public final class GameStateProtos {
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws java.io.IOException {
-                org.robocup_logistics.llsf_msgs.GameStateProtos.GameState parsedMessage = null;
+        org.robocup_logistics.llsf_msgs.GameStateProtos.GameState parsedMessage = null;
         try {
           parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
@@ -1384,10 +1376,9 @@ public final class GameStateProtos {
       }
       private int bitField0_;
 
-      // required .llsf_msgs.Time game_time = 1;
       private org.robocup_logistics.llsf_msgs.TimeProtos.Time gameTime_ = org.robocup_logistics.llsf_msgs.TimeProtos.Time.getDefaultInstance();
       private com.google.protobuf.SingleFieldBuilder<
-            org.robocup_logistics.llsf_msgs.TimeProtos.Time, org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder, org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder> gameTimeBuilder_;
+          org.robocup_logistics.llsf_msgs.TimeProtos.Time, org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder, org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder> gameTimeBuilder_;
       /**
        * <code>required .llsf_msgs.Time game_time = 1;</code>
        *
@@ -1440,7 +1431,7 @@ public final class GameStateProtos {
        * </pre>
        */
       public Builder setGameTime(
-            org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder builderForValue) {
+          org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder builderForValue) {
         if (gameTimeBuilder_ == null) {
           gameTime_ = builderForValue.build();
           onChanged();
@@ -1462,7 +1453,7 @@ public final class GameStateProtos {
           if (((bitField0_ & 0x00000001) == 0x00000001) &&
               gameTime_ != org.robocup_logistics.llsf_msgs.TimeProtos.Time.getDefaultInstance()) {
             gameTime_ =
-                        org.robocup_logistics.llsf_msgs.TimeProtos.Time.newBuilder(gameTime_).mergeFrom(value).buildPartial();
+              org.robocup_logistics.llsf_msgs.TimeProtos.Time.newBuilder(gameTime_).mergeFrom(value).buildPartial();
           } else {
             gameTime_ = value;
           }
@@ -1524,12 +1515,12 @@ public final class GameStateProtos {
        * </pre>
        */
       private com.google.protobuf.SingleFieldBuilder<
-            org.robocup_logistics.llsf_msgs.TimeProtos.Time, org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder, org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder> 
+          org.robocup_logistics.llsf_msgs.TimeProtos.Time, org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder, org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder> 
           getGameTimeFieldBuilder() {
         if (gameTimeBuilder_ == null) {
           gameTimeBuilder_ = new com.google.protobuf.SingleFieldBuilder<
-                    org.robocup_logistics.llsf_msgs.TimeProtos.Time, org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder, org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder>(
-                  gameTime_,
+              org.robocup_logistics.llsf_msgs.TimeProtos.Time, org.robocup_logistics.llsf_msgs.TimeProtos.Time.Builder, org.robocup_logistics.llsf_msgs.TimeProtos.TimeOrBuilder>(
+                  getGameTime(),
                   getParentForChildren(),
                   isClean());
           gameTime_ = null;
@@ -1537,7 +1528,6 @@ public final class GameStateProtos {
         return gameTimeBuilder_;
       }
 
-      // required .llsf_msgs.GameState.State state = 3;
       private org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State state_ = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State.INIT;
       /**
        * <code>required .llsf_msgs.GameState.State state = 3;</code>
@@ -1589,7 +1579,6 @@ public final class GameStateProtos {
         return this;
       }
 
-      // required .llsf_msgs.GameState.Phase phase = 4;
       private org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase phase_ = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase.PRE_GAME;
       /**
        * <code>required .llsf_msgs.GameState.Phase phase = 4;</code>
@@ -1641,7 +1630,6 @@ public final class GameStateProtos {
         return this;
       }
 
-      // optional uint32 points_cyan = 5;
       private int pointsCyan_ ;
       /**
        * <code>optional uint32 points_cyan = 5;</code>
@@ -1690,7 +1678,6 @@ public final class GameStateProtos {
         return this;
       }
 
-      // optional string team_cyan = 6;
       private java.lang.Object teamCyan_ = "";
       /**
        * <code>optional string team_cyan = 6;</code>
@@ -1712,9 +1699,12 @@ public final class GameStateProtos {
       public java.lang.String getTeamCyan() {
         java.lang.Object ref = teamCyan_;
         if (!(ref instanceof java.lang.String)) {
-          java.lang.String s = ((com.google.protobuf.ByteString) ref)
-              .toStringUtf8();
-          teamCyan_ = s;
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            teamCyan_ = s;
+          }
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1788,7 +1778,6 @@ public final class GameStateProtos {
         return this;
       }
 
-      // optional uint32 points_magenta = 8;
       private int pointsMagenta_ ;
       /**
        * <code>optional uint32 points_magenta = 8;</code>
@@ -1837,7 +1826,6 @@ public final class GameStateProtos {
         return this;
       }
 
-      // optional string team_magenta = 9;
       private java.lang.Object teamMagenta_ = "";
       /**
        * <code>optional string team_magenta = 9;</code>
@@ -1859,9 +1847,12 @@ public final class GameStateProtos {
       public java.lang.String getTeamMagenta() {
         java.lang.Object ref = teamMagenta_;
         if (!(ref instanceof java.lang.String)) {
-          java.lang.String s = ((com.google.protobuf.ByteString) ref)
-              .toStringUtf8();
-          teamMagenta_ = s;
+          com.google.protobuf.ByteString bs =
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            teamMagenta_ = s;
+          }
           return s;
         } else {
           return (java.lang.String) ref;
@@ -1935,7 +1926,6 @@ public final class GameStateProtos {
         return this;
       }
 
-      // optional .llsf_msgs.GameState.RefBoxMode refbox_mode = 7 [default = STANDALONE];
       private org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode refboxMode_ = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode.STANDALONE;
       /**
        * <code>optional .llsf_msgs.GameState.RefBoxMode refbox_mode = 7 [default = STANDALONE];</code>
@@ -1982,10 +1972,10 @@ public final class GameStateProtos {
     // @@protoc_insertion_point(class_scope:llsf_msgs.GameState)
   }
 
-  public interface SetGameStateOrBuilder
-      extends com.google.protobuf.MessageOrBuilder {
+  public interface SetGameStateOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:llsf_msgs.SetGameState)
+      com.google.protobuf.MessageOrBuilder {
 
-    // required .llsf_msgs.GameState.State state = 1;
     /**
      * <code>required .llsf_msgs.GameState.State state = 1;</code>
      *
@@ -2001,7 +1991,7 @@ public final class GameStateProtos {
      * The new desired state
      * </pre>
      */
-        org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State getState();
+    org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State getState();
   }
   /**
    * Protobuf type {@code llsf_msgs.SetGameState}
@@ -2011,8 +2001,9 @@ public final class GameStateProtos {
    * </pre>
    */
   public static final class SetGameState extends
-      com.google.protobuf.GeneratedMessage
-      implements SetGameStateOrBuilder {
+      com.google.protobuf.GeneratedMessage implements
+      // @@protoc_insertion_point(message_implements:llsf_msgs.SetGameState)
+      SetGameStateOrBuilder {
     // Use SetGameState.newBuilder() to construct.
     private SetGameState(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
       super(builder);
@@ -2060,7 +2051,7 @@ public final class GameStateProtos {
             }
             case 8: {
               int rawValue = input.readEnum();
-                        org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State value = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State.valueOf(rawValue);
+              org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State value = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State.valueOf(rawValue);
               if (value == null) {
                 unknownFields.mergeVarintField(1, rawValue);
               } else {
@@ -2089,7 +2080,8 @@ public final class GameStateProtos {
     protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
         internalGetFieldAccessorTable() {
       return org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_SetGameState_fieldAccessorTable
-          .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState.class, org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState.Builder.class);
+          .ensureFieldAccessorsInitialized(
+              org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState.class, org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState.Builder.class);
     }
 
     public static com.google.protobuf.Parser<SetGameState> PARSER =
@@ -2164,7 +2156,7 @@ public final class GameStateProtos {
       }
       public static final com.google.protobuf.Descriptors.EnumDescriptor
           getDescriptor() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState.getDescriptor().getEnumTypes().get(0);
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState.getDescriptor().getEnumTypes().get(0);
       }
 
       private static final CompType[] VALUES = values();
@@ -2190,7 +2182,6 @@ public final class GameStateProtos {
     }
 
     private int bitField0_;
-    // required .llsf_msgs.GameState.State state = 1;
     public static final int STATE_FIELD_NUMBER = 1;
     private org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State state_;
     /**
@@ -2220,7 +2211,8 @@ public final class GameStateProtos {
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
       byte isInitialized = memoizedIsInitialized;
-      if (isInitialized != -1) return isInitialized == 1;
+      if (isInitialized == 1) return true;
+      if (isInitialized == 0) return false;
 
       if (!hasState()) {
         memoizedIsInitialized = 0;
@@ -2335,17 +2327,19 @@ public final class GameStateProtos {
      * </pre>
      */
     public static final class Builder extends
-        com.google.protobuf.GeneratedMessage.Builder<Builder>
-       implements org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameStateOrBuilder {
+        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
+        // @@protoc_insertion_point(builder_implements:llsf_msgs.SetGameState)
+        org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameStateOrBuilder {
       public static final com.google.protobuf.Descriptors.Descriptor
           getDescriptor() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_SetGameState_descriptor;
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_SetGameState_descriptor;
       }
 
       protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
           internalGetFieldAccessorTable() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_SetGameState_fieldAccessorTable
-            .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState.class, org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState.Builder.class);
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_SetGameState_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(
+                org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState.class, org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState.Builder.class);
       }
 
       // Construct using org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState.newBuilder()
@@ -2379,15 +2373,15 @@ public final class GameStateProtos {
 
       public com.google.protobuf.Descriptors.Descriptor
           getDescriptorForType() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_SetGameState_descriptor;
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_SetGameState_descriptor;
       }
 
       public org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState getDefaultInstanceForType() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState.getDefaultInstance();
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState.getDefaultInstance();
       }
 
       public org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState build() {
-                org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState result = buildPartial();
+        org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState result = buildPartial();
         if (!result.isInitialized()) {
           throw newUninitializedMessageException(result);
         }
@@ -2395,7 +2389,7 @@ public final class GameStateProtos {
       }
 
       public org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState buildPartial() {
-                org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState result = new org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState(this);
+        org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState result = new org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState(this);
         int from_bitField0_ = bitField0_;
         int to_bitField0_ = 0;
         if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
@@ -2437,7 +2431,7 @@ public final class GameStateProtos {
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws java.io.IOException {
-                org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState parsedMessage = null;
+        org.robocup_logistics.llsf_msgs.GameStateProtos.SetGameState parsedMessage = null;
         try {
           parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
@@ -2452,7 +2446,6 @@ public final class GameStateProtos {
       }
       private int bitField0_;
 
-      // required .llsf_msgs.GameState.State state = 1;
       private org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State state_ = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State.INIT;
       /**
        * <code>required .llsf_msgs.GameState.State state = 1;</code>
@@ -2515,10 +2508,10 @@ public final class GameStateProtos {
     // @@protoc_insertion_point(class_scope:llsf_msgs.SetGameState)
   }
 
-  public interface SetGamePhaseOrBuilder
-      extends com.google.protobuf.MessageOrBuilder {
+  public interface SetGamePhaseOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:llsf_msgs.SetGamePhase)
+      com.google.protobuf.MessageOrBuilder {
 
-    // required .llsf_msgs.GameState.Phase phase = 1;
     /**
      * <code>required .llsf_msgs.GameState.Phase phase = 1;</code>
      *
@@ -2534,7 +2527,7 @@ public final class GameStateProtos {
      * The new desired phase
      * </pre>
      */
-        org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase getPhase();
+    org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase getPhase();
   }
   /**
    * Protobuf type {@code llsf_msgs.SetGamePhase}
@@ -2544,8 +2537,9 @@ public final class GameStateProtos {
    * </pre>
    */
   public static final class SetGamePhase extends
-      com.google.protobuf.GeneratedMessage
-      implements SetGamePhaseOrBuilder {
+      com.google.protobuf.GeneratedMessage implements
+      // @@protoc_insertion_point(message_implements:llsf_msgs.SetGamePhase)
+      SetGamePhaseOrBuilder {
     // Use SetGamePhase.newBuilder() to construct.
     private SetGamePhase(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
       super(builder);
@@ -2593,7 +2587,7 @@ public final class GameStateProtos {
             }
             case 8: {
               int rawValue = input.readEnum();
-                        org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase value = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase.valueOf(rawValue);
+              org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase value = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase.valueOf(rawValue);
               if (value == null) {
                 unknownFields.mergeVarintField(1, rawValue);
               } else {
@@ -2622,7 +2616,8 @@ public final class GameStateProtos {
     protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
         internalGetFieldAccessorTable() {
       return org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_SetGamePhase_fieldAccessorTable
-          .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase.class, org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase.Builder.class);
+          .ensureFieldAccessorsInitialized(
+              org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase.class, org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase.Builder.class);
     }
 
     public static com.google.protobuf.Parser<SetGamePhase> PARSER =
@@ -2697,7 +2692,7 @@ public final class GameStateProtos {
       }
       public static final com.google.protobuf.Descriptors.EnumDescriptor
           getDescriptor() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase.getDescriptor().getEnumTypes().get(0);
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase.getDescriptor().getEnumTypes().get(0);
       }
 
       private static final CompType[] VALUES = values();
@@ -2723,7 +2718,6 @@ public final class GameStateProtos {
     }
 
     private int bitField0_;
-    // required .llsf_msgs.GameState.Phase phase = 1;
     public static final int PHASE_FIELD_NUMBER = 1;
     private org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase phase_;
     /**
@@ -2753,7 +2747,8 @@ public final class GameStateProtos {
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
       byte isInitialized = memoizedIsInitialized;
-      if (isInitialized != -1) return isInitialized == 1;
+      if (isInitialized == 1) return true;
+      if (isInitialized == 0) return false;
 
       if (!hasPhase()) {
         memoizedIsInitialized = 0;
@@ -2868,17 +2863,19 @@ public final class GameStateProtos {
      * </pre>
      */
     public static final class Builder extends
-        com.google.protobuf.GeneratedMessage.Builder<Builder>
-       implements org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhaseOrBuilder {
+        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
+        // @@protoc_insertion_point(builder_implements:llsf_msgs.SetGamePhase)
+        org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhaseOrBuilder {
       public static final com.google.protobuf.Descriptors.Descriptor
           getDescriptor() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_SetGamePhase_descriptor;
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_SetGamePhase_descriptor;
       }
 
       protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
           internalGetFieldAccessorTable() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_SetGamePhase_fieldAccessorTable
-            .ensureFieldAccessorsInitialized(org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase.class, org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase.Builder.class);
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_SetGamePhase_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(
+                org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase.class, org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase.Builder.class);
       }
 
       // Construct using org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase.newBuilder()
@@ -2912,15 +2909,15 @@ public final class GameStateProtos {
 
       public com.google.protobuf.Descriptors.Descriptor
           getDescriptorForType() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_SetGamePhase_descriptor;
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.internal_static_llsf_msgs_SetGamePhase_descriptor;
       }
 
       public org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase getDefaultInstanceForType() {
-        return  org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase.getDefaultInstance();
+        return org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase.getDefaultInstance();
       }
 
       public org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase build() {
-                org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase result = buildPartial();
+        org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase result = buildPartial();
         if (!result.isInitialized()) {
           throw newUninitializedMessageException(result);
         }
@@ -2928,7 +2925,7 @@ public final class GameStateProtos {
       }
 
       public org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase buildPartial() {
-                org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase result = new org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase(this);
+        org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase result = new org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase(this);
         int from_bitField0_ = bitField0_;
         int to_bitField0_ = 0;
         if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
@@ -2970,7 +2967,7 @@ public final class GameStateProtos {
           com.google.protobuf.CodedInputStream input,
           com.google.protobuf.ExtensionRegistryLite extensionRegistry)
           throws java.io.IOException {
-                org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase parsedMessage = null;
+        org.robocup_logistics.llsf_msgs.GameStateProtos.SetGamePhase parsedMessage = null;
         try {
           parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
         } catch (com.google.protobuf.InvalidProtocolBufferException e) {
@@ -2985,7 +2982,6 @@ public final class GameStateProtos {
       }
       private int bitField0_;
 
-      // required .llsf_msgs.GameState.Phase phase = 1;
       private org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase phase_ = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.Phase.PRE_GAME;
       /**
        * <code>required .llsf_msgs.GameState.Phase phase = 1;</code>
@@ -3048,17 +3044,17 @@ public final class GameStateProtos {
     // @@protoc_insertion_point(class_scope:llsf_msgs.SetGamePhase)
   }
 
-  private static com.google.protobuf.Descriptors.Descriptor
+  private static final com.google.protobuf.Descriptors.Descriptor
     internal_static_llsf_msgs_GameState_descriptor;
   private static
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_llsf_msgs_GameState_fieldAccessorTable;
-  private static com.google.protobuf.Descriptors.Descriptor
+  private static final com.google.protobuf.Descriptors.Descriptor
     internal_static_llsf_msgs_SetGameState_descriptor;
   private static
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_llsf_msgs_SetGameState_fieldAccessorTable;
-  private static com.google.protobuf.Descriptors.Descriptor
+  private static final com.google.protobuf.Descriptors.Descriptor
     internal_static_llsf_msgs_SetGamePhase_descriptor;
   private static
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -3097,36 +3093,37 @@ public final class GameStateProtos {
       "StateProtos"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
-      new com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner() {
-        public com.google.protobuf.ExtensionRegistry assignDescriptors(
-            com.google.protobuf.Descriptors.FileDescriptor root) {
-          descriptor = root;
-          internal_static_llsf_msgs_GameState_descriptor =
-            getDescriptor().getMessageTypes().get(0);
-          internal_static_llsf_msgs_GameState_fieldAccessorTable = new
-            com.google.protobuf.GeneratedMessage.FieldAccessorTable(
-              internal_static_llsf_msgs_GameState_descriptor,
-              new java.lang.String[] { "GameTime", "State", "Phase", "PointsCyan", "TeamCyan", "PointsMagenta", "TeamMagenta", "RefboxMode", });
-          internal_static_llsf_msgs_SetGameState_descriptor =
-            getDescriptor().getMessageTypes().get(1);
-          internal_static_llsf_msgs_SetGameState_fieldAccessorTable = new
-            com.google.protobuf.GeneratedMessage.FieldAccessorTable(
-              internal_static_llsf_msgs_SetGameState_descriptor,
-              new java.lang.String[] { "State", });
-          internal_static_llsf_msgs_SetGamePhase_descriptor =
-            getDescriptor().getMessageTypes().get(2);
-          internal_static_llsf_msgs_SetGamePhase_fieldAccessorTable = new
-            com.google.protobuf.GeneratedMessage.FieldAccessorTable(
-              internal_static_llsf_msgs_SetGamePhase_descriptor,
-              new java.lang.String[] { "Phase", });
-          return null;
-        }
-      };
+        new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {
+          public com.google.protobuf.ExtensionRegistry assignDescriptors(
+              com.google.protobuf.Descriptors.FileDescriptor root) {
+            descriptor = root;
+            return null;
+          }
+        };
     com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
         new com.google.protobuf.Descriptors.FileDescriptor[] {
           org.robocup_logistics.llsf_msgs.TimeProtos.getDescriptor(),
         }, assigner);
+    internal_static_llsf_msgs_GameState_descriptor =
+      getDescriptor().getMessageTypes().get(0);
+    internal_static_llsf_msgs_GameState_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_llsf_msgs_GameState_descriptor,
+        new java.lang.String[] { "GameTime", "State", "Phase", "PointsCyan", "TeamCyan", "PointsMagenta", "TeamMagenta", "RefboxMode", });
+    internal_static_llsf_msgs_SetGameState_descriptor =
+      getDescriptor().getMessageTypes().get(1);
+    internal_static_llsf_msgs_SetGameState_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_llsf_msgs_SetGameState_descriptor,
+        new java.lang.String[] { "State", });
+    internal_static_llsf_msgs_SetGamePhase_descriptor =
+      getDescriptor().getMessageTypes().get(2);
+    internal_static_llsf_msgs_SetGamePhase_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_llsf_msgs_SetGamePhase_descriptor,
+        new java.lang.String[] { "Phase", });
+    org.robocup_logistics.llsf_msgs.TimeProtos.getDescriptor();
   }
 
   // @@protoc_insertion_point(outer_class_scope)

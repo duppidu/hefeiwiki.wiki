@@ -21,15 +21,15 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  *
  * @author Simon.Zeltner
  * @version 1.2 "12.6.2015" Robocup Project 2015
+ * 
+ * This Class controls the servos of the gripper. It listens to a mqtt-topic and acts due to the input this topic receives.
  *
  *
  */
 public class ServoControl implements MqttCallback
   {
 
-    public ServoControl()
-      {
-      }
+  
 
     private static final String HOST = "localhost";  // set localhost when Brick is connected to USB-Port
     private static final int PORT = 4223; // set Standardport 4223 when Brick is connected to USB-Port

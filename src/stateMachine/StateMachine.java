@@ -45,9 +45,14 @@ public class StateMachine implements Runnable, MqttCallback
     private final int roboNr = StartUp.cfg.roboNr;
     private String zones;
     private String side;
+    private final Coord[] startCoords;
 
     public StateMachine()
     {
+        startCoords = new Coord[3];
+        startCoords[0] = new Coord(0.4, 0.5, 90);
+        startCoords[1] = new Coord(1, 0.5, 90);
+        startCoords[2] = new Coord(1.6, 0.5, 90);
         StartUp.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
         mqtt = new MqttCom(BROKERIP, CLIENTID);
     }
@@ -127,21 +132,8 @@ public class StateMachine implements Runnable, MqttCallback
             case "DriveToField":
             {
                 Coord target = null;
-                switch (roboNr)
-                {
-                    case 1:
-                        target = new Coord(0.4, 0.5, 90);
-                        break;
-                    case 2:
-                        target = new Coord(1, 0.5, 90);
-                        break;
-                    case 3:
-                        target = new Coord(1.6, 0.5, 90);
-                        break;
-                    default:
-                        System.out.println("Ungültige roboNr!");
-                        break;
-                }
+                target=startCoords[roboNr-1];
+                
                 if (team.equals("Magenta"))
                 {
                     target.setX(-target.getX());

@@ -12,7 +12,6 @@ package fieldcommander;
 import cam.Lamps;
 import comm.MqttCom;
 import drive.Coord;
-import static fieldcommander.Machine.hmMachine;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -27,12 +26,13 @@ import java.util.logging.Logger;
 import main.Main;
 
 /**
+ * @author Felix Bärtschi, Lukas Hofmann implements MqttCallback - Interface
+ * Wird erzwungen durch den einsatz von x.setCallback implements Runnable -
+ * Interface wird durch das verwenden eines schedulers erzwungen
  *
- * @author Felix Bärtschi, Lukas Hofmann
+ *
  */
-
-public class ExploControll implements MqttCallback, Runnable
-{
+public class ExploControll implements MqttCallback, Runnable {
 
     //Variable Section
     String actualRef;
@@ -44,13 +44,14 @@ public class ExploControll implements MqttCallback, Runnable
     private int workNr = 1;//Act Arbeitsschritt
     public int idNr;//ID vom TAG gewandelt
     private Lamps lamps;//Farben der Lampen
-    int oldId = 22345;//nicht 0 ist zum vergleich der id's dass nicht 2X gespeichert wird   
-    
+    int oldId = 22345;//nicht 0 ist zum vergleich der id's dass nicht 2X gespeichert wird      
+    private boolean sendRefb = false; //Boolean einen definierten wer setzen
+    private boolean sendM = false;
+
     //MQTT Section
     MqttCom mqtt;
     MqttCom mq;
-    private boolean sendRefb = false;
-    private boolean sendM = false;
+    //MQTT Topics Deklarieren
     private String PathRefbox = "/robo/local/refbox/zones";
     private String PathActions = "/robo/local/pos/actions";
     private String PathInPos = "/robo/local/pos/inpos";
@@ -61,7 +62,8 @@ public class ExploControll implements MqttCallback, Runnable
     private String PathPosOut = "/robo/local/pos/output";
     private String PathMachine = "/field/complete/machine";
     private String pathMqttUser = "ExploControll";
-    //Other Instances 
+
+    //Banötigte instanzen werden erstellt 
     Zones z = new Zones();
     Machine m = new Machine();
 
@@ -74,16 +76,14 @@ public class ExploControll implements MqttCallback, Runnable
      * then the different Messages ar followed by different Actions
      *
      */
-    public ExploControll() throws MqttException
-    {
-        Main.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
+    public ExploControll() throws MqttException {
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", pathMqttUser);
-        mq = new MqttCom("tcp://" + Main.cfg.mqttBrokerIp +":1883", pathMqttUser);
-        // mqtt=new MqttCom("tcp://172.26.0.2:1883",pathMqttUser);
-        try
-        {
+        mq = new MqttCom("tcp://" + Main.cfg.mqttBrokerIp + ":1883", pathMqttUser);
+        try {
             /**
-             * Auf diese Topics wird "gehört"
+             * Mit dem x.setCallback wird definiert wer auf welche Topics hört.
+             * das this in der Klammer definiert wer die Nachrichten erhält und
+             * der Hintere String definiert den Topic auf welchen gehört wird.
              */
 
             mqtt.setCallback(this, PathInPos);
@@ -95,20 +95,33 @@ public class ExploControll implements MqttCallback, Runnable
             mqtt.setCallback(this, PathPosOut);
             mqtt.setCallback(this, PathActions);
             mq.setCallback(this, PathMachine);
-        } catch (MqttException ex)
-        {
 
-            System.out.println("Callback Exception");
+        } catch (MqttException ex) {
+            //Gibt allfällige exceptions aus
+            Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
         }
+        //Scheduler im allgemeinen Pool starten
+        Main.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
 
     }
 
+    /**
+     * In dieser Klasse mussten wir eine Run Methode einfügen, weil aus der
+     * Methode messageArrived() nicht gesendet werden kann. Wird es doch gemacht
+     * Fällt die gesamte Klasse in einen Error welcher nur durch einen Neustart
+     * behoben werden kann
+     */
     @Override
-    public void run()
-    {
-
-        if (sendM)
-        {
+    public void run() {
+        /**
+         * Ist die message Backwards auf dem Topic PathActions eingetroffen wird
+         * sendM true damit wird die Methode saveMachine() aufgerufen um die
+         * erhaltenen attribute wie: -Lampen -Coordianten -ID zu speichern.
+         * Danach wird ein System Out aufgerufen um den Speichervorgang im
+         * Terminal anzuzeigen zum schluss wird noch die Boolean sendM wider auf
+         * false gesetzt um nur 1 mal die Infos zu senden
+         */
+        if (sendM) {
             try {
                 saveMachine();//Speichern der Maschine
                 System.out.println(m.hmMachine.get(m.idToName(idNr)).toString());
@@ -116,46 +129,47 @@ public class ExploControll implements MqttCallback, Runnable
                 Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
             }
 
-
             sendM = false;
         }
-        if (sendRefb)
-        {
-            try
-            {
+        /**
+         * Wird die Boolean sendRefb auf true gesetzt wird auf den topic
+         * PathNewTarget mithilfe der jobHandler() methode ein neues Ziel
+         * gesetzt und auf dem goToTarget auf dem Topic PathActions das Fahren
+         * ausgelöst zum schluss wird noch die Boolean sendRefb wider auf false
+         * gesetzt um nur 1 mal die Infos zu senden
+         */
+        if (sendRefb) {
+            try {
                 mqtt.send(PathNewTarget, jobHandler());
                 mqtt.sendString(PathActions, "goToTarget");
                 sendRefb = false;
-            } catch (MqttException ex)
-            {
+            } catch (MqttException ex) {
                 Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
             }
         }
     }
 
     /**
-     * Method
+     * Diese methode wird immer aufgerufen, wenn auf einem x.setCallback
+     * subscribten Topic eine nachricht gesendet wird. Bei dem Aufruf wird immer
+     * der entsprechende Topic und die nachricht übergeben.
      *
      * @param topic -Topic on witch the message is transmitted
      * @param message -Message Transmitted on the Broker
      * @throws Exception -MQTT Error
      */
     @Override
-    public void messageArrived(String topic, MqttMessage message) throws Exception
-    {
+    public void messageArrived(String topic, MqttMessage message) throws Exception {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
-        //System.out.printf("von Topic:(%s) Meldung:%s.\n", topic, message.toString());
-        //System.out.println("Meldung von Topic: "+topic);
 
         /**
-         * IF Message Arrived from Path RefBox DO Input Signal wen Robi in
-         * Position ist
+         * wird auf dem Topic PathInPos backwards gesendet wird die Boolean
+         * sendRefb auf true gesetzt damit das nächste Ziel gesendet wird.
+         *
          */
-        if (topic.equals(PathInPos))
-        {
+        if (topic.equals(PathInPos)) {
 
-            if (message.toString().equals("backwards"))
-            {
+            if (message.toString().equals("backwards")) {
 
                 sendRefb = true;
             }
@@ -163,10 +177,10 @@ public class ExploControll implements MqttCallback, Runnable
         }
 
         /**
-         * IF Message Arrived from Path actions
+         * IF Message backwards Arrived from Path actions wird die Boolean sendM
+         * auf true gesetzt um die Maschine zu speichern
          */
-        if (topic.equals(PathActions))
-        {
+        if (topic.equals(PathActions)) {
 
             if (message.toString().equals("backwards"))//Message: wartet auf neuer Befehl
             {
@@ -176,104 +190,96 @@ public class ExploControll implements MqttCallback, Runnable
         }
 
         /**
-         * IF Message Arrived from Path RefBox DO Erhalten von String mit
-         * FeldNamen bsp: "-Z1-Z2-Z3-Z4-Z5-Z6"
+         * Kommt auf dem PathRefbox ein String mit FeldNamen bsp:
+         * "-Z1-Z2-Z3-Z4-Z5-Z6" an wir er in actualRef gespeicher. Danach wird
+         * der String mit der x.split("-Z") nach -Z abgesucht und diese
+         * entfehrnt. das zurückgegebene Array
          */
-        if (topic.equals(PathRefbox))
-        {
+        if (topic.equals(PathRefbox)) {
             actualRef = message.toString();
             actParts = actualRef.split("-Z");
             handleexploCoords(actParts);
             System.out.println("ActualRef" + actualRef);
         }
         /**
-         * IF Message Arrived from Path cam/tag Abfragen der Tag ID
+         * IF Message Arrived from PathTag wird die ID gespeicher um die
+         * Maschine zu ergänzen
          */
-        if (topic.equals(PathTag))
-        {
+        if (topic.equals(PathTag)) {
             idNr = Integer.parseInt(message.toString());
         }
         /**
-         * IF Message Arrived from Path cam/color Abfragen von Farben der Lampe
+         * IF Message Arrived from PathColor wird die erkanne Lampe mit ihren
+         * zuständen gespeichert um die Maschine zu ergänzen.
          */
-        if (topic.equals(PathColor))
-        {
-            try
-            {
+        if (topic.equals(PathColor)) {
+            try {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 lamps = (Lamps) d;
-                System.out.println(lamps);
 
-            } catch (IOException | ClassNotFoundException ex)
-            {
+            } catch (IOException | ClassNotFoundException ex) {
                 System.out.println(ex);
 
             }
         }
         /**
-         * Input Coordinates To Save
+         * IF Message Arrived from PathPosIn vom Wayanalyzer werden die Input
+         * Koordinaten der aktuellen maschine gesendet um sie zu speichern
          */
-        if (topic.equals(PathPosIn))
-        {
-            try
-            {
+        if (topic.equals(PathPosIn)) {
+            try {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 coordIn = (Coord) d;
-            } catch (IOException | ClassNotFoundException ex)
-            {
+            } catch (IOException | ClassNotFoundException ex) {
                 System.out.println(ex);
 
             }
         }
         /**
-         * Output Coordinates To Save
+         * IF Message Arrived from PathPosOut vom Wayanalyzer werden die Output
+         * Koordinaten der aktuellen maschine gesendet um sie zu speichern
          */
-        if (topic.equals(PathPosOut))
-        {
-            try
-            {
+        if (topic.equals(PathPosOut)) {
+            try {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 coordOut = (Coord) d;
-            } catch (IOException | ClassNotFoundException ex)
-            {
+            } catch (IOException | ClassNotFoundException ex) {
                 System.out.println(ex);
-
             }
         }
-        
-        //Save Incoming Machine
+        /**
+         * IF Message Arrived from Path Machine Die erkannen und gesendeten
+         * Maschinen werden hier entgegengenommen und gespeichert
+         */
+        if (topic.equals(PathMachine)) {
+            ObjectInputStream o = new ObjectInputStream(b);
+            Serializable d = (Serializable) o.readObject();
+            saveMachine((Machine) d);
 
+        }
     }
 
     /**
+     * Vom Interface MqttCallback erzwungene Methode
      *
      * @param thrwbl
      */
     @Override
-    public void connectionLost(Throwable thrwbl)
-    {
+    public void connectionLost(Throwable thrwbl) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     /**
+     * Vom Interface MqttCallback erzwungene Methode
      *
      * @param imdt
      */
     @Override
-    public void deliveryComplete(IMqttDeliveryToken imdt)
-    {
+    public void deliveryComplete(IMqttDeliveryToken imdt) {
         //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
-    }
-
-    /**
-     *
-     */
-    public void act()
-    {
-        System.out.println(actualRef.toString());
     }
 
     /**
@@ -282,21 +288,21 @@ public class ExploControll implements MqttCallback, Runnable
      * int. These ints displays the Fields occupyed with our machines further we
      * communicate with the Drive where to go
      *
-     * @param string -Ü
+     * @param string -Übergibt ein Array von Strings die Zonen beinhalten
      */
-    public void handleexploCoords(String[] string)
-    {
+    public void handleexploCoords(String[] string) {
         int i = 0;
         int j = 0;
         String temp;
 
         /**
-         * hochschieben von allen werten in Array um 1Platz
+         * da der erste arrayplatz durch die Split methode leer beschreiben wird
+         * müssen wir alle werte hochschieben im Array um 1Platz dazu wird der
+         * Übergeordnete String in eine themporäre variable geschriben danach
+         * wir die Variable in den aktuellen Platz Kopiert
          */
-        if (string[i].contains(""))
-        {
-            while (i < (string.length - 1))
-            {
+        if (string[i].contains("")) {
+            while (i < (string.length - 1)) {
                 temp = string[i + 1];
                 string[i] = temp;
                 i++;
@@ -305,10 +311,13 @@ public class ExploControll implements MqttCallback, Runnable
         }
 
         /**
-         * holen von Explokoordinaten & Ausgabe
+         * Nun werden die Strings mit getCoord() in Koordinaten umgewandelt im
+         * while wird jedoch nicht das ganze Array berüksichtigt da sich auf den
+         * letzten 2 Plätzen die selbe Zahl befindet. Da nun die Koordinaten
+         * verarbeitet haben, setzen wir sendRefb auf true um das Senden
+         * auszulösen
          */
-        while (j < (string.length - 1))
-        {
+        while (j < (string.length - 1)) {
             refbZone[j] = z.getCoord(Integer.parseInt(string[j]));
             j++;
         }
@@ -317,16 +326,18 @@ public class ExploControll implements MqttCallback, Runnable
     }
 
     /**
-     * Verteilt die Koordinaten den jeweiligen Robis
+     * Verteilt die Koordinaten den jeweiligen Robis jedem Robotino werden fest
+     * 2 Maschinen zugewiesen
      *
      * @return Coord -gibt koordinaten zurück
      */
-    public Coord jobHandler()
-    {
+    public Coord jobHandler() {
 
         Coord newCoord;
         /**
-         * Robi 1 Fixe Arbeitszuweisung
+         * Robi 1 Fixe Arbeitszuweisung Die Arrayplätze sind fest zugewiesen und
+         * geben bei aufruf ihre Koordinaten zurück dazu wird eine Variable
+         * hochgezählt um ein 2faches senden zu verhindern
          */
         if (main.Main.cfg.roboNr == 1)//Robi 1
         {
@@ -345,6 +356,11 @@ public class ExploControll implements MqttCallback, Runnable
                 System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
                 return newCoord;
             }
+            /**
+             * Robi 2 Fixe Arbeitszuweisung Die Arrayplätze sind fest zugewiesen
+             * und geben bei aufruf ihre Koordinaten zurück dazu wird eine
+             * Variable hochgezählt um ein 2faches senden zu verhindern
+             */
 
         } else if (main.Main.cfg.roboNr == 2)//Robi 2
         {
@@ -360,6 +376,11 @@ public class ExploControll implements MqttCallback, Runnable
                 newCoord = refbZone[3];
                 return newCoord;
             }
+            /**
+             * Robi 3 Fixe Arbeitszuweisung Die Arrayplätze sind fest zugewiesen
+             * und geben bei aufruf ihre Koordinaten zurück dazu wird eine
+             * Variable hochgezählt um ein 2faches senden zu verhindern
+             */
         } else if (main.Main.cfg.roboNr == 3)//Robi 3
         {
 
@@ -380,11 +401,15 @@ public class ExploControll implements MqttCallback, Runnable
     }
 
     /**
-     * Erstellt eine neue Maschine und speichert diese in der HashMap Maschine
-     * ab
+     * Die Methode saveMachine() speichert die erkannten daten als Maschine in einer HashMap ab
+     * zudem wird aus den erkannten daten die Rückseite der Maschine generiert mit dem
+     * machineSecondSideGeneartor() welcher auch die Lampen auf einen Definierten wert setzt
+     * die generierten Maschinen werden zudem an den Master Broker gesendet um die anderen
+     * HashMaps mit diesen Maschinen zu komplettieren
+     * 
+     * @throws MqttException
      */
-    public void saveMachine() throws MqttException
-    {
+    public void saveMachine() throws MqttException {
 
         if (oldId != idNr)//ueberprueft ob es wirklich eine neue Maschine ist
         {
@@ -401,8 +426,26 @@ public class ExploControll implements MqttCallback, Runnable
 
     }
 
-    public static void main(String[] args) throws MqttException, Exception
-    {
+    /**
+     * Überlagerte saveMachine() Methode um alle 
+     * auf dem MQTT ankommenden maschinen in der HashMap zu speichern
+     * 
+     * @param machine -Obiekt Maschine zum Speichern in der HashMap vom MQTT erhalten
+     * @throws MqttException
+     */
+    public void saveMachine(Machine machine) throws MqttException {
+        m.fill(machine);
+    }
+    /**
+     * Main Methode zum Stand alone Testen des Programm Teils
+     * Darin sind einige Codezeilen zum Testen der einzelnen Klasse welche sonst
+     * nicht gebraucht werden
+     * 
+     * @param args
+     * @throws MqttException
+     * @throws Exception 
+     */
+    public static void main(String[] args) throws MqttException, Exception {
         ExploControll ex = new ExploControll();
 
         Coord coordIn = new Coord(32, 32, 90);

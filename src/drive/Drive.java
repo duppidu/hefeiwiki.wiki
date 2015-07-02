@@ -7,7 +7,7 @@ package drive;
 
 import cam.MarkerCoordinates;
 import comm.MqttCom;
-import environmentSensing.Laserscanner;
+import laser.Laserscanner;
 import java.awt.Point;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
@@ -40,10 +40,11 @@ public class Drive implements MqttCallback
 
     public static Coord target; //Zielkoordinate
     public static Coord actual; //Aktuelle Koordinate wird durch Broker gesetzt
+    public static Coord tmpCoord = new Coord();
 
     private Speed avoidSpeed; //Ausweichgeschwindigkeit wird durch Broker gesetzt
 
-    private String goToTargetCase; //String für Switch Case im goToTarget
+    private String goToTargetCase = "targetAlign"; //String für Switch Case im goToTarget
     private String exploreCase = "recMachine"; //String für Switch Case im explore
     private String approachCase = "start"; //String für Switch Case im approach
     private String topicActual = "/robo/local/pos/actual"; //Topic für aktuelle Position
@@ -170,11 +171,9 @@ public class Drive implements MqttCallback
         //Wert grösser als Soll => Robotino fährt vorwärts
         if (dis > mpsSafetyDis + infraredOffset)
         {
-            System.out.println("forward");
             xSpeed = aproachSpeed;
         } else//Wert kleiner als Soll => Robotino fährt rückwärts
         {
-            System.out.println("backwards");
             xSpeed = -aproachSpeed;
         }
         if (dis < mpsSafetyDis + infraredOffset + toleranz / 2 && dis > mpsSafetyDis + infraredOffset - toleranz / 2)//Wert liegt in der Toleranz. Geschwindigkeit wird auf 0 gesetzt.
@@ -182,6 +181,7 @@ public class Drive implements MqttCallback
             xSpeed = 0f;
             done = true;
         }
+        od.setVelocity(xSpeed, ySpeed, omega);
         return done;
     }
 
@@ -196,9 +196,11 @@ public class Drive implements MqttCallback
      * @author Bryan
      * @return True wenn Robotino ausgerichtet
      */
-    private boolean targetAlign()
+    private boolean align(Coord target)
     {
         boolean done;
+//        double tmp = target.calcAngle(actual);
+//        tmpCoord.setPos(0,0,tmp);
 
         /**
          * Das erste IF überprüft ob sich der Robotino in der Gewünschten
@@ -208,9 +210,9 @@ public class Drive implements MqttCallback
          * kleinen Weg hinterlegt. Die Geschwindigkeit wird mit 10 multipliziert
          * damit dieser Vorgang nicht zu lange dauert.
          */
-        if (target.targetAlignInRange(new Coord(0, 0, target.calcAngle(actual)), rotationTol, rotationFac) == false)
+        if (target.inRangePhi(actual, rotationTol, rotationFac) == false)
         {
-            if ((target.calcAngle(actual) > 0 && target.calcAngle(actual) < 180) || target.calcAngle(actual) < -180)
+            if ((target.sub(actual).getPhi() > 0 && target.sub(actual).getPhi() < 180) || target.sub(actual).getPhi() < -180)
             {
                 omega = rotationSpeed * 10;
             } else
@@ -225,9 +227,9 @@ public class Drive implements MqttCallback
              * befindet, wenn nicht dreht sich der Robotino in die entsprechende
              * Richtung um die Position zu erreichen.
              */
-            if (target.targetAlignInRange(new Coord(0, 0, target.calcAngle(actual)), rotationTol, 1) == false)
+            if (tmpCoord.inRangePhi(actual, rotationTol) == false)
             {
-                if ((target.calcAngle(actual) > 0 && target.calcAngle(actual) < 180) || target.calcAngle(actual) < -180)
+                if ((target.sub(actual).getPhi() > 0 && target.sub(actual).getPhi() < 180) || target.sub(actual).getPhi() < -180)
                 {
                     omega = rotationSpeed;
                 } else
@@ -241,55 +243,11 @@ public class Drive implements MqttCallback
                 done = true;
             }
         }
-        if (target.inRangeXY(actual, 0.01)) // Befindet sich der Robotino innerhalb der Zielfeldes richtet er sich nicht mehr aus da durch die kleinen Distanzen grössere Winkelunterschiede entstehen können.
-        {
-            omega = 0f;
-        }
+//        if (this.target.inRangeXY(actual, 0.01)) // Befindet sich der Robotino innerhalb der Zielfeldes richtet er sich nicht mehr aus da durch die kleinen Distanzen grössere Winkelunterschiede entstehen können.
+//        {
+//            omega = 0f;
+//        }
         //Geschwindigkeiten werden an den Omnidrive weitergeleitet
-        od.setVelocity(xSpeed, ySpeed, omega);
-
-        return done;
-    }
-
-    /**
-     * Gleiche Methode wie targetAlign() ausser dass hier nicht der Winkel
-     * zwischen der aktuellen Position und dem Ziel berechnet wird sondern der
-     * Winkel aus dem target berücksichtigt wird.
-     *
-     * @author Bryan
-     * @return True wenn Robotino ausgerichtet
-     */
-    private boolean machineAlign()
-    {
-        boolean done;
-        if (target.inRangePhi(actual, rotationTol, rotationFac) == false)
-        {
-            if ((target.getPhi() - actual.getPhi() > 0 && target.getPhi() - actual.getPhi() < 180) || target.getPhi() - actual.getPhi() < -180)
-            {
-                omega = rotationSpeed * 10;
-            } else
-            {
-                omega = -rotationSpeed * 10;
-            }
-            done = false;
-        } else
-        {
-            if (target.inRangePhi(actual, rotationTol) == false)
-            {
-                if ((target.getPhi() - actual.getPhi() > 0 && target.getPhi() - actual.getPhi() < 180) || target.getPhi() - actual.getPhi() < -180)
-                {
-                    omega = rotationSpeed;
-                } else
-                {
-                    omega = -rotationSpeed;
-                }
-                done = false;
-            } else
-            {
-                omega = 0f;
-                done = true;
-            }
-        }
         od.setVelocity(xSpeed, ySpeed, omega);
 
         return done;
@@ -474,19 +432,20 @@ public class Drive implements MqttCallback
     public boolean goToTarget()
     {
         boolean done = false;
+        tmpCoord.setPos(0,0,target.calcAngle(actual));
 
         switch (goToTargetCase)
         {
             case "targetAlign":
                 //Zielorientierung
-                if (targetAlign())
+                if (align(tmpCoord))
                 {
                     goToTargetCase = "accelerate";
                 }
                 break;
 
             case "accelerate":
-                targetAlign();
+                align(tmpCoord);
                 //Beschleunigung
                 if (accelerate())
                 {
@@ -495,7 +454,7 @@ public class Drive implements MqttCallback
                 break;
 
             case "travel":
-                targetAlign();
+                align(tmpCoord);
                 //Reisen bis Breakdistance erreicht
                 if (travel())
                 {
@@ -504,7 +463,7 @@ public class Drive implements MqttCallback
                 break;
 
             case "decelerate":
-                targetAlign();
+                align(tmpCoord);
                 //Bremsen
                 if (decelerate())
                 {
@@ -514,14 +473,14 @@ public class Drive implements MqttCallback
 
             case "machineAlign":
                 //An target ausrichten
-                done = machineAlign();
+                done = align(target);
                 break;
 
             default:
                 done = false;
                 break;
         }
-
+        System.out.println(goToTargetCase);
         return done;
     }
 
@@ -714,7 +673,6 @@ public class Drive implements MqttCallback
                 break;
 
             case "back":
-                System.out.println("back");
                 if (backwards())
                 {
                     explore = 0;
@@ -804,7 +762,6 @@ public class Drive implements MqttCallback
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 actual = (Coord) d;
-                System.out.println(actual);
             } catch (IOException | ClassNotFoundException ex)
             {
                 System.out.println(ex);
@@ -829,20 +786,26 @@ public class Drive implements MqttCallback
                         switch (goToTargetCase)
                         {
                             case "accelerate":
+                                System.out.println("accelerate");
                                 xSpeed=maxSpeed;
                                 break;
                             case "travel":
+                                System.out.println("travel");
                                 xSpeed=maxSpeed;
                                 break;
                             case "decelerate":
+                                System.out.println("decelerate");
                                 xSpeed=aproachSpeed;
+                                break;
+                            default:
                                 break;
                         }
                     }
-                    if (avoidSpeed.getVy() != 10f)
-                    {
-                        ySpeed = avoidSpeed.getVy();
-                    }
+                    ySpeed = avoidSpeed.getVy();
+                }
+                else
+                {
+                    xSpeed=0f;
                 }
             } catch (IOException | ClassNotFoundException ex)
             {
