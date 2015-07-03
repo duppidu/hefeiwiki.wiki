@@ -23,7 +23,8 @@ public class User {
 	private final static String TEAM_NAME = "Solidus";
 	private final static String ENCRYPTION_KEY = "randomkey";
 	private static Team TEAM_COLOR = Team.CYAN;
-	
+	private final static String IP="192.168.56.101";
+    
 	private static ProtobufBroadcastPeer peerPublic;
 	private static ProtobufBroadcastPeer peerPrivate;
 	
@@ -39,7 +40,7 @@ public class User {
 		//to be inverted.
 		//See the Usage tutorial for more information: https://trac.fawkesrobotics.org/wiki/LLSFRefBox/Java/Usage
     //peerPublic = new ProtobufBroadcastPeer("x.x.x.255", 4445, 4444);
-    peerPublic = new ProtobufBroadcastPeer("172.26.255.255", 4444, 4444);
+    peerPublic = new ProtobufBroadcastPeer(IP, 4444, 4444);
 		try {
 			peerPublic.start();
 		} catch (IOException e) {
@@ -54,7 +55,7 @@ public class User {
 		peerPublic.register_handler(handler);
 		
 		//Send and receive message via stream
-		ProtobufClient client = new ProtobufClient("172.26.100.100", 4444);
+		ProtobufClient client = new ProtobufClient(IP, 4444);
 		try {
 			client.connect();
 		} catch (IOException e) {
@@ -114,10 +115,10 @@ public class User {
 		//See config.yaml for further information on the ports.
 		switch (TEAM_COLOR) {
 		case CYAN:
-			peerPrivate = new ProtobufBroadcastPeer("172.26.255.255", 4441, 4441, true, 2, ENCRYPTION_KEY);
+			peerPrivate = new ProtobufBroadcastPeer(IP, 4441, 4441, true, 2, ENCRYPTION_KEY);
 			break;
 		case MAGENTA:
-			peerPrivate = new ProtobufBroadcastPeer("172.26.255.255", 4442, 4442, true, 2, ENCRYPTION_KEY);
+			peerPrivate = new ProtobufBroadcastPeer(IP, 4442, 4442, true, 2, ENCRYPTION_KEY);
 			break;
 		}
 	
@@ -139,7 +140,7 @@ public class User {
 			MachineReport mr = MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build();
 			ProtobufMessage machineReport = new ProtobufMessage(2000, 61, mr);
 			peerPrivate.enqueue(machineReport);
-                        peerPublic.enqueue(machineReport);
+            peerPublic.enqueue(machineReport);
 			
 			new Thread(new Runnable() {
 				
@@ -172,6 +173,4 @@ public class User {
 			}).start();
 		}
 	}
-
 }
-
