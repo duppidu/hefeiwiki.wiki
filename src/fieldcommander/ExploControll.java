@@ -44,7 +44,7 @@ public class ExploControll implements MqttCallback, Runnable {
     private int workNr = 1;//Act Arbeitsschritt
     private int idNr;//ID vom TAG gewandelt
     private Lamps lamps;//Farben der Lampen
-    int oldId = 22345;//nicht 0 ist zum vergleich der id's dass nicht 2X gespeichert wird      
+    private int oldId = 22345;//nicht 0 ist zum vergleich der id's dass nicht 2X gespeichert wird      
     private boolean sendRefb = false; //Boolean einen definierten wer setzen
     private boolean sendM = false;
 
