@@ -19,7 +19,8 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
 /**
- *
+ * Die StateMachine steuert die Abläufe der verschiedenen Spielphasen, sofern dies
+ * nicht andere Handler übernehmen.
  * @author Michael Johner
  */
 public class StateMachine implements Runnable, MqttCallback
@@ -47,6 +48,10 @@ public class StateMachine implements Runnable, MqttCallback
     private String side;
     private final Coord[] startCoords;
 
+    /**
+     * Konstruktor. Ein Array of Coord wird mit Koordinaten gefüllt. Ein
+     * Thread wird gestartet und der Broker wird instanziert.
+     */
     public StateMachine()
     {
         startCoords = new Coord[3];
@@ -284,12 +289,20 @@ public class StateMachine implements Runnable, MqttCallback
         }
     }
 
+    /**
+     * Run Methode des Threads. Sie führt die handle Methode aus.
+     */
     @Override
     public void run()
     {
         handle();
     }
 
+    /**
+     * Diese Methode versucht sich nach einem Verbindungsverlust wieder neu
+     * zu verbinden.
+     * @param thrwbl 
+     */
     @Override
     public void connectionLost(Throwable thrwbl)
     {
@@ -305,6 +318,13 @@ public class StateMachine implements Runnable, MqttCallback
         connectMqtt();
     }
 
+    /**
+     * Wird ausgeführt wenn eine Nachricht empfangen wird und verteilt sie zu
+     * den richtigen Befehlen.
+     * @param topic
+     * @param message
+     * @throws Exception 
+     */
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception
     {

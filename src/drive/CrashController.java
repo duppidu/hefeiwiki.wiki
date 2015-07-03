@@ -41,16 +41,19 @@ public class CrashController {
     DistanceSensorArray dsa;
     int laserArrayPos = 1;*/
 
-    float infraredSafetyDistance = 0f;      //Def Infrarot sicherheits Abstand
-    float frontInfraredSafetyDistance = 0f; //Def Front Infrarot sicherheits Abstand
+    private float infraredSafetyDistance = 0f;      //Def Infrarot sicherheits Abstand
+    private float frontInfraredSafetyDistance = 0f; //Def Front Infrarot sicherheits Abstand
 
-    Properties prop;        //Def Persistierung
-    FileInputStream fis;    //Def Input Stream
+    private Properties prop;        //Def Persistierung
+    private FileInputStream fis;    //Def Input Stream
 
     public CrashController() {
         bumper = new Bumper();          //Instanz Bumper
 
-     /*   for (int i = 0; i < sensors.length; i++) {
+     /*   ACHTUNG FEHLERHAFT!
+         Möglichkeit die Infrarotsensoren in einem Arry zu instanzieren
+        
+        for (int i = 0; i < sensors.length; i++) {
             sensors[i] = new DistanceSensor();
         }*/
         sensor0 = new DistanceSensor(); //Instanz Infrarotsensor 0
@@ -148,10 +151,13 @@ public class CrashController {
 
         boolean stopFromSensors = false;
 
-     /*   while (laserArrayPos <= 9) {
-            sensors[laserArrayPos].setSensorNumber(laserArrayPos);
+     /*   ACHTUNG FEHLERHAFT!
+        Überprüfung des Arrays mit den instanzeirten Infrarotsensoren auf Distanz
+        
+        while (laserArrayPos <= 9) {
+            sensors[laserArrayPos].setSensorNumber(laserArrayPos);//Zuweisen der Sensornummer
 
-            if (sensors[laserArrayPos].distance() < infraredSafetyDistance) {
+            if (sensors[laserArrayPos].distance() < infraredSafetyDistance) {//Überprüfen der Distanz
 
                 stopFromSensors = true;
 
@@ -159,7 +165,7 @@ public class CrashController {
         }
         laserArrayPos = 1;
         
-        if (sensors[0].distance() < frontInfraredSafetyDistance) {
+        if (sensors[0].distance() < frontInfraredSafetyDistance) {// Frontsensor wird auf eine separarte Distanz überprüft
 
             stopFromSensors = true;
 

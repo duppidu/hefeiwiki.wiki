@@ -22,7 +22,7 @@ public class Machine implements Serializable
     private Coord coord;
     private int id;
     private Lamps lamps;
-    public int idToName;
+    private int idToName;
 
     static Map<String, Machine> hmMachine = new HashMap<>();//Map mit unseren Maschinen
 

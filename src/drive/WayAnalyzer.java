@@ -40,11 +40,11 @@ public class WayAnalyzer implements Runnable
     private double wide, middlelong, middle, middlesmall, small, targetDistance, angleLeftRad, angleRightRad, spareDistance, smallestAngleLeft, smallestAngleRight, widthOfLane;//Def double
     private Speed tmpSpeed;
 
-    MqttCom mqtt;   //Def Mosquito Broker
-    Properties prop;//Def Persistierung
-    Speed speed;      //Def Speedklasse
-    Coord actCoord;      // Def Koordinaten
-    Laserscanner ls;// Instanzierung der aktuellen Laserdaten Singelton
+    private MqttCom mqtt;   //Def Mosquito Broker
+    private Properties prop;//Def Persistierung
+    private Speed speed;      //Def Speedklasse
+    private Coord actCoord;      // Def Koordinaten
+    private Laserscanner ls;// Instanzierung der aktuellen Laserdaten Singelton
     
     /**
      *
