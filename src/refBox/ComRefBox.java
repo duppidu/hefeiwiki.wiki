@@ -52,7 +52,7 @@ public class ComRefBox
     private static Team TEAM_COLOR;
     private static String HOST;
 
-    private static final boolean local = true;// if refbox is on same machine
+    private static final boolean local = false;// if refbox is on same machine
 
     private final static int PUBLIC_SENDPORT = 4445;
     private final static int PUBLIC_RECVPORT = 4444;
@@ -118,7 +118,7 @@ public class ComRefBox
 //        ROBOT_NAME = Main.cfg.teamName+Main.cfg.roboNr;
         ROBOT_NAME = "Robi1";
         //TEAM_COLOR = JobController.TEAM;
-//        ENCRYPTION_KEY = Main.cfg.encKey;
+//      ENCRYPTION_KEY = Main.cfg.encKey;
         ENCRYPTION_KEY = "randomkey";
         HOST = ip;
 
@@ -258,7 +258,7 @@ public class ComRefBox
 //                     " PosAngle:" + baconSignal.getPose().getOri());
 
                 ProtobufMessage msg = new ProtobufMessage(2000, 1, baconSignal);
-
+                //peerPublic.enqueue(msg);
                 peerPrivate.enqueue(msg);
             }
         }

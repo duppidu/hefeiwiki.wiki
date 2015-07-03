@@ -41,11 +41,11 @@ public class CrashController {
     DistanceSensorArray dsa;
     int laserArrayPos = 1;*/
 
-    float infraredSafetyDistance = 0f;      //Def Infrarot sicherheits Abstand
-    float frontInfraredSafetyDistance = 0f; //Def Front Infrarot sicherheits Abstand
+    private float infraredSafetyDistance = 0f;      //Def Infrarot sicherheits Abstand
+    private float frontInfraredSafetyDistance = 0f; //Def Front Infrarot sicherheits Abstand
 
-    Properties prop;        //Def Persistierung
-    FileInputStream fis;    //Def Input Stream
+    private Properties prop;        //Def Persistierung
+    private FileInputStream fis;    //Def Input Stream
 
     public CrashController() {
         bumper = new Bumper();          //Instanz Bumper
