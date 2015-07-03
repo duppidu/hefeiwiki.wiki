@@ -439,7 +439,7 @@ public class Drive implements MqttCallback {
      * @param laserDist
      * @return true, wenn der Robotino eine bestimmte Anzahl Zyklen gerade steht
      */
-    private boolean laserAlign(int[] laserDist) {
+    private boolean laserAlign(int[] laserDist) {//Übergabewert unnötig da dies im Drive schon vorhanden ist.
         boolean done = false;
         int startRange = 119;           //Rechter Wert
         int endRange = 149;             //Linker Wert
@@ -550,7 +550,7 @@ public class Drive implements MqttCallback {
      * @return String "notDetected", wenn keine Maschine gefunden wurde, String
      * "detected", wenn eine Maschine gefunden wurde
      */
-    public String recognizeMachine() {
+    private String recognizeMachine() {
         String done = null;
         Point targetPoint;
         Point middlePoint;
