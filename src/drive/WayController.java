@@ -104,8 +104,6 @@ public class WayController implements MqttCallback, Runnable {
          * Wenn drive.backwards() true zurückgibt, wird die Meldung auf den Broker gesendet und der Zustand fällt auf "awaiting"
          * Wenn drive.initCoords() true zurückgibt, wird die Meldung auf den Broker gesendet und der Zustand fällt auf "awaiting"
          * Wenn drive.stop() true zurückgibt wird, diese Methode eine Sekunde ausgeführt.
-         * 
-         * @author Ken Kaufmann
          */
     @Override
     public void run() { //Run Methode des Schedulers, wird immer nach eingestellter Zeit aufgerufen
@@ -279,8 +277,6 @@ public class WayController implements MqttCallback, Runnable {
  * 
  * @param mpsPosition String gibt der Methode die Seite an welcher der Roboter steht
  * @throws IOException 
- * 
- * @author Ken Kaufmann
  */
     public void calcInOutCoord(String mpsPosition) throws IOException {
 
@@ -463,8 +459,6 @@ public class WayController implements MqttCallback, Runnable {
      * @param topic
      * @param message
      * @throws Exception 
-     * 
-     * @author Ken Kaufmann
      */
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception {

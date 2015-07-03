@@ -105,8 +105,6 @@ public class CrashController {
      * zurück.
      *
      * @return "true" wenn wenn Bumper = "true" oder Infrarot = "true"
-     *
-     * @author Ken Kaufmann
      */
     public synchronized boolean crash() {
         boolean stop;
@@ -122,8 +120,6 @@ public class CrashController {
      * "bumperControl()" wertet den Bumper aus.
      *
      * @return "true" wenn Bumper unter Druck, "false" wenn Bumper unbetätigt.
-     *
-     * @author Ken Kaufmann
      */
     public synchronized boolean bumperControl() {
         boolean stopFromBumper;
