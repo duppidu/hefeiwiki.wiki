@@ -104,7 +104,7 @@ public class Lamps implements Serializable
     /**
      * Rückgabe ob Rot leuchtet
      *
-     * @return
+     * @return boolean
      */
     public boolean isRedOn()
     {
@@ -114,7 +114,7 @@ public class Lamps implements Serializable
     /**
      * Rückgabe ob Rot blinkt
      *
-     * @return
+     * @return  boolean   
      */
     public boolean isRedFlashing()
     {
@@ -124,7 +124,7 @@ public class Lamps implements Serializable
     /**
      * Rückgabe ob Orange leuchtet
      *
-     * @return
+     * @return boolean
      */
     public boolean isOrangeOn()
     {
@@ -134,7 +134,7 @@ public class Lamps implements Serializable
     /**
      * Rückgabe ob Orange blinkt
      *
-     * @return
+     * @return boolean
      */
     public boolean isOrangeFlashing()
     {
@@ -144,7 +144,7 @@ public class Lamps implements Serializable
     /**
      * Rückgabe ob Grün leuchtet
      *
-     * @return
+     * @return boolean
      */
     public boolean isGreenOn()
     {
@@ -154,7 +154,7 @@ public class Lamps implements Serializable
     /**
      * Rückgabe ob Grün blinkt
      *
-     * @return
+     * @return boolean
      */
     public boolean isGreenFlashing()
     {
@@ -164,7 +164,7 @@ public class Lamps implements Serializable
     /**
      * Schreibt das ganze Objekt in einen String
      *
-     * @return
+     * @return String
      */
     @Override
     public String toString()
