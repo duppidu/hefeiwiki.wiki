@@ -27,8 +27,6 @@ public class Speed implements Serializable
     public Speed() {
     }
     
-    
-
     public void setSpeed(float vx, float vy, float omega)
     {
         this.vx = vx;

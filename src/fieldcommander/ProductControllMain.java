@@ -24,7 +24,7 @@ public class ProductControllMain implements MqttCallback, Runnable
 {
 
     private int res = 0;
-    public String NewJob;
+    private String NewJob;
     private Boolean sendJobRobi1 = false;
     private Boolean sendJobRobi2 = false;
     private Boolean sendJobRobi3 = false;
@@ -33,10 +33,10 @@ public class ProductControllMain implements MqttCallback, Runnable
     //MQTT Section
     MqttCom mqttRobi1, mqttRobi2, mqttRobi3, mqttMaster;
     private String PathMqttUser = "ProductControll";
-    public String PathNewJob1 = "/robo/local/job/newjob1";//Robi 1
-    public String PathNewJob2 = "/robo/local/job/newjob2";//Robi 2
-    public String PathNewJob3 = "/robo/local/job/newjob3";//Robi 3
-    public String NeedJob = "/field/job/getjob";//Master PC
+    private String PathNewJob1 = "/robo/local/job/newjob1";//Robi 1
+    private String PathNewJob2 = "/robo/local/job/newjob2";//Robi 2
+    private String PathNewJob3 = "/robo/local/job/newjob3";//Robi 3
+    private String NeedJob = "/field/job/getjob";//Master PC
  
     private String ipMaster = "tcp://172.26.0.2:1883";
     private String IpRobi1 = "tcp://172.26.1.1:1883";

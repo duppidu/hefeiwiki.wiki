@@ -42,7 +42,7 @@ public class ExploControll implements MqttCallback, Runnable {
     public static String[] actParts;
     Coord[] refbZone = new Coord[6];
     private int workNr = 1;//Act Arbeitsschritt
-    public int idNr;//ID vom TAG gewandelt
+    private int idNr;//ID vom TAG gewandelt
     private Lamps lamps;//Farben der Lampen
     int oldId = 22345;//nicht 0 ist zum vergleich der id's dass nicht 2X gespeichert wird      
     private boolean sendRefb = false; //Boolean einen definierten wer setzen
@@ -251,7 +251,7 @@ public class ExploControll implements MqttCallback, Runnable {
             }
         }
         /**
-         * IF Message Arrived from Path Machine Die erkannen und gesendeten
+         * IF Message Arrived from Path Machine Die erkannten und gesendeten
          * Maschinen werden hier entgegengenommen und gespeichert
          */
         if (topic.equals(PathMachine)) {
