@@ -141,8 +141,9 @@ public class Coord implements Serializable
      * 269°) und Quadrant 4 (271° bis 359°) wobei die Fälle (0°, 90°, 180°, 270°
      * und 360°) separat abgefangen sind.
      *
+     * @param coord
      * @return
-     * @autor Ramon
+     * @author Ramon
      */
     public double calcAngle(Coord coord)
     {
