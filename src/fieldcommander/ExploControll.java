@@ -40,7 +40,7 @@ public class ExploControll implements MqttCallback, Runnable {
     Coord coordOut;
     String inPos;
     public static String[] actParts;
-    Coord[] refbZone = new Coord[6];
+    Coord[] refbZone = new Coord[12];//Wir erhalten 12 Zonen in denen sich unsere Maschinen befinden könnten
     private int workNr = 1;//Act Arbeitsschritt
     private int idNr;//ID vom TAG gewandelt
     private Lamps lamps;//Farben der Lampen
