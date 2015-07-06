@@ -6,6 +6,7 @@
 
  */
 package fieldcommander;
+
 import java.util.HashMap;
 import java.util.Map;
 import drive.Coord;
@@ -162,8 +163,8 @@ public class Machine implements Serializable
     }
 
     /**
-     * füllen der Map mit erkannten Machinen Coord/Lampe/ID Key=MaschineName
-     *
+     * Füllen der Map mit erkannten Machinen Coord/Lampe/ID Key=MaschineName
+     * Beim speichern einer bereits vorhandenen Maschine wird die alte Maschine überschriben.
      * @param machine -Speichert eine Maschine in der Hash Map
      */
     public void fill(Machine machine)
@@ -190,14 +191,13 @@ public class Machine implements Serializable
      * @return otherMachine -Gibt eine Maschine mit allen Lampen auf False
      * Zurück
      */
-    public Machine machineSecondSideGenerator(int id, Coord secondCoord)
+/*    public Machine machineSecondSideGenerator(int id, Coord secondCoord)
     {
         Machine otherMachine;
         int secondId;
         Lamps defauldLamps = new Lamps(false, false, false, false, false, false);
         switch (id)
         {
-
             case 1:
                 secondId = 2;
                 otherMachine = new Machine(secondCoord, defauldLamps, secondId);
@@ -246,14 +246,55 @@ public class Machine implements Serializable
                 secondId = 50;
                 otherMachine = new Machine(secondCoord, defauldLamps, secondId);
                 break;
-
             default:
                 otherMachine = null;
                 break;
-
         }
         return otherMachine;
+    }*/
 
+    /**
+     *
+     * Testet ob die ID zu der seite von Cyan gehört.
+     * Wen JA dann true
+     * Wen NEIN dann fals
+     * @param id
+     * @return
+     */
+    public boolean ifCyan(int id)
+    {
+        boolean anwesend;
+        switch (id)
+        {
+            case 1:
+            case 2:
+                anwesend = true;
+                break;
+            case 17:
+            case 18:
+                anwesend = true;
+                break;
+            case 33:
+            case 34:
+                anwesend = true;
+                break;
+            case 177:
+            case 178:
+                anwesend = true;
+                break;
+            case 65:
+            case 66:
+                anwesend = true;
+                break;
+            case 81:
+            case 82:
+                anwesend = true;
+                break;
+            default:
+                anwesend = false;
+                break;
+        }
+        return anwesend;
     }
 
     @Override

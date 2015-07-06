@@ -31,7 +31,7 @@ import org.opencv.imgproc.*;
  * Nach der überprüfung wird das Lampen Objekt an den Broker gesendet.
  * @author thomas.duppenthaler
  */
-public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
+public class ColorDetection implements Observer, Runnable, MqttCallback
 {
     //Client vom MQTT
     MqttClient mqttClient;
@@ -92,7 +92,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
  * @throws MqttException
  * @throws InterruptedException 
  */
-    public ColorDetectionRobiRdy() throws MqttException, InterruptedException
+    public ColorDetection() throws MqttException, InterruptedException
     {
 
         //Laden der OpenCV Libary
@@ -671,7 +671,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
                 Thread.sleep(1000);
             } catch (InterruptedException ex)
             {
-                Logger.getLogger(ColorDetectionRobiRdy.class.getName()).log(Level.SEVERE, null, ex);
+                Logger.getLogger(ColorDetection.class.getName()).log(Level.SEVERE, null, ex);
             }
         }
     }
@@ -725,7 +725,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     public static void main(String arg[]) throws MqttException, InterruptedException
     {
 
-        ColorDetectionRobiRdy s1 = new ColorDetectionRobiRdy();
+        ColorDetection s1 = new ColorDetection();
         //s1.startDetection = true;
     }
 

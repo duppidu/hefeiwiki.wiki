@@ -6,7 +6,7 @@ import main.Main;
 
 //Package Imports
 import cam.MarkerDetection;
-import cam.ColorDetectionRobiRdy;
+import cam.ColorDetection;
 
 //MQTT Imports
 import comm.MqttCom;
@@ -39,7 +39,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
     private String brokerIp = "tcp://" + Main.cfg.robotIp + ":1883";
     private String clientId = "PoeRefBox";
     MarkerDetection md;
-    ColorDetectionRobiRdy cd;
+    ColorDetection cd;
 
     /**
      * Default Konstruktor: Baut eine MQTT Verbindung mit dem Brocker, Startet

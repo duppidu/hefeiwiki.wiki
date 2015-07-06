@@ -106,7 +106,7 @@ class Panel extends JPanel
     }
 }
 
-public class ColorDetection implements Observer, Runnable
+public class ColorDetectionTester implements Observer, Runnable
 {
 //Scheduler
     private ScheduledExecutorService scheduler;
@@ -145,7 +145,7 @@ public class ColorDetection implements Observer, Runnable
     //Zähler wie oft eine Farbe nicht gefunden wird
     int countRed, countOrange, countGreen;
 
-    public ColorDetection()
+    public ColorDetectionTester()
     {
         
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
@@ -678,7 +678,7 @@ public class ColorDetection implements Observer, Runnable
     public static void main(String arg[])
     {
         
-        ColorDetection s1 = new ColorDetection();
+        ColorDetectionTester s1 = new ColorDetectionTester();
 
     }
 
