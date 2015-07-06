@@ -17,7 +17,7 @@ import java.io.Serializable;
 import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import main.Main;
+import main.StartUp;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -127,7 +127,7 @@ public class Drive implements MqttCallback {
         }
 
         //MQTT Kommunikation aufbauen und einschreiben
-        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "Drive");
+        mqtt = new MqttCom("tcp://" + StartUp.cfg.robotIp + ":1883", "Drive");
         try {
             System.out.println("setze callback");
             mqtt.setCallback(this, topicActual);
@@ -208,7 +208,7 @@ public class Drive implements MqttCallback {
              * befindet, wenn nicht dreht sich der Robotino in die entsprechende
              * Richtung um die Position zu erreichen.
              */
-            if (tmpCoord.inRangePhi(actual, rotationTol) == false) {
+            if (target.inRangePhi(actual, rotationTol) == false) {
                 if ((target.sub(actual).getPhi() > 0 && target.sub(actual).getPhi() < 180) || target.sub(actual).getPhi() < -180) {
                     omega = rotationSpeed;
                 } else {
@@ -502,7 +502,7 @@ public class Drive implements MqttCallback {
             //Messen der Durchschnittswerte des Lasers
             case "measure":
                 tmpLaserY = (laserDist[134] + tmpLaserY) / 2;
-                switch (Main.cfg.teamColor) {
+                switch (StartUp.cfg.teamColor) {
                     case "Cyan":
                         tmpLaserX = (laserDist[224] + tmpLaserX) / 2;
                         break;
@@ -521,7 +521,7 @@ public class Drive implements MqttCallback {
                 break;
             //Schreiben der Durchschnittswerte als neue Position
             case "write":
-                switch (Main.cfg.teamColor) {
+                switch (StartUp.cfg.teamColor) {
                     case "Cyan":
                         pc.setPos(new Coord(bandDistX + (tmpLaserY + laserShift / 1000), bandDistY + (tmpLaserX / 1000), 180));     //Setzen der aktuell errechneten Werte.
                         done = true;

@@ -23,7 +23,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import main.Main;
+import main.StartUp;
 
 /**
  * @author Felix Bärtschi, Lukas Hofmann implements MqttCallback - Interface
@@ -81,8 +81,8 @@ public class ExploControll implements MqttCallback, Runnable
      */
     public ExploControll() throws MqttException
     {
-        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
-        mq = new MqttCom("tcp://" + Main.cfg.mqttBrokerIp + ":1883", PathMqttUser);
+        mqtt = new MqttCom("tcp://" + StartUp.cfg.robotIp + ":1883", PathMqttUser);
+        mq = new MqttCom("tcp://" + StartUp.cfg.mqttBrokerIp + ":1883", PathMqttUser);
         try
         {
             /**
@@ -107,7 +107,7 @@ public class ExploControll implements MqttCallback, Runnable
             Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
         }
         //Scheduler im allgemeinen Pool starten
-        Main.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
+        StartUp.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
 
     }
 
@@ -524,14 +524,14 @@ public class ExploControll implements MqttCallback, Runnable
             Machine machineOut = new Machine(coordOut, new Lamps(false, false, false, false, false, false), idNr + 1);
             // Machine machineOut = m.machineSecondSideGenerator(idNr, coordOut);
 
-            if (("Cyan".equals(Main.cfg.teamColor)) && (m.ifCyan(idNr)))//Testet ob erhaltene ID zu unserer Farbe gehört(Cyan)
+            if (("Cyan".equals(StartUp.cfg.teamColor)) && (m.ifCyan(idNr)))//Testet ob erhaltene ID zu unserer Farbe gehört(Cyan)
             {
                 m.fill(machineIn);//Speichern von Maschine In in HM
                 m.fill(machineOut);//Speichern von Maschine Out in HM
                 mq.send(PathMachine, machineIn);//Senden von Machine In an Main Broker
                 mq.send(PathMachine, machineOut);//Senden von Maschine Out an Main Broker
                 oldId = idNr;//Aktuelle ID in alte ID schreiben
-            } else if (("Magenta".equals(Main.cfg.teamColor)) && !(m.ifCyan(idNr)))//Testet ob erhaltene ID zu unserer Farbe gehört(Magenta)
+            } else if (("Magenta".equals(StartUp.cfg.teamColor)) && !(m.ifCyan(idNr)))//Testet ob erhaltene ID zu unserer Farbe gehört(Magenta)
             {
                 m.fill(machineIn);//Speichern von Maschine In in HM
                 m.fill(machineOut);//Speichern von MAschine Out in HM
