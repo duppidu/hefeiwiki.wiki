@@ -163,8 +163,8 @@ public class Machine implements Serializable
     }
 
     /**
-     * füllen der Map mit erkannten Machinen Coord/Lampe/ID Key=MaschineName
-     *
+     * Füllen der Map mit erkannten Machinen Coord/Lampe/ID Key=MaschineName
+     * Beim speichern einer bereits vorhandenen Maschine wird die alte Maschine überschriben.
      * @param machine -Speichert eine Maschine in der Hash Map
      */
     public void fill(Machine machine)
@@ -191,7 +191,7 @@ public class Machine implements Serializable
      * @return otherMachine -Gibt eine Maschine mit allen Lampen auf False
      * Zurück
      */
-    public Machine machineSecondSideGenerator(int id, Coord secondCoord)
+/*    public Machine machineSecondSideGenerator(int id, Coord secondCoord)
     {
         Machine otherMachine;
         int secondId;
@@ -251,7 +251,7 @@ public class Machine implements Serializable
                 break;
         }
         return otherMachine;
-    }
+    }*/
 
     /**
      *

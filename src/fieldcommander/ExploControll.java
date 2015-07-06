@@ -277,7 +277,7 @@ public class ExploControll implements MqttCallback, Runnable {
         if (topic.equals(PathMachine)) {
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
-            saveMachine((Machine) d);
+            saveMachine((Machine) d);//Speicher empfangene Maschine in HM
 
         }
     }
@@ -426,6 +426,7 @@ public class ExploControll implements MqttCallback, Runnable {
      * machineSecondSideGeneartor() welcher auch die Lampen auf einen Definierten wert setzt
      * die generierten Maschinen werden zudem an den Master Broker gesendet um die anderen
      * HashMaps mit diesen Maschinen zu komplettieren
+     * Integriert ist auch eine überprüfung die das speichern von gegnerischen Maschinen verhindert!
      * 
      * @throws MqttException
      */
@@ -434,23 +435,24 @@ public class ExploControll implements MqttCallback, Runnable {
         if (oldId != idNr)//ueberprueft ob es wirklich eine neue Maschine ist
         {
             Machine machineIn = new Machine(coordIn, lamps, idNr);
-            Machine machineOut = m.machineSecondSideGenerator(idNr, coordOut);
+            Machine machineOut=new Machine(coordOut,new Lamps(false,false,false,false,false,false),idNr+1);
+           // Machine machineOut = m.machineSecondSideGenerator(idNr, coordOut);
 
             if(("Cyan".equals(Main.cfg.teamColor)) && (m.ifCyan(idNr)))//Testet ob erhaltene ID zu unserer Farbe gehört(Cyan)
             {
-            m.fill(machineIn);
-            m.fill(machineOut);
-            mq.send(PathMachine, machineIn);
-            mq.send(PathMachine, machineOut);
-            oldId = idNr;
+            m.fill(machineIn);//Speichern von Maschine In in HM
+            m.fill(machineOut);//Speichern von Maschine Out in HM
+            mq.send(PathMachine, machineIn);//Senden von Machine In an Main Broker
+            mq.send(PathMachine, machineOut);//Senden von Maschine Out an Main Broker
+            oldId = idNr;//Aktuelle ID in alte ID schreiben
             }
             else if(("Magenta".equals(Main.cfg.teamColor)) && !(m.ifCyan(idNr)))//Testet ob erhaltene ID zu unserer Farbe gehört(Magenta)
             {
-            m.fill(machineIn);
-            m.fill(machineOut);
-            mq.send(PathMachine, machineIn);
-            mq.send(PathMachine, machineOut);
-            oldId = idNr;
+            m.fill(machineIn);//Speichern von Maschine In in HM
+            m.fill(machineOut);//Speichern von MAschine Out in HM
+            mq.send(PathMachine, machineIn);//Senden von Machine In an Main Broker
+            mq.send(PathMachine, machineOut);//Senden von Machine Out an Main Broker
+            oldId = idNr;//Aktuelle ID in alte ID schreiben
             }else
             {
                 System.out.println("Maschine ist nicht uns!");
