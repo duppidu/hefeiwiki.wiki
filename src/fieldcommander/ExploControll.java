@@ -365,22 +365,25 @@ public class ExploControll implements MqttCallback, Runnable {
             if (workNr == 1)//Erster Arbeitsschritt
             {
                 newCoord = refbZone[0];
-                System.out.println("Work" + workNr + ": " + newCoord.toString());//Test
-                workNr++;//Anzahl Arbeitsschritte erhöhen  
+                workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
                 return newCoord;
             }else if (workNr == 2)//Zweiter Arbeitsschritt
             {
                 newCoord = refbZone[1];
+                workNr++;//Anzahl Arbeitsschritte erhöhen
                 System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
                 return newCoord;
             }else if(workNr == 3)//Dritter Arbeitsschritt
             {
             newCoord = refbZone[2];
+            workNr++;//Anzahl Arbeitsschritte erhöhen
                 System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
                 return newCoord;
             }else if(workNr == 4)//Vierter Arbeitschritt
             {
             newCoord = refbZone[3];
+            workNr++;//Anzahl Arbeitsschritte erhöhen
                 System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
                 return newCoord;
             }else
@@ -400,20 +403,25 @@ public class ExploControll implements MqttCallback, Runnable {
             {
                 newCoord = refbZone[4];
                 workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
                 return newCoord;
 
             } else if (workNr == 2)//Zweiter Arbeitsschritt erhöhen
             {
                 newCoord = refbZone[5];
+                workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
                 return newCoord;
             }else if(workNr == 3)//Dritter Arbeitsschritt
             {
             newCoord = refbZone[6];
+            workNr++;//Anzahl Arbeitsschritte erhöhen
                 System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
                 return newCoord;
             }else if(workNr == 4)//Vierter Arbeitschritt
             {
             newCoord = refbZone[7];
+            workNr++;//Anzahl Arbeitsschritte erhöhen
                 System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
                 return newCoord;
             }else
@@ -432,20 +440,25 @@ public class ExploControll implements MqttCallback, Runnable {
             {
                 newCoord = refbZone[8];
                 workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
                 return newCoord;
 
             } else if (workNr == 2)//Zweiter Arbeitsschritt
             {
                 newCoord = refbZone[9];
+                workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
                 return newCoord;
             }else if(workNr == 3)//Dritter Arbeitsschritt
             {
             newCoord = refbZone[10];
+            workNr++;//Anzahl Arbeitsschritte erhöhen
                 System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
                 return newCoord;
             }else if(workNr == 4)//Vierter Arbeitschritt
             {
             newCoord = refbZone[11];
+            workNr++;//Anzahl Arbeitsschritte erhöhen
                 System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
                 return newCoord;
             }else
