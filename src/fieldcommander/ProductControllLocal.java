@@ -92,7 +92,7 @@ public class ProductControllLocal implements MqttCallback, Runnable {
         }
         /**
          * Wird auf dem Topic PathNewJob ein neuer Job erhalten wird dieser
-         * NewJob zugeordnet und Produktionsschritt auf 0 gesetzt
+         * NewJob zugeordnet und Produktionsschritt auf 0 gesetzt 
          */
         if (topic.equals(PathNewJob))//Bei erhalten von neuem Job wird der Produktionsschritt auf 0 gesetzt.
         {
