@@ -33,14 +33,22 @@ import org.opencv.imgproc.*;
  */
 public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
 {
-
+    //Client vom MQTT
     MqttClient mqttClient;
+    
+    //Nachricht an den Broker
     MqttMessage message;
 
+    //Brokerpfad
     private final String pathMqtt = "/robo/local/cam/color";
+    
+    //Broker IP
     private final String ipMqttLocal = "tcp://" + Main.cfg.robotIp + ":1883";
+   
+    //Username
     private final String mqttUser = "ColorDetection";
 
+    //Kamerabild nehmen
     VideoCapture capture;
 
     //Matrixen der verschiedenen Bilder
@@ -671,7 +679,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     /**
      * Wird aufgerufen wenn die Verbindung zum Broker verloren geht
      *
-     * @param thrwbl
+     * @param thrwbl Throable
      */
     @Override
     public void connectionLost(Throwable thrwbl)
@@ -706,7 +714,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     /**
      * Trifft ein wenn etwas erfolgreich gesendet wurde
      *
-     * @param imdt
+     * @param imdt Token
      */
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
