@@ -31,16 +31,24 @@ import org.opencv.imgproc.*;
  * Nach der überprüfung wird das Lampen Objekt an den Broker gesendet.
  * @author thomas.duppenthaler
  */
-public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
+public class ColorDetection implements Observer, Runnable, MqttCallback
 {
-
+    //Client vom MQTT
     MqttClient mqttClient;
+    
+    //Nachricht an den Broker
     MqttMessage message;
 
+    //Brokerpfad
     private final String pathMqtt = "/robo/local/cam/color";
+    
+    //Broker IP
     private final String ipMqttLocal = "tcp://" + Main.cfg.robotIp + ":1883";
+   
+    //Username
     private final String mqttUser = "ColorDetection";
 
+    //Kamerabild nehmen
     VideoCapture capture;
 
     //Matrixen der verschiedenen Bilder
@@ -84,7 +92,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
  * @throws MqttException
  * @throws InterruptedException 
  */
-    public ColorDetectionRobiRdy() throws MqttException, InterruptedException
+    public ColorDetection() throws MqttException, InterruptedException
     {
 
         //Laden der OpenCV Libary
@@ -663,7 +671,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
                 Thread.sleep(1000);
             } catch (InterruptedException ex)
             {
-                Logger.getLogger(ColorDetectionRobiRdy.class.getName()).log(Level.SEVERE, null, ex);
+                Logger.getLogger(ColorDetection.class.getName()).log(Level.SEVERE, null, ex);
             }
         }
     }
@@ -671,7 +679,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     /**
      * Wird aufgerufen wenn die Verbindung zum Broker verloren geht
      *
-     * @param thrwbl
+     * @param thrwbl Throable
      */
     @Override
     public void connectionLost(Throwable thrwbl)
@@ -706,7 +714,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     /**
      * Trifft ein wenn etwas erfolgreich gesendet wurde
      *
-     * @param imdt
+     * @param imdt Token
      */
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
@@ -717,7 +725,7 @@ public class ColorDetectionRobiRdy implements Observer, Runnable, MqttCallback
     public static void main(String arg[]) throws MqttException, InterruptedException
     {
 
-        ColorDetectionRobiRdy s1 = new ColorDetectionRobiRdy();
+        ColorDetection s1 = new ColorDetection();
         //s1.startDetection = true;
     }
 

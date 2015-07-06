@@ -37,7 +37,7 @@ public class WayAnalyzer implements Runnable
     private int[] laserValues = new int[270];//Def Array für Laserwerte
     private int valueTillAvoid, arrayposLeftside = 136, arrayposRightside = 45, criticalCounterLeft = 0, criticalCounterRight = 0, smallestLaserValueLeft = 40000, smallestLaserValueRight = 40000, avoidLeftCounter = 0, avoidRightCounter = 0;//Def der Integer
     private float maxSpeed = 0f;//Def float
-    private double wide, middlelong, middle, middlesmall, small, targetDistance, angleLeftRad, angleRightRad, spareDistance, smallestAngleLeft, smallestAngleRight, widthOfLane;//Def double
+    private double wide, middlelong, middle, middlesmall, small, targetDistance, angleLeftRad, angleRightRad, spareDistance, smallestAngleLeft, smallestAngleRight, widthOfLane, fieldOffsetRight, fieldOffsetLeft;//Def double
     private Speed tmpSpeed;
 
     private MqttCom mqtt;   //Def Mosquito Broker
@@ -52,8 +52,6 @@ public class WayAnalyzer implements Runnable
      * die konfigurierbaren Werte aus den Entsprechenden Files ausgelesen und in
      * die lokalen Variabeln geschrieben.
      * Ausgelesen wird:
-     * 
-     * @author Ken Kaufmann
      */
     public WayAnalyzer()
     {
@@ -82,6 +80,8 @@ public class WayAnalyzer implements Runnable
             spareDistance = Double.valueOf(prop.getProperty("spareDistance"));//Reserve Distanz um Kollision an Hindernis zu vermeiden
             valueTillAvoid = Integer.valueOf(prop.getProperty("valueTillAvoid"));// Anzahl der Aufeinanderfolgen Lasermessung bevor ausgewichen wird
             widthOfLane = Double.valueOf(prop.getProperty("withOfLane"));//Schneisenbreit in welcher der Roboter verfährt
+            fieldOffsetLeft = Double.valueOf(prop.getProperty("fieldOffsetLeft"));//Schneisenbreit in welcher der Roboter verfährt
+            fieldOffsetRight = Double.valueOf(prop.getProperty("fieldOffsetRight"));//Schneisenbreit in welcher der Roboter verfährt
         } catch (FileNotFoundException ex)
         {
             Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
@@ -95,8 +95,6 @@ public class WayAnalyzer implements Runnable
 
     /**
      * Run-Methode welche getaktet alle Methoden ausführt und Werte aktualisiert.
-     * 
-     * @author Ken Kaufmann
      */
     @Override
     public void run()
@@ -215,7 +213,7 @@ public class WayAnalyzer implements Runnable
             Wenn die Ausweichspriorität der rechten Seite höher oder gleich gross ist als die Ausweichspriorität links,
             wird um links auszuweichen die Methode "avoidLeft" aufgerufen und der kleinste Laserwert mit entsprechendem Winkel mitgegeben.
             */
-            if (avoidRightCounter >= avoidLeftCounter)
+            if (avoidRightCounter >= avoidLeftCounter && ( actCoord.getPhi() > 0 && actCoord.getPhi() < 180 && actCoord.getX() > fieldOffsetRight))
             {
                 avoidLeft(smallestLaserValueRight, smallestAngleRight);
             } 
@@ -257,8 +255,6 @@ public class WayAnalyzer implements Runnable
      * und die Vorwärtsgeschwindigkeit verlangsamt.
      * @param disObstacle   Distanz zum Hindernis als int (1 Integer = 1mm)
      * @param angle  Winkel von in Radiant zu welchem die Distanz (disObstacle). Der Winkel muss von 0 Grad aus gemessen werden.
-     * 
-     * @author Ken Kaufmann
      */
     public void avoidLeft(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach links wenn ein Hindernis detektiert wird
     {
@@ -305,8 +301,6 @@ public class WayAnalyzer implements Runnable
      * und die Vorwärtsgeschwindigkeit verlangsamt.
      * @param disObstacle   Distanz zum Hindernis als int (1 Integer = 1mm)
      * @param angle  Winkel von in Radiant zu welchem die Distanz (disObstacle). Der Winkel muss von 90 Grad aus gemessen werden.
-     * 
-     * @author Ken Kaufmann
      */
     public void avoidRight(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach rechts wenn ein Hindernis detektiert wird
     {
@@ -353,8 +347,6 @@ public class WayAnalyzer implements Runnable
      * Damit die der Zielpunkt nicht zu knapp Bemessen ist, wird die Reservedistanz hinzu gerechnet.
      * @param laserArrayPosition Int, Laserposition von 0 bis 271 (Angeben welche Laserwert das zur überprüfung verwendet wird)
      * @return Gibt "true" zurück wenn Route blockiert, wenn frei wird "false" zurückgegeben.
-     * 
-     * @author Ken Kaufmann
      */
     public boolean routeBlocked(int laserArrayPosition) {
         int localLaserArrayPosition;

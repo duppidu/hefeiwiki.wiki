@@ -1,4 +1,4 @@
-/*
+/**
  * To change this license header, choose License Headers in Project Properties.
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
@@ -21,7 +21,6 @@ public class Coord implements Serializable
     /**
      * Leerer Konstruktor
      *
-     * @autor Bryan
      */
     public Coord()
     {
@@ -34,7 +33,6 @@ public class Coord implements Serializable
      * @param x
      * @param y
      * @param phi
-     * @autor Bryan
      */
     public Coord(double x, double y, double phi)
     {
@@ -47,7 +45,6 @@ public class Coord implements Serializable
      * @param x
      * @param y
      * @param phi
-     * @autor Bryan
      */
     public void setPos(double x, double y, double phi)
     {
@@ -60,7 +57,6 @@ public class Coord implements Serializable
      * Get Methode für X Wert
      *
      * @return X Wert als Double
-     * @autor Bryan
      */
     public double getX()
     {
@@ -71,7 +67,6 @@ public class Coord implements Serializable
      * Get Methode für Y Wert
      *
      * @return Y Wert als Double
-     * @autor Bryan
      */
     public double getY()
     {
@@ -82,7 +77,6 @@ public class Coord implements Serializable
      * Get Methode für Phi Wert
      *
      * @return Phi Wert als Double
-     * @autor Bryan
      */
     public double getPhi()
     {
@@ -93,7 +87,6 @@ public class Coord implements Serializable
      * Set Methode für X Wert
      *
      * @param x
-     * @autor Bryan
      */
     public void setX(double x)
     {
@@ -104,7 +97,6 @@ public class Coord implements Serializable
      * Set Methode für Y Wert
      *
      * @param y
-     * @autor Bryan
      */
     public void setY(double y)
     {
@@ -115,7 +107,6 @@ public class Coord implements Serializable
      * Set Methode für Phi Wert
      *
      * @param phi
-     * @autor Bryan
      */
     public void setPhi(double phi)
     {
@@ -130,7 +121,6 @@ public class Coord implements Serializable
      *
      * @param coord
      * @return Coord Klasse mit den Differenzen.
-     * @autor Bryan
      */
     public Coord sub(Coord coord)
     {
@@ -151,8 +141,9 @@ public class Coord implements Serializable
      * 269°) und Quadrant 4 (271° bis 359°) wobei die Fälle (0°, 90°, 180°, 270°
      * und 360°) separat abgefangen sind.
      *
+     * @param coord
      * @return
-     * @autor Ramon
+     * @author Ramon
      */
     public double calcAngle(Coord coord)
     {
@@ -216,7 +207,6 @@ public class Coord implements Serializable
      * @param coord
      * @param toleranz
      * @return
-     * @autor Bryan
      */
     public boolean inRangeXY(Coord coord, double toleranz)
     {
@@ -232,7 +222,6 @@ public class Coord implements Serializable
      * @param coord
      * @param tolerance
      * @return
-     * @autor Bryan
      */
     public boolean inRangePhi(Coord coord, double tolerance)
     {
@@ -250,7 +239,6 @@ public class Coord implements Serializable
      * @param toleranz
      * @param faktor
      * @return
-     * @autor Bryan
      */
     public boolean inRangePhi(Coord coord, double toleranz, double faktor)
     {

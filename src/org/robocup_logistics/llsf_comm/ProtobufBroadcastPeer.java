@@ -232,7 +232,7 @@ public class ProtobufBroadcastPeer {
 	 * Adds and registers a new protobuf message type. This is required to instantiate the correct
 	 * protobuf message object when a message is received from the refbox. For example, if you want
 	 * the client to be able to receive and process a GameState message, call 
-	 * client.<GameState>add_message(GameState.class).
+	 * client."GameState"add_message(GameState.class).
 	 * 
 	 * @param <T>
 	 *            the type of the protobuf message to register, has to extend from GeneratedMessage 

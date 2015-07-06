@@ -17,8 +17,8 @@ public class Translator
      * den Scanner in dies passende Form zu transformieren.
      *
      * @param interpret String der interpretiert werden soll
-     * @return ASCII Byte-Array des Strings mit angehängetm & nachfolgenden STX
-     * rsp. ETX
+     * @return ASCII Byte-Array des Strings mit angehängetm & nachfolgenden "STX"
+     * rsp. "ETX"
      */
     public static byte[] translateToCommand(String interpret)
     {

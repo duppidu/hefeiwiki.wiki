@@ -12,7 +12,7 @@ import java.util.logging.Logger;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import refBox.PoeRefbox;
 import stateMachine.PoeStateMachine;
-import cam.ColorDetectionRobiRdy;
+import cam.ColorDetection;
 import fieldcommander.ProductControllLocal;
 
 /**
@@ -91,7 +91,7 @@ public class StartUp
         WayController wc = null;
         ExploControll ec = null;
         PoeRefbox re = null;
-        ColorDetectionRobiRdy cd = null;
+        ColorDetection cd = null;
         PoeStateMachine sm = null;
         ProductControllLocal pc = null;
 
@@ -145,7 +145,7 @@ public class StartUp
                         break;
                     case "colDetec":
                         System.out.println("Initialize ColorDetection...");
-                        cd = new ColorDetectionRobiRdy();
+                        cd = new ColorDetection();
                         if (cd != null)
                         {
                             System.out.println("ColorDetection initialized!");
