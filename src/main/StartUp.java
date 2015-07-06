@@ -93,7 +93,7 @@ public class StartUp
         PoeRefbox re = null;
         ColorDetection cd = null;
         PoeStateMachine sm = null;
-        ProductControllLocal pc = null;
+        
 
         boolean repeat = true; //loopcontrol variable
         String cse = "start"; //controlvariable of the statemachine
@@ -161,26 +161,13 @@ public class StartUp
                         if (sm != null)
                         {
                             System.out.println("StateMachine initialized!");
-                            cse = "prodContr";
+                            
 
                         } else
                         {
                             System.out.println("Error with initializing Statemachine!");
                         }
                         break;
-                    /*
-                     case "prodContr":
-                     System.out.println("Initialize Productcontrol...");
-                     // pc = new ProductControllLocal();
-                     if (sm != null) {
-                     System.out.println("Productcontroll initialized!");
-                     repeat = false; //Shuts down the while state
-
-                     } else {
-                     System.out.println("Error with initializing Productcontroll!");
-                     }
-                     break;
-                     */
                     default:
                         System.out.println("Startup In Default state");
                         break;
