@@ -13,7 +13,6 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import refBox.PoeRefbox;
 import stateMachine.PoeStateMachine;
 import cam.ColorDetection;
-import fieldcommander.ProductControllLocal;
 
 /**
  *
