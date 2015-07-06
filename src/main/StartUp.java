@@ -99,14 +99,12 @@ public class StartUp
         String cse = "start"; //controlvariable of the statemachine
         while (repeat == true)
         {
-
             try
             {
-                System.out.println(Main.cfg.teamColor);
-
                 switch (cse)
                 {
                     case "start":
+                    System.out.println(Main.cfg.teamColor);
                         System.out.println("Initialize Waycontroller...");
                         wc = new WayController();
                         if (wc != null)
@@ -161,8 +159,7 @@ public class StartUp
                         if (sm != null)
                         {
                             System.out.println("StateMachine initialized!");
-                            
-
+                            repeat = false;
                         } else
                         {
                             System.out.println("Error with initializing Statemachine!");
