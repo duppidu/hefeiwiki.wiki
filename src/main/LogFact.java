@@ -20,6 +20,7 @@ public class LogFact
     public Logger MAIN_LOGGER;
     public Logger SPEED_PERCENT_LOGGER;
     public Logger MACHINE_LOGGER;
+    public Logger FIELDCOMMANDER_LOGGER;
     
     private LogFact()
     {
@@ -70,6 +71,20 @@ public class LogFact
         {
             this.MAIN_LOGGER.error("Not possible to add fileappender to MACHINE_LOGGER. Message: " + ex.getMessage());
         }
+        //</editor-fold>
+        
+        //<editor-fold defaultstate="collapsed" desc="FIELDCOMMANDER LOGGER">
+        this.FIELDCOMMANDER_LOGGER  = org.apache.log4j.Logger.getLogger("FIELDCOMMANDER_LOGGER");
+        this.FIELDCOMMANDER_LOGGER.addAppender(consoleAppender);
+        this.FIELDCOMMANDER_LOGGER.setLevel(org.apache.log4j.Level.ALL);
+        try
+        {
+            this.FIELDCOMMANDER_LOGGER.addAppender(new FileAppender(detailedLayout, "logs/Fieldcommander.log"));
+        }
+        catch (IOException ex)
+        {
+            this.MAIN_LOGGER.error("Not possible to add fileappender to FIELDCOMMANDER_LOGGER. Message: " + ex.getMessage());
+        }
 //</editor-fold>
     }
     
@@ -86,6 +101,10 @@ public class LogFact
     public static Logger getMachine()
     {
         return getInstance().MACHINE_LOGGER;
+    }
+    public static Logger getFieldcommander()
+    {
+        return getInstance().FIELDCOMMANDER_LOGGER;
     }
     
     private static LogFact getInstance()

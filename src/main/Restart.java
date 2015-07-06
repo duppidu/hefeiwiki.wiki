@@ -6,6 +6,8 @@
 package main;
 
 import comm.MqttCom;
+import org.apache.log4j.Level;
+import org.apache.log4j.Logger;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -28,15 +30,22 @@ public class Restart implements MqttCallback {
 
     }
 
+    /**
+     * Diese methode wird immer aufgerufen, wenn auf einem x.setCallback
+     * subscribten Topic eine nachricht gesendet wird. Bei dem Aufruf wird immer
+     * der entsprechende Topic und die nachricht übergeben.
+     *
+     * @param topic -Topic on witch the message is transmitted
+     * @param message -Message Transmitted on the Broker
+     * @throws Exception -MQTT Error
+     */
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception {
-        if (topic.equals(PathMachine)){
-            if(message.toString().equals("restart")){
+        if (topic.equals(PathMachine)) {
+            if (message.toString().equals("restart")) {
                 
-            }  
+            }
         }
-        
-        
 
     }
 
