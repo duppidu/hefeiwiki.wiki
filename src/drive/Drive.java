@@ -208,7 +208,7 @@ public class Drive implements MqttCallback {
              * befindet, wenn nicht dreht sich der Robotino in die entsprechende
              * Richtung um die Position zu erreichen.
              */
-            if (tmpCoord.inRangePhi(actual, rotationTol) == false) {
+            if (target.inRangePhi(actual, rotationTol) == false) {
                 if ((target.sub(actual).getPhi() > 0 && target.sub(actual).getPhi() < 180) || target.sub(actual).getPhi() < -180) {
                     omega = rotationSpeed;
                 } else {
