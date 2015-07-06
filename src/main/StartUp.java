@@ -13,7 +13,6 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import refBox.PoeRefbox;
 import stateMachine.PoeStateMachine;
 import cam.ColorDetection;
-import fieldcommander.ProductControllLocal;
 
 /**
  *
@@ -93,20 +92,18 @@ public class StartUp
         PoeRefbox re = null;
         ColorDetection cd = null;
         PoeStateMachine sm = null;
-        ProductControllLocal pc = null;
+        
 
         boolean repeat = true; //loopcontrol variable
         String cse = "start"; //controlvariable of the statemachine
         while (repeat == true)
         {
-
             try
             {
-                System.out.println(Main.cfg.teamColor);
-
                 switch (cse)
                 {
                     case "start":
+                    System.out.println(Main.cfg.teamColor);
                         System.out.println("Initialize Waycontroller...");
                         wc = new WayController();
                         if (wc != null)
@@ -161,26 +158,12 @@ public class StartUp
                         if (sm != null)
                         {
                             System.out.println("StateMachine initialized!");
-                            cse = "prodContr";
-
+                            repeat = false;
                         } else
                         {
                             System.out.println("Error with initializing Statemachine!");
                         }
                         break;
-                    /*
-                     case "prodContr":
-                     System.out.println("Initialize Productcontrol...");
-                     // pc = new ProductControllLocal();
-                     if (sm != null) {
-                     System.out.println("Productcontroll initialized!");
-                     repeat = false; //Shuts down the while state
-
-                     } else {
-                     System.out.println("Error with initializing Productcontroll!");
-                     }
-                     break;
-                     */
                     default:
                         System.out.println("Startup In Default state");
                         break;

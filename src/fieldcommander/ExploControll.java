@@ -23,7 +23,8 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import main.Main;
+import main.LogFact;
+import main.StartUp;
 
 /**
  * @author Felix Bärtschi, Lukas Hofmann implements MqttCallback - Interface
@@ -32,7 +33,8 @@ import main.Main;
  *
  *
  */
-public class ExploControll implements MqttCallback, Runnable {
+public class ExploControll implements MqttCallback, Runnable
+{
 
     //Variable Section
     String actualRef;
@@ -40,13 +42,15 @@ public class ExploControll implements MqttCallback, Runnable {
     Coord coordOut;
     String inPos;
     public static String[] actParts;
-    Coord[] refbZone = new Coord[6];
+    Coord[] refbZone = new Coord[12];//Wir erhalten 12 Zonen in denen sich unsere Maschinen befinden könnten
     private int workNr = 1;//Act Arbeitsschritt
     private int idNr;//ID vom TAG gewandelt
     private Lamps lamps;//Farben der Lampen
     private int oldId = 22345;//nicht 0 ist zum vergleich der id's dass nicht 2X gespeichert wird      
     private boolean sendRefb = false; //Boolean einen definierten wer setzen
     private boolean sendM = false;
+    private boolean sendMap = true;//Senden von HashMap Machine an Main Broker zur Sicherung
+    private static org.apache.log4j.Logger ExploLog;
 
     //MQTT Section
     MqttCom mqtt;
@@ -61,7 +65,8 @@ public class ExploControll implements MqttCallback, Runnable {
     private String PathPosIn = "/robo/local/pos/input";
     private String PathPosOut = "/robo/local/pos/output";
     private String PathMachine = "/field/complete/machine";
-    private String pathMqttUser = "ExploControll";
+    private String PathMqttUser = "ExploControll";
+    private String PathMapMachine = "/field/map/machine";
 
     //Banötigte instanzen werden erstellt 
     Zones z = new Zones();
@@ -76,10 +81,14 @@ public class ExploControll implements MqttCallback, Runnable {
      * then the different Messages ar followed by different Actions
      *
      */
-    public ExploControll() throws MqttException {
-        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", pathMqttUser);
-        mq = new MqttCom("tcp://" + Main.cfg.mqttBrokerIp + ":1883", pathMqttUser);
-        try {
+    public ExploControll() throws MqttException
+    {
+        mqtt = new MqttCom("tcp://" + StartUp.cfg.robotIp + ":1883", PathMqttUser);
+        mq = new MqttCom("tcp://" + StartUp.cfg.mqttBrokerIp + ":1883", PathMqttUser);
+        ExploControll.ExploLog = LogFact.getFieldcommander();// Logger
+        
+        try
+        {
             /**
              * Mit dem x.setCallback wird definiert wer auf welche Topics hört.
              * das this in der Klammer definiert wer die Nachrichten erhält und
@@ -96,12 +105,13 @@ public class ExploControll implements MqttCallback, Runnable {
             mqtt.setCallback(this, PathActions);
             mq.setCallback(this, PathMachine);
 
-        } catch (MqttException ex) {
+        } catch (MqttException ex)
+        {
             //Gibt allfällige exceptions aus
-            Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
+            ExploLog.error("Callback Exception", ex);
         }
         //Scheduler im allgemeinen Pool starten
-        Main.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
+        StartUp.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
 
     }
 
@@ -112,7 +122,8 @@ public class ExploControll implements MqttCallback, Runnable {
      * behoben werden kann
      */
     @Override
-    public void run() {
+    public void run()
+    {
         /**
          * Ist die message Backwards auf dem Topic PathActions eingetroffen wird
          * sendM true damit wird die Methode saveMachine() aufgerufen um die
@@ -121,12 +132,16 @@ public class ExploControll implements MqttCallback, Runnable {
          * Terminal anzuzeigen zum schluss wird noch die Boolean sendM wider auf
          * false gesetzt um nur 1 mal die Infos zu senden
          */
-        if (sendM) {
-            try {
+        if (sendM)
+        {
+            try
+            {
+
                 saveMachine();//Speichern der Maschine
-                System.out.println(m.hmMachine.get(m.idToName(idNr)).toString());
-            } catch (MqttException ex) {
-                Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
+                ExploLog.debug(m.hmMachine.get(m.idToName(idNr)).toString());
+            } catch (MqttException ex)
+            {
+                ExploLog.error("MQTT Exception SaveMachine ", ex);
             }
 
             sendM = false;
@@ -138,13 +153,33 @@ public class ExploControll implements MqttCallback, Runnable {
          * ausgelöst zum schluss wird noch die Boolean sendRefb wider auf false
          * gesetzt um nur 1 mal die Infos zu senden
          */
-        if (sendRefb) {
-            try {
+        if (sendRefb)
+        {
+            try
+            {
                 mqtt.send(PathNewTarget, jobHandler());
                 mqtt.sendString(PathActions, "goToTarget");
                 sendRefb = false;
-            } catch (MqttException ex) {
-                Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
+            } catch (MqttException ex)
+            {
+                ExploLog.error("MQTT Exception Neues Feld Senden", ex);
+            }
+        }
+        /**
+         * Sobald die HashMap Machine voll ist Sendet die komplette HashMap an
+         * den Main Broker Zur Sicherung
+         */
+        if (sendMap && (m.hmMachine.size() <= 12))
+        {
+            try
+            {
+                mq.send(PathMapMachine, (Serializable) m.hmMachine);
+                System.out.println("Senden von hmMachine an Main Broker");
+                System.out.println(m.hmMachine.toString());
+                sendMap = false;//Stopen von senden der HM
+            } catch (MqttException ex)
+            {
+                ExploLog.error("MQTT Exception SendHashMap",ex);
             }
         }
     }
@@ -159,7 +194,8 @@ public class ExploControll implements MqttCallback, Runnable {
      * @throws Exception -MQTT Error
      */
     @Override
-    public void messageArrived(String topic, MqttMessage message) throws Exception {
+    public void messageArrived(String topic, MqttMessage message) throws Exception
+    {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
 
         /**
@@ -167,9 +203,11 @@ public class ExploControll implements MqttCallback, Runnable {
          * sendRefb auf true gesetzt damit das nächste Ziel gesendet wird.
          *
          */
-        if (topic.equals(PathInPos)) {
+        if (topic.equals(PathInPos))
+        {
 
-            if (message.toString().equals("backwards")) {
+            if (message.toString().equals("backwards"))
+            {
 
                 sendRefb = true;
             }
@@ -180,7 +218,8 @@ public class ExploControll implements MqttCallback, Runnable {
          * IF Message backwards Arrived from Path actions wird die Boolean sendM
          * auf true gesetzt um die Maschine zu speichern
          */
-        if (topic.equals(PathActions)) {
+        if (topic.equals(PathActions))
+        {
 
             if (message.toString().equals("backwards"))//Message: wartet auf neuer Befehl
             {
@@ -195,7 +234,8 @@ public class ExploControll implements MqttCallback, Runnable {
          * der String mit der x.split("-Z") nach -Z abgesucht und diese
          * entfehrnt. das zurückgegebene Array
          */
-        if (topic.equals(PathRefbox)) {
+        if (topic.equals(PathRefbox))
+        {
             actualRef = message.toString();
             actParts = actualRef.split("-Z");
             handleexploCoords(actParts);
@@ -205,20 +245,26 @@ public class ExploControll implements MqttCallback, Runnable {
          * IF Message Arrived from PathTag wird die ID gespeicher um die
          * Maschine zu ergänzen
          */
-        if (topic.equals(PathTag)) {
+        if (topic.equals(PathTag))
+        {
             idNr = Integer.parseInt(message.toString());
+            ExploLog.debug("Tag Recieved: " + idNr);
         }
         /**
          * IF Message Arrived from PathColor wird die erkanne Lampe mit ihren
          * zuständen gespeichert um die Maschine zu ergänzen.
          */
-        if (topic.equals(PathColor)) {
-            try {
+        if (topic.equals(PathColor))
+        {
+            try
+            {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 lamps = (Lamps) d;
+                ExploLog.debug("Lamp Recieved: "+lamps.toString());
 
-            } catch (IOException | ClassNotFoundException ex) {
+            } catch (IOException | ClassNotFoundException ex)
+            {
                 System.out.println(ex);
 
             }
@@ -227,13 +273,17 @@ public class ExploControll implements MqttCallback, Runnable {
          * IF Message Arrived from PathPosIn vom Wayanalyzer werden die Input
          * Koordinaten der aktuellen maschine gesendet um sie zu speichern
          */
-        if (topic.equals(PathPosIn)) {
-            try {
+        if (topic.equals(PathPosIn))
+        {
+            try
+            {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 coordIn = (Coord) d;
-            } catch (IOException | ClassNotFoundException ex) {
-                System.out.println(ex);
+                ExploLog.debug("Input Coords Recieved: "+coordIn.toString());
+            } catch (IOException | ClassNotFoundException ex)
+            {
+                ExploLog.error("MQTT coordIn Exception",ex);
 
             }
         }
@@ -241,23 +291,29 @@ public class ExploControll implements MqttCallback, Runnable {
          * IF Message Arrived from PathPosOut vom Wayanalyzer werden die Output
          * Koordinaten der aktuellen maschine gesendet um sie zu speichern
          */
-        if (topic.equals(PathPosOut)) {
-            try {
+        if (topic.equals(PathPosOut))
+        {
+            try
+            {
                 ObjectInputStream o = new ObjectInputStream(b);
                 Serializable d = (Serializable) o.readObject();
                 coordOut = (Coord) d;
-            } catch (IOException | ClassNotFoundException ex) {
-                System.out.println(ex);
+                ExploLog.debug("Output Coords Recieved: "+coordOut.toString());
+            } catch (IOException | ClassNotFoundException ex)
+            {
+                ExploLog.error("MQTT CoordOUt Exception", ex);
             }
         }
         /**
          * IF Message Arrived from Path Machine Die erkannten und gesendeten
          * Maschinen werden hier entgegengenommen und gespeichert
          */
-        if (topic.equals(PathMachine)) {
+        if (topic.equals(PathMachine))
+        {
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
-            saveMachine((Machine) d);
+            saveMachine((Machine) d);//Speicher empfangene Maschine in HM
+            ExploLog.debug("Machine From Broker Recieved"+((Machine) d).toString());
 
         }
     }
@@ -268,8 +324,9 @@ public class ExploControll implements MqttCallback, Runnable {
      * @param thrwbl
      */
     @Override
-    public void connectionLost(Throwable thrwbl) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    public void connectionLost(Throwable thrwbl)
+    {
+        ExploLog.error("MQTT Connection Lost");
     }
 
     /**
@@ -278,7 +335,8 @@ public class ExploControll implements MqttCallback, Runnable {
      * @param imdt
      */
     @Override
-    public void deliveryComplete(IMqttDeliveryToken imdt) {
+    public void deliveryComplete(IMqttDeliveryToken imdt)
+    {
         //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
@@ -290,7 +348,8 @@ public class ExploControll implements MqttCallback, Runnable {
      *
      * @param string -Übergibt ein Array von Strings die Zonen beinhalten
      */
-    public void handleexploCoords(String[] string) {
+    public void handleexploCoords(String[] string)
+    {
         int i = 0;
         int j = 0;
         String temp;
@@ -301,8 +360,10 @@ public class ExploControll implements MqttCallback, Runnable {
          * Übergeordnete String in eine themporäre variable geschriben danach
          * wir die Variable in den aktuellen Platz Kopiert
          */
-        if (string[i].contains("")) {
-            while (i < (string.length - 1)) {
+        if (string[i].contains(""))
+        {
+            while (i < (string.length - 1))
+            {
                 temp = string[i + 1];
                 string[i] = temp;
                 i++;
@@ -317,12 +378,13 @@ public class ExploControll implements MqttCallback, Runnable {
          * verarbeitet haben, setzen wir sendRefb auf true um das Senden
          * auszulösen
          */
-        while (j < (string.length - 1)) {
+        while (j < (string.length - 1))
+        {
             refbZone[j] = z.getCoord(Integer.parseInt(string[j]));
             j++;
         }
-        System.out.println("Coords Handled");
         sendRefb = true;
+        ExploLog.debug("Coords Array Handled");
     }
 
     /**
@@ -331,7 +393,8 @@ public class ExploControll implements MqttCallback, Runnable {
      *
      * @return Coord -gibt koordinaten zurück
      */
-    public Coord jobHandler() {
+    public Coord jobHandler()
+    {
 
         Coord newCoord;
         /**
@@ -344,17 +407,36 @@ public class ExploControll implements MqttCallback, Runnable {
 
             if (workNr == 1)//Erster Arbeitsschritt
             {
-
                 newCoord = refbZone[0];
-                System.out.println("Work" + workNr + ": " + newCoord.toString());//Test
-                workNr++;//Anzahl Arbeitsschritte erhöhen  
+                workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                ExploLog.debug("Work" + workNr + ": " + newCoord.toString());
                 return newCoord;
-
             } else if (workNr == 2)//Zweiter Arbeitsschritt
             {
                 newCoord = refbZone[1];
+                workNr++;//Anzahl Arbeitsschritte erhöhen
                 System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                ExploLog.debug("Work" + workNr + ": " + newCoord.toString());
                 return newCoord;
+            } else if (workNr == 3)//Dritter Arbeitsschritt
+            {
+                newCoord = refbZone[2];
+                workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                ExploLog.debug("Work" + workNr + ": " + newCoord.toString());
+                return newCoord;
+            } else if (workNr == 4)//Vierter Arbeitschritt
+            {
+                newCoord = refbZone[3];
+                workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString());
+                ExploLog.debug("Work" + workNr + ": " + newCoord.toString());//Test
+                return newCoord;
+            } else
+            {
+                System.out.println("Keine Explore Ziel/Zone mehr");
+                ExploLog.debug("Keine Explore Ziel/Zone mehr oder etwas Ist Falsch gelaufen");
             }
             /**
              * Robi 2 Fixe Arbeitszuweisung Die Arrayplätze sind fest zugewiesen
@@ -367,14 +449,37 @@ public class ExploControll implements MqttCallback, Runnable {
 
             if (workNr == 1)//Erster Arbeitsschritt
             {
-                newCoord = refbZone[2];
+                newCoord = refbZone[4];
                 workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                ExploLog.debug("Keine Explore Ziel/Zone mehr oder etwas Ist Falsch gelaufen");
                 return newCoord;
 
             } else if (workNr == 2)//Zweiter Arbeitsschritt erhöhen
             {
-                newCoord = refbZone[3];
+                newCoord = refbZone[5];
+                workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                ExploLog.debug("Work" + workNr + ": " + newCoord.toString());
                 return newCoord;
+            } else if (workNr == 3)//Dritter Arbeitsschritt
+            {
+                newCoord = refbZone[6];
+                workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                ExploLog.debug("Work" + workNr + ": " + newCoord.toString());
+                return newCoord;
+            } else if (workNr == 4)//Vierter Arbeitschritt
+            {
+                newCoord = refbZone[7];
+                workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                ExploLog.debug("Work" + workNr + ": " + newCoord.toString());
+                return newCoord;
+            } else
+            {
+                System.out.println("Keine Explore Ziel/Zone mehr");
+                ExploLog.debug("Keine Explore Ziel/Zone mehr oder etwas Ist Falsch gelaufen");
             }
             /**
              * Robi 3 Fixe Arbeitszuweisung Die Arrayplätze sind fest zugewiesen
@@ -386,14 +491,36 @@ public class ExploControll implements MqttCallback, Runnable {
 
             if (workNr == 1)//Erster Arbeitsschritt
             {
-                newCoord = refbZone[4];
+                newCoord = refbZone[8];
                 workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                ExploLog.debug("Work" + workNr + ": " + newCoord.toString());
                 return newCoord;
 
             } else if (workNr == 2)//Zweiter Arbeitsschritt
             {
-                newCoord = refbZone[5];
+                newCoord = refbZone[9];
+                workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                ExploLog.debug("Work" + workNr + ": " + newCoord.toString());
                 return newCoord;
+            } else if (workNr == 3)//Dritter Arbeitsschritt
+            {
+                newCoord = refbZone[10];
+                workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                ExploLog.debug("Work" + workNr + ": " + newCoord.toString());
+                return newCoord;
+            } else if (workNr == 4)//Vierter Arbeitschritt
+            {
+                newCoord = refbZone[11];
+                workNr++;//Anzahl Arbeitsschritte erhöhen
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                ExploLog.debug("Work" + workNr + ": " + newCoord.toString());
+                return newCoord;
+            } else
+            {
+                System.out.println("Keine Explore Ziel/Zone mehr");
             }
         }
 
@@ -401,52 +528,73 @@ public class ExploControll implements MqttCallback, Runnable {
     }
 
     /**
-     * Die Methode saveMachine() speichert die erkannten daten als Maschine in einer HashMap ab
-     * zudem wird aus den erkannten daten die Rückseite der Maschine generiert mit dem
-     * machineSecondSideGeneartor() welcher auch die Lampen auf einen Definierten wert setzt
-     * die generierten Maschinen werden zudem an den Master Broker gesendet um die anderen
-     * HashMaps mit diesen Maschinen zu komplettieren
-     * 
+     * Die Methode saveMachine() speichert die erkannten daten als Maschine in
+     * einer HashMap ab zudem wird aus den erkannten daten die Rückseite der
+     * Maschine generiert mit dem machineSecondSideGeneartor() welcher auch die
+     * Lampen auf einen Definierten wert setzt die generierten Maschinen werden
+     * zudem an den Master Broker gesendet um die anderen HashMaps mit diesen
+     * Maschinen zu komplettieren Integriert ist auch eine überprüfung die das
+     * speichern von gegnerischen Maschinen verhindert!
+     *
      * @throws MqttException
      */
-    public void saveMachine() throws MqttException {
+    public void saveMachine() throws MqttException
+    {
 
         if (oldId != idNr)//ueberprueft ob es wirklich eine neue Maschine ist
         {
             Machine machineIn = new Machine(coordIn, lamps, idNr);
-            Machine machineOut = m.machineSecondSideGenerator(idNr, coordOut);
+            Machine machineOut = new Machine(coordOut, new Lamps(false, false, false, false, false, false), idNr + 1);
+            // Machine machineOut = m.machineSecondSideGenerator(idNr, coordOut);
 
-            m.fill(machineIn);
-            m.fill(machineOut);
-            mq.send(PathMachine, machineIn);
-            mq.send(PathMachine, machineOut);
-            oldId = idNr;
+            if (("Cyan".equals(StartUp.cfg.teamColor)) && (m.ifCyan(idNr)))//Testet ob erhaltene ID zu unserer Farbe gehört(Cyan)
+            {
+                m.fill(machineIn);//Speichern von Maschine In in HM
+                m.fill(machineOut);//Speichern von Maschine Out in HM
+                mq.send(PathMachine, machineIn);//Senden von Machine In an Main Broker
+                mq.send(PathMachine, machineOut);//Senden von Maschine Out an Main Broker
+                oldId = idNr;//Aktuelle ID in alte ID schreiben
+            } else if (("Magenta".equals(StartUp.cfg.teamColor)) && !(m.ifCyan(idNr)))//Testet ob erhaltene ID zu unserer Farbe gehört(Magenta)
+            {
+                m.fill(machineIn);//Speichern von Maschine In in HM
+                m.fill(machineOut);//Speichern von MAschine Out in HM
+                mq.send(PathMachine, machineIn);//Senden von Machine In an Main Broker
+                mq.send(PathMachine, machineOut);//Senden von Machine Out an Main Broker
+                oldId = idNr;//Aktuelle ID in alte ID schreiben
+            } else
+            {
+                ExploLog.debug("Enemy Machine Detected");
+            }
 
         }
 
     }
 
     /**
-     * Überlagerte saveMachine() Methode um alle 
-     * auf dem MQTT ankommenden maschinen in der HashMap zu speichern
-     * 
-     * @param machine -Obiekt Maschine zum Speichern in der HashMap vom MQTT erhalten
+     * Überlagerte saveMachine() Methode um alle auf dem MQTT ankommenden
+     * maschinen in der HashMap zu speichern
+     *
+     * @param machine -Obiekt Maschine zum Speichern in der HashMap vom MQTT
+     * erhalten
      * @throws MqttException
      */
-    public void saveMachine(Machine machine) throws MqttException {
+    public void saveMachine(Machine machine) throws MqttException
+    {
         m.fill(machine);
     }
+
     /**
-     * Main Methode zum Stand alone Testen des Programm Teils
-     * Darin sind einige Codezeilen zum Testen der einzelnen Klasse welche sonst
-     * nicht gebraucht werden
-     * 
+     * Main Methode zum Stand alone Testen des Programm Teils Darin sind einige
+     * Codezeilen zum Testen der einzelnen Klasse welche sonst nicht gebraucht
+     * werden
+     *
      * @param args
      * @throws MqttException
-     * @throws Exception 
+     * @throws Exception
      */
-    public static void main(String[] args) throws MqttException, Exception {
-        ExploControll ex = new ExploControll();
+    public static void main(String[] args) throws MqttException, Exception
+    {
+        // ExploControll ex = new ExploControll();
 
         Coord coordIn = new Coord(32, 32, 90);
         Coord coordOut = new Coord(40, 40, 180);

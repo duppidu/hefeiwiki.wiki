@@ -26,7 +26,7 @@ public class ProductControllLocal implements MqttCallback, Runnable {
     private int assignment;
     private String NewJob = "";
     private Boolean sendNewCoord = false;//sendet bei true neue Koordinate an target topic
-    private static int prodStep = 0;
+    private static int prodStep = 0;//Aktueller Produktionsschritt
 
     //MQTT Section
     MqttCom mqtt, mqttMain;
@@ -92,7 +92,7 @@ public class ProductControllLocal implements MqttCallback, Runnable {
         }
         /**
          * Wird auf dem Topic PathNewJob ein neuer Job erhalten wird dieser
-         * NewJob zugeordnet und Produktionsschritt auf 0 gesetzt
+         * NewJob zugeordnet und Produktionsschritt auf 0 gesetzt 
          */
         if (topic.equals(PathNewJob))//Bei erhalten von neuem Job wird der Produktionsschritt auf 0 gesetzt.
         {
@@ -127,13 +127,12 @@ public class ProductControllLocal implements MqttCallback, Runnable {
                 System.out.println("Robi Nr." + Main.cfg.roboNr + " hat neuen Job angefordert");
 
             } catch (MqttException ex) {
-                System.out.println("1");
                 System.out.println(ex);
             }
-            // prodStep=0;
+             prodStep=0;//Dient dazu dass die schlaufe nicht widerholt wird.
         }
         /**
-         * Ist der NewJob nicht Leer und SendNewCoor true wird auf dem PathTarget eine Neue
+         * Ist der NewJob nicht Leer und SendNewCoord true wird auf dem PathTarget eine Neue
          * Koordinate und auf den PahtActions den String goToTarget gesendet um den nächsten punkt
          * anzufahren
          */
@@ -142,14 +141,13 @@ public class ProductControllLocal implements MqttCallback, Runnable {
 
             System.out.println("senden neue Coord");
             try {
-                Coord NewCoord = initAssignement(Integer.parseInt(NewJob));
-                mqtt.send(PathTarget, NewCoord);
-                mqtt.sendString(PathActions, "goToTarget");
+                Coord NewCoord = initAssignement(Integer.parseInt(NewJob));//erarbeiten von neuen Koordinaten
+                mqtt.send(PathTarget, NewCoord);//senden von den neuen Koordinaten
+                mqtt.sendString(PathActions, "goToTarget");//Befehl zum losfahren
                 System.out.println("Neue Koordinaten gesendet: " + NewCoord);
                 sendNewCoord = false;
 
             } catch (MqttException ex) {
-                System.out.println("2");
                 System.out.println(ex);
             }
 
