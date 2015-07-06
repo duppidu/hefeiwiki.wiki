@@ -7,7 +7,8 @@ package refBox;
 
 import comm.MqttCom;
 import java.util.Scanner;
-import main.Main;
+
+import main.StartUp;
 import org.eclipse.paho.client.mqttv3.MqttException;
 
 /**
@@ -17,7 +18,7 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 public class PoeRefbox
 {
     Scanner in = new Scanner(System.in, "ISO-8859-1");
-    MqttCom mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "Refbox2");
+    MqttCom mqtt = new MqttCom("tcp://" + StartUp.cfg.robotIp + ":1883", "Refbox2");
     public void start() throws MqttException
     {
        {

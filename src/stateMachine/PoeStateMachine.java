@@ -2,7 +2,7 @@ package stateMachine;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import main.Main;
+
 
 //Package Imports
 import cam.MarkerDetection;
@@ -12,6 +12,7 @@ import cam.ColorDetection;
 import comm.MqttCom;
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
+import main.StartUp;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -36,7 +37,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
     private String pathTag = "/robo/local/cam/tag";
     private String pathColor = "/robo/local/cam/color";
     private String pathOutput = "/robo/local/pos/output";
-    private String brokerIp = "tcp://" + Main.cfg.robotIp + ":1883";
+    private String brokerIp = "tcp://" + StartUp.cfg.robotIp + ":1883";
     private String clientId = "PoeRefBox";
     MarkerDetection md;
     ColorDetection cd;
@@ -51,7 +52,7 @@ public class PoeStateMachine implements Runnable, MqttCallback
     {
         mqtt = new MqttCom(brokerIp, clientId);
 
-        Main.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
+        StartUp.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
         mqtt.setCallback(this, pathActions);
         mqtt.setCallback(this, pathInPos);
         mqtt.setCallback(this, pathTag);
