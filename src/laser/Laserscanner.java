@@ -171,6 +171,12 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         {
             System.out.println("No Line detected!");
             status = "noLine";
+            cntNoLine++;
+            if (cntNoLine == measureCorners)
+            {
+                cntNoLine = 0;
+                cntMachine++;
+            }
         } else
         {
             //Filtert die Linien nach Länge der zu erkennenden Maschine
@@ -227,7 +233,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 }
                 cnt++;
             }
-            cntMachine++;
 
             /*Löscht die zuvor gefilterten Linien aus der Liste mithilfe des 
              Array of boolean.*/
@@ -252,14 +257,13 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 if (cntNoLine == measureCorners)
                 {
                     cntNoLine = 0;
-                } else
-                {
-                    cntMachine = 0;
+                    cntMachine++;
                 }
             } else
             {
                 calcPoint(vectors.get(0));
                 status = vectors.size() + " relevant Lines detected!";
+                cntMachine++;
             }
             System.out.println(status);
         }
