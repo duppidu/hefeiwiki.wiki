@@ -364,17 +364,28 @@ public class ExploControll implements MqttCallback, Runnable {
 
             if (workNr == 1)//Erster Arbeitsschritt
             {
-
                 newCoord = refbZone[0];
                 System.out.println("Work" + workNr + ": " + newCoord.toString());//Test
                 workNr++;//Anzahl Arbeitsschritte erhöhen  
                 return newCoord;
-
-            } else if (workNr == 2)//Zweiter Arbeitsschritt
+            }else if (workNr == 2)//Zweiter Arbeitsschritt
             {
                 newCoord = refbZone[1];
                 System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
                 return newCoord;
+            }else if(workNr == 3)//Dritter Arbeitsschritt
+            {
+            newCoord = refbZone[2];
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                return newCoord;
+            }else if(workNr == 4)//Vierter Arbeitschritt
+            {
+            newCoord = refbZone[3];
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                return newCoord;
+            }else
+            {
+                System.out.println("Keine Explore Ziel/Zone mehr");
             }
             /**
              * Robi 2 Fixe Arbeitszuweisung Die Arrayplätze sind fest zugewiesen
@@ -387,14 +398,27 @@ public class ExploControll implements MqttCallback, Runnable {
 
             if (workNr == 1)//Erster Arbeitsschritt
             {
-                newCoord = refbZone[2];
+                newCoord = refbZone[4];
                 workNr++;//Anzahl Arbeitsschritte erhöhen
                 return newCoord;
 
             } else if (workNr == 2)//Zweiter Arbeitsschritt erhöhen
             {
-                newCoord = refbZone[3];
+                newCoord = refbZone[5];
                 return newCoord;
+            }else if(workNr == 3)//Dritter Arbeitsschritt
+            {
+            newCoord = refbZone[6];
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                return newCoord;
+            }else if(workNr == 4)//Vierter Arbeitschritt
+            {
+            newCoord = refbZone[7];
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                return newCoord;
+            }else
+            {
+                System.out.println("Keine Explore Ziel/Zone mehr");
             }
             /**
              * Robi 3 Fixe Arbeitszuweisung Die Arrayplätze sind fest zugewiesen
@@ -406,14 +430,27 @@ public class ExploControll implements MqttCallback, Runnable {
 
             if (workNr == 1)//Erster Arbeitsschritt
             {
-                newCoord = refbZone[4];
+                newCoord = refbZone[8];
                 workNr++;//Anzahl Arbeitsschritte erhöhen
                 return newCoord;
 
             } else if (workNr == 2)//Zweiter Arbeitsschritt
             {
-                newCoord = refbZone[5];
+                newCoord = refbZone[9];
                 return newCoord;
+            }else if(workNr == 3)//Dritter Arbeitsschritt
+            {
+            newCoord = refbZone[10];
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                return newCoord;
+            }else if(workNr == 4)//Vierter Arbeitschritt
+            {
+            newCoord = refbZone[11];
+                System.out.println("Work" + workNr + ": " + newCoord.toString()); //Test
+                return newCoord;
+            }else
+            {
+                System.out.println("Keine Explore Ziel/Zone mehr");
             }
         }
 
