@@ -10,6 +10,7 @@
     <entry key="valueTillAvoid">5</entry>
     <entry key="withOfLane">350</entry>
     <entry key="fieldOffsetLeft">-5.15</entry>
+    <entry key="fieldOffsetRight">5.15</entry>
     <entry key="fieldOffsetTop">5.15</entry>
     <entry key="fieldOffsetBottom">0.85</entry>
 </properties>
