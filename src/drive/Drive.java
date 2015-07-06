@@ -471,7 +471,6 @@ public class Drive implements MqttCallback
                 done = false;
                 break;
         }
-        System.out.println(goToTargetCase);
         return done;
     }
 
@@ -505,7 +504,6 @@ public class Drive implements MqttCallback
         {
             omega = 0f;
             cntDone++;
-            System.out.println(cntDone);
         }
         if (cntDone == 6)
         {

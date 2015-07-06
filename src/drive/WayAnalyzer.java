@@ -245,8 +245,6 @@ public class WayAnalyzer implements Runnable {
          */
         if (tmpSpeed.getVx() != speed.getVx() || tmpSpeed.getVy() != speed.getVy() || tmpSpeed.getOmega() != speed.getOmega()) {
             try {
-                System.out.println("Send:                                " + speed);
-                System.out.println("Geschwindigkeit" + speed);
                 mqtt.send("/robo/local/pos/avoidingSpeed", speed);
             } catch (MqttException ex) {
                 Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
