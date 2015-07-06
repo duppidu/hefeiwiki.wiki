@@ -26,7 +26,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  */
 public class StateMachine implements Runnable, MqttCallback
 {
-    private String state, subState = "";
+    private String state, subState = "CheckInit";
     private MqttCom mqttLocal;
     private MqttCom mqttGeneral;
     private MarkerDetection md;
@@ -76,7 +76,7 @@ public class StateMachine implements Runnable, MqttCallback
         {
             mqttLocal = new MqttCom(BROKERLOCIP, CLIENTID);
             mqttGeneral = new MqttCom(BROKERGENIP, CLIENTID);
-            
+
             mqttLocal.setCallback(this, PATHACTIONS);
             mqttLocal.setCallback(this, PATHINPOS);
             mqttLocal.setCallback(this, PATHTAG);
@@ -386,7 +386,6 @@ public class StateMachine implements Runnable, MqttCallback
                         System.out.println("Ungültige message von " + PATHBREAK);
                         break;
                 }
-                subState = message.toString();
                 break;
             //Empfängt die Zielzonen von der Refbox und speichtert sie zwischen.
             case PATHREFZONES:
@@ -394,7 +393,10 @@ public class StateMachine implements Runnable, MqttCallback
                 break;
             //Empfängt die aktuelle Position des Robotinos.
             case PATHINPOS:
-                subState = message.toString();
+                if (!state.equals("Setup"))
+                {
+                    subState = message.toString();
+                }
                 break;
             //Empfängt das erkannte Tag von der Kamera.
             case PATHTAG:
