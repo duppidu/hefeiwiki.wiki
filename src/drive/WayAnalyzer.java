@@ -37,7 +37,7 @@ public class WayAnalyzer implements Runnable
     private int[] laserValues = new int[270];//Def Array für Laserwerte
     private int valueTillAvoid, arrayposLeftside = 136, arrayposRightside = 45, criticalCounterLeft = 0, criticalCounterRight = 0, smallestLaserValueLeft = 40000, smallestLaserValueRight = 40000, avoidLeftCounter = 0, avoidRightCounter = 0;//Def der Integer
     private float maxSpeed = 0f;//Def float
-    private double wide, middlelong, middle, middlesmall, small, targetDistance, angleLeftRad, angleRightRad, spareDistance, smallestAngleLeft, smallestAngleRight, widthOfLane;//Def double
+    private double wide, middlelong, middle, middlesmall, small, targetDistance, angleLeftRad, angleRightRad, spareDistance, smallestAngleLeft, smallestAngleRight, widthOfLane, fieldOffsetRight, fieldOffsetLeft;//Def double
     private Speed tmpSpeed;
 
     private MqttCom mqtt;   //Def Mosquito Broker
@@ -80,6 +80,8 @@ public class WayAnalyzer implements Runnable
             spareDistance = Double.valueOf(prop.getProperty("spareDistance"));//Reserve Distanz um Kollision an Hindernis zu vermeiden
             valueTillAvoid = Integer.valueOf(prop.getProperty("valueTillAvoid"));// Anzahl der Aufeinanderfolgen Lasermessung bevor ausgewichen wird
             widthOfLane = Double.valueOf(prop.getProperty("withOfLane"));//Schneisenbreit in welcher der Roboter verfährt
+            fieldOffsetLeft = Double.valueOf(prop.getProperty("fieldOffsetLeft"));//Schneisenbreit in welcher der Roboter verfährt
+            fieldOffsetRight = Double.valueOf(prop.getProperty("fieldOffsetRight"));//Schneisenbreit in welcher der Roboter verfährt
         } catch (FileNotFoundException ex)
         {
             Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
@@ -211,7 +213,7 @@ public class WayAnalyzer implements Runnable
             Wenn die Ausweichspriorität der rechten Seite höher oder gleich gross ist als die Ausweichspriorität links,
             wird um links auszuweichen die Methode "avoidLeft" aufgerufen und der kleinste Laserwert mit entsprechendem Winkel mitgegeben.
             */
-            if (avoidRightCounter >= avoidLeftCounter)
+            if (avoidRightCounter >= avoidLeftCounter && ( actCoord.getPhi() > 0 && actCoord.getPhi() < 180 && actCoord.getX() > fieldOffsetRight))
             {
                 avoidLeft(smallestLaserValueRight, smallestAngleRight);
             } 
