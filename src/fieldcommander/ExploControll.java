@@ -47,8 +47,8 @@ public class ExploControll implements MqttCallback, Runnable
     private int idNr;//ID vom TAG gewandelt
     private Lamps lamps;//Farben der Lampen
     private int oldId = 22345;//nicht 0 ist zum vergleich der id's dass nicht 2X gespeichert wird      
-    private boolean sendRefb = false; //Boolean einen definierten wer setzen
-    private boolean sendM = false;
+    private boolean sendRefb = false; //bei true, senden von Koordinaten und befehl zum fahen
+    private boolean sendM = false;//bei true, speichern der Maschine
     private boolean sendMap = true;//Senden von HashMap Machine an Main Broker zur Sicherung
     private static org.apache.log4j.Logger ExploLog;
 
