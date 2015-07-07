@@ -209,13 +209,11 @@ public class WayAnalyzer implements Runnable {
                  Roboter darf während dem Ausweichen nicht aus dem Feld fahren. Wenn der Roboter links ausweichen sollte und er dabei aus
                  dem Feld fahren würde oder die Schneise zu schmal wäre, wird er auf die rechte Seite ausweichen.
                  */
-                 if (actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() > fieldOffsetTop)
+                if (actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() > fieldOffsetTop)
                         || actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() < fieldOffsetLeft)
                         || actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() < fieldOffsetBottom)
-                        || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() > fieldOffsetRight))
-                
-                 {
-                    System.out.println("");
+                        || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() > fieldOffsetRight)) {
+                    
                     avoidRight(smallestLaserValueRight, smallestAngleRight);
                 } else {
 
@@ -234,17 +232,8 @@ public class WayAnalyzer implements Runnable {
                 if (actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() > fieldOffsetRight)
                         || actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() > fieldOffsetTop)
                         || actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() < fieldOffsetLeft)
-                        || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom))
-                 
-                {
-                    System.out.println("Genuegend Abstand von rechts");
-                    System.out.println(actCoord.getY() < fieldOffsetRight);
-                    System.out.println("Genuegend Abstand von oben");
-                    System.out.println(actCoord.getY() > fieldOffsetTop);
-                    System.out.println("Genuegend Abstand von links");
-                    System.out.println(actCoord.getX() < fieldOffsetLeft);
-                    System.out.println("Genuegend Abstand von unten");
-                    System.out.println(actCoord.getY() < fieldOffsetBottom);
+                        || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom)) {
+                   
                     avoidLeft(smallestLaserValueLeft, smallestAngleLeft);
                 } else {
                     avoidRight(smallestLaserValueLeft, smallestAngleLeft);
