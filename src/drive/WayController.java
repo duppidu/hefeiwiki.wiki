@@ -127,6 +127,20 @@ public class WayController implements MqttCallback, Runnable {
                 if (drive.goToTarget()) {
                     try {
 
+                        mqtt.sendString(pathInPos, "target");
+                        quest = "awaiting";
+                    } catch (MqttException ex) {
+
+                        Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                }
+
+                break;
+            case "goToField":  
+
+                if (drive.goToTarget()) {
+                    try {
+
                         mqtt.sendString(pathInPos, "field");
                         quest = "awaiting";
                     } catch (MqttException ex) {

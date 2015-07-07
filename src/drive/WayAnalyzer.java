@@ -48,7 +48,7 @@ public class WayAnalyzer implements Runnable
     private Speed speed;      //Def Speedklasse
     private Coord actCoord;      // Def Koordinaten
     private Laserscanner ls;// Instanzierung der aktuellen Laserdaten Singelton
-    
+
     private DistanceSensor sensor0; //Def Sensor0
     private DistanceSensor sensor1; //Def Sensor1
     private DistanceSensor sensor2; //Def Sensor2
@@ -78,8 +78,8 @@ public class WayAnalyzer implements Runnable
             FileInputStream fis = new FileInputStream("./config/drive.xml");//Instanzeirung des InputStreams auf Pfad "./config/drive.xml"
             prop.loadFromXML(fis);//Auslen des XML Files
             maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));     //Schreiben der Roboter Höchstgeschwindigkeit
-            infraredSafetyDistance = Float.valueOf("infraredSafetyDistance");
-            frontInfraredSafetyDistance = Float.valueOf("frontInfraredSafetyDistance");
+            infraredSafetyDistance = Float.valueOf(prop.getProperty("infraredSafetyDistance"));
+            frontInfraredSafetyDistance = Float.valueOf(prop.getProperty("frontInfraredSafetyDistance"));
             FileInputStream gis = new FileInputStream("./config/staticDistanceParams.xml");//Instanzeirung des InputStreams auf Pfad "./config/staticDistanceParams.xml"
             prop.loadFromXML(gis);//Auslesen des XML Files
             /*
@@ -105,7 +105,7 @@ public class WayAnalyzer implements Runnable
         {
             Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
         }
-        
+
         sensor0 = new DistanceSensor(); //Instanz Infrarotsensor 0
         sensor1 = new DistanceSensor(); //Instanz Infrarotsensor 1
         sensor2 = new DistanceSensor(); //Instanz Infrarotsensor 2
@@ -115,9 +115,8 @@ public class WayAnalyzer implements Runnable
         sensor6 = new DistanceSensor(); //Instanz Infrarotsensor 6
         sensor7 = new DistanceSensor(); //Instanz Infrarotsensor 7
         sensor8 = new DistanceSensor(); //Instanz Infrarotsensor 8
-        
-        
-        sensor0.setSensorNumber(0); 
+
+        sensor0.setSensorNumber(0);
         sensor1.setSensorNumber(1);
         sensor2.setSensorNumber(2);
         sensor3.setSensorNumber(3);
@@ -126,7 +125,7 @@ public class WayAnalyzer implements Runnable
         sensor6.setSensorNumber(6);
         sensor7.setSensorNumber(7);
         sensor8.setSensorNumber(8);
-        
+
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);//Aufruf eines eigenen unabhängigen Schedulers
         exSrv.scheduleAtFixedRate(this, 3000, 50, TimeUnit.MILLISECONDS);//Parameter des Scheduler executor Services
     }
@@ -298,31 +297,31 @@ public class WayAnalyzer implements Runnable
                     avoidRight(smallestLaserValueLeft, smallestAngleLeft);
                 }
             }
-            
-            if (sensor0.distance() < frontInfraredSafetyDistance 
+        }
+
+        if (sensor0.distance() < frontInfraredSafetyDistance
                 || sensor1.distance() < infraredSafetyDistance
                 || sensor8.distance() < infraredSafetyDistance)
-            {
-                speed.setSpeed(maxSpeed/-6, 0f, 10f);
-            }
-            
-            if (sensor2.distance() < frontInfraredSafetyDistance 
+        {
+            speed.setSpeed(maxSpeed / -6, 0f, 10f);
+        }
+
+        if (sensor2.distance() < infraredSafetyDistance
                 || sensor3.distance() < infraredSafetyDistance)
-            {
-                speed.setSpeed(0f, maxSpeed/6, 10f);
-            }
-            
-            if (sensor4.distance() < frontInfraredSafetyDistance 
+        {
+            speed.setSpeed(0f, maxSpeed / -6, 10f);
+        }
+
+        if (sensor4.distance() < infraredSafetyDistance
                 || sensor5.distance() < infraredSafetyDistance)
-            {
-                speed.setSpeed(maxSpeed/6, 0f, 10f);
-            }
-            
-            if (sensor6.distance() < frontInfraredSafetyDistance 
+        {
+            speed.setSpeed(maxSpeed / 6, 0f, 10f);
+        }
+
+        if (sensor6.distance() < infraredSafetyDistance
                 || sensor7.distance() < infraredSafetyDistance)
-            {
-                speed.setSpeed(0f, maxSpeed/-6, 10f);
-            }
+        {
+            speed.setSpeed(0f, maxSpeed / 6, 10f);
         }
         /*
          Sobald sich dann entsprechend nach den Methoden die Robotergeschwindigkeit 
@@ -380,7 +379,7 @@ public class WayAnalyzer implements Runnable
             isAvoidingLeft = true;
         } else if (calcDisObstacle <= small)
         {
-            speed.setSpeed(maxSpeed / -6, (maxSpeed/2), 0f);
+            speed.setSpeed(maxSpeed / -6, (maxSpeed / 2), 0f);
             isAvoidingLeft = true;
         }
         if (calcDisObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
