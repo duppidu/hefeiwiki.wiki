@@ -99,9 +99,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         System.out.println("lade lib");
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
 
-        //nehem des Video Streams 
-        System.out.println("take Video Capture");
-        capture = new VideoCapture(1);
+       
 
         //Startet die verbindung zum Broker auf die Robotino IP
         System.out.println("start mqtt");
@@ -384,6 +382,10 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         if (trackCount == 1)
         {
             System.out.println("ColorDetection Started");
+            
+             //nehem des Video Streams 
+        System.out.println("take Video Capture");
+        capture = new VideoCapture(1);
         }
         //Rot überprüfen
 
@@ -429,6 +431,8 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             //sende das Lampen Objekt auf den Broker
             mqttSend();
 
+            capture.release();
+            
             Thread.sleep(1000);
 
             //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
