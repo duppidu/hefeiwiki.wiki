@@ -268,7 +268,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             System.out.println(status);
         }
         return status;
-
     }
 
     /**

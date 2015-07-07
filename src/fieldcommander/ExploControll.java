@@ -56,7 +56,7 @@ public class ExploControll implements MqttCallback, Runnable
     MqttCom mqtt;
     MqttCom mq;
     //MQTT Topics Deklarieren
-    private final String PathRefbox = "/robo/local/refbox/zones";
+    private final String PathRefbox = "/robo/local/statemachine/zones";
     private final String PathActions = "/robo/local/pos/actions";
     private final String PathInPos = "/robo/local/pos/inpos";
     private final String PathNewTarget = "/robo/local/pos/target";
