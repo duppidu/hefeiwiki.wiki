@@ -169,11 +169,11 @@ public class ExploControll implements MqttCallback, Runnable
          * Sobald die HashMap Machine voll ist Sendet die komplette HashMap an
          * den Main Broker Zur Sicherung
          */
-        if (sendMap && (m.hmMachine.size() <= 12))
+        if (sendMap && (m.hmMachine.size() >= 12))
         {
             try
             {
-                mq.send(PathMapMachine, (Serializable) m.hmMachine);
+                mq.send(PathMapMachine, (Serializable) m.hmMachine,1,true);
                 System.out.println("Senden von hmMachine an Main Broker");
                 System.out.println(m.hmMachine.toString());
                 sendMap = false;//Stopen von senden der HM
