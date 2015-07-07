@@ -158,7 +158,7 @@ public class ExploControll implements MqttCallback, Runnable
             try
             {
                 mqtt.send(PathNewTarget, jobHandler());
-                mqtt.sendString(PathActions, "goToTarget");
+                mqtt.sendString(PathActions, "goToField");
                 sendRefb = false;
             } catch (MqttException ex)
             {
