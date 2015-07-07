@@ -17,6 +17,8 @@ import org.opencv.highgui.*;
 import org.opencv.imgproc.*;
 import org.opencv.core.CvType;
 
+
+
 public class ColorCalibrierung implements Observer
 {
     VideoCapture capture;
