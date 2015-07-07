@@ -38,6 +38,7 @@ public class WayAnalyzer implements Runnable
     private float maxSpeed = 0f;//Def float
     private double wide, middlelong, middle, middlesmall, small, targetDistance, angleLeftRad, angleRightRad, spareDistance, smallestAngleLeft, smallestAngleRight, widthOfLane, fieldOffsetRight, fieldOffsetLeft, fieldOffsetTop, fieldOffsetBottom;//Def double
     private Speed tmpSpeed;
+    private boolean isAvoidingRight = false, isAvoidingLeft = false;
 
     private MqttCom mqtt;   //Def Mosquito Broker
     private Properties prop;//Def Persistierung
@@ -219,7 +220,7 @@ public class WayAnalyzer implements Runnable
              Wenn die Ausweichspriorität der rechten Seite höher oder gleich gross ist als die Ausweichspriorität links,
              wird um links auszuweichen die Methode "avoidLeft" aufgerufen und der kleinste Laserwert mit entsprechendem Winkel mitgegeben.
              */
-            if (avoidRightCounter >= avoidLeftCounter)
+            if (avoidRightCounter >= avoidLeftCounter && isAvoidingRight == false)
             {
                 /*
                  Roboter darf während dem Ausweichen nicht aus dem Feld fahren. Wenn der Roboter links ausweichen sollte und er dabei aus
@@ -242,7 +243,7 @@ public class WayAnalyzer implements Runnable
              Wenn die Ausweichspriorität der rechten Seite kleiner ist als die Ausweichspriorität links,
              wird um rechts auszuweichen die Methode "avoidRight" aufgerufen und der kleinste Laserwert mit entsprechendem Winkel mitgegeben.
              */
-            if (avoidRightCounter < avoidLeftCounter)
+            if (avoidRightCounter < avoidLeftCounter && isAvoidingLeft == false)
             {
                 /*
                  Roboter darf während dem Ausweichen nicht aus dem Feld fahren. Wenn der Roboter rechts ausweichen sollte und er dabei aus
@@ -302,26 +303,28 @@ public class WayAnalyzer implements Runnable
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong)
         {
             speed.setSpeed(maxSpeed / 4, (maxSpeed / 6), 0f);
-
+            isAvoidingLeft = true;
         } else if (calcDisObstacle <= middlelong && calcDisObstacle >= middle)
         {
             speed.setSpeed(maxSpeed / 5, (maxSpeed / 5), 0f);
-
+            isAvoidingLeft = true;
         } else if (calcDisObstacle <= middle && calcDisObstacle >= middlesmall)
         {
             speed.setSpeed(maxSpeed / 6, (maxSpeed / 4), 0f);
-
+            isAvoidingLeft = true;
         } else if (calcDisObstacle <= middlesmall && calcDisObstacle >= small)
         {
             speed.setSpeed(0f, (maxSpeed / 3), 0f);
-
+            isAvoidingLeft = true;
         } else if (calcDisObstacle <= small)
         {
             speed.setSpeed(maxSpeed / -6, (maxSpeed/2), 0f);
+            isAvoidingLeft = true;
         }
         if (calcDisObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
             speed.setSpeed(10f, 0f, 10f);
+            isAvoidingLeft = false;
         }
     }
 
@@ -346,26 +349,32 @@ public class WayAnalyzer implements Runnable
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong)
         {
             speed.setSpeed((maxSpeed / 4), (maxSpeed / -6), 0f);
+            isAvoidingRight = true;
 
         } else if (calcDisObstacle <= middlelong && calcDisObstacle >= middle)
         {
             speed.setSpeed((maxSpeed / 5), (maxSpeed / -5), 0f);
+            isAvoidingRight = true;
 
         } else if (calcDisObstacle <= middle && calcDisObstacle >= middlesmall)
         {
             speed.setSpeed((maxSpeed / 6), (maxSpeed / -4), 0f);
+            isAvoidingRight = true;
 
         } else if (calcDisObstacle <= middlesmall && calcDisObstacle >= small)
         {
             speed.setSpeed((0f), (maxSpeed / -3), 0f);
+            isAvoidingRight = true;
 
         } else if (calcDisObstacle <= small)
         {
             speed.setSpeed((maxSpeed / -6), (maxSpeed / -2), 0f);
+            isAvoidingRight = true;
         }
         if (calcDisObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
             speed.setSpeed(10f, 0f, 10f);
+            isAvoidingRight = false;
         }
     }
 
