@@ -164,6 +164,7 @@ public class Drive implements MqttCallback
      * @return True wenn Infrarotwert in der sich ni der Toleranz befindet.
      * @author Bryan
      */
+    
     public boolean backwards()
     {
         boolean done = false;
@@ -181,6 +182,7 @@ public class Drive implements MqttCallback
             xSpeed = 0f;
             done = true;
         }
+        System.out.println(xSpeed);
         od.setVelocity(xSpeed, ySpeed, omega);
         return done;
     }
@@ -696,7 +698,7 @@ public class Drive implements MqttCallback
                     case 3:
                         try
                         {
-                            mqtt.send("/robo/local/pos/inpos", "backwards");
+                            mqtt.sendString("/robo/local/pos/inpos", "backwards");
                         } catch (MqttException ex)
                         {
                             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);

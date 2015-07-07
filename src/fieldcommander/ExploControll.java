@@ -56,17 +56,17 @@ public class ExploControll implements MqttCallback, Runnable
     MqttCom mqtt;
     MqttCom mq;
     //MQTT Topics Deklarieren
-    private String PathRefbox = "/robo/local/statemachine/zones";
-    private String PathActions = "/robo/local/pos/actions";
-    private String PathInPos = "/robo/local/pos/inpos";
-    private String PathNewTarget = "/robo/local/pos/target";
-    private String PathTag = "/robo/local/cam/tag";
-    private String PathColor = "/robo/local/cam/color";
-    private String PathPosIn = "/robo/local/pos/input";
-    private String PathPosOut = "/robo/local/pos/output";
-    private String PathMachine = "/field/complete/machine";
-    private String PathMqttUser = "ExploControll";
-    private String PathMapMachine = "/field/map/machine";
+    private final String PathRefbox = "/robo/local/refbox/zones";
+    private final String PathActions = "/robo/local/pos/actions";
+    private final String PathInPos = "/robo/local/pos/inpos";
+    private final String PathNewTarget = "/robo/local/pos/target";
+    private final String PathTag = "/robo/local/cam/tag";
+    private final String PathColor = "/robo/local/cam/color";
+    private final String PathPosIn = "/robo/local/pos/input";
+    private final String PathPosOut = "/robo/local/pos/output";
+    private final String PathMachine = "/field/complete/machine";
+    private final String PathMqttUser = "ExploControll";
+    private final String PathMapMachine = "/field/map/machine";
 
     //Banötigte instanzen werden erstellt 
     Zones z = new Zones();
@@ -174,7 +174,7 @@ public class ExploControll implements MqttCallback, Runnable
             try
             {
                 mq.send(PathMapMachine, (Serializable) m.hmMachine,1,true);
-                System.out.println("Senden von hmMachine an Main Broker");
+                ExploLog.debug("Senden von hmMachine zum Speichern an Main Broker");
                 System.out.println(m.hmMachine.toString());
                 sendMap = false;//Stopen von senden der HM
             } catch (MqttException ex)
@@ -239,7 +239,8 @@ public class ExploControll implements MqttCallback, Runnable
             actualRef = message.toString();
             actParts = actualRef.split("-Z");
             handleexploCoords(actParts);
-            System.out.println("ActualRef" + actualRef);
+            ExploLog.debug("ActualRef: " + actualRef);
+  
         }
         /**
          * IF Message Arrived from PathTag wird die ID gespeicher um die

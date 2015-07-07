@@ -115,7 +115,7 @@ public class WayController implements MqttCallback, Runnable {
         if (cc.crash()) {
             quest = "stop";
         } 
-         
+        
         switch (quest) {    //Auftrags-Case. Der String "quest" schaltet das case in den richtigen Ablauf
             /*
               Der Auftrag goToTarget gibt der Driveklasse den Auftrag zur Zielkoordinate zu fahren.
@@ -123,6 +123,20 @@ public class WayController implements MqttCallback, Runnable {
               zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
              */
             case "goToTarget":  
+
+                if (drive.goToTarget()) {
+                    try {
+
+                        mqtt.sendString(pathInPos, "target");
+                        quest = "awaiting";
+                    } catch (MqttException ex) {
+
+                        Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                }
+
+                break;
+            case "goToField":  
 
                 if (drive.goToTarget()) {
                     try {
@@ -486,6 +500,8 @@ public class WayController implements MqttCallback, Runnable {
         */
         if (topic.equals(pathActions)) {
             quest = message.toString();
+         
+        System.out.println(quest);
         }
         
         /*
