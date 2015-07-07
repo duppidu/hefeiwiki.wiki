@@ -116,6 +116,8 @@ public class WayController implements MqttCallback, Runnable {
             quest = "stop";
         } 
          
+        System.out.println(quest);
+        
         switch (quest) {    //Auftrags-Case. Der String "quest" schaltet das case in den richtigen Ablauf
             /*
               Der Auftrag goToTarget gibt der Driveklasse den Auftrag zur Zielkoordinate zu fahren.
