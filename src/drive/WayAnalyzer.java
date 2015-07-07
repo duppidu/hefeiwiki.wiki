@@ -206,13 +206,19 @@ public class WayAnalyzer implements Runnable {
              */
             if (avoidRightCounter >= avoidLeftCounter) {
                 /*
-                Roboter darf während dem Ausweichen nicht aus dem Feld fahren. Wenn der Roboter links ausweichen sollte und er dabei aus
-                dem Feld fahren würde oder die Schneise zu schmal wäre, wird er auf die rechte Seite ausweichen.
-                */
-                if (actCoord.getPhi() > 180 && actCoord.getPhi() < 360 && actCoord.getX() > fieldOffsetRight
+                 Roboter darf während dem Ausweichen nicht aus dem Feld fahren. Wenn der Roboter links ausweichen sollte und er dabei aus
+                 dem Feld fahren würde oder die Schneise zu schmal wäre, wird er auf die rechte Seite ausweichen.
+                 */
+                 if (actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && actCoord.getX() < fieldOffsetLeft
+                        || actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && actCoord.getY() < fieldOffsetBottom
+                        || actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && actCoord.getX() > fieldOffsetRight
+                        || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && actCoord.getY() > fieldOffsetTop)
+                /*if (actCoord.getPhi() > 180 && actCoord.getPhi() < 360 && actCoord.getX() > fieldOffsetRight
                         || (actCoord.getPhi() > 270 && actCoord.getPhi() < 360 || actCoord.getPhi() > 0 && actCoord.getPhi() < 90) && actCoord.getY() > fieldOffsetTop
                         || actCoord.getPhi() > 0 && actCoord.getPhi() < 180 && actCoord.getX() < fieldOffsetLeft
-                        || actCoord.getPhi() > 90 && actCoord.getPhi() < 270 && actCoord.getY() < fieldOffsetBottom) {
+                        || actCoord.getPhi() > 90 && actCoord.getPhi() < 270 && actCoord.getY() < fieldOffsetBottom)*/
+                 {
+                    System.out.println("");
                     avoidRight(smallestLaserValueRight, smallestAngleRight);
                 } else {
 
@@ -225,13 +231,26 @@ public class WayAnalyzer implements Runnable {
              */
             if (avoidRightCounter < avoidLeftCounter) {
                 /*
-                Roboter darf während dem Ausweichen nicht aus dem Feld fahren. Wenn der Roboter rechts ausweichen sollte und er dabei aus
-                dem Feld fahren würde oder die Schneise zu schmal wäre, wird er auf die linke Seite ausweichen.
-                */
-                if (actCoord.getPhi() > 0 && actCoord.getPhi() < 180 && actCoord.getX() > fieldOffsetRight
-                        || actCoord.getPhi() > 90 && actCoord.getPhi() < 270 && actCoord.getY() > fieldOffsetTop
-                        || actCoord.getPhi() > 180 && actCoord.getPhi() < 360 && actCoord.getX() < fieldOffsetLeft
-                        || (actCoord.getPhi() > 270 && actCoord.getPhi() < 360 || actCoord.getPhi() > 0 && actCoord.getPhi() < 90) && actCoord.getY() < fieldOffsetBottom) {
+                 Roboter darf während dem Ausweichen nicht aus dem Feld fahren. Wenn der Roboter rechts ausweichen sollte und er dabei aus
+                 dem Feld fahren würde oder die Schneise zu schmal wäre, wird er auf die linke Seite ausweichen.
+                 */
+                if (actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && actCoord.getY() < fieldOffsetBottom
+                        || actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && actCoord.getX() > fieldOffsetRight
+                        || actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && actCoord.getY() > fieldOffsetTop
+                        || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && actCoord.getX() < fieldOffsetLeft) 
+                    /*  if (actCoord.getPhi() > 0 && actCoord.getPhi() < 180 && actCoord.getX() > fieldOffsetRight
+                 || actCoord.getPhi() > 90 && actCoord.getPhi() < 270 && actCoord.getY() > fieldOffsetTop
+                 || actCoord.getPhi() > 180 && actCoord.getPhi() < 360 && actCoord.getX() < fieldOffsetLeft
+                 || (actCoord.getPhi() > 270 && actCoord.getPhi() < 360 || actCoord.getPhi() > 0 && actCoord.getPhi() < 90) && actCoord.getY() < fieldOffsetBottom) */ 
+                {
+                    System.out.println("Genuegend Abstand von rechts");
+                    System.out.println(actCoord.getY() < fieldOffsetRight);
+                    System.out.println("Genuegend Abstand von oben");
+                    System.out.println(actCoord.getY() > fieldOffsetTop);
+                    System.out.println("Genuegend Abstand von links");
+                    System.out.println(actCoord.getX() < fieldOffsetLeft);
+                    System.out.println("Genuegend Abstand von unten");
+                    System.out.println(actCoord.getY() < fieldOffsetBottom);
                     avoidLeft(smallestLaserValueLeft, smallestAngleLeft);
                 } else {
                     avoidRight(smallestLaserValueLeft, smallestAngleLeft);
@@ -245,8 +264,6 @@ public class WayAnalyzer implements Runnable {
          */
         if (tmpSpeed.getVx() != speed.getVx() || tmpSpeed.getVy() != speed.getVy() || tmpSpeed.getOmega() != speed.getOmega()) {
             try {
-                System.out.println("Send:                                " + speed);
-                System.out.println("Geschwindigkeit" + speed);
                 mqtt.send("/robo/local/pos/avoidingSpeed", speed);
             } catch (MqttException ex) {
                 Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
