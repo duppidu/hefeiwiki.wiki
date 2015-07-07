@@ -13,6 +13,7 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import refBox.PoeRefbox;
 import stateMachine.PoeStateMachine;
 import cam.ColorDetection;
+import stateMachine.StateMachine;
 
 /**
  *
@@ -91,7 +92,7 @@ public class StartUp
         ExploControll ec = null;
         PoeRefbox re = null;
         ColorDetection cd = null;
-        PoeStateMachine sm = null;
+        StateMachine sm = null;
         
 
         boolean repeat = true; //loopcontrol variable
@@ -154,7 +155,7 @@ public class StartUp
                         break;
                     case "initStatem":
                         System.out.println("Initialize Statemachine...");
-                        sm = new PoeStateMachine();
+                        sm = new StateMachine();
                         if (sm != null)
                         {
                             System.out.println("StateMachine initialized!");

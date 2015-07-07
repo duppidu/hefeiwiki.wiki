@@ -133,6 +133,9 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         hsv_min2 = new Scalar(1, 1, 1, 0);
         hsv_max2 = new Scalar(0, 0, 0, 0);
 
+        
+       
+        
         //Startet einen Scheduler aus dem Scheduler Pool in der Main Klasse
         //und gibt diesem die Werte so das er am Anfang 1 Sekunde wartet und nach diesem alle 50ms aufgerufen wird
         Main.exSrv.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
@@ -385,7 +388,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         {
             System.out.println("ColorDetection Started");
 
-            //nehem des Video Streams 
+             //nehem des Video Streams 
             System.out.println("take Video Capture");
             capture = new VideoCapture(1);
 
