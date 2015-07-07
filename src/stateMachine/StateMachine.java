@@ -195,7 +195,7 @@ public class StateMachine implements Runnable, MqttCallback
         switch (subState)
         {
             case "Wait":
-
+                System.out.println("explo started!!");
                 subState="StartExplo";//Provisorisch!!!!!
                 break;
             case "StartExplo":
@@ -203,6 +203,7 @@ public class StateMachine implements Runnable, MqttCallback
                 try
                 {
                     mqttLocal.sendString(PATHSTATEZONES, zones);
+                    System.out.println("Explo started!!");
                 } catch (MqttException ex)
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
@@ -382,7 +383,7 @@ public class StateMachine implements Runnable, MqttCallback
                 break;
             //Empfängt die aktuelle Position des Robotinos.
             case PATHINPOS:
-                if (!phase.equals("Setup"))
+                if (!phase.equals("PRE_GAME"))
                 {
                     subState = message.toString();
                 }
