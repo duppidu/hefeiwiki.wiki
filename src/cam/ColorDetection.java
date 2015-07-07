@@ -122,7 +122,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         //die Rückmeldung soll in dieser Klasse erhalten werden
         mqttClient.setCallback(this);
         
-        capture.read(webcam_image);
+       
         
         //Matrixen
         webcam_image = new Mat();
@@ -136,9 +136,9 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         hsv_min2 = new Scalar(1, 1, 1, 0);
         hsv_max2 = new Scalar(0, 0, 0, 0);
         
-        //Schreibt den Video Stream in eine Matrix
+        //Schreibt den Video Stream in eine Matrix    
         //somit wird ersichtlich ob die Kamera läuft da sie dan zu leuchten beginnt
-        
+         capture.read(webcam_image);
 
         //Startet einen Scheduler aus dem Scheduler Pool in der Main Klasse
         //und gibt diesem die Werte so das er am Anfang 1 Sekunde wartet und nach diesem alle 50ms aufgerufen wird
