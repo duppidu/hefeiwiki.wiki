@@ -209,14 +209,11 @@ public class WayAnalyzer implements Runnable {
                  Roboter darf während dem Ausweichen nicht aus dem Feld fahren. Wenn der Roboter links ausweichen sollte und er dabei aus
                  dem Feld fahren würde oder die Schneise zu schmal wäre, wird er auf die rechte Seite ausweichen.
                  */
-                 if (actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && actCoord.getX() < fieldOffsetLeft
-                        || actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && actCoord.getY() < fieldOffsetBottom
-                        || actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && actCoord.getX() > fieldOffsetRight
-                        || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && actCoord.getY() > fieldOffsetTop)
-                /*if (actCoord.getPhi() > 180 && actCoord.getPhi() < 360 && actCoord.getX() > fieldOffsetRight
-                        || (actCoord.getPhi() > 270 && actCoord.getPhi() < 360 || actCoord.getPhi() > 0 && actCoord.getPhi() < 90) && actCoord.getY() > fieldOffsetTop
-                        || actCoord.getPhi() > 0 && actCoord.getPhi() < 180 && actCoord.getX() < fieldOffsetLeft
-                        || actCoord.getPhi() > 90 && actCoord.getPhi() < 270 && actCoord.getY() < fieldOffsetBottom)*/
+                 if (actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() > fieldOffsetTop)
+                        || actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() < fieldOffsetLeft)
+                        || actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() < fieldOffsetBottom)
+                        || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() > fieldOffsetRight))
+                
                  {
                     System.out.println("");
                     avoidRight(smallestLaserValueRight, smallestAngleRight);
@@ -234,14 +231,11 @@ public class WayAnalyzer implements Runnable {
                  Roboter darf während dem Ausweichen nicht aus dem Feld fahren. Wenn der Roboter rechts ausweichen sollte und er dabei aus
                  dem Feld fahren würde oder die Schneise zu schmal wäre, wird er auf die linke Seite ausweichen.
                  */
-                if (actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && actCoord.getY() < fieldOffsetBottom
-                        || actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && actCoord.getX() > fieldOffsetRight
-                        || actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && actCoord.getY() > fieldOffsetTop
-                        || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && actCoord.getX() < fieldOffsetLeft) 
-                    /*  if (actCoord.getPhi() > 0 && actCoord.getPhi() < 180 && actCoord.getX() > fieldOffsetRight
-                 || actCoord.getPhi() > 90 && actCoord.getPhi() < 270 && actCoord.getY() > fieldOffsetTop
-                 || actCoord.getPhi() > 180 && actCoord.getPhi() < 360 && actCoord.getX() < fieldOffsetLeft
-                 || (actCoord.getPhi() > 270 && actCoord.getPhi() < 360 || actCoord.getPhi() > 0 && actCoord.getPhi() < 90) && actCoord.getY() < fieldOffsetBottom) */ 
+                if (actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() > fieldOffsetRight)
+                        || actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() > fieldOffsetTop)
+                        || actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() < fieldOffsetLeft)
+                        || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom))
+                 
                 {
                     System.out.println("Genuegend Abstand von rechts");
                     System.out.println(actCoord.getY() < fieldOffsetRight);
