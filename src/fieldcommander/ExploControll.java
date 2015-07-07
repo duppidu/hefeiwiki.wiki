@@ -47,8 +47,8 @@ public class ExploControll implements MqttCallback, Runnable
     private int idNr;//ID vom TAG gewandelt
     private Lamps lamps;//Farben der Lampen
     private int oldId = 22345;//nicht 0 ist zum vergleich der id's dass nicht 2X gespeichert wird      
-    private boolean sendRefb = false; //Boolean einen definierten wer setzen
-    private boolean sendM = false;
+    private boolean sendRefb = false; //bei true, senden von Koordinaten und befehl zum fahen
+    private boolean sendM = false;//bei true, speichern der Maschine
     private boolean sendMap = true;//Senden von HashMap Machine an Main Broker zur Sicherung
     private static org.apache.log4j.Logger ExploLog;
 
@@ -313,7 +313,7 @@ public class ExploControll implements MqttCallback, Runnable
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
             saveMachine((Machine) d);//Speicher empfangene Maschine in HM
-            ExploLog.debug("Machine From Broker Recieved"+((Machine) d).toString());
+            ExploLog.debug("Machine From Broker Recieved: "+((Machine) d).toString());
 
         }
     }
@@ -554,6 +554,7 @@ public class ExploControll implements MqttCallback, Runnable
                 mq.send(PathMachine, machineIn);//Senden von Machine In an Main Broker
                 mq.send(PathMachine, machineOut);//Senden von Maschine Out an Main Broker
                 oldId = idNr;//Aktuelle ID in alte ID schreiben
+                ExploLog.debug("Cyan > Machine Input Side: "+machineIn.toString()+" Machine Output Side: "+machineOut.toString());
             } else if (("Magenta".equals(StartUp.cfg.teamColor)) && !(m.ifCyan(idNr)))//Testet ob erhaltene ID zu unserer Farbe gehört(Magenta)
             {
                 m.fill(machineIn);//Speichern von Maschine In in HM
@@ -561,6 +562,8 @@ public class ExploControll implements MqttCallback, Runnable
                 mq.send(PathMachine, machineIn);//Senden von Machine In an Main Broker
                 mq.send(PathMachine, machineOut);//Senden von Machine Out an Main Broker
                 oldId = idNr;//Aktuelle ID in alte ID schreiben
+                ExploLog.debug("Magenta > Machine Input Side: "+machineIn.toString()+" Machine Output Side: "+machineOut.toString());
+                
             } else
             {
                 ExploLog.debug("Enemy Machine Detected");
