@@ -26,6 +26,8 @@ import java.util.logging.Logger;
  * X-Coordinates of the Tag) and safe the input into a variable (in this case a
  * double). With the getTagCoordinatesXDouble() method the coordinates can be
  * used in other Programs.
+ * 
+ * The program is handled by the drive class
  */
 public class MarkerCoordinates
   {
