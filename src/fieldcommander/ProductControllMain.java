@@ -11,7 +11,9 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import main.LogFact;
 import main.Main;
+import main.StartUp;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -32,18 +34,20 @@ public class ProductControllMain implements MqttCallback, Runnable
 
     //MQTT Section
     MqttCom mqttRobi1, mqttRobi2, mqttRobi3, mqttMaster;
-    private String PathMqttUser = "ProductControll";
-    private String PathNewJob1 = "/robo/local/job/newjob1";//Robi 1
-    private String PathNewJob2 = "/robo/local/job/newjob2";//Robi 2
-    private String PathNewJob3 = "/robo/local/job/newjob3";//Robi 3
-    private String NeedJob = "/field/job/getjob";//Master PC
+    private final String PathMqttUser = "ProductControll";
+    private final String PathNewJob1 = "/robo/local/job/newjob1";//Robi 1
+    private final String PathNewJob2 = "/robo/local/job/newjob2";//Robi 2
+    private final String PathNewJob3 = "/robo/local/job/newjob3";//Robi 3
+    private final String NeedJob = "/field/job/getjob";//Master PC
  
-    private String ipMaster = "tcp://172.26.0.2:1883";
-    private String IpRobi1 = "tcp://172.26.1.1:1883";
-    private String IpRobi2 = "tcp://172.26.1.2:1883";
-    private String IpRobi3 = "tcp://172.26.1.3:1883";
+    private final String ipMaster = "tcp://172.26.0.2:1883";
+    private final String IpRobi1 = "tcp://172.26.1.1:1883";
+    private final String IpRobi2 = "tcp://172.26.1.2:1883";
+    private final String IpRobi3 = "tcp://172.26.1.3:1883";
 
     static List<Integer> jobs = new ArrayList<>();//Speichern von allen Jobs
+    
+    private static org.apache.log4j.Logger pc;
 
     /**
      * Konstruktor
@@ -54,14 +58,14 @@ public class ProductControllMain implements MqttCallback, Runnable
     {
         //ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
         
-        System.out.println("Scheduler startet");
         mqttRobi1 = new MqttCom(IpRobi1, PathMqttUser);
         //mqttRobi2 = new MqttCom(IpRobi2, PathMqttUser);
         //mqttRobi3 = new MqttCom(IpRobi3, PathMqttUser);
         mqttMaster = new MqttCom(ipMaster, PathMqttUser);
         
         mqttMaster.setCallback(this,NeedJob);
-        Main.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
+        ProductControllMain.pc = LogFact.getProductControllMain();// Logger
+        StartUp.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
     }
 
     /**
@@ -75,9 +79,8 @@ public class ProductControllMain implements MqttCallback, Runnable
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception
     {
-        System.out.println("Arreifed");
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
-        System.out.println(message);
+
 
         /**
          * Auswahl des Robis
@@ -87,14 +90,18 @@ public class ProductControllMain implements MqttCallback, Runnable
             if (message.toString().equals("1"))
             {
                 sendJobRobi1 = true;
+                pc.debug("Message: Need Job From Robotino 1");
             }
             if (message.toString().equals("2"))
             {
                 sendJobRobi2 = true;
+                pc.debug("Message: Need Job From Robotino 2");
             }
             if (message.toString().equals("3"))
             {
                 sendJobRobi3 = true;
+                pc.debug("Message: Need Job From Robotino 3");
+                
             }
 
         }
@@ -107,11 +114,11 @@ public class ProductControllMain implements MqttCallback, Runnable
         
         if (sendJobRobi1)//Auftrag für Robi1
         {
-            System.out.println("Sendibus");
             try
             {
                 mqttRobi1.sendString(PathNewJob1, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
                 sendJobRobi1 = false;//Reset von Sendebefehl
+                pc.debug("Send New Job to Broker");
             } catch (MqttException ex)
             {
                 Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
@@ -152,7 +159,6 @@ public class ProductControllMain implements MqttCallback, Runnable
     public Integer jobHandler()
     {
         int NewJob = 0;
-        System.out.println("Start JobHandler");
         for (int k = 0; k <= 3; k++)
         {
             if (k == 0)//Suchen nach Job mit Produkt 0
@@ -162,13 +168,13 @@ public class ProductControllMain implements MqttCallback, Runnable
 
                     if (jobs.get(i) == 0)
                     {
-                        System.out.println("Gefundener Job: " + k);//Teast
+                        pc.debug("Found Job: " + k);// Log Entry
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
-                        System.out.println("Removed Job: " + k);//Test
+                        pc.debug("Removed Job: "+k);// Log Entry
                         i = jobs.size();//beenden der Schleife
                         k = 3;//beenden der Schleife
-                        System.out.println("JobHandler Schleife exit");//Test
+                        pc.debug("Return Job and Continue");// Log Entry
                     }
                 }
 
@@ -179,13 +185,13 @@ public class ProductControllMain implements MqttCallback, Runnable
 
                     if (jobs.get(i) == 1)
                     {
-                        System.out.println("Gefundener Job: " + k);//Teast
+                        pc.debug("Found Job: " + k);// Log Entry
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
-                        System.out.println("Removed Job: " + k);//Test
+                        pc.debug("Removed Job: "+k);// Log Entry
                         i = jobs.size();//beenden der Schleife
                         k = 3;//beenden der Schleife
-                        System.out.println("JobHandler Schleife exit");//Test
+                        pc.debug("Return Job and Continue");// Log Entry
                     }
                 }
             } else if (k == 2)//Suchen nach Job mit Produkt 2
@@ -195,13 +201,13 @@ public class ProductControllMain implements MqttCallback, Runnable
 
                     if (jobs.get(i) == 2)
                     {
-                        System.out.println("Gefundener Job: " + k);//Teast
+                        pc.debug("Found Job: " + k);// Log Entry
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
-                        System.out.println("Removed Job: " + k);//Test
+                        pc.debug("Removed Job: "+k);// Log Entry
                         i = jobs.size();//beenden der Schleife
                         k = 3;//beenden der Schleife
-                        System.out.println("JobHandler Schleife exit ");//Test
+                        pc.debug("Return Job and Continue");// Log Entry
                     }
                 }
             } else if (k == 3)//Suchen nach Job mit Produkt 3
@@ -211,13 +217,13 @@ public class ProductControllMain implements MqttCallback, Runnable
 
                     if (jobs.get(i) == 3)
                     {
-                        System.out.println("Gefundener Job: " + k);//Teast
+                        pc.debug("Found Job: " + k);// Log Entry
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
-                        System.out.println("Removed Job: " + k);//Test
+                        pc.debug("Removed Job: "+k);// Log Entry
                         i = jobs.size();//beenden der Schleife
                         k = 3;//beenden der Schleife
-                        System.out.println("JobHandler Schleife exit");//Test
+                        pc.debug("Return Job and Continue");// Log Entry
                     }
                 }
 

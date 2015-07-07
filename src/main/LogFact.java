@@ -21,6 +21,7 @@ public class LogFact
     public Logger SPEED_PERCENT_LOGGER;
     public Logger MACHINE_LOGGER;
     public Logger FIELDCOMMANDER_LOGGER;
+    public Logger ProdContrM_LOGGER;
     
     private LogFact()
     {
@@ -79,13 +80,28 @@ public class LogFact
         this.FIELDCOMMANDER_LOGGER.setLevel(org.apache.log4j.Level.ALL);
         try
         {
-            this.FIELDCOMMANDER_LOGGER.addAppender(new FileAppender(detailedLayout, "logs/Fieldcommander.log"));
+            this.FIELDCOMMANDER_LOGGER.addAppender(new FileAppender(detailedLayout, "logs/fieldcommander.log"));
         }
         catch (IOException ex)
         {
             this.MAIN_LOGGER.error("Not possible to add fileappender to FIELDCOMMANDER_LOGGER. Message: " + ex.getMessage());
         }
         //</editor-fold>
+        
+        //<editor-fold defaultstate="collapsed" desc="Product Controll Main LOGGER">
+        this.ProdContrM_LOGGER  = org.apache.log4j.Logger.getLogger("ProdContrM_LOGGER");
+        this.ProdContrM_LOGGER.addAppender(consoleAppender);
+        this.ProdContrM_LOGGER.setLevel(org.apache.log4j.Level.ALL);
+        try
+        {
+            this.ProdContrM_LOGGER.addAppender(new FileAppender(detailedLayout, "logs/productmain.log"));
+        }
+        catch (IOException ex)
+        {
+            this.MAIN_LOGGER.error("Not possible to add fileappender to ProdContrM_LOGGER. Message: " + ex.getMessage());
+        }
+        //</editor-fold>
+        
     }
     
     public static Logger getMain()
@@ -105,6 +121,11 @@ public class LogFact
     public static Logger getFieldcommander()
     {
         return getInstance().FIELDCOMMANDER_LOGGER;
+    }
+    
+    public static Logger getProductControllMain()
+    {
+        return getInstance().ProdContrM_LOGGER;
     }
     
     private static LogFact getInstance()
