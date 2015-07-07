@@ -699,6 +699,8 @@ public class Drive implements MqttCallback
                         {
                             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
                         }
+                        explore=0;
+                        exploreCase = "recMachine";
                         break;
                     default:
                         break;
@@ -794,15 +796,12 @@ public class Drive implements MqttCallback
                         switch (goToTargetCase)
                         {
                             case "accelerate":
-                                System.out.println("accelerate");
                                 xSpeed = maxSpeed;
                                 break;
                             case "travel":
-                                System.out.println("travel");
                                 xSpeed = maxSpeed;
                                 break;
                             case "decelerate":
-                                System.out.println("decelerate");
                                 xSpeed = aproachSpeed;
                                 break;
                             default:
@@ -824,7 +823,6 @@ public class Drive implements MqttCallback
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     /*public void temp() // solange wir keie Banden haben brauchen wir diese Methode.
