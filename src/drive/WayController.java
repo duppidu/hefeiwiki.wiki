@@ -115,8 +115,6 @@ public class WayController implements MqttCallback, Runnable {
         if (cc.crash()) {
             quest = "stop";
         } 
-         
-        System.out.println(quest);
         
         switch (quest) {    //Auftrags-Case. Der String "quest" schaltet das case in den richtigen Ablauf
             /*
@@ -488,6 +486,8 @@ public class WayController implements MqttCallback, Runnable {
         */
         if (topic.equals(pathActions)) {
             quest = message.toString();
+         
+        System.out.println(quest);
         }
         
         /*
