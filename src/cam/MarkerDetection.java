@@ -27,7 +27,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  */
 public class MarkerDetection implements Runnable
 {
-
+long systemTime;
     private String DataName = "/home/robotino/alvar-2.0.0-sdk-linux64-gcc44/bin/MachineID.txt"; //Path to the file which will be read out
     private String PathToProgram = "/home/robotino/alvar-2.0.0-sdk-linux64-gcc44/bin/"; //Path to the C++ program
     private String machineID; //Saved Machine ID as String
@@ -72,6 +72,7 @@ public class MarkerDetection implements Runnable
             builder.directory(new File(PathToProgram)); //Directory in which the process is operating
             proc = builder.start(); //Start of the process
             Thread.sleep(2500); //Sleep to make sure the program is properly running
+            systemTime = System.currentTimeMillis();
         } catch (InterruptedException ex)
         {
             System.out.println("Error start C++ program!");
@@ -101,8 +102,17 @@ public class MarkerDetection implements Runnable
      */
     public void detection() throws IOException, InterruptedException
     {
-        long systemTime = System.currentTimeMillis();
+        
         long timeOutTime = systemTime + 10000;
+        /**
+         * As soon the timeout time has been reached, the
+         * timeOut variable will be switched to true
+         */
+        if (System.currentTimeMillis() == timeOutTime)
+        {
+            timeOut = true;
+            
+        }
 
         System.out.println("Looking for Marker...");
 
@@ -138,7 +148,7 @@ public class MarkerDetection implements Runnable
              * As soon as the triggervariable has been triggered, the ID will bi
              * sent to the MQTT Broker
              */
-            if (foundMarker == true)
+            if (foundMarker == true || timeOut==true)
             {
 
                 try
@@ -154,15 +164,7 @@ public class MarkerDetection implements Runnable
                 }
 
             }
-        } /**
-         * As soon the timeout time has been reached and no file exists, the
-         * timeOut variable will be switched to true
-         */
-        else if (f.exists() == false && System.currentTimeMillis() == timeOutTime)
-        {
-            timeOut = true;
-            mqttSend();
-        }
+        } 
 
     }
 
