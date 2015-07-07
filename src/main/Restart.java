@@ -46,7 +46,6 @@ public class Restart implements MqttCallback {
         if (topic.equals(PathMachine)) {
             if (message.toString().equals("restart")) {
                 
-                
                 mainLog.debug("Restart Command Recieved");
             }
         }

@@ -1,0 +1,13 @@
+2015-07-07 13:05:28,470 DEBUG [MQTT Call: ProductControll] Message: Need Job From Robotino 1 
+2015-07-07 13:05:28,476 DEBUG [pool-1-thread-3] Found Job: 0 
+2015-07-07 13:05:28,476 DEBUG [pool-1-thread-3] Removed Job: 0 
+2015-07-07 13:05:28,476 DEBUG [pool-1-thread-3] Return Job and Continue 
+2015-07-07 13:07:32,079 DEBUG [MQTT Call: ProductControll] Message: Need Job From Robotino 1 
+2015-07-07 13:07:32,220 DEBUG [pool-1-thread-4] Found Job: 0 
+2015-07-07 13:07:32,220 DEBUG [pool-1-thread-4] Removed Job: 0 
+2015-07-07 13:07:32,220 DEBUG [pool-1-thread-4] Return Job and Continue 
+2015-07-07 13:08:58,275 DEBUG [MQTT Call: ProductControll] Message: Need Job From Robotino 1 
+2015-07-07 13:08:58,430 DEBUG [pool-1-thread-4] Found Job: 0 
+2015-07-07 13:08:58,430 DEBUG [pool-1-thread-4] Removed Job: 0 
+2015-07-07 13:08:58,431 DEBUG [pool-1-thread-4] Return Job and Continue 
+2015-07-07 13:08:58,457 DEBUG [pool-1-thread-4] Send New Job to Broker 
