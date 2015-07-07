@@ -74,8 +74,8 @@ public class Drive implements MqttCallback
     private int explore = 0; //Wird in Switch Case benötigt um zu entscheiden in welche Ecke der Robotino gehen muss.
     private int pixelTol; //Toleranz für das ausrichten mittels Kamera.
     private int cntInit = 0; //Zähler für die Zyklen, welche für den Durchschnitt der Laserwerte gebraucht werden
-    private int tmpLaserY; //Temporärer Durchschnitt der Laserwerte in Y
-    private int tmpLaserX; //Temporärer Durchschnitt der Laserwerte in Y
+    private double tmpLaserY; //Temporärer Durchschnitt der Laserwerte in Y
+    private double tmpLaserX; //Temporärer Durchschnitt der Laserwerte in Y
     private int laserShift; //Verschiebung des Lasers von der Mitte des Robotinos
 
     private MqttCom mqtt;
@@ -577,12 +577,20 @@ public class Drive implements MqttCallback
                 switch (StartUp.cfg.teamColor)
                 {
                     case "Cyan":
-                        pc.setPos(new Coord(bandDistX + (tmpLaserY + laserShift / 1000), bandDistY + (tmpLaserX / 1000), 180));     //Setzen der aktuell errechneten Werte.
+                        double x=((tmpLaserY + laserShift) / 1000)+bandDistX;
+                        double y=(tmpLaserX / 1000)+bandDistY;
+                        System.out.println("Position set: "+x+" "+y+" 180");
+                        pc.setPos(new Coord(x, y, 180));     //Setzen der aktuell errechneten Werte.
                         done = true;
+                        //System.out.println("Position setted with X="+(bandDistX + ((tmpLaserY + laserShift) / 1000))+" Y="+ (bandDistY + (tmpLaserX / 1000))+" Phi=180");
                         break;
                     case "Magenta":
-                        pc.setPos(new Coord(bandDistX - (tmpLaserY - laserShift / 1000), bandDistY + (tmpLaserX / 1000), 0));     //Setzen der aktuell errechneten Werte.
+                        double xx=-((tmpLaserY + laserShift) / 1000)-bandDistX;
+                        double yy= (tmpLaserX / 1000)+bandDistY;
+                        System.out.println("Position set: "+xx+" "+yy+" 0");
+                        pc.setPos(new Coord(xx, yy, 0));     //Setzen der aktuell errechneten Werte.
                         done = true;
+                        //System.out.println("Position setted with X="+(-bandDistX - ((tmpLaserY - laserShift) / 1000))+" Y="+ (bandDistY + (tmpLaserX / 1000))+" Phi=0");
                         break;
                     default:
                         System.out.println("Invalid Teamcolor!!!");
@@ -821,8 +829,8 @@ public class Drive implements MqttCallback
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
-    public void temp() // solange wir keie Banden haben brauchen wir diese Methode.
+    /*public void temp() // solange wir keie Banden haben brauchen wir diese Methode.
     {
         pc.setPos(new Coord(0, 0, 90));
-    }
+    }*/
 }

@@ -7,6 +7,8 @@ package refBox;
 
 import comm.MqttCom;
 import java.util.Scanner;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import main.StartUp;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -22,15 +24,22 @@ public class PoeRefbox
     public void start() throws MqttException
     {
        {
-       System.out.println("Enter: start to Start");
-       String userInput = in.nextLine();
+       //System.out.println("Enter: start to Start");
+       //String userInput = in.nextLine();
        //if(userInput.equals("start"))
       // {
            System.out.println("Send Zones: Z1 Z2 Z3 Z4 Z5 Z7");
-           mqtt.sendString("/robo/local/refbox/zones", "-Z1-Z2-Z3-Z4-Z5-Z7");
+           mqtt.sendString("/robo/local/refbox/zones", "-Z17-Z2-Z3-Z4-Z5-Z7");
            System.out.println("Sent");
-      // }
-       
+           try
+           {
+               Thread.sleep(120000);
+               // }
+           } catch (InterruptedException ex)
+           {
+               Logger.getLogger(PoeRefbox.class.getName()).log(Level.SEVERE, null, ex);
+           }
+           mqtt.sendString("/robo/local/refbox/phase", "EXPLORATION");
        }   
     }
     

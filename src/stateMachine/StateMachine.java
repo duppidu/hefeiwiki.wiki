@@ -26,7 +26,8 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  */
 public class StateMachine implements Runnable, MqttCallback
 {
-    private String state, subState = "CheckInit";
+    private String phase = "PRE_GAME", subState = "CheckInit";//Providurisch!!!!
+    private String state="RUNNING";
     private MqttCom mqttLocal;
     private MqttCom mqttGeneral;
     private MarkerDetection md;
@@ -38,10 +39,10 @@ public class StateMachine implements Runnable, MqttCallback
     private final String PATHTAG = "/robo/local/cam/tag";
     private final String PATHCOLOR = "/robo/local/cam/color";
     private final String PATHOUTPUT = "/robo/local/pos/output";
+    private final String PATHPHASE= "/robo/local/refbox/phase";
     private final String PATHSTATE = "/robo/local/refbox/state";
     private final String PATHINIT = "/robo/local/pos/init";
     private final String PATHTARGET = "/robo/local/pos/target";
-    private final String PATHBREAK = "/robo/local/refbox/pause";
     private final String PATHREFZONES = "/robo/local/refbox/zones";
     private final String PATHSTATEZONES = "/robo/local/statemachine/zones";
     private final String PATHONFIELD = "/field/stateMachine/onField";
@@ -60,9 +61,10 @@ public class StateMachine implements Runnable, MqttCallback
     public StateMachine()
     {
         startCoords = new Coord[3];
-        startCoords[0] = new Coord(0.4, 0.5, 90);
-        startCoords[1] = new Coord(1, 0.5, 90);
-        startCoords[2] = new Coord(1.6, 0.5, 90);
+        startCoords[0] = new Coord(3, 1, 90);
+        startCoords[1] = new Coord(3, 1.5, 90);
+        startCoords[2] = new Coord(3, 2, 90);
+        connectMqtt();
         StartUp.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);
     }
 
@@ -82,10 +84,10 @@ public class StateMachine implements Runnable, MqttCallback
             mqttLocal.setCallback(this, PATHTAG);
             mqttLocal.setCallback(this, PATHCOLOR);
             mqttLocal.setCallback(this, PATHOUTPUT);
+            mqttLocal.setCallback(this, PATHPHASE);
             mqttLocal.setCallback(this, PATHSTATE);
             mqttLocal.setCallback(this, PATHINIT);
             mqttLocal.setCallback(this, PATHTARGET);
-            mqttLocal.setCallback(this, PATHBREAK);
             mqttLocal.setCallback(this, PATHREFZONES);
             mqttLocal.setCallback(this, PATHSTATEZONES);
 
@@ -101,15 +103,15 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handle()
     {
-        switch (state)
+        switch (phase)
         {
-            case "Setup":
+            case "PRE_GAME":
                 handleSetup();
                 break;
-            case "Exploration":
+            case "EXPLORATION":
                 handleExplo();
                 break;
-            case "Production":
+            case "PRODUCTION":
                 handleProd();
                 break;
             default:
@@ -143,7 +145,7 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     try
                     {
-                        mqttLocal.sendString(PATHACTIONS, "setCoords");
+                        mqttLocal.sendString(PATHACTIONS, "initCoords");
                     } catch (MqttException ex)
                     {
                         Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
@@ -173,6 +175,7 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "Wait";
+                //phase = "EXPLORATION";//Provisorisch!!!!
             }
             break;
             case "Break":
@@ -193,6 +196,7 @@ public class StateMachine implements Runnable, MqttCallback
         {
             case "Wait":
 
+                subState="StartExplo";//Provisorisch!!!!!
                 break;
             case "StartExplo":
             {
@@ -357,9 +361,11 @@ public class StateMachine implements Runnable, MqttCallback
                 subState = "CheckInit";
                 break;
             //Empfängt die aktuelle Spielphase von der Refbox.
-            case PATHSTATE:
-                state = message.toString();
+            case PATHPHASE:
+                phase = message.toString();
                 break;
+            case PATHSTATE:
+                state =message.toString();
             //Empfängt die Bestätigung, dass die Position gesetzt wurde.
             case PATHINIT:
                 if (message.toString().equals("coordsSetted"))
@@ -370,30 +376,13 @@ public class StateMachine implements Runnable, MqttCallback
                     System.out.println("Ungültige message von " + PATHINIT);
                 }
                 break;
-            //Empfängt der PausenStatus von der Refbox.
-            case PATHBREAK:
-                String lastState = null;
-                switch (message.toString())
-                {
-                    case "startBreak":
-                        lastState = subState;
-                        subState = "Break";
-                        break;
-                    case "endBreak":
-                        subState = lastState;
-                        break;
-                    default:
-                        System.out.println("Ungültige message von " + PATHBREAK);
-                        break;
-                }
-                break;
             //Empfängt die Zielzonen von der Refbox und speichtert sie zwischen.
             case PATHREFZONES:
                 zones = message.toString();
                 break;
             //Empfängt die aktuelle Position des Robotinos.
             case PATHINPOS:
-                if (!state.equals("Setup"))
+                if (!phase.equals("Setup"))
                 {
                     subState = message.toString();
                 }
@@ -411,7 +400,7 @@ public class StateMachine implements Runnable, MqttCallback
                 }
                 break;
             default:
-                System.out.println("Ungültiges topic!");
+                //System.out.println("Ungültiges topic!");
                 break;
         }
     }
