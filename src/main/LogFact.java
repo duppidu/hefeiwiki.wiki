@@ -85,7 +85,7 @@ public class LogFact
         {
             this.MAIN_LOGGER.error("Not possible to add fileappender to FIELDCOMMANDER_LOGGER. Message: " + ex.getMessage());
         }
-//</editor-fold>
+        //</editor-fold>
     }
     
     public static Logger getMain()

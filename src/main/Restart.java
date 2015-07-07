@@ -13,20 +13,22 @@ import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
+
 /**
  *
  * @author Lukas Hofmann
  */
 public class Restart implements MqttCallback {
-
+    
+        private static org.apache.log4j.Logger mainLog;
     private String PathMqttUser = "Restart";
     private String PathMachine = "/robo/local/restart";
-
     MqttCom mqtt;
 
     public void Restart() throws MqttException {
         mqtt = new MqttCom("tcp://" + StartUp.cfg.robotIp + ":1883", PathMqttUser);
         mqtt.setCallback(this, PathMachine);
+        Restart.mainLog = LogFact.getMain();
 
     }
 
@@ -44,6 +46,8 @@ public class Restart implements MqttCallback {
         if (topic.equals(PathMachine)) {
             if (message.toString().equals("restart")) {
                 
+                
+                mainLog.debug("Restart Command Recieved");
             }
         }
 
