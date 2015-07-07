@@ -18,6 +18,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import main.Main;
 import org.eclipse.paho.client.mqttv3.MqttException;
+import rec.robotino.api2.DistanceSensor;
 
 /**
  * Der WayAnalyzer wertet die Lasersensordaten aus und berechnet so eine
@@ -36,6 +37,8 @@ public class WayAnalyzer implements Runnable
     private int[] laserValues = new int[270];//Def Array für Laserwerte
     private int valueTillAvoid, arrayposLeftside = 136, arrayposRightside = 45, criticalCounterLeft = 0, criticalCounterRight = 0, smallestLaserValueLeft = 40000, smallestLaserValueRight = 40000, avoidLeftCounter = 0, avoidRightCounter = 0;//Def der Integer
     private float maxSpeed = 0f;//Def float
+    private float frontInfraredSafetyDistance;
+    private float infraredSafetyDistance;
     private double wide, middlelong, middle, middlesmall, small, targetDistance, angleLeftRad, angleRightRad, spareDistance, smallestAngleLeft, smallestAngleRight, widthOfLane, fieldOffsetRight, fieldOffsetLeft, fieldOffsetTop, fieldOffsetBottom;//Def double
     private Speed tmpSpeed;
     private boolean isAvoidingRight = false, isAvoidingLeft = false;
@@ -45,6 +48,16 @@ public class WayAnalyzer implements Runnable
     private Speed speed;      //Def Speedklasse
     private Coord actCoord;      // Def Koordinaten
     private Laserscanner ls;// Instanzierung der aktuellen Laserdaten Singelton
+    
+    private DistanceSensor sensor0; //Def Sensor0
+    private DistanceSensor sensor1; //Def Sensor1
+    private DistanceSensor sensor2; //Def Sensor2
+    private DistanceSensor sensor3; //Def Sensor3
+    private DistanceSensor sensor4; //Def Sensor4
+    private DistanceSensor sensor5; //Def Sensor5
+    private DistanceSensor sensor6; //Def Sensor6
+    private DistanceSensor sensor7; //Def Sensor7
+    private DistanceSensor sensor8; //Def Sensor8
 
     /**
      *
@@ -65,6 +78,8 @@ public class WayAnalyzer implements Runnable
             FileInputStream fis = new FileInputStream("./config/drive.xml");//Instanzeirung des InputStreams auf Pfad "./config/drive.xml"
             prop.loadFromXML(fis);//Auslen des XML Files
             maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));     //Schreiben der Roboter Höchstgeschwindigkeit
+            infraredSafetyDistance = Float.valueOf("infraredSafetyDistance");
+            frontInfraredSafetyDistance = Float.valueOf("frontInfraredSafetyDistance");
             FileInputStream gis = new FileInputStream("./config/staticDistanceParams.xml");//Instanzeirung des InputStreams auf Pfad "./config/staticDistanceParams.xml"
             prop.loadFromXML(gis);//Auslesen des XML Files
             /*
@@ -90,6 +105,28 @@ public class WayAnalyzer implements Runnable
         {
             Logger.getLogger(WayAnalyzer.class.getName()).log(Level.SEVERE, null, ex);
         }
+        
+        sensor0 = new DistanceSensor(); //Instanz Infrarotsensor 0
+        sensor1 = new DistanceSensor(); //Instanz Infrarotsensor 1
+        sensor2 = new DistanceSensor(); //Instanz Infrarotsensor 2
+        sensor3 = new DistanceSensor(); //Instanz Infrarotsensor 3
+        sensor4 = new DistanceSensor(); //Instanz Infrarotsensor 4
+        sensor5 = new DistanceSensor(); //Instanz Infrarotsensor 5
+        sensor6 = new DistanceSensor(); //Instanz Infrarotsensor 6
+        sensor7 = new DistanceSensor(); //Instanz Infrarotsensor 7
+        sensor8 = new DistanceSensor(); //Instanz Infrarotsensor 8
+        
+        
+        sensor0.setSensorNumber(0); 
+        sensor1.setSensorNumber(1);
+        sensor2.setSensorNumber(2);
+        sensor3.setSensorNumber(3);
+        sensor4.setSensorNumber(4);
+        sensor5.setSensorNumber(5);
+        sensor6.setSensorNumber(6);
+        sensor7.setSensorNumber(7);
+        sensor8.setSensorNumber(8);
+        
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);//Aufruf eines eigenen unabhängigen Schedulers
         exSrv.scheduleAtFixedRate(this, 3000, 50, TimeUnit.MILLISECONDS);//Parameter des Scheduler executor Services
     }
@@ -260,6 +297,31 @@ public class WayAnalyzer implements Runnable
                 {
                     avoidRight(smallestLaserValueLeft, smallestAngleLeft);
                 }
+            }
+            
+            if (sensor0.distance() < frontInfraredSafetyDistance 
+                || sensor1.distance() < infraredSafetyDistance
+                || sensor8.distance() < infraredSafetyDistance)
+            {
+                speed.setSpeed(maxSpeed/-6, 0f, 10f);
+            }
+            
+            if (sensor2.distance() < frontInfraredSafetyDistance 
+                || sensor3.distance() < infraredSafetyDistance)
+            {
+                speed.setSpeed(0f, maxSpeed/6, 10f);
+            }
+            
+            if (sensor4.distance() < frontInfraredSafetyDistance 
+                || sensor5.distance() < infraredSafetyDistance)
+            {
+                speed.setSpeed(maxSpeed/6, 0f, 10f);
+            }
+            
+            if (sensor6.distance() < frontInfraredSafetyDistance 
+                || sensor7.distance() < infraredSafetyDistance)
+            {
+                speed.setSpeed(0f, maxSpeed/-6, 10f);
             }
         }
         /*
