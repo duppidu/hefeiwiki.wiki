@@ -173,7 +173,7 @@ public class ExploControll implements MqttCallback, Runnable
         {
             try
             {
-                mq.send(PathMapMachine, (Serializable) m.hmMachine);
+                mq.send(PathMapMachine, (Serializable) m.hmMachine,1,true);
                 System.out.println("Senden von hmMachine an Main Broker");
                 System.out.println(m.hmMachine.toString());
                 sendMap = false;//Stopen von senden der HM
