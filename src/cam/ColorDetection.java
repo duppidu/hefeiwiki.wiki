@@ -25,26 +25,29 @@ import org.opencv.core.Scalar;
 import org.opencv.core.Size;
 import org.opencv.highgui.*;
 import org.opencv.imgproc.*;
+
 /**
- * In dieser Klasse wird mit Hilfe der OpenCV Bibliothek die Lampensäule auf Leuchten überprüft.
- * Die Lampe kann 3 zustände aufweisen leuchten, blinken oder sie kann aus sein.
- * Nach der überprüfung wird das Lampen Objekt an den Broker gesendet.
+ * In dieser Klasse wird mit Hilfe der OpenCV Bibliothek die Lampensäule auf
+ * Leuchten überprüft. Die Lampe kann 3 zustände aufweisen leuchten, blinken
+ * oder sie kann aus sein. Nach der überprüfung wird das Lampen Objekt an den
+ * Broker gesendet.
+ *
  * @author thomas.duppenthaler
  */
 public class ColorDetection implements Observer, Runnable, MqttCallback
 {
     //Client vom MQTT
     MqttClient mqttClient;
-    
+
     //Nachricht an den Broker
     MqttMessage message;
 
     //Brokerpfad
     private final String pathMqtt = "/robo/local/cam/color";
-    
+
     //Broker IP
     private final String ipMqttLocal = "tcp://" + Main.cfg.robotIp + ":1883";
-   
+
     //Username
     private final String mqttUser = "ColorDetection";
 
@@ -53,45 +56,46 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
     //Matrixen der verschiedenen Bilder
     Mat webcam_image, hsv_image, thresholded, thresholded2;
-    
+
     //Farbwerte in HSV
     Scalar hsv_min, hsv_max, hsv_min2, hsv_max2;
-    
+
     //Objekt der Lampensäule die dan an den Broker geschickt wird
     Lamps l1 = new Lamps();
-    
+
     //Startwerte der Position der gesuchten Farbe
     int startXMin, startXMax, startYMin, startYMax;
-    
+
     //Schlusswerte der Position der gesuchten Farbe
     int endXMin, endXMax, endYMin, endYMax;
-    
+
     //wird True wenn eine Farbe erkannt wird
     boolean redDetected, orangeDetected, greenDetected;
-    
+
     //Farbe die gesucht wird
     String colorToTrack = "red";
-    
+
     //zählt die anzahl Suchen 
     int trackCount = 1;
-    
+
     //Anzahl wie oft jede Farbe gesucht wird
     public static final int ANZCOUNTS = 41;
-    
+
     //Tolleranz wie oft die Farbe nicht erkannt werden darf so dass sie immernoch als nicht leuchtend zählt
     public static final int COUNTTOLLERANZ = 8;
-    
+
     //Zähler wie oft eine Farbe nicht gefunden wird
     int countRed = 0, countOrange = 0, countGreen = 0;
-    
+
     //startet die Lampen detektierung
     boolean startDetection = false;
-    
-/**
- * Konstruktor der das Programm automatisch beim instanzieren startet
- * @throws MqttException
- * @throws InterruptedException 
- */
+
+    /**
+     * Konstruktor der das Programm automatisch beim instanzieren startet
+     *
+     * @throws MqttException
+     * @throws InterruptedException
+     */
     public ColorDetection() throws MqttException, InterruptedException
     {
 
@@ -99,12 +103,10 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         System.out.println("lade lib");
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
 
-       
-
         //Startet die verbindung zum Broker auf die Robotino IP
         System.out.println("start mqtt");
         mqttClient = new MqttClient(ipMqttLocal, mqttUser);
-        
+
         //connectet zum Broker
         System.out.println("start connecting");
         mqttClient.connect();
@@ -115,10 +117,10 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         //Einschreiben auf das Broker-Topic "/robo/local/cam/color" um Meldungen auf diesem zu erhalten
         System.out.println("subscribe");
         mqttClient.subscribe(pathMqtt);
-        
+
         //die Rückmeldung soll in dieser Klasse erhalten werden
         mqttClient.setCallback(this);
-        
+
         //Matrixen
         webcam_image = new Mat();
         hsv_image = new Mat();
@@ -130,10 +132,8 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         hsv_max = new Scalar(0, 0, 0, 0);
         hsv_min2 = new Scalar(1, 1, 1, 0);
         hsv_max2 = new Scalar(0, 0, 0, 0);
-        
-        //Schreibt den Video Stream in eine Matrix
-        //somit wird ersichtlich ob die Kamera läuft da sie dan zu leuchten beginnt
-        
+
+      
 
         //Startet einen Scheduler aus dem Scheduler Pool in der Main Klasse
         //und gibt diesem die Werte so das er am Anfang 1 Sekunde wartet und nach diesem alle 50ms aufgerufen wird
@@ -144,9 +144,10 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
     /**
      * In trackColor wird mit den vorgegebenen Farben nach Konturen gesucht.
-     * zuerst wird auf dem RGB Bild(das normale) mit den Werten der hsv_min und hsv_max gesucht
-     * danach wird auf dem HSV Konvertierten Bild mit den Werten hsv_min2 und hsv_max2 gesucht
-     * Wenn eine Farbe auf beiden Bidlern gefunden wird wird sie durch das Programm dedektiert.
+     * zuerst wird auf dem RGB Bild(das normale) mit den Werten der hsv_min und
+     * hsv_max gesucht danach wird auf dem HSV Konvertierten Bild mit den Werten
+     * hsv_min2 und hsv_max2 gesucht Wenn eine Farbe auf beiden Bidlern gefunden
+     * wird wird sie durch das Programm dedektiert.
      */
     private void trackColor()
     {
@@ -213,9 +214,10 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
     /**
      * Verändert die hsv Variablen so das sie auf die Rotefabe zutreffen grenzt
-     * mit X und Y den suchbereich auf dem Bild ein
-     * Die Farb Scalars sind auf ein leuchtenden Weiss eingestellt so dass das leuchten der Lampe detektiert werden kann.
-     * Die suche wird nur durch die Position eingeschränkt.
+     * mit X und Y den suchbereich auf dem Bild ein Die Farb Scalars sind auf
+     * ein leuchtenden Weiss eingestellt so dass das leuchten der Lampe
+     * detektiert werden kann. Die suche wird nur durch die Position
+     * eingeschränkt.
      */
     public void surchRed()
     {
@@ -266,9 +268,10 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
     /**
      * Verändert die hsv Variablen so das sie auf die Orangefabe zutreffen
-     * grenzt mit X und Y den suchbereich auf dem Bild ein
-     * Die Farb Scalars sind auf ein leuchtenden Weiss eingestellt so dass das leuchten der Lampe detektiert werden kann.
-     * Die suche wird nur durch die Position eingeschränkt.
+     * grenzt mit X und Y den suchbereich auf dem Bild ein Die Farb Scalars sind
+     * auf ein leuchtenden Weiss eingestellt so dass das leuchten der Lampe
+     * detektiert werden kann. Die suche wird nur durch die Position
+     * eingeschränkt.
      */
     public void surchOrange()
     {
@@ -318,12 +321,13 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
     /**
      * Verändert die hsv Variablen so das sie auf die Grünefabe zutreffen grenzt
-     * mit X und Y den suchbereich auf dem Bild ein
-     * Die Farb Scalars sind auf ein leuchtenden Weiss eingestellt so dass das leuchten der Lampe detektiert werden kann.
-     * Die suche wird nur durch die Position eingeschränkt.
+     * mit X und Y den suchbereich auf dem Bild ein Die Farb Scalars sind auf
+     * ein leuchtenden Weiss eingestellt so dass das leuchten der Lampe
+     * detektiert werden kann. Die suche wird nur durch die Position
+     * eingeschränkt.
      */
     public void surchGreen()
-    {  
+    {
         //Werte für Grün nicht Leuchtnend
         /*
          hsv_min = new Scalar(52, 62, 43, 0);
@@ -382,12 +386,15 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         if (trackCount == 1)
         {
             System.out.println("ColorDetection Started");
+
+            //nehem des Video Streams 
+            System.out.println("take Video Capture");
+            capture = new VideoCapture(1);
             
-             //nehem des Video Streams 
-        System.out.println("take Video Capture");
-        capture = new VideoCapture(1);
-        
+              //Schreibt den Video Stream in eine Matrix    
+        //somit wird ersichtlich ob die Kamera läuft da sie dan zu leuchten beginnt
         capture.read(webcam_image);
+
         }
         //Rot überprüfen
 
@@ -426,17 +433,16 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
             //auswertung der erfassten Farbresultate
             //colorAnalyze();
-            
             //auswerten von Licht
             lightAnalyze();
 
             //sende das Lampen Objekt auf den Broker
             mqttSend();
 
-            capture.release();
-            
             Thread.sleep(1000);
 
+            capture.release();
+            capture = null;
             //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
             colorToTrack = "red";
             trackCount = 1;
@@ -445,9 +451,6 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             countGreen = 0;
             startDetection = false;
 
-           
-
-            
         }
 
     }
@@ -520,7 +523,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             l1.setGreenOn(false);
             l1.setGreenFlashing(false);
         }
-        
+
         //Ausgabe der Resultate in Konsole
         System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
         System.out.println(l1.toString());
@@ -585,10 +588,11 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
     }
 
     /**
-     * Methode zum Senden eines Lampen Objektes an den Broker
-     * Die Lampe wird zuerst in ein für den Broker gut verarbeitbares Format konvertiert
-     * einen sogenannten ByteStream.
-     * Dieser ByteStream wird dan auf den Broker gesendet
+     * Methode zum Senden eines Lampen Objektes an den Broker Die Lampe wird
+     * zuerst in ein für den Broker gut verarbeitbares Format konvertiert einen
+     * sogenannten ByteStream. Dieser ByteStream wird dan auf den Broker
+     * gesendet
+     *
      * @throws IOException
      * @throws InterruptedException
      */
