@@ -301,23 +301,23 @@ public class WayAnalyzer implements Runnable
         //Je nach Distanz zum Hindernis werden di Geschwindigkeiten angepasst
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong)
         {
-            speed.setSpeed(maxSpeed / 3, (maxSpeed / 6), 0f);
+            speed.setSpeed(maxSpeed / 4, (maxSpeed / 6), 0f);
 
         } else if (calcDisObstacle <= middlelong && calcDisObstacle >= middle)
         {
-            speed.setSpeed(maxSpeed / 4, (maxSpeed / 5), 0f);
+            speed.setSpeed(maxSpeed / 5, (maxSpeed / 5), 0f);
 
         } else if (calcDisObstacle <= middle && calcDisObstacle >= middlesmall)
         {
-            speed.setSpeed(maxSpeed / 5, (maxSpeed / 4), 0f);
+            speed.setSpeed(maxSpeed / 6, (maxSpeed / 4), 0f);
 
         } else if (calcDisObstacle <= middlesmall && calcDisObstacle >= small)
         {
-            speed.setSpeed(maxSpeed / 6, (maxSpeed / 3), 0f);
+            speed.setSpeed(0f, (maxSpeed / 3), 0f);
 
         } else if (calcDisObstacle <= small)
         {
-            speed.setSpeed(0f, (maxSpeed/2), 0f);
+            speed.setSpeed(maxSpeed / -6, (maxSpeed/2), 0f);
         }
         if (calcDisObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
@@ -345,23 +345,23 @@ public class WayAnalyzer implements Runnable
         //Je nach Distanz zum Hindernis werden di Geschwindigkeiten angepasst
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong)
         {
-            speed.setSpeed((maxSpeed / 3), (maxSpeed / -6), 0f);
+            speed.setSpeed((maxSpeed / 4), (maxSpeed / -6), 0f);
 
         } else if (calcDisObstacle <= middlelong && calcDisObstacle >= middle)
         {
-            speed.setSpeed((maxSpeed / 4), (maxSpeed / -5), 0f);
+            speed.setSpeed((maxSpeed / 5), (maxSpeed / -5), 0f);
 
         } else if (calcDisObstacle <= middle && calcDisObstacle >= middlesmall)
         {
-            speed.setSpeed((maxSpeed / 5), (maxSpeed / -4), 0f);
+            speed.setSpeed((maxSpeed / 6), (maxSpeed / -4), 0f);
 
         } else if (calcDisObstacle <= middlesmall && calcDisObstacle >= small)
         {
-            speed.setSpeed((maxSpeed / 6), (maxSpeed / -3), 0f);
+            speed.setSpeed((0f), (maxSpeed / -3), 0f);
 
         } else if (calcDisObstacle <= small)
         {
-            speed.setSpeed((0f), (maxSpeed / -2), 0f);
+            speed.setSpeed((maxSpeed / -6), (maxSpeed / -2), 0f);
         }
         if (calcDisObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {

@@ -688,7 +688,7 @@ public class Drive implements MqttCallback
                     case 3:
                         try
                         {
-                            mqtt.send("/robo/local/pos/inpos", "backwards");
+                            mqtt.sendString("/robo/local/pos/inpos", "backwards");
                         } catch (MqttException ex)
                         {
                             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
