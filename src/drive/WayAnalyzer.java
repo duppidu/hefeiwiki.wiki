@@ -426,9 +426,10 @@ public class WayAnalyzer implements Runnable
         {
             speed.setSpeed(maxSpeed / -6, (maxSpeed / 2), 0f);
         }*/
-        float avoidSpeed = (float) (wide - disObstacle);
+        float avoidSpeed = (float) (disObstacle/wide);
         
-        speed.setSpeed((float) (wide*0.5-avoidSpeed*Math.cos(angle)), (float) (avoidSpeed*Math.sin(angle)), 10f);
+        speed.setSpeed((float) (0.5-avoidSpeed*Math.cos(angle)*maxSpeed), (float) (avoidSpeed*Math.sin(angle)*maxSpeed), 10f);
+        
         if (disObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
             speed.setSpeed(10f, 0f, 10f);
@@ -477,9 +478,9 @@ public class WayAnalyzer implements Runnable
             speed.setSpeed((maxSpeed / -6), (maxSpeed / -2), 0f);
         }*/
         
-        float avoidSpeed = (float) (wide - disObstacle);
+        float avoidSpeed = (float) (disObstacle/wide);
         
-        speed.setSpeed((float) (wide*0.5-avoidSpeed*Math.sin(angle)), (float) (avoidSpeed*Math.cos(angle)), 10f);
+        speed.setSpeed((float) (0.5-avoidSpeed*Math.sin(angle)*maxSpeed), (float) (avoidSpeed*Math.cos(angle)*maxSpeed), 10f);
         
         if (disObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
