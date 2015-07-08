@@ -391,7 +391,7 @@ public class WayAnalyzer implements Runnable
         //System.out.println("Winkel links    "+Math.toDegrees(angle));
         //System.out.println("Distanz   "+ disObstacle);
         //Je nach Distanz zum Hindernis werden di Geschwindigkeiten angepasst
-        isAvoidingLeft = true;
+        isAvoidingLeft = true;/*
         if (calcDisObstacle <= wide && calcDisObstacle >= middlelong)
         {
             speed.setSpeed(maxSpeed / 4, (maxSpeed / 6), 0f);
@@ -407,7 +407,10 @@ public class WayAnalyzer implements Runnable
         } else if (calcDisObstacle <= small)
         {
             speed.setSpeed(maxSpeed / -6, (maxSpeed / 2), 0f);
-        }
+        }*/
+        float avoidSpeed = (float) (wide - disObstacle);
+        
+        speed.setSpeed((float) (wide*0.5-avoidSpeed*Math.cos(angle)), (float) (avoidSpeed*Math.sin(angle)), 10f);
         if (calcDisObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
             speed.setSpeed(10f, 0f, 10f);
@@ -430,32 +433,37 @@ public class WayAnalyzer implements Runnable
     {
 
 //        checkRightSide();
-        double calcDisObstacle = disObstacle;// * Math.cos(angle);
+//        double calcDisObstacle = disObstacle;// * Math.cos(angle);
         //System.out.println("Winkel rechts    "+Math.toDegrees(angle));
         //System.out.println("Distanz   "+ disObstacle);
         //Je nach Distanz zum Hindernis werden di Geschwindigkeiten angepasst
-        isAvoidingRight = true;
-        if (calcDisObstacle <= wide && calcDisObstacle >= middlelong)
+        isAvoidingRight = true;/*
+        if (disObstacle <= wide && calcDisObstacle >= middlelong)
         {
             speed.setSpeed((maxSpeed / 4), (maxSpeed / -6), 0f);
 
-        } else if (calcDisObstacle <= middlelong && calcDisObstacle >= middle)
+        } else if (disObstacle <= middlelong && calcDisObstacle >= middle)
         {
             speed.setSpeed((maxSpeed / 5), (maxSpeed / -5), 0f);
 
-        } else if (calcDisObstacle <= middle && calcDisObstacle >= middlesmall)
+        } else if (disObstacle <= middle && calcDisObstacle >= middlesmall)
         {
             speed.setSpeed((maxSpeed / 6), (maxSpeed / -4), 0f);
 
-        } else if (calcDisObstacle <= middlesmall && calcDisObstacle >= small)
+        } else if (disObstacle <= middlesmall && calcDisObstacle >= small)
         {
             speed.setSpeed((0f), (maxSpeed / -3), 0f);
 
-        } else if (calcDisObstacle <= small)
+        } else if (disObstacle <= small)
         {
             speed.setSpeed((maxSpeed / -6), (maxSpeed / -2), 0f);
-        }
-        if (calcDisObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
+        }*/
+        
+        float avoidSpeed = (float) (wide - disObstacle);
+        
+        speed.setSpeed((float) (wide*0.5-avoidSpeed*Math.sin(angle)), (float) (avoidSpeed*Math.cos(angle)), 10f);
+        
+        if (disObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
             speed.setSpeed(10f, 0f, 10f);
             isAvoidingRight = false;
