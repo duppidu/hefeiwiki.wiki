@@ -180,7 +180,7 @@ public class MarkerDetection implements Runnable
                     terminateDetection();
                 } 
           
-          
+          System.out.println("run marker");
           
         try
           {
