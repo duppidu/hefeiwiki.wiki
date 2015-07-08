@@ -90,7 +90,7 @@ public class MarkerDetection implements Runnable
         proc.destroy(); //Shut down the C++ Programm
         f.delete(); //Deletes the file with the ID (Safety-> see documentation)
         System.out.println("Shutdown Scheduler");
-        scheduler.shutdownNow();//Shuts down the scheduler of the Java program
+        //scheduler.shutdownNow();//Shuts down the scheduler of the Java program
 
       }
 
