@@ -257,7 +257,8 @@ public class WayAnalyzer implements Runnable
         if (avoidLeftCounter == 0 && avoidRightCounter == 0 && !actCoord.inRangePhi(Drive.target, 20))
         {
             speed.setSpeed(10f, 0f, 10f);// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
-
+            isAvoidingLeft = false;
+            isAvoidingRight = false;
         } else
         {
             /*
@@ -277,7 +278,7 @@ public class WayAnalyzer implements Runnable
                         || checkLeftSide2())
                 {
                     avoidRight(smallestLaserValueRight, smallestAngleRight);
-                } else// if (isAvoidingRight == false)
+                } else if (isAvoidingRight == false)
                 {
                     avoidLeft(smallestLaserValueRight, smallestAngleRight);
                 }
@@ -314,7 +315,7 @@ public class WayAnalyzer implements Runnable
                     System.out.println(actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom));
                     */
                     avoidLeft(smallestLaserValueLeft, smallestAngleLeft);
-                } else// if (isAvoidingLeft == false)
+                } else if (isAvoidingLeft == false)
                 {
                     avoidRight(smallestLaserValueLeft, smallestAngleLeft);
                 }
@@ -518,7 +519,6 @@ public class WayAnalyzer implements Runnable
         if (cnt > valueTillAvoid)
         {
             ok = true;
-            System.out.println("links nicht frei");
         }
         arrayPosObstLeft = 210;
         return ok;
@@ -543,7 +543,6 @@ public class WayAnalyzer implements Runnable
         if (cnt > valueTillAvoid)
         {
             ok = true;
-            System.out.println("rechts nicht frei");
         }
         arrayPosObstRight = 30;
         return ok;
