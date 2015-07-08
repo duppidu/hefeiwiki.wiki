@@ -132,6 +132,7 @@ public class MarkerCoordinates
     public static void main(String[] args) throws IOException
       {
         MarkerCoordinates mc = new MarkerCoordinates();
+        mc.startCoordinateDetection();
 
       }
 
