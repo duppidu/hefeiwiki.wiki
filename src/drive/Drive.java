@@ -329,7 +329,7 @@ public class Drive implements MqttCallback
 
                 case "start":
                     //Der Robotino wird mittels Laser ausgerichtet
-                    if (laserAlign(ls.getDistances()))
+                    if (laserAlign(ls.getDistances(), 10))
                     {
                         approachCase = "align";
                     }
@@ -337,7 +337,7 @@ public class Drive implements MqttCallback
 
                 case "center":
                     //Der Robotino wird mittels Laser ausgerichtet
-                    laserAlign(ls.getDistances());
+                    laserAlign(ls.getDistances(), 10);
                     //Der Robotino wird am Tag zentriert
                     double x = mc.coordinatesDetection();
                     if (x > 320)
@@ -357,7 +357,7 @@ public class Drive implements MqttCallback
 
                 case "approache":
                     //Der Robotino wird mittels Laser ausgerichtet
-                    laserAlign(ls.getDistances());
+                    laserAlign(ls.getDistances(), 10);
 
                    
 
@@ -467,23 +467,23 @@ public class Drive implements MqttCallback
      * @param laserDist
      * @return true, wenn der Robotino eine bestimmte Anzahl Zyklen gerade steht
      */
-    private boolean laserAlign(int[] laserDist)
+    private boolean laserAlign(int[] laserDist, int tolerance)
     {//Übergabewert unnötig da dies im Drive schon vorhanden ist.
         boolean done = false;
         int startRange = 119;           //Rechter Wert
         int endRange = 149;             //Linker Wert
 
-        if (laserDist[startRange] > laserDist[endRange] + laserTol) //Bedingung für Linksdrehung
+        if (laserDist[startRange] > laserDist[endRange] + tolerance) //Bedingung für Linksdrehung
         {
             omega = rotationSpeed / 2;
             cntDone = 0;
         }
-        if (laserDist[startRange] < laserDist[endRange] - laserTol) //Bedingung für Rechtsdrehung
+        if (laserDist[startRange] < laserDist[endRange] - tolerance) //Bedingung für Rechtsdrehung
         {
             omega = -rotationSpeed / 2;
             cntDone = 0;
         }
-        if (laserDist[startRange] <= laserDist[endRange] + laserTol && laserDist[startRange] >= laserDist[endRange] - laserTol) //Setzen der done Variable
+        if (laserDist[startRange] <= laserDist[endRange] + tolerance && laserDist[startRange] >= laserDist[endRange] - tolerance) //Setzen der done Variable
         {
             omega = 0f;
             cntDone++;
@@ -527,7 +527,7 @@ public class Drive implements MqttCallback
                 break;
             //Ausrichten mithilfe der LaserAlign Methode
             case "align":
-                if (laserAlign(laserDist))
+                if (laserAlign(laserDist, laserTol))
                 {
                     cntInit = 0;
                     initState = "measure";
