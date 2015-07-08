@@ -86,7 +86,7 @@ public class WayAnalyzer implements Runnable
              Auslesen der Distanzwerte um Ausweichsgeschwindigkeit zu definieren.
              Es werden diverse Parameter ausgelsen um per Distanz die Geschwindigkeit des Roboters zu lesen
              */
-            wide = Double.valueOf(prop.getProperty("long"));             //
+            wide = Double.valueOf(prop.getProperty("wide"));             //
             middlelong = Double.valueOf(prop.getProperty("middlesmall"));
             middle = Double.valueOf(prop.getProperty("middle"));
             middlesmall = Double.valueOf(prop.getProperty("middlesmall"));
