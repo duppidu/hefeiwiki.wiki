@@ -33,6 +33,9 @@ public class MarkerDetection implements Runnable
     private String DataName = "/home/robotino/alvar-2.0.0-sdk-linux64-gcc44/bin/MachineID.txt"; //Path to the file which will be read out
     private String PathToProgram = "/home/robotino/alvar-2.0.0-sdk-linux64-gcc44/bin/"; //Path to the C++ program
     private String machineID; //Saved Machine ID as String
+    private String timeOutMessage = "MarkerDetection Timeout";
+    private int detectionCount = 0;
+    private static final int TIMEOUTCOUNT=10;
     private int machineIDInt; //Saved Machine ID as Int
     private boolean foundMarker = false; //triggerVariable
     private Process proc; //Process of the  C++ program
@@ -76,7 +79,8 @@ public class MarkerDetection implements Runnable
           }
       }
 /**
- * This method is used to kill the process and the own thread of this program
+     * This method is used to kill the process and the own thread of this
+     * program
  */
     public void terminateDetection()
       {
@@ -90,7 +94,9 @@ public class MarkerDetection implements Runnable
       }
 
     /**
-     *Whis method reads the file which is created by the c++ program and saves the files input to variables
+     * Whis method reads the file which is created by the c++ program and saves
+     * the files input to variables
+     *
      * @throws IOException 
      */
     public void detection() throws IOException
@@ -166,11 +172,20 @@ public class MarkerDetection implements Runnable
     @Override
     public void run()
       {
+          if(detectionCount>=TIMEOUTCOUNT) //terminating the detection after 10 times tracking and sending a message to the broker
+                {
+                    mqttSend();
+                    terminateDetection();
+                } 
+          
+          
+          
         try
           {
             if (proc.isAlive()) //checks if the process is still running
               {
-                detection(); //runns detection
+                detection();
+                detectionCount++;
               } else
               {
                 System.out.println("Error: C++ program not started!");
@@ -183,15 +198,17 @@ public class MarkerDetection implements Runnable
 
       }
 /**
- * This method initializes the thread of the program and runs the startDetection method
+     * This method initializes the thread of the program and runs the
+     * startDetection method
+     *
  * @throws IOException 
  */
     public void init() throws IOException
       {
         System.out.println("Robotino ALVAR MarkerDetection started...");
 
-        
-        StartUp.exSrv.scheduleAtFixedRate(this, 1000, 1000, TimeUnit.MILLISECONDS);
+       
+        scheduler.scheduleAtFixedRate(this, 1000, 1000, TimeUnit.MILLISECONDS);
 
         startDetection();
       }
@@ -214,7 +231,16 @@ public class MarkerDetection implements Runnable
             try
               {
                 MqttMessage message = new MqttMessage();//Creates a new MQTT message
-                message.setPayload(machineID.getBytes());//Defines the MachineID as the content of the message
+               
+                if(detectionCount>=TIMEOUTCOUNT)
+                {
+                     message.setPayload(timeOutMessage.getBytes()); // Defines the Time out Message as the content of the message
+                }
+                else
+                {
+                    message.setPayload(machineID.getBytes());//Defines the MachineID as the content of the message
+                }
+                
 
                 mqttClient = new MqttClient(ipMqttLocal, mqttUser); // Creates the connection to the MQTT Server 
                 mqttClient.connect();//Connects to the MQTT Server
