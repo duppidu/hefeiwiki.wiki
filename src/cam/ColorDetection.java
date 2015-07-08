@@ -443,7 +443,8 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             Thread.sleep(1000);
 
             capture.release();
-            capture = null;
+           capture = null;
+            
             //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
             colorToTrack = "red";
             trackCount = 1;
@@ -677,13 +678,13 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         } //Pausiert 1 Sekunde
         else
         {
-            try
+            /*try
             {
                 Thread.sleep(1000);
             } catch (InterruptedException ex)
             {
                 Logger.getLogger(ColorDetection.class.getName()).log(Level.SEVERE, null, ex);
-            }
+            }*/
         }
     }
 
