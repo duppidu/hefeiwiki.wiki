@@ -90,7 +90,7 @@ public class MarkerDetection implements Runnable
         proc.destroy(); //Shut down the C++ Programm
         f.delete(); //Deletes the file with the ID (Safety-> see documentation)
         System.out.println("Shutdown Scheduler");
-        scheduler.shutdownNow();//Shuts down the scheduler of the Java program
+        //scheduler.shutdownNow();//Shuts down the scheduler of the Java program
 
       }
 
@@ -143,7 +143,7 @@ public class MarkerDetection implements Runnable
                   {
 
                     mqttSend(); //Sends the Data to the MQTT Broker
-                    Thread.sleep(1000);// Sleep to make sure the data has been arrived
+                    Thread.sleep(000);// Sleep to make sure the data has been arrived
 
                     terminateDetection(); //shut down all
                   } catch (InterruptedException ex)
@@ -180,7 +180,7 @@ public class MarkerDetection implements Runnable
                     terminateDetection();
                 } 
           
-          
+          System.out.println("run marker");
           
         try
           {
@@ -232,7 +232,7 @@ public class MarkerDetection implements Runnable
           {
             try
               {
-                MqttMessage message = new MqttMessage();//Creates a new MQTT message
+                message = new MqttMessage();//Creates a new MQTT message
                
                 if(detectionCount>=TIMEOUTCOUNT)
                 {
