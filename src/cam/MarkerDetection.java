@@ -10,6 +10,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
+import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
@@ -40,7 +41,7 @@ public class MarkerDetection implements Runnable
     private boolean foundMarker = false; //triggerVariable
     private Process proc; //Process of the  C++ program
     File f = new File(DataName); //Storage file of the ID
-    private ScheduledExecutorService scheduler; 
+    private ScheduledExecutorService scheduler ; 
 
     //MQTT Section
     MqttClient mqttClient;
@@ -172,6 +173,7 @@ public class MarkerDetection implements Runnable
     @Override
     public void run()
       {
+          
           if(detectionCount>=TIMEOUTCOUNT) //terminating the detection after 10 times tracking and sending a message to the broker
                 {
                     mqttSend();
@@ -207,7 +209,7 @@ public class MarkerDetection implements Runnable
       {
         System.out.println("Robotino ALVAR MarkerDetection started...");
 
-       
+        scheduler = Executors.newScheduledThreadPool(1);
         scheduler.scheduleAtFixedRate(this, 1000, 1000, TimeUnit.MILLISECONDS);
 
         startDetection();
