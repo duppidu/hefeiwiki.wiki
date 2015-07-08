@@ -58,8 +58,7 @@ public class WayController implements MqttCallback, Runnable {
     private String pathTag = "/robo/local/cam/tag";         //Def Link Tag erkennung
     private String mpsPosition = "";                        //Def String für Input oder Output Seiten Merker
 
-    private double x, y, xOnField, yOnField, phi, phiRad, distance, distanceFromFile = 0, lengthInToOut, infraredSafetyDistance, target, tmpPhiRad;  //Def der Double Datentypen
-    private float InToOutLenghtFromFile = 0;  //Def der Float Datentypen
+    private double x, y, xOnField, yOnField, phi, phiRad, distance, distanceFromFile = 0,InToOutLenghtFromFile = 0, lengthInToOut, infraredSafetyDistance, target, tmpPhiRad;  //Def der Double Datentypen
     private int numInfraredSensor = 1;      //Def der Integer Datentypen
     private boolean enableExploring = false;    //Def der Boolean Datentypen
 
@@ -77,7 +76,7 @@ public class WayController implements MqttCallback, Runnable {
             Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
         }
         distanceFromFile = Double.valueOf(prop.getProperty("OffsetMaschinIn"));//Auslesen von Positionsabstand zu MPS
-        InToOutLenghtFromFile = Float.valueOf(prop.getProperty("InToOutLenghtFromFile"));//Auslesen von Distanz zwischen MPS Input- und Outputpunkt
+        InToOutLenghtFromFile = Double.valueOf(prop.getProperty("InToOutLenghtFromFile"));//Auslesen von Distanz zwischen MPS Input- und Outputpunkt
 
         ls = Laserscanner.getINSTANCE();  // Instanzierung der aktuellen Laserdaten Singelton  
         wa = new WayAnalyzer();           //Instanz des Wayanalyzers
@@ -216,32 +215,32 @@ public class WayController implements MqttCallback, Runnable {
 
                 tempActualRobotCoord = drive.actual;//auslesen der aktuellen Roboterkoordinaten
 
-                tmpPhiRad = Math.toRadians(actualRobotCoord.getPhi());//umrechnen des Winkels nach Radiant
+                tmpPhiRad = Math.toRadians(drive.actual.getPhi());//umrechnen des Winkels nach Radiant
 
-                if (phi < 90 && phi >= 0) {
+                if (drive.actual.getPhi() < 90 && drive.actual.getPhi() >= 0) {
                     y = (Math.sin(tmpPhiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
                     x = (Math.cos(tmpPhiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
                     drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() + 180));
 
                 } /*
                  Berechnungen von Input zu Output wenn Roboter zwischen 90 bis 180 Grad steht
-                 */ else if (phi < 180 && phi >= 90) {
-                    y = (Math.cos(tmpPhiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
-                    x = (Math.sin(tmpPhiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
+                 */ else if (drive.actual.getPhi() < 180 && drive.actual.getPhi() >= 90) {
+                    y = (Math.sin(tmpPhiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
+                    x = (Math.cos(tmpPhiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
                     drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() + 180));
 
                 } /*
                  Berechnungen von Input zu Output wenn Roboter zwischen 180 bis 270 Grad steht
-                 */ else if (phi < 270 && phi >= 180) {
+                 */ else if (drive.actual.getPhi() < 270 && drive.actual.getPhi() >= 180) {
                     x = (Math.cos(tmpPhiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
                     y = (Math.sin(tmpPhiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
                     drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() - 180));
 
                 } /*
                  Berechnungen von Input zu Output wenn Roboter zwischen 270 bis 360 Grad steht
-                 */ else if (phi < 360 && phi >= 270) {
-                    x = (Math.sin(tmpPhiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
-                    y = (Math.cos(tmpPhiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
+                 */ else if (drive.actual.getPhi() < 360 && drive.actual.getPhi() >= 270) {
+                    x = (Math.cos(tmpPhiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
+                    y = (Math.sin(tmpPhiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
                     drive.setTarget(new Coord(tempActualRobotCoord.getX() - x, tempActualRobotCoord.getY() - y, tempActualRobotCoord.getPhi() - 180));
 
                 }
@@ -362,7 +361,7 @@ public class WayController implements MqttCallback, Runnable {
      */
     public void calcInOutCoord(String mpsPosition) throws IOException {
 
-        distance = (double) distanceFromFile;//Beschreiben von Distanz zu MPS Input Station
+        
         actualRobotCoord = drive.actual;//auslesen der aktuellen Roboterkoordinaten
         phi = actualRobotCoord.getPhi();//auslesen des aktuellen Winkels
         phiRad = Math.toRadians(phi);//umrechnen des Winkels nach Radiant
@@ -372,66 +371,66 @@ public class WayController implements MqttCallback, Runnable {
          Berechnungen wenn Roboter zwischen 0 bis 90 Grad steht
          */
         if (phi < 90 && phi > 0) {
-            y = (Math.sin(phiRad) * distance);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
-            x = (Math.cos(phiRad) * distance);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
+            y = (Math.sin(phiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
+            x = (Math.cos(phiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
             machinedirektCoord.setX((xOnField - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
             machinedirektCoord.setY((yOnField - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
         } /*
          Berechnungen zu Input wenn Roboter zwischen 90 bis 180 Grad steht
          */ else if (phi < 180 && phi > 90) {
-            x = (Math.sin(phiRad) * distance);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
-            y = (Math.cos(phiRad) * distance);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
+            x = (Math.sin(phiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
+            y = (Math.cos(phiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
             machinedirektCoord.setX((xOnField - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
             machinedirektCoord.setY((yOnField - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
         } /*
          Berechnungen zu Input wenn Roboter zwischen 180 bis 270 Grad steht
          */ else if (phi < 270 && phi > 180) {
-            x = (Math.cos(phiRad) * distance);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
-            y = (Math.sin(phiRad) * distance);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
+            x = (Math.cos(phiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
+            y = (Math.sin(phiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
             machinedirektCoord.setX((xOnField - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
             machinedirektCoord.setY((yOnField - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
         } /*
          Berechnungen zu Input wenn Roboter zwischen 270 bis 360 Grad steht
          */ else if (phi < 360 && phi > 270) {
-            x = (Math.sin(phiRad) * distance);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
-            y = (Math.cos(phiRad) * distance);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
+            x = (Math.sin(phiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
+            y = (Math.cos(phiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
             machinedirektCoord.setX((xOnField + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
             machinedirektCoord.setY((yOnField + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
         }
 
         machinedirektCoord.setPhi(phi);//Setzen von Phi
-        lengthInToOut = (double) InToOutLenghtFromFile;//Beschreiben von Distanz MPS Input Station zu MPS Output Station
+        
 
         /*
          Berechnungen von Input zu Output wenn Roboter zwischen 0 bis 90 Grad steht
          */
         if (phi < 90 && phi >= 0) {
-            y = (Math.sin(phiRad) * lengthInToOut);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
-            x = (Math.cos(phiRad) * lengthInToOut);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
+            y = (Math.sin(phiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
+            x = (Math.cos(phiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
             machineCounterPartCoord.setX((machinedirektCoord.getX() + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
             machineCounterPartCoord.setY((machinedirektCoord.getY() + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
             machineCounterPartCoord.setPhi((phi + 180));
         } /*
          Berechnungen von Input zu Output wenn Roboter zwischen 90 bis 180 Grad steht
          */ else if (phi < 180 && phi >= 90) {
-            y = (Math.cos(phiRad) * lengthInToOut);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
-            x = (Math.sin(phiRad) * lengthInToOut);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
+            y = (Math.cos(phiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
+            x = (Math.sin(phiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
             machineCounterPartCoord.setX((machinedirektCoord.getX() + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
             machineCounterPartCoord.setY((machinedirektCoord.getY() + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
             machineCounterPartCoord.setPhi((phi + 180));
         } /*
          Berechnungen von Input zu Output wenn Roboter zwischen 180 bis 270 Grad steht
          */ else if (phi < 270 && phi >= 180) {
-            x = (Math.cos(phiRad) * lengthInToOut);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
-            y = (Math.sin(phiRad) * lengthInToOut);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
+            x = (Math.cos(phiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
+            y = (Math.sin(phiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
             machineCounterPartCoord.setX((machinedirektCoord.getX() + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
             machineCounterPartCoord.setY((machinedirektCoord.getY() + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
             machineCounterPartCoord.setPhi((phi - 180));
         } /*
          Berechnungen von Input zu Output wenn Roboter zwischen 270 bis 360 Grad steht
          */ else if (phi < 360 && phi >= 270) {
-            x = (Math.sin(phiRad) * lengthInToOut);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
-            y = (Math.cos(phiRad) * lengthInToOut);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
+            x = (Math.sin(phiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
+            y = (Math.cos(phiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
             machineCounterPartCoord.setX((machinedirektCoord.getX() - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert subtrahieren und auf Koordinaten Klasse schreiben
             machineCounterPartCoord.setY((machinedirektCoord.getY() - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert subtrahieren und auf Koordinaten Klasse schreiben
             machineCounterPartCoord.setPhi((phi - 180));
