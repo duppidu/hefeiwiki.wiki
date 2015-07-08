@@ -277,22 +277,21 @@ public class WayAnalyzer implements Runnable
                         || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() > fieldOffsetRight)
                         || checkLeftSide2())
                 {
-                   // System.out.println("erzwungen ausweichen rechts");
+                    // System.out.println("erzwungen ausweichen rechts");
                     avoidRight(smallestLaserValueRight, smallestAngleRight);
                 } else if (isAvoidingRight == false)
                 {
-                   // System.out.println("ausweichen links");
+                    // System.out.println("ausweichen links");
                     avoidLeft(smallestLaserValueRight, smallestAngleRight);
                 }
-                
 
             }
             if (isAvoidingLeft == true && isAvoidingRight == false)
-            {   
+            {
                 //System.out.println("überschreiben ausweichen links");
                 avoidLeft(smallestLaserValueRight, smallestAngleRight);
             }
-            
+
             /*
              if (rightsideBlocked == true)
              {
@@ -302,7 +301,6 @@ public class WayAnalyzer implements Runnable
              Wenn die Ausweichspriorität der rechten Seite kleiner ist als die Ausweichspriorität links,
              wird um rechts auszuweichen die Methode "avoidRight" aufgerufen und der kleinste Laserwert mit entsprechendem Winkel mitgegeben.
              */
-
             if (avoidRightCounter < avoidLeftCounter)
             {
                 /*
@@ -315,26 +313,28 @@ public class WayAnalyzer implements Runnable
                         || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom)
                         || checkRightSide2())
                 {/*
-                    System.out.println("0° - 90° Bottom und Right");
-                    System.out.println(actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() > fieldOffsetRight));
-                    System.out.println("90° - 180° Top und Right");
-                    System.out.println(actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() > fieldOffsetTop));
-                    System.out.println("180° - 270° Top und Left");
-                    System.out.println(actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() < fieldOffsetLeft));
-                    System.out.println("270° - 360° Bottom und Left");
-                    System.out.println(actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom));
-                    */
+                     System.out.println("0° - 90° Bottom und Right");
+                     System.out.println(actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() > fieldOffsetRight));
+                     System.out.println("90° - 180° Top und Right");
+                     System.out.println(actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() > fieldOffsetTop));
+                     System.out.println("180° - 270° Top und Left");
+                     System.out.println(actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() < fieldOffsetLeft));
+                     System.out.println("270° - 360° Bottom und Left");
+                     System.out.println(actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom));
+                     */
+
                     //System.out.println("erzwungen ausweichen links");
+
                     avoidLeft(smallestLaserValueLeft, smallestAngleLeft);
                 } else if (isAvoidingLeft == false)
                 {
-                   // System.out.println("ausweichen rechts");
+                    // System.out.println("ausweichen rechts");
                     avoidRight(smallestLaserValueLeft, smallestAngleLeft);
                 }
 
             }
             if (isAvoidingRight == true && isAvoidingLeft == false)
-            {   
+            {
                 //
                 avoidRight(smallestLaserValueLeft, smallestAngleLeft);
             }
@@ -410,32 +410,32 @@ public class WayAnalyzer implements Runnable
         //System.out.println("Distanz   "+ disObstacle);
         //Je nach Distanz zum Hindernis werden di Geschwindigkeiten angepasst
         isAvoidingLeft = true;/*
-        if (disObstacle <= wide && calcDisObstacle >= middlelong)
-        {
-            speed.setSpeed(maxSpeed / 4, (maxSpeed / 6), 0f);
-        } else if (disObstacle <= middlelong && calcDisObstacle >= middle)
-        {
-            speed.setSpeed(maxSpeed / 5, (maxSpeed / 5), 0f);
-        } else if (disObstacle <= middle && calcDisObstacle >= middlesmall)
-        {
-            speed.setSpeed(maxSpeed / 6, (maxSpeed / 4), 0f);
-        } else if (disObstacle <= middlesmall && calcDisObstacle >= small)
-        {
-            speed.setSpeed(0f, (maxSpeed / 3), 0f);
-        } else if (disObstacle <= small)
-        {
-            speed.setSpeed(maxSpeed / -6, (maxSpeed / 2), 0f);
-        }*/
-        float avoidSpeed = (float) (disObstacle/wide);
-        
-        avoidSpeed = 1 - avoidSpeed;
-        
-        speed.setSpeed((float) ((0.5-avoidSpeed)*maxSpeed), (float) (avoidSpeed*Math.sin(angle)*maxSpeed), 10f);
-        
+         if (disObstacle <= wide && calcDisObstacle >= middlelong)
+         {
+         speed.setSpeed(maxSpeed / 4, (maxSpeed / 6), 0f);
+         } else if (disObstacle <= middlelong && calcDisObstacle >= middle)
+         {
+         speed.setSpeed(maxSpeed / 5, (maxSpeed / 5), 0f);
+         } else if (disObstacle <= middle && calcDisObstacle >= middlesmall)
+         {
+         speed.setSpeed(maxSpeed / 6, (maxSpeed / 4), 0f);
+         } else if (disObstacle <= middlesmall && calcDisObstacle >= small)
+         {
+         speed.setSpeed(0f, (maxSpeed / 3), 0f);
+         } else if (disObstacle <= small)
+         {
+         speed.setSpeed(maxSpeed / -6, (maxSpeed / 2), 0f);
+         }*/
+
         if (disObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
             speed.setSpeed(10f, 0f, 10f);
             isAvoidingLeft = false;
+        } else
+        {
+            float avoidSpeed = (float) (disObstacle / wide);
+            avoidSpeed = 1 - avoidSpeed;
+            speed.setSpeed((float) ((disObstacle / wide - 0.5) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * maxSpeed * 0.5), 10f);
         }
     }
 
@@ -459,37 +459,37 @@ public class WayAnalyzer implements Runnable
         //System.out.println("Distanz   "+ disObstacle);
         //Je nach Distanz zum Hindernis werden di Geschwindigkeiten angepasst
         isAvoidingRight = true;/*
-        if (disObstacle <= wide && calcDisObstacle >= middlelong)
-        {
-            speed.setSpeed((maxSpeed / 4), (maxSpeed / -6), 0f);
+         if (disObstacle <= wide && calcDisObstacle >= middlelong)
+         {
+         speed.setSpeed((maxSpeed / 4), (maxSpeed / -6), 0f);
 
-        } else if (disObstacle <= middlelong && calcDisObstacle >= middle)
-        {
-            speed.setSpeed((maxSpeed / 5), (maxSpeed / -5), 0f);
+         } else if (disObstacle <= middlelong && calcDisObstacle >= middle)
+         {
+         speed.setSpeed((maxSpeed / 5), (maxSpeed / -5), 0f);
 
-        } else if (disObstacle <= middle && calcDisObstacle >= middlesmall)
-        {
-            speed.setSpeed((maxSpeed / 6), (maxSpeed / -4), 0f);
+         } else if (disObstacle <= middle && calcDisObstacle >= middlesmall)
+         {
+         speed.setSpeed((maxSpeed / 6), (maxSpeed / -4), 0f);
 
-        } else if (disObstacle <= middlesmall && calcDisObstacle >= small)
-        {
-            speed.setSpeed((0f), (maxSpeed / -3), 0f);
+         } else if (disObstacle <= middlesmall && calcDisObstacle >= small)
+         {
+         speed.setSpeed((0f), (maxSpeed / -3), 0f);
 
-        } else if (disObstacle <= small)
-        {
-            speed.setSpeed((maxSpeed / -6), (maxSpeed / -2), 0f);
-        }*/
-        
-        float avoidSpeed = (float) (disObstacle/wide);
-        
-        avoidSpeed = 1 - avoidSpeed;
-        
-        speed.setSpeed((float) ((0.5-avoidSpeed)*maxSpeed), (float) (avoidSpeed*Math.cos(angle)*maxSpeed), 10f);
-        
+         } else if (disObstacle <= small)
+         {
+         speed.setSpeed((maxSpeed / -6), (maxSpeed / -2), 0f);
+         }*/
+
+
         if (disObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
             speed.setSpeed(10f, 0f, 10f);
             isAvoidingRight = false;
+        } else
+        {
+            float avoidSpeed = (float) (disObstacle / wide);
+            avoidSpeed = 1 - avoidSpeed;
+            speed.setSpeed((float) ((disObstacle / wide - 0.5) * maxSpeed), (float) (avoidSpeed * Math.cos(angle) * -maxSpeed * 0.5), 10f);
         }
     }
 
