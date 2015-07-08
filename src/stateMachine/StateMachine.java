@@ -39,7 +39,7 @@ public class StateMachine implements Runnable, MqttCallback
     private final String PATHTAG = "/robo/local/cam/tag";
     private final String PATHCOLOR = "/robo/local/cam/color";
     private final String PATHOUTPUT = "/robo/local/pos/output";
-    private final String PATHPHASE= "/robo/local/refbox/phase";
+    private final String PATHPHASE = "/robo/local/refbox/phase";
     private final String PATHSTATE = "/robo/local/refbox/state";
     private final String PATHINIT = "/robo/local/pos/init";
     private final String PATHTARGET = "/robo/local/pos/target";
@@ -51,7 +51,7 @@ public class StateMachine implements Runnable, MqttCallback
     private final int roboNr = StartUp.cfg.roboNr;
     private int roboOnField = 0;
     private String zones;
-    private String side;
+    private String id;
     private final Coord[] startCoords;
 
     /**
@@ -97,7 +97,7 @@ public class StateMachine implements Runnable, MqttCallback
             Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
-    
+
     public void handlePause()
     {
         if (state.equals("RUNNING"))
@@ -109,8 +109,7 @@ public class StateMachine implements Runnable, MqttCallback
             {
                 Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
             }
-        }
-        else
+        } else
         {
             try
             {
@@ -127,7 +126,6 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handle()
     {
-        //handlePause();
         switch (phase)
         {
             case "PRE_GAME":
@@ -221,7 +219,7 @@ public class StateMachine implements Runnable, MqttCallback
         {
             case "Wait":
                 System.out.println("explo started!!");
-                subState="StartExplo";//Provisorisch!!!!!
+                subState = "StartExplo";//Provisorisch!!!!!
                 break;
             case "StartExplo":
             {
@@ -260,10 +258,12 @@ public class StateMachine implements Runnable, MqttCallback
                 subState = "Explo";
                 break;
             case "HandleTag":
-                if (side.equals("Input"))
+                System.out.println("Handling the fucking Tag!!!!!");
+                if (handleTag(id).equals("Input"))
                 {
                     subState = "Approach";
-                } else if (side.equals("Output"))
+                    System.out.println("Approachieren!!!");
+                } else
                 {
                     subState = "DriveToOtherSide";
                 }
@@ -391,7 +391,8 @@ public class StateMachine implements Runnable, MqttCallback
                 phase = message.toString();
                 break;
             case PATHSTATE:
-                state =message.toString();
+                state = message.toString();
+                //handlePause();
                 break;
             //Empfängt die Bestätigung, dass die Position gesetzt wurde.
             case PATHINIT:
@@ -400,7 +401,7 @@ public class StateMachine implements Runnable, MqttCallback
                     subState = "DriveToField";
                 } else
                 {
-                    System.out.println("Ungültige message von " + PATHINIT+"! "+message);
+                    System.out.println("Ungültige message von " + PATHINIT + "! " + message);
                 }
                 break;
             //Empfängt die Zielzonen von der Refbox und speichtert sie zwischen.
@@ -413,13 +414,14 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     if (!message.toString().equals("backwards"))
                     {
-                    subState = message.toString();
+                        subState = message.toString();
                     }
                 }
                 break;
             //Empfängt das erkannte Tag von der Kamera.
             case PATHTAG:
-                side = handleTag(message);
+                id=message.toString();
+                System.out.println("Das blöde Tag ist "+id);
                 subState = "HandleTag";
                 break;
             //Empfängt die Meldung, wenn die Farben erkannt wurden.
@@ -447,21 +449,23 @@ public class StateMachine implements Runnable, MqttCallback
      * erkannt, wird die Maschine angefahren. Wird ein Output erkannt wird um
      * die Maschine herum gefahren.
      *
-     * @param message MQTT Nachricht die vom Broker kam
+     * @param ids MQTT Nachricht die vom Broker kam
      * @return String Input oder Output
      */
-    public String handleTag(MqttMessage message)
+    public String handleTag(String ids)
     {
         String side = null;
         int id;
-        id = Integer.parseInt(message.toString());
+        id = Integer.parseInt(ids);
 
         if (id == 1 || id == 17 || id == 33 || id == 177 || id == 65 || id == 81 || id == 97 || id == 113 || id == 129 || id == 145 || id == 161 || id == 49)
         {
             side = "Input";
+            System.out.println("Input");
         } else if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50)
         {
             side = "Output";
+            System.out.println("Output");
         }
         return side;
     }
