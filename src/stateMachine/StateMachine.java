@@ -435,6 +435,7 @@ public class StateMachine implements Runnable, MqttCallback
                 //System.out.println("Ungültiges topic!");
                 break;
         }
+        System.out.println("Message erhalten!");
     }
 
     @Override
