@@ -278,7 +278,7 @@ public class StateMachine implements Runnable, MqttCallback
             case "DriveToOtherSide":
                 try
                 {
-                    mqttLocal.sendString(PATHACTIONS, "toOther Side");
+                    mqttLocal.sendString(PATHACTIONS, "calcOtherSide");
                 } catch (MqttException ex)
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
