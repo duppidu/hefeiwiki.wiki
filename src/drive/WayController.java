@@ -220,7 +220,7 @@ public class WayController implements MqttCallback, Runnable
                 drive.stop();
                 System.out.println("stop!");
                 break;
-                
+
             case "play":
 
                 quest = memoryQuest;
@@ -232,8 +232,17 @@ public class WayController implements MqttCallback, Runnable
              */
             case "toOtherSide":
 
-                /* Maschinenseite wechseln Methode  */
-                //diewoufdieangersitefahrt()
+                //drive.setTarget(Coord)
+                if (drive.goToTarget())
+                {
+                    try
+                    {
+                        mqtt.sendString(pathInPos, "mps");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                }
                 break;
 
             /*
@@ -243,16 +252,15 @@ public class WayController implements MqttCallback, Runnable
              */
             case "approach":
 
-                
                 if (drive.approach())
                 {
-                    
+
                     try
                     {
                         System.out.println("approach is true");
                         calcInOutCoord(mpsPosition);
                         mqtt.sendString(pathInPos, "belt");
-                        
+
                     } catch (MqttException | IOException ex)
                     {
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
@@ -491,7 +499,7 @@ public class WayController implements MqttCallback, Runnable
             case "input":
                 try
                 {
-                    
+
                     mqtt.send("/robo/local/pos/input", machinedirektCoord);
                     mqtt.send("/robo/local/pos/output", machineCounterPartCoord);
                 } catch (MqttException ex)
@@ -578,13 +586,13 @@ public class WayController implements MqttCallback, Runnable
             if (id == 1 || id == 17 || id == 33 || id == 177 || id == 65 || id == 81 || id == 97 || id == 113 || id == 129 || id == 145 || id == 161 || id == 49)//Input Tag IDs
             {
                 mpsPosition = "input";
-                System.out.println("id input"+id);
+                System.out.println("id input" + id);
 
             }
             if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50)//Output Tag IDs
             {
                 mpsPosition = "output";
-                System.out.println("id output "+id);
+                System.out.println("id output " + id);
 
             }
         }

@@ -202,6 +202,7 @@ public class WayAnalyzer implements Runnable
             if (criticalCounterLeft >= valueTillAvoid)
             {
                 avoidLeftCounter++;
+                criticalCounterLeft = 0;
             }
             arrayposLeftside++;
         }
@@ -241,6 +242,7 @@ public class WayAnalyzer implements Runnable
             if (criticalCounterRight >= valueTillAvoid)
             {
                 avoidRightCounter++;
+                criticalCounterRight = 0;
             }
             arrayposRightside++;
         }
