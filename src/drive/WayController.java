@@ -242,12 +242,16 @@ public class WayController implements MqttCallback, Runnable
              */
             case "approach":
 
+                
                 if (drive.approach())
                 {
+                    
                     try
                     {
-                        mqtt.sendString(pathInPos, "belt");
+                        System.out.println("approach is true");
                         calcInOutCoord(mpsPosition);
+                        mqtt.sendString(pathInPos, "belt");
+                        
                     } catch (MqttException | IOException ex)
                     {
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
