@@ -258,8 +258,8 @@ public class WayController implements MqttCallback, Runnable
                     try
                     {
                         System.out.println("approach is true");
-                        calcInOutCoord(mpsPosition);
                         mqtt.sendString(pathInPos, "belt");
+                        calcInOutCoord(mpsPosition);
 
                     } catch (MqttException | IOException ex)
                     {
