@@ -218,19 +218,19 @@ public class WayController implements MqttCallback, Runnable {
                 tmpPhiRad = Math.toRadians(drive.actual.getPhi());//umrechnen des Winkels nach Radiant
                 
                 if (drive.actual.getPhi() <= 180) {
-                    y = (Math.sin(tmpPhiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
-                    x = (Math.cos(tmpPhiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
+                    y = (Math.sin(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
+                    x = (Math.cos(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
                     drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() + 180));
                     }
                 else{
-                    y = (Math.sin(tmpPhiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
-                    x = (Math.cos(tmpPhiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
+                    y = (Math.sin(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
+                    x = (Math.cos(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
                     drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() - 180));
                 }
                     
                /* if (drive.actual.getPhi() < 90 && drive.actual.getPhi() >= 0) {
-                    y = (Math.sin(tmpPhiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
-                    x = (Math.cos(tmpPhiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
+                    y = (Math.sin(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
+                    x = (Math.cos(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
                     drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() + 180));
 
                 } 
