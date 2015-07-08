@@ -27,7 +27,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 public class StateMachine implements Runnable, MqttCallback
 {
     private String phase = "PRE_GAME", subState = "CheckInit";//Providurisch!!!!
-    private String state="RUNNING";
+    private String state;
     private MqttCom mqttLocal;
     private MqttCom mqttGeneral;
     private MarkerDetection md;
@@ -127,7 +127,7 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handle()
     {
-        handlePause();
+        //handlePause();
         switch (phase)
         {
             case "PRE_GAME":
@@ -392,6 +392,7 @@ public class StateMachine implements Runnable, MqttCallback
                 break;
             case PATHSTATE:
                 state =message.toString();
+                break;
             //Empfängt die Bestätigung, dass die Position gesetzt wurde.
             case PATHINIT:
                 if (message.toString().equals("coordsSetted"))
@@ -399,7 +400,7 @@ public class StateMachine implements Runnable, MqttCallback
                     subState = "DriveToField";
                 } else
                 {
-                    System.out.println("Ungültige message von " + PATHINIT);
+                    System.out.println("Ungültige message von " + PATHINIT+"! "+message);
                 }
                 break;
             //Empfängt die Zielzonen von der Refbox und speichtert sie zwischen.

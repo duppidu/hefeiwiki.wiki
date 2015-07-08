@@ -31,6 +31,13 @@ public class PoeRefbox
            System.out.println("Send Zones: Z1 Z2 Z3 Z4 Z5 Z7");
            mqtt.sendString("/robo/local/refbox/zones", "-Z17-Z13-Z3-Z4-Z5-Z7");
            System.out.println("Sent");
+           try
+           {
+               Thread.sleep(100);
+           } catch (InterruptedException ex)
+           {
+               Logger.getLogger(PoeRefbox.class.getName()).log(Level.SEVERE, null, ex);
+           }
            mqtt.sendString("/robo/local/refbox/state", "RUNNING");
            try
            {
@@ -41,7 +48,6 @@ public class PoeRefbox
                Logger.getLogger(PoeRefbox.class.getName()).log(Level.SEVERE, null, ex);
            }
            mqtt.sendString("/robo/local/refbox/phase", "EXPLORATION");
-           System.out.println("explo sent!");
        }   
     }
     
