@@ -350,6 +350,7 @@ public class Drive implements MqttCallback
                     if (x < 320 + pixelTol && x > 320 - pixelTol)
                     {
                         ySpeed = 0f;
+                        mc.terminateCoordinateDetection();
                         approachCase = "approache";
                     }
                     break;
@@ -358,19 +359,7 @@ public class Drive implements MqttCallback
                     //Der Robotino wird mittels Laser ausgerichtet
                     laserAlign(ls.getDistances());
 
-                    //Der Robotino wird am Tag zentriert
-                    x = mc.coordinatesDetection();
-                    if (x > 320)
-                    {
-                        ySpeed = -aproachSpeed / 4;
-                    } else
-                    {
-                        ySpeed = aproachSpeed / 4;
-                    }
-                    if (x < 320 + pixelTol && x > 320 - pixelTol)
-                    {
-                        ySpeed = 0f;
-                    }
+                   
 
                     //Der Robotino fährt zur MPS hin
                     double dis = ds.distance();
@@ -390,7 +379,7 @@ public class Drive implements MqttCallback
 
                 case "stop":
                     //Tagerkennung wird gestoppt
-                    mc.terminateCoordinateDetection();
+//                    mc.terminateCoordinateDetection();
                     done = true;
                     approachCase = "start";
                     break;
