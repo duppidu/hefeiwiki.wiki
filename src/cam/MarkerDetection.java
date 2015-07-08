@@ -232,7 +232,7 @@ public class MarkerDetection implements Runnable
           {
             try
               {
-                MqttMessage message = new MqttMessage();//Creates a new MQTT message
+                message = new MqttMessage();//Creates a new MQTT message
                
                 if(detectionCount>=TIMEOUTCOUNT)
                 {
