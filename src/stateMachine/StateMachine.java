@@ -215,7 +215,6 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handleExplo()
     {
-        System.out.println("mache handleExplo wine more "+subState);
         switch (subState)
         {
             case "Wait":
@@ -246,7 +245,6 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                System.out.println("drägedi");
                 subState = "Explo";
                 break;
             case "mps":
@@ -257,15 +255,11 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                System.out.println("drügedi");
-                subState = "Explo";
                 break;
             case "HandleTag":
-                System.out.println("Handling the fucking Tag!!!!!");
                 if (handleTag(id).equals("Input"))
                 {
                     subState = "Approach";
-                    System.out.println("Approachieren!!!");
                 } else
                 {
                     subState = "DriveToOtherSide";
@@ -279,18 +273,16 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                System.out.println("drögedi");
                 subState = "Explo";
                 break;
             case "DriveToOtherSide":
                 try
                 {
-                    mqttLocal.sendString(PATHACTIONS, "toOtherSide");
+                    mqttLocal.sendString(PATHACTIONS, "toOther Side");
                 } catch (MqttException ex)
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                System.out.println("dachiefedi");
                 subState = "Explo";
                 break;
             case "belt":
@@ -301,7 +293,6 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                System.out.println("halal");
                 subState = "Explo";
                 break;
             case "Backwards":
@@ -312,7 +303,6 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                System.out.println("koscher");
                 subState = "Explo";
                 break;
             case "Break":
@@ -428,9 +418,7 @@ public class StateMachine implements Runnable, MqttCallback
             //Empfängt das erkannte Tag von der Kamera.
             case PATHTAG:
                 id=message.toString();
-                System.out.println("Das blöde Tag ist "+id);
                 subState = "HandleTag";
-                System.out.println("Substate now handleTag: "+subState);
                 break;
             //Empfängt die Meldung, wenn die Farben erkannt wurden.
             case PATHCOLOR:
@@ -443,8 +431,6 @@ public class StateMachine implements Runnable, MqttCallback
                 //System.out.println("Ungültiges topic!");
                 break;
         }
-        System.out.println("Message erhalten!");
-        System.out.println(subState);
     }
 
     @Override
