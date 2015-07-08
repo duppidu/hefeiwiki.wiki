@@ -134,12 +134,10 @@ public class Drive implements MqttCallback
         mqtt = new MqttCom("tcp://" + StartUp.cfg.robotIp + ":1883", "Drive");
         try
         {
-            System.out.println("setze callback");
             mqtt.setCallback(this, topicActual);
             mqtt.setCallback(this, topicAvoidingSpeed);
         } catch (MqttException ex)
         {
-            System.out.println("fail");
             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
@@ -154,7 +152,6 @@ public class Drive implements MqttCallback
     {
         this.target = target;
         goToTargetCase = "targetAlign";
-        System.out.println("Target: " + target);
     }
 
     /**
@@ -182,7 +179,6 @@ public class Drive implements MqttCallback
             xSpeed = 0f;
             done = true;
         }
-        System.out.println(xSpeed);
         od.setVelocity(xSpeed, ySpeed, omega);
         return done;
     }
@@ -703,6 +699,8 @@ public class Drive implements MqttCallback
                         {
                             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
                         }
+                        explore=0;
+                        exploreCase = "recMachine";
                         break;
                     default:
                         break;
@@ -798,15 +796,12 @@ public class Drive implements MqttCallback
                         switch (goToTargetCase)
                         {
                             case "accelerate":
-                                System.out.println("accelerate");
                                 xSpeed = maxSpeed;
                                 break;
                             case "travel":
-                                System.out.println("travel");
                                 xSpeed = maxSpeed;
                                 break;
                             case "decelerate":
-                                System.out.println("decelerate");
                                 xSpeed = aproachSpeed;
                                 break;
                             default:
@@ -828,7 +823,6 @@ public class Drive implements MqttCallback
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     /*public void temp() // solange wir keie Banden haben brauchen wir diese Methode.

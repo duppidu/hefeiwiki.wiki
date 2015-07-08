@@ -50,6 +50,7 @@ public class ExploControll implements MqttCallback, Runnable
     private boolean sendRefb = false; //bei true, senden von Koordinaten und befehl zum fahen
     private boolean sendM = false;//bei true, speichern der Maschine
     private boolean sendMap = true;//Senden von HashMap Machine an Main Broker zur Sicherung
+    private boolean sendNext = false; //Senden von nächster zone da keine maschine gefunden wurde
     private static org.apache.log4j.Logger ExploLog;
 
     //MQTT Section
@@ -138,7 +139,7 @@ public class ExploControll implements MqttCallback, Runnable
             {
 
                 saveMachine();//Speichern der Maschine
-                ExploLog.debug(m.hmMachine.get(m.idToName(idNr)).toString());
+                ExploLog.debug("Saved A Machine into the Map  ID In: " +idNr+ "|ID Out: " +(idNr+1)+ " |CoordIn: " +coordIn.toString()+ " |CoordOut: " +coordOut.toString()+ " |Lamps: " +lamps.toString());
             } catch (MqttException ex)
             {
                 ExploLog.error("MQTT Exception SaveMachine ", ex);
@@ -149,7 +150,7 @@ public class ExploControll implements MqttCallback, Runnable
         /**
          * Wird die Boolean sendRefb auf true gesetzt wird auf den topic
          * PathNewTarget mithilfe der jobHandler() methode ein neues Ziel
-         * gesetzt und auf dem goToTarget auf dem Topic PathActions das Fahren
+         * gesetzt und mit goToField auf dem Topic PathActions das Fahren
          * ausgelöst zum schluss wird noch die Boolean sendRefb wider auf false
          * gesetzt um nur 1 mal die Infos zu senden
          */
@@ -166,8 +167,31 @@ public class ExploControll implements MqttCallback, Runnable
             }
         }
         /**
-         * Sobald die HashMap Machine voll ist Sendet die komplette HashMap an
-         * den Main Broker Zur Sicherung
+         * Wird die Boolean sendNext auf true gesetzt wird auf den topic
+         * PathNewTarget mithilfe der jobHandler() methode ein neues Ziel
+         * gesetzt und mit goToField auf dem Topic PathActions das Fahren
+         * ausgelöst zum schluss wird noch die Boolean sendNext wider auf false
+         * gesetzt um nur 1 mal die Infos zu senden
+         */
+        if (sendNext)
+        {
+           try
+            {
+                mqtt.send(PathNewTarget, jobHandler());
+                mqtt.sendString(PathActions, "goToField");
+                ExploLog.debug("Keine Maschine gefunden Sende Nächste Coord");
+                sendNext = false;
+            } catch (MqttException ex)
+            {
+                ExploLog.error("MQTT Exception Neues Feld Senden", ex);
+            }  
+        }
+        /**
+         * Sobald die HashMap Machine voll ist, wird die komplette HashMap an
+         * den Main Broker Retained gesendet Zur Sicherung.
+         * Wir die Nachricht nicht mit einer Leeren überschieben
+         * wird sie bis dies getan ist an neu verbundene auf dem 
+         * topic gesendet. 
          */
         if (sendMap && (m.hmMachine.size() >= 12))
         {
@@ -182,6 +206,7 @@ public class ExploControll implements MqttCallback, Runnable
                 ExploLog.error("MQTT Exception SendHashMap",ex);
             }
         }
+
     }
 
     /**
@@ -210,6 +235,11 @@ public class ExploControll implements MqttCallback, Runnable
             {
 
                 sendRefb = true;
+            }
+            if (message.toString().equals("next"))
+            {
+              
+                sendNext = true;
             }
 
         }
