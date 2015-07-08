@@ -216,34 +216,45 @@ public class WayController implements MqttCallback, Runnable {
                 tempActualRobotCoord = drive.actual;//auslesen der aktuellen Roboterkoordinaten
 
                 tmpPhiRad = Math.toRadians(drive.actual.getPhi());//umrechnen des Winkels nach Radiant
-
-                if (drive.actual.getPhi() < 90 && drive.actual.getPhi() >= 0) {
+                
+                if (drive.actual.getPhi() <= 180) {
+                    y = (Math.sin(tmpPhiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
+                    x = (Math.cos(tmpPhiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
+                    drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() + 180));
+                    }
+                else{
+                    y = (Math.sin(tmpPhiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
+                    x = (Math.cos(tmpPhiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
+                    drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() - 180));
+                }
+                    
+               /* if (drive.actual.getPhi() < 90 && drive.actual.getPhi() >= 0) {
                     y = (Math.sin(tmpPhiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
                     x = (Math.cos(tmpPhiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
                     drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() + 180));
 
-                } /*
+                } 
                  Berechnungen von Input zu Output wenn Roboter zwischen 90 bis 180 Grad steht
-                 */ else if (drive.actual.getPhi() < 180 && drive.actual.getPhi() >= 90) {
-                    y = (Math.sin(tmpPhiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
-                    x = (Math.cos(tmpPhiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
+                  else if (drive.actual.getPhi() < 180 && drive.actual.getPhi() >= 90) {
+                    y = (Math.sin(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
+                    x = (Math.cos(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
                     drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() + 180));
 
-                } /*
+                } 
                  Berechnungen von Input zu Output wenn Roboter zwischen 180 bis 270 Grad steht
-                 */ else if (drive.actual.getPhi() < 270 && drive.actual.getPhi() >= 180) {
-                    x = (Math.cos(tmpPhiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
-                    y = (Math.sin(tmpPhiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
+                  else if (drive.actual.getPhi() < 270 && drive.actual.getPhi() >= 180) {
+                    x = (Math.cos(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
+                    y = (Math.sin(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
                     drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() - 180));
 
-                } /*
+                } 
                  Berechnungen von Input zu Output wenn Roboter zwischen 270 bis 360 Grad steht
-                 */ else if (drive.actual.getPhi() < 360 && drive.actual.getPhi() >= 270) {
-                    x = (Math.cos(tmpPhiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
-                    y = (Math.sin(tmpPhiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
-                    drive.setTarget(new Coord(tempActualRobotCoord.getX() - x, tempActualRobotCoord.getY() - y, tempActualRobotCoord.getPhi() - 180));
+                  else if (drive.actual.getPhi() < 360 && drive.actual.getPhi() >= 270) {
+                    x = (Math.cos(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
+                    y = (Math.sin(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
+                    drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() - 180));*/
 
-                }
+                
                 quest = "toOtherSide";
 
                 break;
