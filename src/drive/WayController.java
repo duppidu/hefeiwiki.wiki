@@ -92,6 +92,7 @@ public class WayController implements MqttCallback, Runnable
         mqtt.setCallback(this, pathActions);//Anmeldung auf Broker mit Klasse(Waycontroller) und Pfad(/robo/local/pos/actions)
         mqtt.setCallback(this, pathInPos);//Anmeldung auf Broker mit Klasse(Waycontroller) und Pfad(/robo/local/pos/inPos)
         mqtt.setCallback(this, pathInit);//Anmeldung auf Broker mit Klasse(Waycontroller) und Pfad(/robo/local/pos/init)
+        mqtt.setCallback(this, pathTag);//Anmeldung auf Broker mit Klasse(Waycontroller) und Pfad(/robo/local/pos/init)
 
         Main.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);//Parameter für Waycontroller des Scheduler Executer Services
 
