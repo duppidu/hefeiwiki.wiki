@@ -132,6 +132,10 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         hsv_max = new Scalar(0, 0, 0, 0);
         hsv_min2 = new Scalar(1, 1, 1, 0);
         hsv_max2 = new Scalar(0, 0, 0, 0);
+        
+         //nehem des Video Streams 
+            System.out.println("take Video Capture");
+            capture = new VideoCapture(1);
 
         
        
@@ -388,9 +392,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         {
             System.out.println("ColorDetection Started");
 
-             //nehem des Video Streams 
-            System.out.println("take Video Capture");
-            capture = new VideoCapture(1);
+            
 
             //Schreibt den Video Stream in eine Matrix    
             //somit wird ersichtlich ob die Kamera läuft da sie dan zu leuchten beginnt
@@ -442,8 +444,8 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
             Thread.sleep(1000);
 
-            capture.release();
-           capture = null;
+            //capture.release();
+           //capture = null;
             
             //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
             colorToTrack = "red";
