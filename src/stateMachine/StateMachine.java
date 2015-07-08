@@ -27,7 +27,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 public class StateMachine implements Runnable, MqttCallback
 {
     private String phase = "PRE_GAME", subState = "CheckInit";//Providurisch!!!!
-    private String state="RUNNING";
+    private String state;
     private MqttCom mqttLocal;
     private MqttCom mqttGeneral;
     private MarkerDetection md;
@@ -97,12 +97,37 @@ public class StateMachine implements Runnable, MqttCallback
             Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
+    
+    public void handlePause()
+    {
+        if (state.equals("RUNNING"))
+        {
+            try
+            {
+                mqttLocal.sendString(PATHACTIONS, "play");
+            } catch (MqttException ex)
+            {
+                Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+        else
+        {
+            try
+            {
+                mqttLocal.sendString(PATHACTIONS, "pause");
+            } catch (MqttException ex)
+            {
+                Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+    }
 
     /**
      * In dieser Methode werden die verschiedenen Spielphasen gehandelt.
      */
     public void handle()
     {
+        //handlePause();
         switch (phase)
         {
             case "PRE_GAME":
@@ -115,7 +140,7 @@ public class StateMachine implements Runnable, MqttCallback
                 handleProd();
                 break;
             default:
-                System.out.println("Invalid State!");
+                System.out.println("Invalid Phase!");
                 break;
         }
     }
@@ -367,6 +392,7 @@ public class StateMachine implements Runnable, MqttCallback
                 break;
             case PATHSTATE:
                 state =message.toString();
+                break;
             //Empfängt die Bestätigung, dass die Position gesetzt wurde.
             case PATHINIT:
                 if (message.toString().equals("coordsSetted"))
@@ -374,7 +400,7 @@ public class StateMachine implements Runnable, MqttCallback
                     subState = "DriveToField";
                 } else
                 {
-                    System.out.println("Ungültige message von " + PATHINIT);
+                    System.out.println("Ungültige message von " + PATHINIT+"! "+message);
                 }
                 break;
             //Empfängt die Zielzonen von der Refbox und speichtert sie zwischen.
@@ -385,7 +411,10 @@ public class StateMachine implements Runnable, MqttCallback
             case PATHINPOS:
                 if (!phase.equals("PRE_GAME"))
                 {
+                    if (!message.toString().equals("backwards"))
+                    {
                     subState = message.toString();
+                    }
                 }
                 break;
             //Empfängt das erkannte Tag von der Kamera.
