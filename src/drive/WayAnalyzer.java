@@ -282,8 +282,15 @@ public class WayAnalyzer implements Runnable
                 {
                     avoidLeft(smallestLaserValueRight, smallestAngleRight);
                 }
+                
 
-            }/*
+            }
+            if (isAvoidingLeft == true)
+            {
+                avoidLeft(smallestLaserValueRight, smallestAngleRight);
+            }
+            
+            /*
              if (rightsideBlocked == true)
              {
              avoidLeft(smallestLaserValueRight, smallestAngleRight);
@@ -320,7 +327,12 @@ public class WayAnalyzer implements Runnable
                     avoidRight(smallestLaserValueLeft, smallestAngleLeft);
                 }
 
-            }/*
+            }
+            if (isAvoidingRight == true)
+            {
+                avoidRight(smallestLaserValueLeft, smallestAngleLeft);
+            }
+            /*
              if (leftsideBlocked == true)
              {
              avoidRight(smallestLaserValueLeft, smallestAngleLeft);
