@@ -225,7 +225,7 @@ public class WayController implements MqttCallback, Runnable {
               zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
              */
             case "backwards":
-
+                System.out.println("mach backwards");
                 if (drive.backwards()) {
                     try {
                         mqtt.sendString(pathInPos, "backwards");
@@ -501,7 +501,7 @@ public class WayController implements MqttCallback, Runnable {
         if (topic.equals(pathActions)) {
             quest = message.toString();
          
-        System.out.println(quest);
+            System.out.println(quest);
         }
         
         /*

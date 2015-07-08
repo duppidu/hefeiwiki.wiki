@@ -169,15 +169,11 @@ public class Drive implements MqttCallback
         //Wert grösser als Soll => Robotino fährt vorwärts
         if (dis > mpsSafetyDis + infraredOffset)
         {
-            xSpeed = aproachSpeed;
+            xSpeed = 0f;
+            done = true;
         } else//Wert kleiner als Soll => Robotino fährt rückwärts
         {
             xSpeed = -aproachSpeed;
-        }
-        if (dis < mpsSafetyDis + infraredOffset + toleranz / 2 && dis > mpsSafetyDis + infraredOffset - toleranz / 2)//Wert liegt in der Toleranz. Geschwindigkeit wird auf 0 gesetzt.
-        {
-            xSpeed = 0f;
-            done = true;
         }
         od.setVelocity(xSpeed, ySpeed, omega);
         return done;
