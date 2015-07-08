@@ -31,6 +31,7 @@ public class PoeRefbox
            System.out.println("Send Zones: Z1 Z2 Z3 Z4 Z5 Z7");
            mqtt.sendString("/robo/local/refbox/zones", "-Z17-Z13-Z3-Z4-Z5-Z7");
            System.out.println("Sent");
+           mqtt.sendString("/robo/local/refbox/state", "RUNNING");
            try
            {
                Thread.sleep(40000);

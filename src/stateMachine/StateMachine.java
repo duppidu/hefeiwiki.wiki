@@ -97,12 +97,37 @@ public class StateMachine implements Runnable, MqttCallback
             Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
+    
+    public void handlePause()
+    {
+        if (state.equals("RUNNING"))
+        {
+            try
+            {
+                mqttLocal.sendString(PATHACTIONS, "play");
+            } catch (MqttException ex)
+            {
+                Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+        else
+        {
+            try
+            {
+                mqttLocal.sendString(PATHACTIONS, "pause");
+            } catch (MqttException ex)
+            {
+                Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+    }
 
     /**
      * In dieser Methode werden die verschiedenen Spielphasen gehandelt.
      */
     public void handle()
     {
+        handlePause();
         switch (phase)
         {
             case "PRE_GAME":
@@ -115,7 +140,7 @@ public class StateMachine implements Runnable, MqttCallback
                 handleProd();
                 break;
             default:
-                System.out.println("Invalid State!");
+                System.out.println("Invalid Phase!");
                 break;
         }
     }
@@ -385,7 +410,10 @@ public class StateMachine implements Runnable, MqttCallback
             case PATHINPOS:
                 if (!phase.equals("PRE_GAME"))
                 {
+                    if (!message.toString().equals("backwards"))
+                    {
                     subState = message.toString();
+                    }
                 }
                 break;
             //Empfängt das erkannte Tag von der Kamera.
