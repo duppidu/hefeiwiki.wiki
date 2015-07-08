@@ -277,16 +277,19 @@ public class WayAnalyzer implements Runnable
                         || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() > fieldOffsetRight)
                         || checkLeftSide2())
                 {
+                    System.out.println("erzwungen ausweichen rechts");
                     avoidRight(smallestLaserValueRight, smallestAngleRight);
                 } else if (isAvoidingRight == false)
                 {
+                    System.out.println("ausweichen links");
                     avoidLeft(smallestLaserValueRight, smallestAngleRight);
                 }
                 
 
             }
-            if (isAvoidingLeft == true)
-            {
+            if (isAvoidingLeft == true && isAvoidingRight == false)
+            {   
+                System.out.println("überschreiben ausweichen links");
                 avoidLeft(smallestLaserValueRight, smallestAngleRight);
             }
             
@@ -321,15 +324,18 @@ public class WayAnalyzer implements Runnable
                     System.out.println("270° - 360° Bottom und Left");
                     System.out.println(actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom));
                     */
+                    System.out.println("erzwungen ausweichen links");
                     avoidLeft(smallestLaserValueLeft, smallestAngleLeft);
                 } else if (isAvoidingLeft == false)
                 {
+                    System.out.println("ausweichen rechts");
                     avoidRight(smallestLaserValueLeft, smallestAngleLeft);
                 }
 
             }
-            if (isAvoidingRight == true)
-            {
+            if (isAvoidingRight == true && isAvoidingLeft == false)
+            {   
+                System.out.println("überschreiben ausweichen rechts");
                 avoidRight(smallestLaserValueLeft, smallestAngleLeft);
             }
             /*
