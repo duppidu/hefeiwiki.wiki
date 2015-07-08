@@ -259,9 +259,9 @@ public class WayController implements MqttCallback, Runnable
                     {
                         System.out.println("approach is true");
                         mqtt.sendString(pathInPos, "belt");
-                        calcInOutCoord(mpsPosition);
+                        //calcInOutCoord(mpsPosition);
 
-                    } catch (MqttException | IOException ex)
+                    } catch (MqttException ex)// | IOException ex)
                     {
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     }
