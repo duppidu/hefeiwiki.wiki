@@ -6,7 +6,7 @@ package fieldcommander;
 import cam.Lamps;
 import comm.MqttCom;
 import drive.Coord;
-import static fieldcommander.Machine.hmMachine;
+import static fieldcommander.Mps.hmMachine;
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -167,7 +167,7 @@ public class ProductControllLocal implements MqttCallback, Runnable {
     public Coord initAssignement(int assignement) {
 
         ProductAssembly pa = new ProductAssembly();
-        Machine m = new Machine();
+        Mps m = new Mps();
         Coord machineCoord = null;
 
         switch (assignment) {
@@ -279,13 +279,13 @@ public class ProductControllLocal implements MqttCallback, Runnable {
 
         System.out.println("Test");
         ProductControllLocal pc = new ProductControllLocal();
-        Machine m = new Machine();
+        Mps m = new Mps();
         System.out.println("Produktionsschritt: " + prodStep);
         pc.assignment = 0;
 
-        Machine machine1 = new Machine(new Coord(31, 31, 31), new Lamps(false, false, false, true, true, true), 1);
-        Machine machine2 = new Machine(new Coord(32, 32, 32), new Lamps(false, false, false, true, true, true), 1);
-        Machine machine3 = new Machine(new Coord(33, 33, 33), new Lamps(false, false, false, true, true, true), 1);
+        Mps machine1 = new Mps(new Coord(31, 31, 31), new Lamps(false, false, false, true, true, true), 1);
+        Mps machine2 = new Mps(new Coord(32, 32, 32), new Lamps(false, false, false, true, true, true), 1);
+        Mps machine3 = new Mps(new Coord(33, 33, 33), new Lamps(false, false, false, true, true, true), 1);
         hmMachine.put("BSIn", machine1);
         hmMachine.put("CS2In", machine2);
         hmMachine.put("DSIn", machine3);
