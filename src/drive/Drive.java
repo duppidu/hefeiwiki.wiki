@@ -641,6 +641,16 @@ public class Drive implements MqttCallback
                 } else if (tmp.equals("notDetected"))
                 {
                     exploreCase = "setTarget";
+                } else if (tmp.equals("noLine"))
+                {
+                    try
+                    {
+                        mqtt.sendString("/robo/local/pos/inpos", "next");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    explore = 0;
                 }
 
                 break;
@@ -679,7 +689,7 @@ public class Drive implements MqttCallback
                     case 3:
                         try
                         {
-                            mqtt.sendString("/robo/local/pos/inpos", "backwards");
+                            mqtt.sendString("/robo/local/pos/inpos", "next");
                         } catch (MqttException ex)
                         {
                             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
