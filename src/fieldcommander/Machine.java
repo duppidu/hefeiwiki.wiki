@@ -1,8 +1,8 @@
 /*
- * Zuständig für das speichern und Verwaltet neuer Maschinen.
- * Weiste den erkannten ID`s den richtigen Maschinen Name zu.
- * Sind alle Daten gesammelt und im ExploControll gesichert, dann werden die Daten
- * in der Entschprechenden Map hinterlegt.
+ * Zuständig für das Speichern und Verwaltet neuer Maschinen.
+ * Weist den erkannten ID`s den richtigen Maschinen Name zu.
+ * Sind alle Daten gesammelt und im ExploControll gesichert,  werden die Daten
+ * in der entschprechenden Map hinterlegt.
 
  */
 package fieldcommander;
@@ -37,10 +37,10 @@ public class Machine implements Serializable
     }
 
     /**
-     * Konstruktor mit Übergabewerten zum Speichern einer Maschine Je tag einer
-     * MPS wird eine Maschnine erstellt und mit den entsprecchenden Werten
-     * Gespeichert INPUT: Coordinaten , Lampen je nach leuchten auf true und die
-     * Id des Tags OUTPUT: Coordinaten, Lampen alle auf False und die Id des
+     * Konstruktor mit Übergabewerten zum Speichern einer Maschine. Je Tag einer
+     * MPS, wird eine Maschnine erstellt und mit den entsprecchenden Werten
+     * gespeichert. INPUT: Coordinaten , Lampen je nach leuchten auf true und die
+     * Id des Tags OUTPUT: Coordinaten, Lampen alle auf false und die Id des
      * Tags
      *
      * @param coord -Coordinaten der Maschine (In oder Out)
@@ -68,7 +68,7 @@ public class Machine implements Serializable
     /**
      * getLamps
      *
-     * @return lamps -gibt die erkannte Lampensignatur des Maschinenteils zurück
+     * @return lamps -gibt die erkannte Lampensignatur des Maschinenteils zurück.
      */
     public Lamps getLamps()
     {
@@ -76,7 +76,7 @@ public class Machine implements Serializable
     }
 
     /**
-     * getHmMachine gibt die mit allen Maschinen gespeicherte Hash map zurück
+     * getHmMachine gibt die Hash map mit allen gespeicherten Maschinen zurück.
      *
      * @return hmMachine
      */
@@ -86,7 +86,7 @@ public class Machine implements Serializable
     }
 
     /**
-     * getId gibt die id der gespeicherten maschine zurück
+     * getId gibt die ID der gespeicherten Maschine zurück.
      *
      * @return id
      */
@@ -96,7 +96,7 @@ public class Machine implements Serializable
     }
 
     /**
-     * Wandelt die ID in den dazugehörigen Machinen Namen(String) um.
+     * Wandelt die ID, in den dazugehörigen Maschinen Namen(String) um.
      *
      * @param idToName -erkanntes Tag
      * @return IdToName -String mit dem Namen der Maschine
@@ -163,8 +163,8 @@ public class Machine implements Serializable
     }
 
     /**
-     * Füllen der Map mit erkannten Machinen Coord/Lampe/ID Key=MaschineName
-     * Beim speichern einer bereits vorhandenen Maschine wird die alte Maschine überschriben.
+     * Füllen der Map mit den erkannten Maschinen Coord/Lampe/ID Key=MaschineName.
+     * Beim Speichern einer bereits vorhandenen Maschine wird die alte Maschine überschriben.
      * @param machine -Speichert eine Maschine in der Hash Map
      */
     public void fill(Machine machine)
@@ -184,12 +184,12 @@ public class Machine implements Serializable
     }
 
     /**
-     * Generiert mit der front ID der Maschine die zweite seite der Maschine
+     * Generiert mit der front ID der Maschine die zweite Seite der Maschine.
      *
      * @param id -Input Tag der Maschine
      * @param secondCoord -Coords auf der Ausgangsseite
-     * @return otherMachine -Gibt eine Maschine mit allen Lampen auf False
-     * Zurück
+     * @return otherMachine -Gibt eine Maschine mit allen Lampen auf false
+     * zurück
      */
 /*    public Machine machineSecondSideGenerator(int id, Coord secondCoord)
     {
@@ -255,9 +255,9 @@ public class Machine implements Serializable
 
     /**
      *
-     * Testet ob die ID zu der seite von Cyan gehört.
-     * Wen JA dann true
-     * Wen NEIN dann fals
+     * Testet ob die ID zu der Seite von Cyan gehört.
+     * Wen JA, dann true.
+     * Wen NEIN, dann false.
      * @param id
      * @return
      */
