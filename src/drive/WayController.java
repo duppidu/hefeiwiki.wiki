@@ -37,7 +37,6 @@ public class WayController implements MqttCallback, Runnable {
     private Coord coordTarget;      //Def Zielkoordinaten
     private Coord machinedirektCoord;//Def Maschinen Input Koordinaten
     private Coord machineCounterPartCoord;//Def Maschine Output Koordinaten
-    private Coord tempActualRobotCoord;
     private Laserscanner ls;        //Def Laser
     private RobotCom com;           //Def Hardware Kommunikation
     private Drive drive;            //Def Driveklasse
@@ -214,19 +213,16 @@ public class WayController implements MqttCallback, Runnable {
              zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
              */
             case "calcOtherSide":
-
-                tempActualRobotCoord = drive.actual;//auslesen der aktuellen Roboterkoordinaten
-
                 tmpPhiRad = Math.toRadians(drive.actual.getPhi());//umrechnen des Winkels nach Radiant
 
                 if (drive.actual.getPhi() <= 180) {
                     y = (Math.sin(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
                     x = (Math.cos(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
-                    drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() + 180));
+                    drive.setTarget(new Coord(drive.actual.getX() + x, drive.actual.getY() + y, drive.actual.getPhi() + 180));
                 } else {
                     y = (Math.sin(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
                     x = (Math.cos(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
-                    drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() - 180));
+                    drive.setTarget(new Coord(drive.actual.getX() + x, drive.actual.getY() + y, drive.actual.getPhi() - 180));
                 }
 
                 /* if (drive.actual.getPhi() < 90 && drive.actual.getPhi() >= 0) {
