@@ -641,6 +641,15 @@ public class Drive implements MqttCallback
                 } else if (tmp.equals("notDetected"))
                 {
                     exploreCase = "setTarget";
+                } else if (tmp.equals("noLine"))
+                {
+                    try
+                    {
+                        mqtt.sendString("/robo/local/pos/inpos", "next");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
+                    }
                 }
 
                 break;
@@ -679,12 +688,12 @@ public class Drive implements MqttCallback
                     case 3:
                         try
                         {
-                            mqtt.sendString("/robo/local/pos/inpos", "backwards");
+                            mqtt.sendString("/robo/local/pos/inpos", "next");
                         } catch (MqttException ex)
                         {
                             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
                         }
-                        explore=0;
+                        explore = 0;
                         exploreCase = "recMachine";
                         break;
                     default:
@@ -811,7 +820,7 @@ public class Drive implements MqttCallback
     }
 
     /*public void temp() // solange wir keie Banden haben brauchen wir diese Methode.
-    {
-        pc.setPos(new Coord(0, 0, 90));
-    }*/
+     {
+     pc.setPos(new Coord(0, 0, 90));
+     }*/
 }

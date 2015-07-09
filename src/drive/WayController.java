@@ -261,6 +261,7 @@ public class WayController implements MqttCallback, Runnable {
                     } catch (MqttException ex) {
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     }
+                    quest = "awaiting";
                 }
                 break;
 
