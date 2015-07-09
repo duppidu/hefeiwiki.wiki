@@ -289,9 +289,6 @@ public class WayAnalyzer implements Runnable
                 {
                     setAvoidspeedLeft(smallestLaserValueRight, smallestAngleRight);
                 }
-                System.out.println("Right");
-                System.out.println("Angle: " + Math.toDegrees(smallestAngleRight));
-                System.out.println("Distance: " + smallestLaserValueRight);
             }
             /**
              * Wenn die Ausweichspriorität der rechten Seite kleiner ist als die
@@ -316,9 +313,6 @@ public class WayAnalyzer implements Runnable
                 {
                     setAvoidspeedRight(smallestLaserValueLeft, smallestAngleLeft);
                 }
-                System.out.println("Left");
-                System.out.println("Angle: " + Math.toDegrees(smallestAngleLeft));
-                System.out.println("Distance: " + smallestLaserValueLeft);
             }
         }
 

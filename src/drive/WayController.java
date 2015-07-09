@@ -48,17 +48,14 @@ public class WayController implements MqttCallback, Runnable {
     private FileInputStream fis;    //Def InputStream
 
     private String quest = "awaiting";//Def Aktueller Aufgabenträger
-    private String memoryQuest;         //Def Aufgabenspeicher
+    private String memoryQuest="awaiting";         //Def Aufgabenspeicher
     private String pathInPos = "/robo/local/pos/inpos"; //Def Link InPos Topic
     private String pathActions = "/robo/local/pos/actions"; //Def Link Action Topic
     private String pathTarget = "/robo/local/pos/target";   //Def Link Target Topic
     private String pathInit = "/robo/local/pos/init";       //Def Link Init Topic
     private String pathTag = "/robo/local/cam/tag";         //Def Link Tag erkennung
-    private String mpsPosition = "";                        //Def String für Input oder Output Seiten Merker
 
-    private double x, y, xOnField, yOnField, phi, phiRad, distance, distanceFromFile = 0, InToOutLenghtFromFile = 0, lengthInToOut, infraredSafetyDistance, target, tmpPhiRad;  //Def der Double Datentypen
-    private int numInfraredSensor = 1;      //Def der Integer Datentypen
-    private boolean enableExploring = false;    //Def der Boolean Datentypen
+    private double x, y, phiRad, distanceFromFile = 0, InToOutLenghtFromFile = 0, tmpPhiRad;  //Def der Double Datentypen
 
     public WayController() throws MqttException, IOException {  //Waycontroller Konstruktor
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayController");//Instanz von Broker Kommunikation
@@ -115,7 +112,8 @@ public class WayController implements MqttCallback, Runnable {
      */
     @Override
     public void run() { //Run Methode des Schedulers, wird immer nach eingestellter Zeit aufgerufen
-
+        System.out.println("run");
+        System.out.println(quest);
         /*
          Die crash Methode wird während jedem Zykluss aufgerufen.
          Sobald die Methode True zurückgibt, fällt der Wycontroller in den Stopp-Zustand
@@ -224,32 +222,6 @@ public class WayController implements MqttCallback, Runnable {
                     x = (Math.cos(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
                     drive.setTarget(new Coord(drive.actual.getX() + x, drive.actual.getY() + y, drive.actual.getPhi() - 180));
                 }
-
-                /* if (drive.actual.getPhi() < 90 && drive.actual.getPhi() >= 0) {
-                 y = (Math.sin(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
-                 x = (Math.cos(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
-                 drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() + 180));
-
-                 } 
-                 Berechnungen von Input zu Output wenn Roboter zwischen 90 bis 180 Grad steht
-                 else if (drive.actual.getPhi() < 180 && drive.actual.getPhi() >= 90) {
-                 y = (Math.sin(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
-                 x = (Math.cos(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
-                 drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() + 180));
-
-                 } 
-                 Berechnungen von Input zu Output wenn Roboter zwischen 180 bis 270 Grad steht
-                 else if (drive.actual.getPhi() < 270 && drive.actual.getPhi() >= 180) {
-                 x = (Math.cos(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
-                 y = (Math.sin(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
-                 drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() - 180));
-
-                 } 
-                 Berechnungen von Input zu Output wenn Roboter zwischen 270 bis 360 Grad steht
-                 else if (drive.actual.getPhi() < 360 && drive.actual.getPhi() >= 270) {
-                 x = (Math.cos(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
-                 y = (Math.sin(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
-                 drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() - 180));*/
                 quest = "toOtherSide";
 
                 break;
@@ -311,6 +283,7 @@ public class WayController implements MqttCallback, Runnable {
              */
             case "initCoords":
 
+                    System.out.println("hallo");
                 if (drive.initPos(ls.getDistances())) {
                     try {
 
