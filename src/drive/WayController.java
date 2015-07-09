@@ -37,7 +37,6 @@ public class WayController implements MqttCallback, Runnable {
     private Coord coordTarget;      //Def Zielkoordinaten
     private Coord machinedirektCoord;//Def Maschinen Input Koordinaten
     private Coord machineCounterPartCoord;//Def Maschine Output Koordinaten
-    private Coord actualRobotCoord;  //Def Aktueller Roboterstandpunkt
     private Coord tempActualRobotCoord;
     private Laserscanner ls;        //Def Laser
     private RobotCom com;           //Def Hardware Kommunikation
@@ -67,6 +66,9 @@ public class WayController implements MqttCallback, Runnable {
         com = new RobotCom();   //Instanz RobotCom Klasse
         com.setAddress(Main.cfg.robotIp);   //setzten von Ip Adresse via config-File
         com.connectToServer();
+        
+        machinedirektCoord = new Coord();
+        machineCounterPartCoord = new Coord();
 
         prop = new Properties();    //Instanz Persistierung
         try {
@@ -277,8 +279,9 @@ public class WayController implements MqttCallback, Runnable {
 
                     try {
                         System.out.println("approach is true");
-                        mqtt.sendString(pathInPos, "belt");
                         calcInOutCoord(mpsPosition);
+                        mqtt.sendString(pathInPos, "belt");
+                        
 
                     } catch (MqttException | IOException ex)
                     {
@@ -367,21 +370,18 @@ public class WayController implements MqttCallback, Runnable {
      * @throws IOException
      */
     public void calcInOutCoord(String mpsPosition) throws IOException {
-
-        actualRobotCoord = drive.actual;//auslesen der aktuellen Roboterkoordinaten
-        phi = actualRobotCoord.getPhi();//auslesen des aktuellen Winkels
+      
         phiRad = Math.toRadians(drive.actual.getPhi());//umrechnen des Winkels nach Radiant
-        xOnField = actualRobotCoord.getX();//auslesen der X-Position
-        yOnField = actualRobotCoord.getY();//auslesen der Y-Position
+        
         /*
          Berechnungen wenn Roboter zwischen 0 bis 90 Grad steht
          */
-
+        
         y = (Math.sin(phiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
         x = (Math.cos(phiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
-        machinedirektCoord.setX((xOnField - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
-        machinedirektCoord.setY((yOnField - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
-        machinedirektCoord.setPhi(phi);//Setzen von Phi
+        machinedirektCoord.setX((drive.actual.getX() - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
+        machinedirektCoord.setY((drive.actual.getY() - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
+        machinedirektCoord.setPhi(drive.actual.getPhi());//Setzen von Phi
 
         /*
          if (phi < 90 && phi > 0) {
@@ -424,9 +424,9 @@ public class WayController implements MqttCallback, Runnable {
 
         if (phi <= 180) {
 
-            machineCounterPartCoord.setPhi((phi + 180));
+            machineCounterPartCoord.setPhi((drive.actual.getPhi() + 180));
         } else {
-            machineCounterPartCoord.setPhi((phi - 180));
+            machineCounterPartCoord.setPhi((drive.actual.getPhi() - 180));
         }
 
         /* if (phi < 90 && phi >= 0) {
