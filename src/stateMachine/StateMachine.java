@@ -385,7 +385,7 @@ public class StateMachine implements Runnable, MqttCallback
         {
             case PATHSTATE:
                 state = message.toString();
-                handlePause();
+                //handlePause();
                 break;
             case PATHONFIELD:
                 roboOnField = Integer.parseInt(message.toString());
