@@ -147,7 +147,25 @@ public class ExploControll implements MqttCallback, Runnable
 
             sendM = false;
         }
-        
+        /**
+         * Wird die Boolean sendRefb auf true gesetzt wird auf den topic
+         * PathNewTarget mithilfe der jobHandler() methode ein neues Ziel
+         * gesetzt und mit goToField auf dem Topic PathActions das Fahren
+         * ausgelöst zum schluss wird noch die Boolean sendRefb wider auf false
+         * gesetzt um nur 1 mal die Infos zu senden
+         */
+        if (sendRefb)
+        {
+            try
+            {
+                mqtt.send(PathNewTarget, jobHandler());
+                mqtt.sendString(PathActions, "goToField");
+                sendRefb = false;
+            } catch (MqttException ex)
+            {
+                ExploLog.error("MQTT Exception Neues Feld Senden", ex);
+            }
+        }
         /**
          * Wird die Boolean sendNext auf true gesetzt, wird auf den Topic
          * PathNewTarget mithilfe der jobHandler() Methode, ein neues Ziel
@@ -155,6 +173,8 @@ public class ExploControll implements MqttCallback, Runnable
          * ausgelöst. Dann wird  die Boolean sendNext  auf false
          * gesetzt um nur 1 mal die Infos zu senden.
          */
+        
+        /**
         if (sendNext)
         {
            try
@@ -167,7 +187,7 @@ public class ExploControll implements MqttCallback, Runnable
             {
                 ExploLog.error("MQTT Exception Neues Feld Senden", ex);
             }  
-        }
+        }**/
         /**
          * Sobald die HashMap Machine voll ist, wird die komplette HashMap an
          * den Main Broker retained gesendet (zur Sicherung).
@@ -214,12 +234,12 @@ public class ExploControll implements MqttCallback, Runnable
             if (message.toString().equals("backwards"))
             {
 
-                sendNext = true;
+                sendRefb = true;
             }
             if (message.toString().equals("next"))
             {
               
-                sendNext = true;
+                sendRefb = true;
             }
 
         }

@@ -39,7 +39,7 @@ public class WayAnalyzer implements Runnable
     private float maxSpeed = 0f;//Def float
     private float frontInfraredSafetyDistance;
     private float infraredSafetyDistance;
-    private double wide, middlelong, middle, middlesmall, small, targetDistance, angleLeftRad, angleRightRad, spareDistance, smallestAngleLeft, smallestAngleRight, widthOfLane, fieldOffsetRight, fieldOffsetLeft, fieldOffsetTop, fieldOffsetBottom, distObstLeft, distObstRight;//Def double
+    private double wide, middlelong, middle, middlesmall, small, targetDistance, angleLeftRad, angleRightRad, smallestAngleLeft, smallestAngleRight, widthOfLane, fieldOffsetRight, fieldOffsetLeft, fieldOffsetTop, fieldOffsetBottom, distObstLeft, distObstRight;//Def double
     private Speed tmpSpeed;
     private boolean isAvoidingRight = false, isAvoidingLeft = false, rightsideBlocked, leftsideBlocked;
 
@@ -86,12 +86,7 @@ public class WayAnalyzer implements Runnable
              Auslesen der Distanzwerte um Ausweichsgeschwindigkeit zu definieren.
              Es werden diverse Parameter ausgelsen um per Distanz die Geschwindigkeit des Roboters zu lesen
              */
-            wide = Double.valueOf(prop.getProperty("wide"));             //
-//            middlelong = Double.valueOf(prop.getProperty("middlesmall"));
-//            middle = Double.valueOf(prop.getProperty("middle"));
-//            middlesmall = Double.valueOf(prop.getProperty("middlesmall"));
-//            small = Double.valueOf(prop.getProperty("small"));
-            spareDistance = Double.valueOf(prop.getProperty("spareDistance"));//Reserve Distanz um Kollision an Hindernis zu vermeiden
+            wide = Double.valueOf(prop.getProperty("wide"));
             valueTillAvoid = Integer.valueOf(prop.getProperty("valueTillAvoid"));// Anzahl der Aufeinanderfolgen Lasermessung bevor ausgewichen wird
             widthOfLane = Double.valueOf(prop.getProperty("withOfLane"));//Schneisenbreite in welcher der Roboter verfährt
             fieldOffsetLeft = Double.valueOf(prop.getProperty("fieldOffsetLeft"));//Offset zu linker Bande auslesen
@@ -192,7 +187,7 @@ public class WayAnalyzer implements Runnable
              Anschliessend wird überprüft ob der Zähler der kritischen Werte den Parameterwert überschreitet.
              Ist dies der Fall, wird die Ausweichspriorität rechts um 1 erhöht
              */
-            if (tmpLaserValueLeft * Math.sin(angleLeftRad) <= widthOfLane && Drive.actual.inRangePhi(Drive.tmpCoord, 20) && ((double) tmpLaserValueLeft / 1000) < (targetDistance + spareDistance) && tmpLaserValueLeft > 0) //Wenn Gegenkateten einen ungültigen Wert aufweisen, wrid alternative Route engeleitet
+            if (tmpLaserValueLeft * Math.sin(angleLeftRad) <= widthOfLane && Drive.actual.inRangePhi(Drive.tmpCoord, 20) && ((double) tmpLaserValueLeft / 1000) < (targetDistance) && tmpLaserValueLeft > 0) //Wenn Gegenkateten einen ungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
                 criticalCounterLeft++;
             } else
@@ -232,7 +227,7 @@ public class WayAnalyzer implements Runnable
              Anschliessend wird überprüft ob der Zähler der kritischen Werte den Parameterwert überschreitet.
              Ist dies der Fall, wird die Ausweichspriorität nach links um 1 erhöht
              */
-            if (tmpLaserValueRight * Math.cos(angleRightRad) <= widthOfLane && Drive.actual.inRangePhi(Drive.tmpCoord, 20) && ((double) tmpLaserValueRight / 1000) < (targetDistance + spareDistance) && tmpLaserValueRight > 0) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
+            if (tmpLaserValueRight * Math.cos(angleRightRad) <= widthOfLane && Drive.actual.inRangePhi(Drive.tmpCoord, 20) && ((double) tmpLaserValueRight / 1000) < (targetDistance) && tmpLaserValueRight > 0) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
                 criticalCounterRight++;
             } else
@@ -482,7 +477,7 @@ public class WayAnalyzer implements Runnable
          und der Roboter in der Winkeltoleranz steht, wird "true" zurückgegeben.
          Ansonsten false
          */
-        if (((double) laserValues[localLaserArrayPosition] / 1000) < (targetDistance + spareDistance) && actCoord.inRangePhi(drive.Drive.target, 20))
+        if (((double) laserValues[localLaserArrayPosition] / 1000) < (targetDistance) && actCoord.inRangePhi(drive.Drive.target, 20))
         {
 
             routeIsBlocked = true;

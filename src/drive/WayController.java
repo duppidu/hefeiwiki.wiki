@@ -37,8 +37,6 @@ public class WayController implements MqttCallback, Runnable {
     private Coord coordTarget;      //Def Zielkoordinaten
     private Coord machinedirektCoord;//Def Maschinen Input Koordinaten
     private Coord machineCounterPartCoord;//Def Maschine Output Koordinaten
-    private Coord actualRobotCoord;  //Def Aktueller Roboterstandpunkt
-    private Coord tempActualRobotCoord;
     private Laserscanner ls;        //Def Laser
     private RobotCom com;           //Def Hardware Kommunikation
     private Drive drive;            //Def Driveklasse
@@ -67,6 +65,9 @@ public class WayController implements MqttCallback, Runnable {
         com = new RobotCom();   //Instanz RobotCom Klasse
         com.setAddress(Main.cfg.robotIp);   //setzten von Ip Adresse via config-File
         com.connectToServer();
+
+        machinedirektCoord = new Coord();
+        machineCounterPartCoord = new Coord();
 
         prop = new Properties();    //Instanz Persistierung
         try {
@@ -212,19 +213,16 @@ public class WayController implements MqttCallback, Runnable {
              zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
              */
             case "calcOtherSide":
-
-                tempActualRobotCoord = drive.actual;//auslesen der aktuellen Roboterkoordinaten
-
                 tmpPhiRad = Math.toRadians(drive.actual.getPhi());//umrechnen des Winkels nach Radiant
 
                 if (drive.actual.getPhi() <= 180) {
                     y = (Math.sin(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
                     x = (Math.cos(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
-                    drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() + 180));
+                    drive.setTarget(new Coord(drive.actual.getX() + x, drive.actual.getY() + y, drive.actual.getPhi() + 180));
                 } else {
                     y = (Math.sin(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
                     x = (Math.cos(tmpPhiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
-                    drive.setTarget(new Coord(tempActualRobotCoord.getX() + x, tempActualRobotCoord.getY() + y, tempActualRobotCoord.getPhi() - 180));
+                    drive.setTarget(new Coord(drive.actual.getX() + x, drive.actual.getY() + y, drive.actual.getPhi() - 180));
                 }
 
                 /* if (drive.actual.getPhi() < 90 && drive.actual.getPhi() >= 0) {
@@ -277,11 +275,10 @@ public class WayController implements MqttCallback, Runnable {
 
                     try {
                         System.out.println("approach is true");
+                        calcInOutCoord(/*mpsPosition*/);
                         mqtt.sendString(pathInPos, "belt");
-                        calcInOutCoord(mpsPosition);
 
-                    } catch (MqttException | IOException ex)
-                    {
+                    } catch (MqttException | IOException ex) {
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     }
                     quest = "awaiting";
@@ -366,22 +363,18 @@ public class WayController implements MqttCallback, Runnable {
      * Roboter steht
      * @throws IOException
      */
-    public void calcInOutCoord(String mpsPosition) throws IOException {
+    public void calcInOutCoord(/*String mpsPosition*/) throws IOException {
 
-        actualRobotCoord = drive.actual;//auslesen der aktuellen Roboterkoordinaten
-        phi = actualRobotCoord.getPhi();//auslesen des aktuellen Winkels
         phiRad = Math.toRadians(drive.actual.getPhi());//umrechnen des Winkels nach Radiant
-        xOnField = actualRobotCoord.getX();//auslesen der X-Position
-        yOnField = actualRobotCoord.getY();//auslesen der Y-Position
+
         /*
          Berechnungen wenn Roboter zwischen 0 bis 90 Grad steht
          */
-
         y = (Math.sin(phiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
         x = (Math.cos(phiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
-        machinedirektCoord.setX((xOnField - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
-        machinedirektCoord.setY((yOnField - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
-        machinedirektCoord.setPhi(phi);//Setzen von Phi
+        machinedirektCoord.setX((drive.actual.getX() - x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
+        machinedirektCoord.setY((drive.actual.getY() - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
+        machinedirektCoord.setPhi(drive.actual.getPhi());//Setzen von Phi
 
         /*
          if (phi < 90 && phi > 0) {
@@ -424,9 +417,9 @@ public class WayController implements MqttCallback, Runnable {
 
         if (phi <= 180) {
 
-            machineCounterPartCoord.setPhi((phi + 180));
+            machineCounterPartCoord.setPhi((drive.actual.getPhi() + 180));
         } else {
-            machineCounterPartCoord.setPhi((phi - 180));
+            machineCounterPartCoord.setPhi((drive.actual.getPhi() - 180));
         }
 
         /* if (phi < 90 && phi >= 0) {
@@ -461,8 +454,8 @@ public class WayController implements MqttCallback, Runnable {
          machineCounterPartCoord.setPhi((phi - 180));
          }*/
         System.out.println("send calc coords");
-        switch (mpsPosition) {
-            case "input":
+      /*  switch (mpsPosition) {
+            case "input":*/
                 try {
 
                     mqtt.send("/robo/local/pos/input", machinedirektCoord);
@@ -470,7 +463,7 @@ public class WayController implements MqttCallback, Runnable {
                 } catch (MqttException ex) {
                     Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                break;
+           /*     break;
             case "output":
                 try {
                     mqtt.send("/robo/local/pos/input", machineCounterPartCoord);
@@ -482,7 +475,7 @@ public class WayController implements MqttCallback, Runnable {
             default:
 
                 break;
-        }
+        }*/
     }
 
     @Override
@@ -533,24 +526,23 @@ public class WayController implements MqttCallback, Runnable {
          Wenn das Topic auf dem Pfad "tag" geschrieben wurde, wir in ein String mit einer ID empfangen, dieser wird zu einem Integer geparst.
          Je nach dem Was für eine ID erkannt wird wird festgelegt ob der Roboter an einer Input oder Output Position steht
          */
-        if (topic.equals(pathTag)) {
-            int id;
-            id = Integer.parseInt(message.toString());
+        /*   if (topic.equals(pathTag)) {
+         int id;
+         id = Integer.parseInt(message.toString());
 
-            if (id == 1 || id == 17 || id == 33 || id == 177 || id == 65 || id == 81 || id == 97 || id == 113 || id == 129 || id == 145 || id == 161 || id == 49)//Input Tag IDs
-            {
-                mpsPosition = "input";
-                System.out.println("id input" + id);
+         if (id == 1 || id == 17 || id == 33 || id == 177 || id == 65 || id == 81 || id == 97 || id == 113 || id == 129 || id == 145 || id == 161 || id == 49)//Input Tag IDs
+         {
+         mpsPosition = "input";
+         System.out.println("id input" + id);
 
-            }
-            if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50)//Output Tag IDs
-            {
-                mpsPosition = "output";
-                System.out.println("id output " + id);
+         }
+         if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50)//Output Tag IDs
+         {
+         mpsPosition = "output";
+         System.out.println("id output " + id);
 
-            }
-        }
-
+         }
+         }*/
     }
 
     @Override
