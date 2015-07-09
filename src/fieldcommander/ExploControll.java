@@ -71,7 +71,7 @@ public class ExploControll implements MqttCallback, Runnable
 
     //Banötigte instanzen werden erstellt.
     Zones z = new Zones();
-    Machine m = new Machine();
+    Mps m = new Mps();
 
     /**
      * ExploControll Class Lisents to different Topics on a MQTT Brocker each
@@ -343,8 +343,8 @@ public class ExploControll implements MqttCallback, Runnable
         {
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
-            saveMachine((Machine) d);//Speichert die empfangene Maschine in HM
-            ExploLog.debug("Machine From Broker Recieved: "+((Machine) d).toString());
+            saveMachine((Mps) d);//Speichert die empfangene Maschine in HM
+            ExploLog.debug("Machine From Broker Recieved: "+((Mps) d).toString());
 
         }
     }
@@ -574,8 +574,8 @@ public class ExploControll implements MqttCallback, Runnable
 
         if (oldId != idNr)//ueberprueft ob es wirklich eine neue Maschine ist
         {
-            Machine machineIn = new Machine(coordIn, lamps, idNr);
-            Machine machineOut = new Machine(coordOut, new Lamps(false, false, false, false, false, false), idNr + 1);
+            Mps machineIn = new Mps(coordIn, lamps, idNr);
+            Mps machineOut = new Mps(coordOut, new Lamps(false, false, false, false, false, false), idNr + 1);
             // Machine machineOut = m.machineSecondSideGenerator(idNr, coordOut);
 
             if (("Cyan".equals(StartUp.cfg.teamColor)) && (m.ifCyan(idNr)))//Testet ob erhaltene ID zu unserer Farbe gehört(Cyan)
@@ -612,7 +612,7 @@ public class ExploControll implements MqttCallback, Runnable
      * erhalten
      * @throws MqttException
      */
-    public void saveMachine(Machine machine) throws MqttException
+    public void saveMachine(Mps machine) throws MqttException
     {
         m.fill(machine);
     }
@@ -650,13 +650,13 @@ public class ExploControll implements MqttCallback, Runnable
 
         // ex.saveMachine();
         Thread.sleep(2000);
-        System.out.println("ID: " + Machine.hmMachine.get("CS1In").getId());
-        System.out.println("Coord: " + Machine.hmMachine.get("CS1In").getCoord());
-        System.out.println("Lamps: " + Machine.hmMachine.get("CS1In").getLamps());
+        System.out.println("ID: " + Mps.hmMachine.get("CS1In").getId());
+        System.out.println("Coord: " + Mps.hmMachine.get("CS1In").getCoord());
+        System.out.println("Lamps: " + Mps.hmMachine.get("CS1In").getLamps());
 
-        System.out.println("ID: " + Machine.hmMachine.get("CS1Out").getId());
-        System.out.println("Coord: " + Machine.hmMachine.get("CS1Out").getCoord());
-        System.out.println("Lamps: " + Machine.hmMachine.get("CS1Out").getLamps());
+        System.out.println("ID: " + Mps.hmMachine.get("CS1Out").getId());
+        System.out.println("Coord: " + Mps.hmMachine.get("CS1Out").getCoord());
+        System.out.println("Lamps: " + Mps.hmMachine.get("CS1Out").getLamps());
 
         //mqttc.send("/robo/local/pos/inpos", "field");
         //mqttc.send("/robo/local/refbox/zones", "-Z6-Z2-Z3-Z4-Z5-Z7");
