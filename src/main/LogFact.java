@@ -22,6 +22,7 @@ public class LogFact
     public Logger MACHINE_LOGGER;
     public Logger FIELDCOMMANDER_LOGGER;
     public Logger ProdContrM_LOGGER;
+    public Logger Master_LOGGER;
     
     private LogFact()
     {
@@ -102,6 +103,19 @@ public class LogFact
         }
         //</editor-fold>
         
+        //<editor-fold defaultstate="collapsed" desc="Product Controll Master LOGGER">
+        this.Master_LOGGER  = org.apache.log4j.Logger.getLogger("Master_LOGGER");
+        this.Master_LOGGER.addAppender(consoleAppender);
+        this.Master_LOGGER.setLevel(org.apache.log4j.Level.ALL);
+        try
+        {
+            this.Master_LOGGER.addAppender(new FileAppender(detailedLayout, "logs/master.log"));
+        }
+        catch (IOException ex)
+        {
+            this.Master_LOGGER.error("Not possible to add fileappender to Master_LOGGER. Message: " + ex.getMessage());
+        }
+        //</editor-fold>
     }
     
     public static Logger getMain()
@@ -126,6 +140,10 @@ public class LogFact
     public static Logger getProductControllMain()
     {
         return getInstance().ProdContrM_LOGGER;
+    }
+    public static Logger getMaster()
+    {
+        return getInstance().Master_LOGGER;
     }
     
     private static LogFact getInstance()

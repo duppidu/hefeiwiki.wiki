@@ -1,10 +1,12 @@
 /**
  *
  */
-package fieldcommander;
+package Master;
 
 import comm.MqttCom;
 import drive.Coord;
+import fieldcommander.Mps;
+import fieldcommander.Zones;
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -69,6 +71,8 @@ public class ExploControllMain implements MqttCallback, Runnable
         mqttRobi2 = new MqttCom(IpRobi2, PathMqttUser);
         mqttRobi3 = new MqttCom(IpRobi3, PathMqttUser);
         mqttMaster = new MqttCom(IpMaster, PathMqttUser);
+        ExploControllMain.ecm = LogFact.getFieldcommander();// Logger
+        
 
         try
         {
@@ -131,7 +135,7 @@ public class ExploControllMain implements MqttCallback, Runnable
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
@@ -144,7 +148,7 @@ public class ExploControllMain implements MqttCallback, Runnable
                 mqttRobi1.sendString(PathNewExploJob1, Zone);
             } catch (MqttException ex)
             {
-                Logger.getLogger(ExploControllMain.class.getName()).log(Level.SEVERE, null, ex);
+                ecm.error("Exception Send Job to Robi 1", ex);
             }
         } else if (sendExploJobRobi2)//Senden an Robi 2
         {
@@ -208,3 +212,4 @@ public class ExploControllMain implements MqttCallback, Runnable
 
     }
 }
+12-Z13
