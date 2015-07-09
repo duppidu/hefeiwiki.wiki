@@ -267,7 +267,7 @@ public class WayAnalyzer implements Runnable
              Wenn die Ausweichspriorität der rechten Seite höher oder gleich gross ist als die Ausweichspriorität links,
              wird um links auszuweichen die Methode "avoidLeft" aufgerufen und der kleinste Laserwert mit entsprechendem Winkel mitgegeben.
              */
-            if (avoidRightCounter >= avoidLeftCounter || isAvoidingLeft == true && isAvoidingRight == false)
+            if (avoidRightCounter >= avoidLeftCounter )
             {
                 /**
                  Roboter darf während dem Ausweichen nicht aus dem Feld fahren. Wenn der Roboter links ausweichen sollte und er dabei aus
@@ -277,7 +277,7 @@ public class WayAnalyzer implements Runnable
                         || actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() < fieldOffsetLeft)
                         || actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() < fieldOffsetBottom)
                         || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() > fieldOffsetRight)
-                        || checkLeftSide())
+                        || checkLeftSide() || isAvoidingRight)
                 {
                     setAvoidspeedRight(smallestLaserValueRight, smallestAngleRight);
                 } else if (isAvoidingRight == false)
@@ -290,7 +290,7 @@ public class WayAnalyzer implements Runnable
              Wenn die Ausweichspriorität der rechten Seite kleiner ist als die Ausweichspriorität links,
              wird um rechts auszuweichen die Methode "avoidRight" aufgerufen und der kleinste Laserwert mit entsprechendem Winkel mitgegeben.
              */
-            if (avoidRightCounter < avoidLeftCounter || isAvoidingRight == true && isAvoidingLeft == false)
+            if (avoidRightCounter < avoidLeftCounter )
             {
                 /*
                  Roboter darf während dem Ausweichen nicht aus dem Feld fahren. Wenn der Roboter rechts ausweichen sollte und er dabei aus
@@ -300,7 +300,7 @@ public class WayAnalyzer implements Runnable
                         || actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() > fieldOffsetTop)
                         || actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() < fieldOffsetLeft)
                         || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom)
-                        || checkRightSide())
+                        || checkRightSide() || isAvoidingLeft)
                 {
                     setAvoidspeedLeft(smallestLaserValueLeft, smallestAngleLeft);
                 } else
