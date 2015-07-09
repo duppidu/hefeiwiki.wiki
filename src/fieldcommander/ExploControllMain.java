@@ -1,7 +1,5 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ *
  */
 package fieldcommander;
 
@@ -20,29 +18,43 @@ import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
+
 /**
  *
  * @author Felix
  */
 public class ExploControllMain implements MqttCallback, Runnable
 {
-    
-     //MQTT Section
+
+    private Boolean sendExploJobRobi1 = false;
+    private Boolean sendExploJobRobi2 = false;
+    private Boolean sendExploJobRobi3 = false;
+    private String Zone;//Sendet die Anzufahrende Zone dem Robi (neuer Job)
+    private String actualRef;
+    public static String[] actParts;
+   
+
+    //Banötigte instanzen werden erstellt.
+    Zones z = new Zones();
+    Mps m = new Mps();
+
+    //MQTT Section
     MqttCom mqttRobi1, mqttRobi2, mqttRobi3, mqttMaster;
     private final String PathMqttUser = "ProductControll";
     private final String PathNewExploJob1 = "/robo/local/explo/newjob1";//Robi 1
     private final String PathNewExploJob2 = "/robo/local/explo/newjob2";//Robi 2
     private final String PathNewExploJob3 = "/robo/local/explo/newjob3";//Robi 3
     private final String NeedExploJob = "/field/explo/getjob";//Master PC
- 
-    private final String ipMaster = "tcp://172.26.0.2:1883";
+    private final String PathZone = "/robo/local/refbox/zones";//Erhaltene Zonen von Refbox
+
+    private final String IpMaster = "tcp://172.26.0.2:1883";
     private final String IpRobi1 = "tcp://172.26.1.1:1883";
     private final String IpRobi2 = "tcp://172.26.1.2:1883";
     private final String IpRobi3 = "tcp://172.26.1.3:1883";
 
     static List<Integer> exploJobs = new ArrayList<>();//Speichern von allen ExploJobs
-    
-    private static org.apache.log4j.Logger pc;
+
+    private static org.apache.log4j.Logger ecm;
 
     /**
      * Konstruktor
@@ -52,23 +64,62 @@ public class ExploControllMain implements MqttCallback, Runnable
     public ExploControllMain() throws MqttException
     {
         //ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        
+
         mqttRobi1 = new MqttCom(IpRobi1, PathMqttUser);
-        //mqttRobi2 = new MqttCom(IpRobi2, PathMqttUser);
-        //mqttRobi3 = new MqttCom(IpRobi3, PathMqttUser);
-        mqttMaster = new MqttCom(ipMaster, PathMqttUser);
-        
-        mqttMaster.setCallback(this,NeedExploJob);
+        mqttRobi2 = new MqttCom(IpRobi2, PathMqttUser);
+        mqttRobi3 = new MqttCom(IpRobi3, PathMqttUser);
+        mqttMaster = new MqttCom(IpMaster, PathMqttUser);
+
+        try
+        {
+
+            mqttMaster.setCallback(this, NeedExploJob);
+            mqttMaster.setCallback(this, PathZone);
+
+        } catch (MqttException ex)
+        {
+            //Gibt allfällige exceptions aus.
+            ecm.error("Callback Exception", ex);
+        }
+        //Scheduler im allgemeinen Pool starten.
         StartUp.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
     }
 
-    
-     @Override
+    @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception
     {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
-                
-                
+
+        if (topic.equals(NeedExploJob))
+        {
+            if (message.toString().equals("1"))
+            {
+                sendExploJobRobi1 = true;
+                ecm.debug("Message: Need ExploJob From Robotino 1");
+            }
+            if (message.toString().equals("2"))
+            {
+                sendExploJobRobi2 = true;
+                ecm.debug("Message: Need ExploJob From Robotino 2");
+            }
+            if (message.toString().equals("3"))
+            {
+                sendExploJobRobi3 = true;
+                ecm.debug("Message: Need ExploJob From Robotino 3");
+
+            }
+
+        }
+        if (topic.equals(PathZone))
+        {
+
+            actualRef = message.toString();
+            actParts = actualRef.split("-Z");
+            handleexploCoords(actParts);
+            ecm.debug("ActualRef: " + actualRef);
+
+        }
+
     }
 
     @Override
@@ -86,11 +137,74 @@ public class ExploControllMain implements MqttCallback, Runnable
     @Override
     public void run()
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        if (sendExploJobRobi1)//Senden an Robi 1
+        {
+            try
+            {
+                mqttRobi1.sendString(PathNewExploJob1, Zone);
+            } catch (MqttException ex)
+            {
+                Logger.getLogger(ExploControllMain.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        } else if (sendExploJobRobi2)//Senden an Robi 2
+        {
+            try
+            {
+                mqttRobi2.sendString(PathNewExploJob2, Zone);
+            } catch (MqttException ex)
+            {
+                Logger.getLogger(ExploControllMain.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        } else if (sendExploJobRobi3)//Senden an Robi 3
+        {
+            try
+            {
+                mqttRobi3.sendString(PathNewExploJob3, Zone);
+            } catch (MqttException ex)
+            {
+                Logger.getLogger(ExploControllMain.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+    }
+    
+    public void jobHandler()
+    {
+    
+        
+        
     }
 
+    public void handleexploCoords(String[] string)
+    {
+        int i = 0;
+        String temp;
 
-    
-    
-    
+        /**
+         * Der erste Arrayplatz wird durch die split Methode leer beschrieben.
+         * Alle Werte, werden im Array um 1Platz hochgeschoben. Der
+         * dazugehörige, übergeordnete String wird in eine themporäre Variable
+         * geschriben. Die Variable wird in den aktuellen Platz Kopiert.
+         */
+        if (string[i].contains(""))
+        {
+            while (i < (string.length - 1))
+            {
+                temp = string[i + 1];
+                string[i] = temp;
+                i++;
+            }
+        }
+        
+        ecm.debug("Coords Array Handled");
+    }
+
+    /**
+     * Main
+     *
+     * @param args
+     */
+    public static void main(String[] args)
+    {
+
+    }
 }
