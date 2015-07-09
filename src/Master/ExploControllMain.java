@@ -34,7 +34,6 @@ public class ExploControllMain implements MqttCallback, Runnable
     private String Zone;//Sendet die Anzufahrende Zone dem Robi (neuer Job)
     private String actualRef;
     public static String[] actParts;
-   
 
     //Banötigte instanzen werden erstellt.
     Zones z = new Zones();
@@ -54,7 +53,7 @@ public class ExploControllMain implements MqttCallback, Runnable
     private final String IpRobi2 = "tcp://172.26.1.2:1883";
     private final String IpRobi3 = "tcp://172.26.1.3:1883";
 
-    static List<Integer> exploJobs = new ArrayList<>();//Speichern von allen ExploJobs
+    static List<String> exploJobs = new ArrayList<>();//Speichern von allen ExploJobs
 
     private static org.apache.log4j.Logger ecm;
 
@@ -68,11 +67,10 @@ public class ExploControllMain implements MqttCallback, Runnable
         //ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
 
         mqttRobi1 = new MqttCom(IpRobi1, PathMqttUser);
-        mqttRobi2 = new MqttCom(IpRobi2, PathMqttUser);
-        mqttRobi3 = new MqttCom(IpRobi3, PathMqttUser);
+        //mqttRobi2 = new MqttCom(IpRobi2, PathMqttUser);
+        //mqttRobi3 = new MqttCom(IpRobi3, PathMqttUser);
         mqttMaster = new MqttCom(IpMaster, PathMqttUser);
         ExploControllMain.ecm = LogFact.getFieldcommander();// Logger
-        
 
         try
         {
@@ -96,10 +94,13 @@ public class ExploControllMain implements MqttCallback, Runnable
 
         if (topic.equals(NeedExploJob))
         {
+            
             if (message.toString().equals("1"))
             {
                 sendExploJobRobi1 = true;
                 ecm.debug("Message: Need ExploJob From Robotino 1");
+                System.out.println("Robi 1 Need Job");
+                
             }
             if (message.toString().equals("2"))
             {
@@ -170,10 +171,14 @@ public class ExploControllMain implements MqttCallback, Runnable
             }
         }
     }
-    
-    public void jobHandler()
+
+    public void prioritiSort()
     {
-    
+        String temp;
+        if(actParts.equals("Z21"))
+        {
+       
+        }
         
         
     }
@@ -198,7 +203,7 @@ public class ExploControllMain implements MqttCallback, Runnable
                 i++;
             }
         }
-        
+
         ecm.debug("Coords Array Handled");
     }
 
@@ -206,9 +211,28 @@ public class ExploControllMain implements MqttCallback, Runnable
      * Main
      *
      * @param args
+     * @throws org.eclipse.paho.client.mqttv3.MqttException
      */
-    public static void main(String[] args)
+    public static void main(String[] args) throws MqttException, Exception
     {
-
+       ExploControllMain explo=new ExploControllMain();
+        System.out.println("Variabeltest: "+explo.sendExploJobRobi1);
+        MqttCom mqttMaster = new MqttCom("tcp://172.26.0.2:1883", "ExploControllMain");
+        MqttCom mqttcLocal = new MqttCom("tcp://172.26.1.1:1883", "ExploControllMain");
+        
+        mqttMaster.sendString("/field/refbox/zones", "Z1,Z2,Z3,Z21,Z16,Z15");//Zonen von Refbox
+        
+        Thread.sleep(2000);
+        
+        mqttMaster.sendString("/field/explo/getjob", "1");
+        Thread.sleep(2000);
+        System.out.println("Variabeltest: "+explo.sendExploJobRobi1);
+        
+        
+        
+       
+        
+        
+   
     }
 }
