@@ -179,7 +179,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             {
                 if (!exist)
                 {
-                    if (calcPoint(line))
+                    if (!calcPoint(line))
                     {
                         exist = true;
                     }
@@ -290,7 +290,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 }
             } else
             {
-                status="noLine";
+                status = "noLine";
                 cntMachine++;
             }
         }
@@ -448,10 +448,10 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 middlePoint.y = 0;
                 break;
             case "noLine":
-                targetPoint.x=1000;
-                targetPoint.y=1000;
-                middlePoint.x=1000;
-                middlePoint.y=1000;
+                targetPoint.x = 1000;
+                targetPoint.y = 1000;
+                middlePoint.x = 1000;
+                middlePoint.y = 1000;
                 break;
         }
         vectors.removeAll(vectors);
