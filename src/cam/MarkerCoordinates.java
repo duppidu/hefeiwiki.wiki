@@ -113,6 +113,11 @@ public class MarkerCoordinates
               }
 
           }
+        else
+        {
+            System.out.println("File not found");
+            tagCoordinatesXDouble = 0;
+        }
         return tagCoordinatesXDouble; //Returns the Coordinates for another class
       }
 /**
