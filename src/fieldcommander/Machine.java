@@ -1,4 +1,4 @@
-/*
+/**
  * Zuständig für das Speichern und Verwaltet neuer Maschinen.
  * Weist den erkannten ID`s den richtigen Maschinen Name zu.
  * Sind alle Daten gesammelt und im ExploControll gesichert,  werden die Daten
