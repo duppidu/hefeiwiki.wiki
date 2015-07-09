@@ -172,6 +172,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         {
             status = "noLine";
             cntMachine++;
+            cntNoLine=0;
         } else
         {
             boolean exist = false;
@@ -286,14 +287,15 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                         status = vectors.size() + " relevant Lines detected!";
                         cntMachine++;
                     }
-                    System.out.println(status);
                 }
             } else
             {
                 status = "noLine";
                 cntMachine++;
+                cntNoLine=0;
             }
         }
+        System.out.println(status);
         return status;
     }
 
