@@ -13,6 +13,7 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import refBox.PoeRefbox;
 import stateMachine.PoeStateMachine;
 import cam.ColorDetection;
+import servo.ServoControl;
 import stateMachine.StateMachine;
 
 /**
@@ -93,6 +94,7 @@ public class StartUp
         PoeRefbox re = null;
         ColorDetection cd = null;
         StateMachine sm = null;
+        ServoControl sp = null;
         
 
         boolean repeat = true; //loopcontrol variable
@@ -147,6 +149,18 @@ public class StartUp
                         if (cd != null)
                         {
                             System.out.println("ColorDetection initialized!");
+                            cse = "gripper";
+                        } else
+                        {
+                            System.out.println("Error with initializing ColorDetection!");
+                        }
+                        break;
+                        case "gripper":
+                        System.out.println("Initialize ServoControl...");
+                        sp = new ServoControl();
+                        if (sp != null)
+                        {
+                            System.out.println("ServoControl initialized!");
                             cse = "initStatem";
                         } else
                         {
