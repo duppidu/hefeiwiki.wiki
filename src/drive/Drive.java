@@ -161,7 +161,6 @@ public class Drive implements MqttCallback
      * @return True wenn Infrarotwert in der sich ni der Toleranz befindet.
      * @author Bryan
      */
-    
     public boolean backwards()
     {
         boolean done = false;
@@ -358,8 +357,6 @@ public class Drive implements MqttCallback
                 case "approache":
                     //Der Robotino wird mittels Laser ausgerichtet
                     laserAlign(ls.getDistances(), 10);
-
-                   
 
                     //Der Robotino fährt zur MPS hin
                     double dis = ds.distance();
@@ -560,17 +557,17 @@ public class Drive implements MqttCallback
                 switch (StartUp.cfg.teamColor)
                 {
                     case "Cyan":
-                        double x=((tmpLaserY + laserShift) / 1000)+bandDistX;
-                        double y=(tmpLaserX / 1000)+bandDistY;
-                        System.out.println("Position set: "+x+" "+y+" 180");
+                        double x = ((tmpLaserY + laserShift) / 1000) + bandDistX;
+                        double y = (tmpLaserX / 1000) + bandDistY;
+                        System.out.println("Position set: " + x + " " + y + " 180");
                         pc.setPos(new Coord(x, y, 180));     //Setzen der aktuell errechneten Werte.
                         done = true;
                         //System.out.println("Position setted with X="+(bandDistX + ((tmpLaserY + laserShift) / 1000))+" Y="+ (bandDistY + (tmpLaserX / 1000))+" Phi=180");
                         break;
                     case "Magenta":
-                        double xx=-((tmpLaserY + laserShift) / 1000)-bandDistX;
-                        double yy= (tmpLaserX / 1000)+bandDistY;
-                        System.out.println("Position set: "+xx+" "+yy+" 0");
+                        double xx = -((tmpLaserY + laserShift) / 1000) - bandDistX;
+                        double yy = (tmpLaserX / 1000) + bandDistY;
+                        System.out.println("Position set: " + xx + " " + yy + " 0");
                         pc.setPos(new Coord(xx, yy, 0));     //Setzen der aktuell errechneten Werte.
                         done = true;
                         //System.out.println("Position setted with X="+(-bandDistX - ((tmpLaserY - laserShift) / 1000))+" Y="+ (bandDistY + (tmpLaserX / 1000))+" Phi=0");
@@ -605,6 +602,9 @@ public class Drive implements MqttCallback
         if (targetPoint.x == 0 && targetPoint.y == 0)
         {
             done = "notDetected";
+        } else if (targetPoint.x == 1000 && targetPoint.y == 1000)
+        {
+            done = "noLine";
         } else
         {
             setTarget(ls.calcPointField(targetPoint, middlePoint, actual));
@@ -684,7 +684,7 @@ public class Drive implements MqttCallback
                         {
                             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
                         }
-                        explore=0;
+                        explore = 0;
                         exploreCase = "recMachine";
                         break;
                     default:
@@ -811,7 +811,7 @@ public class Drive implements MqttCallback
     }
 
     /*public void temp() // solange wir keie Banden haben brauchen wir diese Methode.
-    {
-        pc.setPos(new Coord(0, 0, 90));
-    }*/
+     {
+     pc.setPos(new Coord(0, 0, 90));
+     }*/
 }

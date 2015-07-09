@@ -160,112 +160,139 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     public String filter()
     {
         List<ExtractedLine> extractVectors = le.extractLines(coordinates);      //Linien werden extrahiert
-        MinNumberReflectionsFilter mn = new MinNumberReflectionsFilter(15);     //Instanzierung des Filters nach minimaler Punkteanzahl mit Übergabe der Anzahl Punkte im Konstruktor
-        extractVectors = mn.filter(extractVectors);          //Filtert die Linien nach minimaler Punkteanzahl
-        this.vectors = extractVectors;
+        MinNumberReflectionsFilter mn1 = new MinNumberReflectionsFilter(5);
+        MinNumberReflectionsFilter mn2 = new MinNumberReflectionsFilter(15);     //Instanzierung des Filters nach minimaler Punkteanzahl mit Übergabe der Anzahl Punkte im Konstruktor
+        List<ExtractedLine> filteredVectors1 = mn1.filter(extractVectors);
+        List<ExtractedLine> filteredVectors2 = mn2.filter(extractVectors); //Filtert die Linien nach minimaler Punkteanzahl
+        this.vectors = filteredVectors2;
         String status = null;
         boolean[] tmp1 = new boolean[vectors.size()];
         int cnt = 0;
-        //Überprüfen ob bis jetzt relevante Linien gefunden wurden
-        if (vectors.isEmpty())
+        if (filteredVectors1.isEmpty())
         {
-            System.out.println("No Line detected!");
             status = "noLine";
-            cntNoLine++;
-            if (cntNoLine == measureCorners)
-            {
-                cntNoLine = 0;
-                cntMachine++;
-            }
+            cntMachine++;
         } else
         {
-            //Filtert die Linien nach Länge der zu erkennenden Maschine
-            for (ExtractedLine line : vectors)
+            boolean exist = false;
+            for (ExtractedLine line : filteredVectors1)
             {
-                int x, y;
-                double lenght = 0;
-                //Aufhebung der Laserverschiebung vom Mittelpunkt
-                line.getEndReflection().getPoint().y = line.getEndReflection().getPoint().y + laserShift;
-                line.getStartReflection().getPoint().y = line.getStartReflection().getPoint().y + laserShift;
-
-                //Berechnet die Länge der Linien mithilfe von Phytagoras
-                x = line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x;
-                y = line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y;
-                x = (int) Math.pow(x, 2);
-                y = (int) Math.pow(y, 2);
-                lenght = Math.sqrt(x + y);
-                System.out.println("Länge: " + lenght);
-
-                /*Überschreiben aller Linien, die gelöscht werden müssen in ein
-                 Array of boolean, weil die Einträge in einer Liste nach dem Löschen
-                 sofort nachrutschen*/
-                if (lenght < 600 || lenght > 750)
+                if (!exist)
                 {
-                    tmp1[cnt] = true;
+                    if (calcPoint(line))
+                    {
+                        exist = true;
+                    }
                 }
-                cnt++;
+            }
+            if (exist)
+            {
+                //Überprüfen ob bis jetzt relevante Linien gefunden wurden
+                if (vectors.isEmpty())
+                {
+                    System.out.println("No Line detected!");
+                    status = "notDetected";
+                    cntNoLine++;
+                    if (cntNoLine == measureCorners)
+                    {
+                        cntNoLine = 0;
+                        cntMachine++;
+                    }
+                } else
+                {
+                    //Filtert die Linien nach Länge der zu erkennenden Maschine
+                    for (ExtractedLine line : vectors)
+                    {
+                        int x, y;
+                        double lenght = 0;
+                        //Aufhebung der Laserverschiebung vom Mittelpunkt
+                        line.getEndReflection().getPoint().y = line.getEndReflection().getPoint().y + laserShift;
+                        line.getStartReflection().getPoint().y = line.getStartReflection().getPoint().y + laserShift;
 
-            }
-            /*Löscht die zuvor gefilterten Linien aus der Liste mithilfe des 
-             Array of boolean.*/
-            int ii = 0;
-            int i = 0;
-            while (ii <= tmp1.length - 1)
-            {
-                if (tmp1[ii])
-                {
-                    this.vectors.remove(i);
-                    i--;
-                }
-                ii++;
-                i++;
-            }
-            /*Filtert die Linien mithilfe der calcPoint Methode und löscht sie
-             auf die selbe Art wie bei der Längenfilterung.
-             */
-            boolean[] tmp2 = new boolean[vectors.size()];
-            cnt = 0;
-            for (ExtractedLine line : vectors)
-            {
-                if (calcPoint(line))
-                {
-                    tmp2[cnt] = true;
-                }
-                cnt++;
-            }
+                        //Berechnet die Länge der Linien mithilfe von Phytagoras
+                        x = line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x;
+                        y = line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y;
+                        x = (int) Math.pow(x, 2);
+                        y = (int) Math.pow(y, 2);
+                        lenght = Math.sqrt(x + y);
+                        System.out.println("Länge: " + lenght);
 
-            /*Löscht die zuvor gefilterten Linien aus der Liste mithilfe des 
-             Array of boolean.*/
-            ii = 0;
-            i = 0;
-            while (ii <= tmp2.length - 1)
-            {
-                if (tmp2[ii])
-                {
-                    this.vectors.remove(i);
-                    i--;
-                }
-                ii++;
-                i++;
-            }
-            //Überprüfung ob relevante Linien existieren
-            if (vectors.isEmpty())
-            {
-                System.out.println("No relevant Line detected!");
-                status = "noLine";
-                cntNoLine++;
-                if (cntNoLine == measureCorners)
-                {
-                    cntNoLine = 0;
-                    cntMachine++;
+                        /*Überschreiben aller Linien, die gelöscht werden müssen in ein
+                         Array of boolean, weil die Einträge in einer Liste nach dem Löschen
+                         sofort nachrutschen*/
+                        if (lenght < 600 || lenght > 750)
+                        {
+                            tmp1[cnt] = true;
+                        }
+                        cnt++;
+
+                    }
+                    /*Löscht die zuvor gefilterten Linien aus der Liste mithilfe des 
+                     Array of boolean.*/
+                    int ii = 0;
+                    int i = 0;
+                    while (ii <= tmp1.length - 1)
+                    {
+                        if (tmp1[ii])
+                        {
+                            this.vectors.remove(i);
+                            i--;
+                        }
+                        ii++;
+                        i++;
+                    }
+                    /*Filtert die Linien mithilfe der calcPoint Methode und löscht sie
+                     auf die selbe Art wie bei der Längenfilterung.
+                     */
+                    boolean[] tmp2 = new boolean[vectors.size()];
+                    cnt = 0;
+                    for (ExtractedLine line : vectors)
+                    {
+                        if (calcPoint(line))
+                        {
+                            tmp2[cnt] = true;
+                        }
+                        cnt++;
+                    }
+
+                    /*Löscht die zuvor gefilterten Linien aus der Liste mithilfe des 
+                     Array of boolean.*/
+                    ii = 0;
+                    i = 0;
+                    while (ii <= tmp2.length - 1)
+                    {
+                        if (tmp2[ii])
+                        {
+                            this.vectors.remove(i);
+                            i--;
+                        }
+                        ii++;
+                        i++;
+                    }
+                    //Überprüfung ob relevante Linien existieren
+                    if (vectors.isEmpty())
+                    {
+                        System.out.println("No relevant Line detected!");
+                        status = "notDetected";
+                        cntNoLine++;
+                        if (cntNoLine == measureCorners)
+                        {
+                            cntNoLine = 0;
+                            cntMachine++;
+                        }
+                    } else
+                    {
+                        calcPoint(vectors.get(0));
+                        status = vectors.size() + " relevant Lines detected!";
+                        cntMachine++;
+                    }
+                    System.out.println(status);
                 }
             } else
             {
-                calcPoint(vectors.get(0));
-                status = vectors.size() + " relevant Lines detected!";
+                status="noLine";
                 cntMachine++;
             }
-            System.out.println(status);
         }
         return status;
     }
@@ -412,12 +439,20 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
      */
     public Point getTargetPoint()
     {
-        if (filter().equals("noLine"))
+        switch (filter())
         {
-            targetPoint.x = 0;
-            targetPoint.y = 0;
-            middlePoint.x = 0;
-            middlePoint.y = 0;
+            case "notDetected":
+                targetPoint.x = 0;
+                targetPoint.y = 0;
+                middlePoint.x = 0;
+                middlePoint.y = 0;
+                break;
+            case "noLine":
+                targetPoint.x=1000;
+                targetPoint.y=1000;
+                middlePoint.x=1000;
+                middlePoint.y=1000;
+                break;
         }
         vectors.removeAll(vectors);
         return targetPoint;
