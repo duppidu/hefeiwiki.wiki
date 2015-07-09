@@ -383,6 +383,10 @@ public class StateMachine implements Runnable, MqttCallback
     {
         switch (topic)
         {
+            case PATHSTATE:
+                state = message.toString();
+                handlePause();
+                break;
             case PATHONFIELD:
                 roboOnField = Integer.parseInt(message.toString());
                 subState = "CheckInit";
@@ -390,10 +394,6 @@ public class StateMachine implements Runnable, MqttCallback
             //Empfängt die aktuelle Spielphase von der Refbox.
             case PATHPHASE:
                 phase = message.toString();
-                break;
-            case PATHSTATE:
-                state = message.toString();
-                handlePause();
                 break;
             //Empfängt die Bestätigung, dass die Position gesetzt wurde.
             case PATHINIT:
