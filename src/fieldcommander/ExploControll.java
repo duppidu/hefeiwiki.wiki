@@ -120,6 +120,7 @@ public class ExploControll implements MqttCallback, Runnable
      * In dieser Klasse mussten wir eine Run Methode einfügen, weil aus der
      * Methode messageArrived() nicht gesendet werden kann. Wird es doch gemacht
      * Fällt die gesamte Klasse in einen Error welcher nur durch einen Neustart
+     * 
      * behoben werden kann
      */
     @Override
@@ -147,25 +148,7 @@ public class ExploControll implements MqttCallback, Runnable
 
             sendM = false;
         }
-        /**
-         * Wird die Boolean sendRefb auf true gesetzt wird auf den topic
-         * PathNewTarget mithilfe der jobHandler() methode ein neues Ziel
-         * gesetzt und mit goToField auf dem Topic PathActions das Fahren
-         * ausgelöst zum schluss wird noch die Boolean sendRefb wider auf false
-         * gesetzt um nur 1 mal die Infos zu senden
-         */
-        if (sendRefb)
-        {
-            try
-            {
-                mqtt.send(PathNewTarget, jobHandler());
-                mqtt.sendString(PathActions, "goToField");
-                sendRefb = false;
-            } catch (MqttException ex)
-            {
-                ExploLog.error("MQTT Exception Neues Feld Senden", ex);
-            }
-        }
+        
         /**
          * Wird die Boolean sendNext auf true gesetzt wird auf den topic
          * PathNewTarget mithilfe der jobHandler() methode ein neues Ziel
@@ -234,7 +217,7 @@ public class ExploControll implements MqttCallback, Runnable
             if (message.toString().equals("backwards"))
             {
 
-                sendRefb = true;
+                sendNext = true;
             }
             if (message.toString().equals("next"))
             {
