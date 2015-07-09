@@ -50,6 +50,7 @@ public class StateMachine implements Runnable, MqttCallback
     private final String team = StartUp.cfg.teamColor;
     private final int roboNr = StartUp.cfg.roboNr;
     private int roboOnField = 0;
+    private final int TIMEGOFIELD=5000;
     private String zones;
     private String id;
     private final Coord[] startCoords;
@@ -144,7 +145,7 @@ public class StateMachine implements Runnable, MqttCallback
                 handleProd();
                 break;
             default:
-                System.out.println("Invalid Phase!");
+                System.out.println("Invalid Phase: "+phase );
                 break;
         }
     }
@@ -197,7 +198,7 @@ public class StateMachine implements Runnable, MqttCallback
                     mqttLocal.send(PATHTARGET, target);
                     Thread.sleep(100);
                     mqttLocal.sendString(PATHACTIONS, "goToTarget");
-                    Thread.sleep(5000);
+                    Thread.sleep(TIMEGOFIELD);
                     mqttGeneral.sendString(PATHONFIELD, "" + roboNr);
                 } catch (MqttException | InterruptedException ex)
                 {
@@ -210,7 +211,7 @@ public class StateMachine implements Runnable, MqttCallback
 
                 break;
             default:
-
+                //System.out.println("Invalid subState: "+subState);
                 break;
         }
     }
@@ -312,7 +313,7 @@ public class StateMachine implements Runnable, MqttCallback
 
                 break;
             default:
-                System.out.println("Invalid substate " + subState);
+                //System.out.println("Invalid substate: " + subState);
                 break;
         }
     }
@@ -382,6 +383,10 @@ public class StateMachine implements Runnable, MqttCallback
     {
         switch (topic)
         {
+            case PATHSTATE:
+                state = message.toString();
+                //handlePause();
+                break;
             case PATHONFIELD:
                 roboOnField = Integer.parseInt(message.toString());
                 subState = "CheckInit";
@@ -389,10 +394,6 @@ public class StateMachine implements Runnable, MqttCallback
             //Empfängt die aktuelle Spielphase von der Refbox.
             case PATHPHASE:
                 phase = message.toString();
-                break;
-            case PATHSTATE:
-                state = message.toString();
-                handlePause();
                 break;
             //Empfängt die Bestätigung, dass die Position gesetzt wurde.
             case PATHINIT:
