@@ -650,6 +650,7 @@ public class Drive implements MqttCallback
                     {
                         Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
                     }
+                    explore = 0;
                 }
 
                 break;
