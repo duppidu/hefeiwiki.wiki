@@ -95,7 +95,7 @@ public class ProductAssembly {
      */
     public static void main(String[] args) {
         ProductAssembly ph = new ProductAssembly();
-        Machine m1 = new Machine();
+        Mps m1 = new Mps();
 
         ph.products = 2;
         ph.initProdPlan();
