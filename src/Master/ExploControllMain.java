@@ -4,8 +4,6 @@
 package Master;
 
 import comm.MqttCom;
-import drive.Coord;
-import drive.Drive;
 import fieldcommander.Mps;
 import fieldcommander.Zones;
 import java.io.ByteArrayInputStream;
@@ -15,8 +13,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import main.LogFact;
-import main.Main;
-import main.StartUp;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -65,13 +61,12 @@ public class ExploControllMain implements MqttCallback, Runnable
      */
     public ExploControllMain() throws MqttException
     {
-        //ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
 
         mqttRobi1 = new MqttCom(IpRobi1, PathMqttUser);
         //mqttRobi2 = new MqttCom(IpRobi2, PathMqttUser);
         //mqttRobi3 = new MqttCom(IpRobi3, PathMqttUser);
         mqttMaster = new MqttCom(IpMaster, PathMqttUser);
-        ExploControllMain.ecm = LogFact.getFieldcommander();// Logger
+        ExploControllMain.ecm = LogFact.getMaster();// Logger
 
         try
         {
@@ -85,7 +80,7 @@ public class ExploControllMain implements MqttCallback, Runnable
             ecm.error("Callback Exception", ex);
         }
         //Scheduler im allgemeinen Pool starten.
-        StartUp.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
+        Main.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
     }
 
     @Override
@@ -172,7 +167,7 @@ public class ExploControllMain implements MqttCallback, Runnable
             }
         }
     }
-
+    /**
     public void prioritiSort()
     {
         String temp;
@@ -183,6 +178,7 @@ public class ExploControllMain implements MqttCallback, Runnable
         
         
     }
+    * **/
 
     public void handleexploCoords(String[] string)
     {
@@ -204,6 +200,30 @@ public class ExploControllMain implements MqttCallback, Runnable
                 i++;
             }
         }
+        if(main.StartUp.cfg.teamColor.equals("Magenta"))
+        {
+            String v1;
+            String v2;
+            for (int k = 0; k <= string.length-1; k++)
+            {
+                if(string[k].equals("16"))
+                {
+                    v1 = string[k];
+                }
+                if(string[k].equals("21"))
+                {
+                    v2 = string[k];
+                } 
+            }
+            
+        }
+        if(main.StartUp.cfg.teamColor.equals("Cyan"))
+        {
+            
+        }
+        //check if Team color und dann
+        //Cyan 9/4 filtern
+        //Magenta 21/16 filtern
 
         ecm.debug("Coords Array Handled");
     }
@@ -225,7 +245,7 @@ public class ExploControllMain implements MqttCallback, Runnable
         MqttCom mqttMaster = new MqttCom("tcp://172.26.0.2:1883", "ExploControllMain");
         MqttCom mqttcLocal = new MqttCom("tcp://172.26.1.1:1883", "ExploControllMain");
         
-        mqttMaster.sendString("/field/refbox/zones", "Z1,Z2,Z3,Z21,Z16,Z15");//Zonen von Refbox
+        mqttMaster.sendString("/field/refbox/zones", "-Z1-Z2-Z3-Z21-Z16-Z15");//Zonen von Refbox
         
         Thread.sleep(2000);
         

@@ -24,7 +24,7 @@ import laser.scandatahandling.filters.ThresholdValueFilter;
 import laser.scandatahandling.lineExtraction.ExtractedLine;
 import laser.scandatahandling.lineExtraction.LineExtracter;
 import laser.scandatahandling.scandata.ScandataFactory;
-import static fieldcommander.ExploControll.actParts;
+import static fieldcommander.ExploController.actParts;
 import fieldcommander.Zones;
 import java.awt.Point;
 import java.io.FileInputStream;
