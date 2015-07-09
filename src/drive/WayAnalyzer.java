@@ -41,7 +41,7 @@ public class WayAnalyzer implements Runnable
     private float infraredSafetyDistance;
     private double wide, middlelong, middle, middlesmall, small, targetDistance, angleLeftRad, angleRightRad, smallestAngleLeft, smallestAngleRight, widthOfLane, fieldOffsetRight, fieldOffsetLeft, fieldOffsetTop, fieldOffsetBottom, distObstLeft, distObstRight;//Def double
     private Speed tmpSpeed;
-    private boolean isAvoidingRight = false, isAvoidingLeft = false, rightsideBlocked, leftsideBlocked;
+    private boolean isAvoidingRight = false, isAvoidingLeft = false;
 
     private MqttCom mqtt;   //Def Mosquito Broker
     private Properties prop;//Def Persistierung
@@ -145,8 +145,6 @@ public class WayAnalyzer implements Runnable
         // routeBlocked();//Aufruf der Methode der welche die direkte Bahn Analysiert
         smallestLaserValueLeft = 65000;//Hochsetzen des linken Laservergleichswertes, damit ie kleinste Messung korrekt wird
         smallestLaserValueRight = 65000;//Hochsetzen des rechten Laservergleichswertes, damit ie kleinste Messung korrekt wird
-        leftsideBlocked = false;//Rücksetzen der Booleans damit nicht nach rechts ausgewichen wird
-        rightsideBlocked = false;//Rücksetzen der Booleans damit nicht nach rechts ausgewichen wird
         avoidingDetector();//Aufruf des Detectors für die Ausweichrichtung
     }
 
@@ -374,6 +372,8 @@ public class WayAnalyzer implements Runnable
             isAvoidingLeft = false;
         } else
         {
+            System.out.println("Angle: "+ Math.toDegrees(angle));
+            System.out.println("Distance: "+disObstacle);
             float avoidSpeed = (float) (disObstacle / wide);
             avoidSpeed = 1 - avoidSpeed;
             speed.setSpeed((float) ((disObstacle / wide - 0.5) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * maxSpeed * 0.5), 10f);
@@ -400,6 +400,8 @@ public class WayAnalyzer implements Runnable
             isAvoidingRight = false;
         } else
         {
+            System.out.println("Angle: "+ Math.toDegrees(angle));
+            System.out.println("Distance: "+disObstacle);
             float avoidSpeed = (float) (disObstacle / wide);
             avoidSpeed = 1 - avoidSpeed;
             speed.setSpeed((float) ((disObstacle / wide - 0.5) * maxSpeed), (float) (avoidSpeed * Math.cos(angle) * -maxSpeed * 0.5), 10f);
