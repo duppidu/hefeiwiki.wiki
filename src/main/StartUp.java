@@ -11,8 +11,10 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import refBox.PoeRefbox;
-import stateMachine.PoeStateMachine;
 import cam.ColorDetection;
+import com.tinkerforge.NotConnectedException;
+import com.tinkerforge.TimeoutException;
+import servo.ServoControl;
 import stateMachine.StateMachine;
 
 /**
@@ -86,13 +88,14 @@ public class StartUp
      * @throws InterruptedException
      * @throws IOException
      */
-    private static void programStartup() throws MqttException, InterruptedException, IOException
+    private static void programStartup() throws MqttException, InterruptedException, IOException, TimeoutException, NotConnectedException
     {
         WayController wc = null;
         ExploControll ec = null;
         PoeRefbox re = null;
         ColorDetection cd = null;
         StateMachine sm = null;
+        ServoControl sp = null;
         
 
         boolean repeat = true; //loopcontrol variable
@@ -147,6 +150,18 @@ public class StartUp
                         if (cd != null)
                         {
                             System.out.println("ColorDetection initialized!");
+                            cse = "gripper";
+                        } else
+                        {
+                            System.out.println("Error with initializing ColorDetection!");
+                        }
+                        break;
+                        case "gripper":
+                        System.out.println("Initialize ServoControl...");
+                        sp = new ServoControl();
+                        if (sp != null)
+                        {
+                            System.out.println("ServoControl initialized!");
                             cse = "initStatem";
                         } else
                         {
@@ -180,7 +195,7 @@ public class StartUp
         re.start(); //starts the Refbox Communication
     }
 
-    public static void main(String[] args) throws MqttException, InterruptedException, IOException
+    public static void main(String[] args) throws MqttException, InterruptedException, IOException, TimeoutException, NotConnectedException
     {
         StartUp su = new StartUp();
         su.programStartup();
