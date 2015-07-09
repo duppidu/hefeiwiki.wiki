@@ -56,7 +56,8 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     }
 
     //CoordinatesScandata cs;
-    private LineExtracter le = new LineExtracter(100); //Instanzierung des Lineextracters mit Übergabe der Toleranz im Konstruktor
+    private LineExtracter le1 = new LineExtracter(200); //Instanzierung des Lineextracters mit Übergabe der Toleranz im Konstruktor
+    private LineExtracter le2 = new LineExtracter(100);
     private Zones zo = new Zones();
     private AverageFilter averageFilter;
     private ThresholdValueFilter thresholdValueFilter;
@@ -159,11 +160,12 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
      */
     public String filter()
     {
-        List<ExtractedLine> extractVectors = le.extractLines(coordinates);      //Linien werden extrahiert
-        MinNumberReflectionsFilter mn1 = new MinNumberReflectionsFilter(4);
+        List<ExtractedLine> extractVectors1 = le1.extractLines(coordinates);      //Linien werden extrahiert
+        List<ExtractedLine> extractVectors2 = le2.extractLines(coordinates);
+        MinNumberReflectionsFilter mn1 = new MinNumberReflectionsFilter(8);
         MinNumberReflectionsFilter mn2 = new MinNumberReflectionsFilter(15);     //Instanzierung des Filters nach minimaler Punkteanzahl mit Übergabe der Anzahl Punkte im Konstruktor
-        List<ExtractedLine> filteredVectors1 = mn1.filter(extractVectors);
-        List<ExtractedLine> filteredVectors2 = mn2.filter(extractVectors); //Filtert die Linien nach minimaler Punkteanzahl
+        List<ExtractedLine> filteredVectors1 = mn1.filter(extractVectors1);
+        List<ExtractedLine> filteredVectors2 = mn2.filter(extractVectors2); //Filtert die Linien nach minimaler Punkteanzahl
         this.vectors = filteredVectors2;
         String status = null;
         boolean[] tmp1 = new boolean[vectors.size()];
