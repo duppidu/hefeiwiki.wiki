@@ -56,7 +56,7 @@ public class ServoControl implements MqttCallback
      * @throws TimeoutException
      * @throws IOException 
      */
-    ServoControl() throws MqttException, NotConnectedException, TimeoutException, IOException
+    public ServoControl() throws MqttException, NotConnectedException, TimeoutException, IOException
     {
         try
         {
