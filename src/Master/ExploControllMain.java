@@ -99,7 +99,7 @@ public class ExploControllMain implements MqttCallback, Runnable
             {
                 sendExploJobRobi1 = true;
                 ecm.debug("Message: Need ExploJob From Robotino 1");
-                System.out.println("Robi 1 Need Job");
+                
                 
             }
             if (message.toString().equals("2"))
