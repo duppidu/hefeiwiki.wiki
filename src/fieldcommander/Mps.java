@@ -17,7 +17,7 @@ import java.io.Serializable;
  *
  * @author Felix Baertschi
  */
-public class Machine implements Serializable
+public class Mps implements Serializable
 {
 
     private Coord coord;
@@ -25,13 +25,13 @@ public class Machine implements Serializable
     private Lamps lamps;
     private int idToName;
 
-    static Map<String, Machine> hmMachine = new HashMap<>();//Map mit unseren Maschinen
+    static Map<String, Mps> hmMachine = new HashMap<>();//Map mit unseren Maschinen
 
     /**
      *
      * Default Konstruktor
      */
-    public Machine()
+    public Mps()
     {
 
     }
@@ -47,7 +47,7 @@ public class Machine implements Serializable
      * @param lamps -Objekt Lampen der Maschie
      * @param id -Input oder Outputag der Maschine
      */
-    public Machine(Coord coord, Lamps lamps, int id)
+    public Mps(Coord coord, Lamps lamps, int id)
     {
         this.coord = coord;
         this.id = id;
@@ -80,7 +80,7 @@ public class Machine implements Serializable
      *
      * @return hmMachine
      */
-    public static Map<String, Machine> getHmMachine()
+    public static Map<String, Mps> getHmMachine()
     {
         return hmMachine;
     }
@@ -167,7 +167,7 @@ public class Machine implements Serializable
      * Beim Speichern einer bereits vorhandenen Maschine wird die alte Maschine überschriben.
      * @param machine -Speichert eine Maschine in der Hash Map
      */
-    public void fill(Machine machine)
+    public void fill(Mps machine)
     {
         String Name = idToName(machine.getId());//Wechseln von ID zu MaschinenName
 
@@ -306,7 +306,7 @@ public class Machine implements Serializable
     public static void main(String[] args)
     {
 
-        Machine m = new Machine();
+        Mps m = new Mps();
         //m.fill(1, new Coord(32, 32, 32), new Lamps(true, true, true, false, false, true));
         //m.fill(17, new Coord(62, 62, 62), new Lamps(false, false, false, true, true, false));
         //System.out.println(hmMachine.get("CS1In"));
