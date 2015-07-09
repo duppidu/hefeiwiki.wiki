@@ -211,7 +211,7 @@ public class StateMachine implements Runnable, MqttCallback
 
                 break;
             default:
-                System.out.println("Invalid subState: "+subState);
+                //System.out.println("Invalid subState: "+subState);
                 break;
         }
     }
@@ -313,7 +313,7 @@ public class StateMachine implements Runnable, MqttCallback
 
                 break;
             default:
-                System.out.println("Invalid substate: " + subState);
+                //System.out.println("Invalid substate: " + subState);
                 break;
         }
     }

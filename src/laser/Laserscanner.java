@@ -160,7 +160,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     public String filter()
     {
         List<ExtractedLine> extractVectors = le.extractLines(coordinates);      //Linien werden extrahiert
-        MinNumberReflectionsFilter mn1 = new MinNumberReflectionsFilter(5);
+        MinNumberReflectionsFilter mn1 = new MinNumberReflectionsFilter(4);
         MinNumberReflectionsFilter mn2 = new MinNumberReflectionsFilter(15);     //Instanzierung des Filters nach minimaler Punkteanzahl mit Übergabe der Anzahl Punkte im Konstruktor
         List<ExtractedLine> filteredVectors1 = mn1.filter(extractVectors);
         List<ExtractedLine> filteredVectors2 = mn2.filter(extractVectors); //Filtert die Linien nach minimaler Punkteanzahl
