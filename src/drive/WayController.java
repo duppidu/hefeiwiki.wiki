@@ -404,7 +404,7 @@ public class WayController implements MqttCallback, Runnable {
          machinedirektCoord.setX((xOnField + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
          machinedirektCoord.setY((yOnField + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
          }*/
-        machinedirektCoord.setPhi(phi);//Setzen von Phi
+        machinedirektCoord.setPhi(drive.actual.getPhi());//Setzen von Phi
 
 
         /*
@@ -415,7 +415,7 @@ public class WayController implements MqttCallback, Runnable {
         machineCounterPartCoord.setX((machinedirektCoord.getX() + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
         machineCounterPartCoord.setY((machinedirektCoord.getY() + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
 
-        if (phi <= 180) {
+        if (drive.actual.getPhi() <= 180) {
 
             machineCounterPartCoord.setPhi((drive.actual.getPhi() + 180));
         } else {
