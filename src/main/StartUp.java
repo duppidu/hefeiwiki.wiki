@@ -11,7 +11,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import refBox.PoeRefbox;
-import stateMachine.PoeStateMachine;
 import cam.ColorDetection;
 import com.tinkerforge.NotConnectedException;
 import com.tinkerforge.TimeoutException;
