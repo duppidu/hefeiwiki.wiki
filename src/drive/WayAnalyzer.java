@@ -405,7 +405,7 @@ public class WayAnalyzer implements Runnable
             float avoidSpeed = (float) (disObstacle / wide);
             avoidSpeed = 1 - avoidSpeed;
             speed.setSpeed((float) ((disObstacle / wide - 0.5) * maxSpeed), (float) (avoidSpeed * Math.cos(angle) * -maxSpeed * 0.5), 10f);
-            isAvoidingLeft = true;
+            isAvoidingRight = true;
         }
     }
 
