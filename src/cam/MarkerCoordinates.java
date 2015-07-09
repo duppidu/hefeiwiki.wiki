@@ -51,6 +51,7 @@ public class MarkerCoordinates
           {
             ProcessBuilder builder = new ProcessBuilder("./samplemarkerhide"); // Creates a new process with the C++ program 
             builder.directory(new File(PathToProgram));//Sets the directory in which the program is working 
+            
             proc = builder.start(); //starts the program
 
             Thread.sleep(2500);//sleep to make sure the program has enough time to run properly

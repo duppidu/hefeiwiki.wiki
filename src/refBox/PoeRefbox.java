@@ -33,14 +33,15 @@ public class PoeRefbox
            System.out.println("Sent");
            try
            {
-               Thread.sleep(40000);
-               // }
+               Thread.sleep(100);
            } catch (InterruptedException ex)
            {
                Logger.getLogger(PoeRefbox.class.getName()).log(Level.SEVERE, null, ex);
            }
+           mqtt.sendString("/robo/local/refbox/state", "RUNNING");
+           String userInput=in.nextLine();
+           
            mqtt.sendString("/robo/local/refbox/phase", "EXPLORATION");
-           System.out.println("explo sent!");
        }   
     }
     
