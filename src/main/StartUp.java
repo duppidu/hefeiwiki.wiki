@@ -13,6 +13,8 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import refBox.PoeRefbox;
 import stateMachine.PoeStateMachine;
 import cam.ColorDetection;
+import com.tinkerforge.NotConnectedException;
+import com.tinkerforge.TimeoutException;
 import servo.ServoControl;
 import stateMachine.StateMachine;
 
@@ -87,7 +89,7 @@ public class StartUp
      * @throws InterruptedException
      * @throws IOException
      */
-    private static void programStartup() throws MqttException, InterruptedException, IOException
+    private static void programStartup() throws MqttException, InterruptedException, IOException, TimeoutException, NotConnectedException
     {
         WayController wc = null;
         ExploControll ec = null;
@@ -194,7 +196,7 @@ public class StartUp
         re.start(); //starts the Refbox Communication
     }
 
-    public static void main(String[] args) throws MqttException, InterruptedException, IOException
+    public static void main(String[] args) throws MqttException, InterruptedException, IOException, TimeoutException, NotConnectedException
     {
         StartUp su = new StartUp();
         su.programStartup();
