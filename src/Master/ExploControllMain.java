@@ -5,6 +5,7 @@ package Master;
 
 import comm.MqttCom;
 import drive.Coord;
+import drive.Drive;
 import fieldcommander.Mps;
 import fieldcommander.Zones;
 import java.io.ByteArrayInputStream;
@@ -207,6 +208,10 @@ public class ExploControllMain implements MqttCallback, Runnable
         ecm.debug("Coords Array Handled");
     }
 
+   
+    
+
+    
     /**
      * Main
      *
@@ -227,6 +232,12 @@ public class ExploControllMain implements MqttCallback, Runnable
         mqttMaster.sendString("/field/explo/getjob", "1");
         Thread.sleep(2000);
         System.out.println("Variabeltest: "+explo.sendExploJobRobi1);
+        
+        for(int i = 1; i <= actParts.length; i++)
+        {
+        System.out.println(actParts[i]);
+        }
+        
         
         
         
