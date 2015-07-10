@@ -634,26 +634,26 @@ public class Drive implements MqttCallback
         switch (exploreCase)
         {
             case "recMachine":
-                    String tmp = recognizeMachine();
-                    if (tmp.equals("detected"))
+                String tmp = recognizeMachine();
+                if (tmp.equals("detected"))
+                {
+                    exploreCase = "goToMPS";
+                } else if (tmp.equals("notDetected"))
+                {
+                    exploreCase = "setTarget";
+                } else if (tmp.equals("noLine"))
+                {
+                    try
                     {
-                        exploreCase = "goToMPS";
-                    } else if (tmp.equals("notDetected"))
+                        mqtt.sendString("/robo/local/pos/inpos", "next");
+                        Thread.sleep(1000);
+                    } catch (MqttException | InterruptedException ex)
                     {
-                        exploreCase = "setTarget";
-                    } else if (tmp.equals("noLine"))
-                    {
-                        try
-                        {
-                            mqtt.sendString("/robo/local/pos/inpos", "next");
-                            Thread.sleep(1000);
-                        } catch (MqttException | InterruptedException ex)
-                        {
-                            Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
-                        }
-                        explore = 0;
+                        Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
                     }
-                
+                    explore = 0;
+                }
+
                 break;
 
             case "goToMPS":
@@ -668,8 +668,8 @@ public class Drive implements MqttCallback
                 {
                     explore = 0;
                     done = true;
+                    exploreCase = "recMachine";
                 }
-                exploreCase = "recMachine";
                 break;
 
             case "setTarget":
