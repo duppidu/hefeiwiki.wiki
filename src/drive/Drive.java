@@ -165,8 +165,8 @@ public class Drive implements MqttCallback
     {
         this.target = target;
         cornerTR.setPos(target.getX(), target.getY() + 1.2, 225);
-        cornerTL.setPos(target.getX() - 1.7, target.getY(), 315);
-        cornerBL.setPos(target.getX(), target.getY() - 1.2, 45);
+        cornerTL.setPos(target.getX() - 1.7, target.getY() + 1.2, 315);
+        cornerBL.setPos(target.getX() - 1.7, target.getY() - 1.2, 45);
         goToTargetCase = "targetAlign";
     }
 
