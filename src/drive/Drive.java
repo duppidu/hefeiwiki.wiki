@@ -80,7 +80,7 @@ public class Drive implements MqttCallback
     private double tmpLaserY; //Temporärer Durchschnitt der Laserwerte in Y
     private double tmpLaserX; //Temporärer Durchschnitt der Laserwerte in Y
     private int laserShift; //Verschiebung des Lasers von der Mitte des Robotinos
-    private double cntZykl; //Zähler um Anzahl der Zyklen zu zählen
+    private double cntZykl =0; //Zähler um Anzahl der Zyklen zu zählen
     private double targetSearchTime; //Zeit aus File, definiert wie lange versucht wird auf Ziel zu fahren
     private double anzZykl; // Speichert den die Anzahl Zyklen welche aus der Zielsuchzeit errechnet werden
 
@@ -425,7 +425,6 @@ public class Drive implements MqttCallback
     {
         boolean done = false;
         tmpCoord.setPos(0, 0, target.calcAngle(actual));
-        cntZykl++;
 
         switch (goToTargetCase)
         {
@@ -474,9 +473,14 @@ public class Drive implements MqttCallback
                 break;
         }
         
-        if ( target.inRangeXY(actual, 1) && cntZykl >= anzZykl)
-        {
-            goToTargetCase = "machineAlign";
+        if ( target.inRangeXY(actual, 1))
+        {   
+            cntZykl++;
+            if (cntZykl >= anzZykl)
+            {
+                cntZykl = 0;
+                goToTargetCase = "machineAlign";
+            }
         }
             
             
