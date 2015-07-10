@@ -641,6 +641,8 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
                     Thread.sleep(500);
                     //schliesst die verbindung mit dem Broker
                     mqttClient.close();
+                    
+                    mqttSend();
                 } else
                 {
                     System.out.println("nocon");
