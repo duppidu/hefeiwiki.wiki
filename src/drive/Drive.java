@@ -41,6 +41,9 @@ public class Drive implements MqttCallback
     public static Coord target; //Zielkoordinate
     public static Coord actual; //Aktuelle Koordinate wird durch Broker gesetzt
     public static Coord tmpCoord = new Coord();
+    private Coord cornerTR;
+    private Coord cornerTL;
+    private Coord cornerBL;
 
     private Speed avoidSpeed; //Ausweichgeschwindigkeit wird durch Broker gesetzt
 
@@ -77,6 +80,9 @@ public class Drive implements MqttCallback
     private double tmpLaserY; //Temporärer Durchschnitt der Laserwerte in Y
     private double tmpLaserX; //Temporärer Durchschnitt der Laserwerte in Y
     private int laserShift; //Verschiebung des Lasers von der Mitte des Robotinos
+    private double cntZykl; //Zähler um Anzahl der Zyklen zu zählen
+    private double targetSearchTime; //Zeit aus File, definiert wie lange versucht wird auf Ziel zu fahren
+    private double anzZykl; // Speichert den die Anzahl Zyklen welche aus der Zielsuchzeit errechnet werden
 
     private MqttCom mqtt;
     private OmniDrive od;
@@ -102,6 +108,11 @@ public class Drive implements MqttCallback
         ds = new DistanceSensor();
         ds.setSensorNumber(0);//Der vordere Infrarotsensor wird ausgewählt.
         mc = new MarkerCoordinates();
+        
+        anzZykl = targetSearchTime / 0.075; // Berechnet Zeit zu Zyklen
+        cornerTR = new Coord();
+        cornerTL = new Coord();
+        cornerBL = new Coord();
 
         //Properties Datei wird eingelesen
         Properties prop = new Properties();
@@ -125,6 +136,7 @@ public class Drive implements MqttCallback
             infraredOffset = Double.valueOf(prop.getProperty("infraredOffset"));
             mpsSafetyDis = Double.valueOf(prop.getProperty("mpsSafetyDis"));
             laserShift = Integer.valueOf(prop.getProperty("laserShift"));
+            targetSearchTime = Double.valueOf(prop.getProperty("targetSearchTime"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
@@ -149,6 +161,15 @@ public class Drive implements MqttCallback
      * @author Bryan
      */
     public void setTarget(Coord target)
+    {
+        this.target = target;
+        cornerTR.setPos(target.getX(), target.getY() + 1.2, 225);
+        cornerTL.setPos(target.getX() - 1.7, target.getY(), 315);
+        cornerBL.setPos(target.getX(), target.getY() - 1.2, 45);
+        goToTargetCase = "targetAlign";
+    }
+    
+        private void setCorner(Coord corner)
     {
         this.target = target;
         goToTargetCase = "targetAlign";
@@ -404,6 +425,7 @@ public class Drive implements MqttCallback
     {
         boolean done = false;
         tmpCoord.setPos(0, 0, target.calcAngle(actual));
+        cntZykl++;
 
         switch (goToTargetCase)
         {
@@ -451,6 +473,13 @@ public class Drive implements MqttCallback
                 done = false;
                 break;
         }
+        
+        if ( target.inRangeXY(actual, 1) && cntZykl >= anzZykl)
+        {
+            goToTargetCase = "machineAlign";
+        }
+            
+            
         return done;
     }
 
@@ -677,15 +706,15 @@ public class Drive implements MqttCallback
                 {
                     //Setzt das Ziel in die Ecken des Feldes
                     case 0:
-                        setTarget(new Coord(target.getX(), target.getY() + 1.2, 225));
+                        setCorner(cornerTR);
                         explore++;
                         break;
                     case 1:
-                        setTarget(new Coord(target.getX() - 1.7, target.getY(), 315));
+                        setCorner(cornerTL);
                         explore++;
                         break;
                     case 2:
-                        setTarget(new Coord(target.getX(), target.getY() - 1.2, 45));
+                        setCorner(cornerBL);
                         explore++;
                         break;
                     case 3:
