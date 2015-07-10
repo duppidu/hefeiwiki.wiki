@@ -109,7 +109,6 @@ public class Drive implements MqttCallback
         ds.setSensorNumber(0);//Der vordere Infrarotsensor wird ausgewählt.
         mc = new MarkerCoordinates();
         
-        anzZykl = targetSearchTime / 0.075; // Berechnet Zeit zu Zyklen
         cornerTR = new Coord();
         cornerTL = new Coord();
         cornerBL = new Coord();
@@ -152,6 +151,8 @@ public class Drive implements MqttCallback
         {
             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
         }
+        
+        anzZykl = targetSearchTime / 0.075; // Berechnet Zeit zu Zyklen
     }
 
     /**
@@ -474,7 +475,7 @@ public class Drive implements MqttCallback
         }
         
         if ( target.inRangeXY(actual, 1))
-        {   
+        {
             cntZykl++;
             if (cntZykl >= anzZykl)
             {
