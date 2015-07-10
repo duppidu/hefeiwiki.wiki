@@ -187,9 +187,9 @@ public class WayAnalyzer implements Runnable
              */
             if (tmpLaserValueLeft * Math.sin(angleLeftRad) <= widthOfLane
                     && Drive.actual.inRangePhi(Drive.tmpCoord, 20)
-                    && ((double) tmpLaserValueLeft / 1000) < (targetDistance+0.1)
+                    && ((double) tmpLaserValueLeft / 1000) < (targetDistance + 0.1)
                     && tmpLaserValueLeft > 80
-                    && tmpLaserValueLeft <700) //Wenn Gegenkateten einen ungültigen Wert aufweisen, wrid alternative Route engeleitet
+                    && tmpLaserValueLeft < 700) //Wenn Gegenkateten einen ungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
                 criticalCounterLeft++;
             } else
@@ -231,9 +231,9 @@ public class WayAnalyzer implements Runnable
              */
             if (tmpLaserValueRight * Math.cos(angleRightRad) <= widthOfLane
                     && Drive.actual.inRangePhi(Drive.tmpCoord, 20)
-                    && ((double) tmpLaserValueRight / 1000) < (targetDistance+0.1)
+                    && ((double) tmpLaserValueRight / 1000) < (targetDistance + 0.1)
                     && tmpLaserValueRight > 80
-                    && tmpLaserValueRight <700) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
+                    && tmpLaserValueRight < 700) //Wenn Gegenkateten einenungültigen Wert aufweisen, wrid alternative Route engeleitet
             {
                 criticalCounterRight++;
             } else
@@ -284,20 +284,27 @@ public class WayAnalyzer implements Runnable
                         || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() > fieldOffsetRight)
                         || checkLeftSide() || isAvoidingRight)
                 {
-                    setAvoidspeedRight(smallestLaserValueRight, Math.PI/2 - smallestAngleRight);
-                } else if (isAvoidingRight == false)
+                    System.out.println(actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() > fieldOffsetTop));
+                    System.out.println(actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() < fieldOffsetLeft));
+                    System.out.println(actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() < fieldOffsetBottom));
+                    System.out.println(actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() > fieldOffsetRight));
+                    System.out.println(checkLeftSide());
+                    System.out.println(isAvoidingRight);
+                    System.out.println("hindernis rechts ausweichen rechts");
+                    setAvoidspeedRight(smallestLaserValueRight, Math.PI / 2 - smallestAngleRight);
+                } else// if (isAvoidingRight == false)
                 {
+                    System.out.println("hindernis rechts ausweichen links");
                     setAvoidspeedLeft(smallestLaserValueRight, smallestAngleRight);
                 }
-            }
-            /**
-             * Wenn die Ausweichspriorität der rechten Seite kleiner ist als die
-             * Ausweichspriorität links, wird um rechts auszuweichen die Methode
-             * "avoidRight" aufgerufen und der kleinste Laserwert mit
-             * entsprechendem Winkel mitgegeben.
-             */
-            if (avoidRightCounter < avoidLeftCounter)
+            } else// (avoidRightCounter < avoidLeftCounter)
             {
+                /**
+                 * Wenn die Ausweichspriorität der rechten Seite kleiner ist als
+                 * die Ausweichspriorität links, wird um rechts auszuweichen die
+                 * Methode "avoidRight" aufgerufen und der kleinste Laserwert
+                 * mit entsprechendem Winkel mitgegeben.
+                 */
                 /*
                  Roboter darf während dem Ausweichen nicht aus dem Feld fahren. Wenn der Roboter rechts ausweichen sollte und er dabei aus
                  dem Feld fahren würde oder die Schneise zu schmal wäre, wird er auf die linke Seite ausweichen.
@@ -308,9 +315,17 @@ public class WayAnalyzer implements Runnable
                         || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom)
                         || checkRightSide() || isAvoidingLeft)
                 {
-                    setAvoidspeedLeft(smallestLaserValueLeft, Math.PI/2 - smallestAngleLeft);
+                    System.out.println(actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() > fieldOffsetRight));
+                    System.out.println(actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() > fieldOffsetTop));
+                    System.out.println(actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() < fieldOffsetLeft));
+                    System.out.println(actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom));
+                    System.out.println(checkRightSide());
+                    System.out.println(isAvoidingLeft);
+                    System.out.println("hindernis links ausweichen links");
+                    setAvoidspeedLeft(smallestLaserValueLeft, Math.PI / 2 - smallestAngleLeft);
                 } else
                 {
+                    System.out.println("hindernis links ausweichen rechts");
                     setAvoidspeedRight(smallestLaserValueLeft, smallestAngleLeft);
                 }
             }
@@ -378,6 +393,7 @@ public class WayAnalyzer implements Runnable
      */
     public void setAvoidspeedLeft(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach links wenn ein Hindernis detektiert wird
     {
+        isAvoidingRight = false;
         if (disObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
             speed.setSpeed(10f, 0f, 10f);
@@ -404,6 +420,7 @@ public class WayAnalyzer implements Runnable
      */
     public void setAvoidspeedRight(int disObstacle, double angle) // Methode zur übergabe der Ausweichsgeschwindigkeit nach rechts wenn ein Hindernis detektiert wird
     {
+        isAvoidingLeft = false;
         if (disObstacle > wide)// Wenn Hindernis in nicht relevanter Distanz in der Schneise steht, werden für x, y und phi 10Float gesendet. Drive filtert 10f heraus
         {
             speed.setSpeed(10f, 0f, 10f);
@@ -427,9 +444,12 @@ public class WayAnalyzer implements Runnable
         int cnt = 0;
         while (arrayPosObstLeft <= 240)
         {
-            if (laserValues[arrayPosObstLeft] < distObstLeft)
+            if (laserValues[arrayPosObstLeft] < distObstLeft && laserValues[arrayPosObstLeft] > 80)
             {
                 cnt++;
+            } else
+            {
+                cnt = 0;
             }
             arrayPosObstLeft++;
         }
@@ -451,9 +471,12 @@ public class WayAnalyzer implements Runnable
         int cnt = 0;
         while (arrayPosObstRight <= 60)
         {
-            if (laserValues[arrayPosObstRight] < distObstLeft)
+            if (laserValues[arrayPosObstRight] < distObstLeft && laserValues[arrayPosObstLeft] > 80)
             {
                 cnt++;
+            } else
+            {
+                cnt = 0;
             }
             arrayPosObstRight++;
         }
