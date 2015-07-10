@@ -5,6 +5,7 @@
  */
 package stateMachine;
 
+import cam.ColorDetection;
 import cam.MarkerDetection;
 import comm.MqttCom;
 import drive.Coord;
@@ -50,10 +51,11 @@ public class StateMachine implements Runnable, MqttCallback
     private final String team = StartUp.cfg.teamColor;
     private final int roboNr = StartUp.cfg.roboNr;
     private int roboOnField = 0;
-    private final int TIMEGOFIELD=5000;
+    private final int TIMEGOFIELD = 5000;
     private String zones;
     private String id;
     private final Coord[] startCoords;
+    private ColorDetection cd;
 
     /**
      * Konstruktor. Ein Array of Coord wird mit Koordinaten gefüllt. Ein Thread
@@ -145,7 +147,7 @@ public class StateMachine implements Runnable, MqttCallback
                 handleProd();
                 break;
             default:
-                System.out.println("Invalid Phase: "+phase );
+                System.out.println("Invalid Phase: " + phase);
                 break;
         }
     }
@@ -239,7 +241,6 @@ public class StateMachine implements Runnable, MqttCallback
             }
             break;
             case "Explo":
-
                 break;
             case "field":
                 try
@@ -292,13 +293,22 @@ public class StateMachine implements Runnable, MqttCallback
             case "belt":
                 try
                 {
-                    mqttLocal.sendString(PATHCOLOR, "start");
-                } catch (MqttException ex)
+                    /*try
+                     {
+                     mqttLocal.sendString(PATHCOLOR, "start");
+                     } catch (MqttException ex)
+                     {
+                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                     }*/
+                    cd = new ColorDetection();
+                } catch (MqttException | InterruptedException ex)
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                subState = "Explo";
-                break;
+                cd = null;
+                System.gc();
+            subState = "Explo";
+            break;
             case "Backwards":
                 try
                 {

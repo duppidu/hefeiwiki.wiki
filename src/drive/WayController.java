@@ -224,6 +224,7 @@ public class WayController implements MqttCallback, Runnable {
 
                 break;
             case "toOtherSide":
+            case "goToMPS":
 
                 if (drive.goToTarget()) {
                     try {
@@ -325,8 +326,6 @@ public class WayController implements MqttCallback, Runnable {
      * Diese Methode wird für die Exploration benötigt. Damit die berechnungen
      * stimmen muss der Roboter rechtwinklig vor der Input Seite der MPS stehen
      *
-     * @param mpsPosition String gibt der Methode die Seite an welcher der
-     * Roboter steht
      * @throws IOException
      */
     public void calcInOutCoord() throws IOException {
