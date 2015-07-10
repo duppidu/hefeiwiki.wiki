@@ -41,6 +41,9 @@ public class Drive implements MqttCallback
     public static Coord target; //Zielkoordinate
     public static Coord actual; //Aktuelle Koordinate wird durch Broker gesetzt
     public static Coord tmpCoord = new Coord();
+    private Coord cornerTR;
+    private Coord cornerTL;
+    private Coord cornerBL;
 
     private Speed avoidSpeed; //Ausweichgeschwindigkeit wird durch Broker gesetzt
 
@@ -102,6 +105,9 @@ public class Drive implements MqttCallback
         ds = new DistanceSensor();
         ds.setSensorNumber(0);//Der vordere Infrarotsensor wird ausgewählt.
         mc = new MarkerCoordinates();
+        cornerTR = new Coord();
+        cornerTL = new Coord();
+        cornerBL = new Coord();
 
         //Properties Datei wird eingelesen
         Properties prop = new Properties();
@@ -149,6 +155,15 @@ public class Drive implements MqttCallback
      * @author Bryan
      */
     public void setTarget(Coord target)
+    {
+        this.target = target;
+        cornerTR.setPos(target.getX(), target.getY() + 1.2, 225);
+        cornerTL.setPos(target.getX() - 1.7, target.getY(), 315);
+        cornerBL.setPos(target.getX(), target.getY() - 1.2, 45);
+        goToTargetCase = "targetAlign";
+    }
+    
+        private void setCorner(Coord corner)
     {
         this.target = target;
         goToTargetCase = "targetAlign";
@@ -677,15 +692,15 @@ public class Drive implements MqttCallback
                 {
                     //Setzt das Ziel in die Ecken des Feldes
                     case 0:
-                        setTarget(new Coord(target.getX(), target.getY() + 1.2, 225));
+                        setCorner(cornerTR);
                         explore++;
                         break;
                     case 1:
-                        setTarget(new Coord(target.getX() - 1.7, target.getY(), 315));
+                        setCorner(cornerTL);
                         explore++;
                         break;
                     case 2:
-                        setTarget(new Coord(target.getX(), target.getY() - 1.2, 45));
+                        setCorner(cornerBL);
                         explore++;
                         break;
                     case 3:
