@@ -634,25 +634,26 @@ public class Drive implements MqttCallback
         switch (exploreCase)
         {
             case "recMachine":
-                String tmp = recognizeMachine();
-                if (tmp.equals("detected"))
-                {
-                    exploreCase = "goToMPS";
-                } else if (tmp.equals("notDetected"))
-                {
-                    exploreCase = "setTarget";
-                } else if (tmp.equals("noLine"))
-                {
-                    try
+                    String tmp = recognizeMachine();
+                    if (tmp.equals("detected"))
                     {
-                        mqtt.sendString("/robo/local/pos/inpos", "next");
-                    } catch (MqttException ex)
+                        exploreCase = "goToMPS";
+                    } else if (tmp.equals("notDetected"))
                     {
-                        Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
+                        exploreCase = "setTarget";
+                    } else if (tmp.equals("noLine"))
+                    {
+                        try
+                        {
+                            mqtt.sendString("/robo/local/pos/inpos", "next");
+                            Thread.sleep(1000);
+                        } catch (MqttException | InterruptedException ex)
+                        {
+                            Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
+                        }
+                        explore = 0;
                     }
-                    explore = 0;
-                }
-
+                
                 break;
 
             case "goToMPS":

@@ -33,7 +33,7 @@ import main.StartUp;
  *
  *
  */
-public class ExploControll implements MqttCallback, Runnable
+public class ExploController implements MqttCallback, Runnable
 {
 
     //Variable Section
@@ -82,11 +82,11 @@ public class ExploControll implements MqttCallback, Runnable
      * then the different Messages ar followed by different Actions
      *
      */
-    public ExploControll() throws MqttException
+    public ExploController() throws MqttException
     {
         mqtt = new MqttCom("tcp://" + StartUp.cfg.robotIp + ":1883", PathMqttUser);
         mq = new MqttCom("tcp://" + StartUp.cfg.mqttBrokerIp + ":1883", PathMqttUser);
-        ExploControll.ExploLog = LogFact.getFieldcommander();// Logger
+        ExploController.ExploLog = LogFact.getFieldcommander();// Logger
         
         try
         {
@@ -433,7 +433,7 @@ public class ExploControll implements MqttCallback, Runnable
          * geben beim Aufruf ihre Koordinaten zurück. Eine Variable wird 
          * hochgezählt, um ein doppeltes Senden zu verhindern.
          */
-        if (main.Main.cfg.roboNr == 1)//Robi 1
+        if (main.StartUp.cfg.roboNr == 1)//Robi 1
         {
 
             if (workNr == 1)//Erster Arbeitsschritt
@@ -475,7 +475,7 @@ public class ExploControll implements MqttCallback, Runnable
              * Variabel hochgezählt um ein doppeltes Senden zu verhindern.
              */
 
-        } else if (main.Main.cfg.roboNr == 2)//Robi 2
+        } else if (main.StartUp.cfg.roboNr == 2)//Robi 2
         {
 
             if (workNr == 1)//Erster Arbeitsschritt
@@ -517,7 +517,7 @@ public class ExploControll implements MqttCallback, Runnable
              * Sie geben bei Aufruf ihre Koordinaten zurück. Eine
              * Variabel wird hochgezählt, um ein doppetes Senden zu verhindern.
              */
-        } else if (main.Main.cfg.roboNr == 3)//Robi 3
+        } else if (main.StartUp.cfg.roboNr == 3)//Robi 3
         {
 
             if (workNr == 1)//Erster Arbeitsschritt

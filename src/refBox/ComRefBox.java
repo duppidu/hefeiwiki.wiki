@@ -1,21 +1,28 @@
 package refBox;
 
-import com.google.protobuf.ByteString;
 import com.google.protobuf.GeneratedMessage;
 import com.google.protobuf.InvalidProtocolBufferException;
+import comm.MqttCom;
+import fieldcommander.Mps;
+import fieldcommander.Zones;
 import java.awt.AWTException;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
 import java.nio.ByteBuffer;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.robocup_logistics.llsf_comm.ProtobufBroadcastPeer;
 import org.robocup_logistics.llsf_comm.ProtobufMessage;
 import org.robocup_logistics.llsf_comm.ProtobufMessageHandler;
 import org.robocup_logistics.llsf_msgs.BeaconSignalProtos.BeaconSignal;
 import org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationInfo;
 import org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationZone;
-import org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal;
 import org.robocup_logistics.llsf_msgs.GameStateProtos.GameState;
-import org.robocup_logistics.llsf_msgs.MachineInfoProtos;
 import org.robocup_logistics.llsf_msgs.MachineInfoProtos.Machine;
 import org.robocup_logistics.llsf_msgs.MachineInfoProtos.MachineInfo;
 import org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReport;
@@ -28,29 +35,44 @@ import org.robocup_logistics.llsf_msgs.TimeProtos.Time;
 import org.robocup_logistics.llsf_msgs.VersionProtos.VersionInfo;
 import org.robocup_logistics.llsf_utils.NanoSecondsTimestampProvider;
 import main.*;
+import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
+import org.eclipse.paho.client.mqttv3.MqttCallback;
+import org.eclipse.paho.client.mqttv3.MqttException;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
+import org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal;
+import org.robocup_logistics.llsf_msgs.MachineInfoProtos;
 import org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry;
-import org.robocup_logistics.llsf_msgs.ZoneProtos;
+import org.robocup_logistics.llsf_msgs.ZoneProtos.Zone;
 
-public class ComRefBox
+/**
+ *
+ * @author Florian Gehrig
+ */
+public class ComRefBox implements MqttCallback, Runnable
 {
-    // Logging
+    // Logger deklarieren
     private static org.apache.log4j.Logger machineLog, mainLog;
 
-    private static final String TEAM_NAME = "Solidus";
-    private static String ENCRYPTION_KEY;
-    public final static int JERSEY_NR = 1;
+    // 
+    private static final String TEAM_NAME = Main.cfg.teamName;
+    private static final String ENCRYPTION_KEY = Main.cfg.encKey;
+    private static final int JERSEY_NR = Main.cfg.roboNr;
+    private static final String ROBOT_NAME = Main.cfg.teamName + Main.cfg.roboNr;
+    private static final String HOST = Main.cfg.refBoxIp;
 
-    /**
-     *
-     * 
-     */
-    private static String ROBOT_NAME;
+    private MqttCom brokerLocal;
+    private MqttCom brokerCentral;
+    private static final String BROKERGAMEPHASE = "/robo/local/refbox/phase";
+    private static final String BROKERGAMESTATE = "/robo/local/refbox/state";
+    private static final String BROKERZONES = "/robo/local/refbox/zones";
+    private static final String BROKERCENTRALZONES = "/field/refbox/zones";
+    private static final String BROKERMACHINE = "/field/complete/machine";
+    private static final String BROKERUSER = "ComRefBox";
 
     /**
      * Recived from refbox (game state message)
      */
     private static Team TEAM_COLOR;
-    private static String HOST;
 
     private static final boolean local = false;// if refbox is on same machine
 
@@ -72,14 +94,8 @@ public class ComRefBox
      */
     private static boolean cryptoInitFlag = false;
 
-    // ADDED FOR SOLIDUS
-    //private static FieldCommander fc;
-    //private static JobController jc;
-    public static final int RED = 0, ORANGE = 1, GREEN = 2;
-
     // Lists from Communication
     public static List<Order> orderList;
-    public static List<ExplorationZone> exMList;
     public static List<Machine> mList;
 
     // GameStates
@@ -87,45 +103,37 @@ public class ComRefBox
     public static String gamePhase;            // Aktuelle Game Phase (PRE_GAME, EXPLORATION, PRODUCTION, POST_GAME)
     public static String gameState;            // Aktueller Game Status (WAIT_START, RUNNING, PAUSED)
 
-    public static int[] mTypLight;             // Lampen Informationen für Maschinentypen
+    Map<String, String> lightPatternMap = new HashMap<>();
+    private Mps discovMachine;
 
-    // MachineReport
-    //[Typ][Color]   (Typ 1-5-->6)(Color in RED,ORANGE,GREEN)
-    static int[][] mTypeDef =
+    public ComRefBox()
     {
-        {
-            0, 0, 0
-        },
-        {
-            0, 0, 0
-        },
-        {
-            0, 0, 0
-        },
-        {
-            0, 0, 0
-        },
-        {
-            0, 0, 0
-        },
-        {
-            0, 0, 0
-        }
-    };
-
-    public ComRefBox(String ip, int portIn, int portOut) throws AWTException
-    {
-//        ROBOT_NAME = Main.cfg.teamName+Main.cfg.roboNr;
-        ROBOT_NAME = "Robi1";
-        //TEAM_COLOR = JobController.TEAM;
-//      ENCRYPTION_KEY = Main.cfg.encKey;
-        ENCRYPTION_KEY = "randomkey";
-        HOST = ip;
-
         // Set Logger
         ComRefBox.mainLog = LogFact.getMain();// Root Logger
         ComRefBox.machineLog = LogFact.getMachine();
+        
+        comBroker();
+        
+        setPeerPublic();
+    }
+    
+    private void comBroker()
+    {
+        brokerLocal = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", BROKERUSER);
+        brokerCentral = new MqttCom("tcp://" + Main.cfg.mqttBrokerIp + ":1883", BROKERUSER);
 
+        try
+        {
+            brokerCentral.setCallback(this, BROKERMACHINE);
+        }
+        catch (MqttException ex)
+        {
+            Logger.getLogger(ComRefBox.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+    
+    private void setPeerPublic()
+    {
         peerPublic = new ProtobufBroadcastPeer(HOST, local ? PUBLIC_SENDPORT : PUBLIC_RECVPORT, PUBLIC_RECVPORT);
         try
         {
@@ -143,70 +151,70 @@ public class ComRefBox
 
         Handler handler = new Handler();
         peerPublic.register_handler(handler);
-
-        //fc = FieldCommander.getInstance();
-        //jc = JobController.getInstance();
-        //jc.registerComRefBox(this);
     }
- 
-    public void sendMachine(String name, int[] lamp)
-    {   
-//        String type = "";
-//
-//        if (lamp[RED] == mTypLight[0] && lamp[ORANGE] == mTypLight[1] && lamp[GREEN] == mTypLight[2])
-//        {
-//            type = "T1";
-//        }
-//        if (lamp[RED] == mTypLight[3] && lamp[ORANGE] == mTypLight[4] && lamp[GREEN] == mTypLight[5])
-//        {
-//            type = "T2";
-//        }
-//        if (lamp[RED] == mTypLight[6] && lamp[ORANGE] == mTypLight[7] && lamp[GREEN] == mTypLight[8])
-//        {
-//            type = "T3";
-//        }
-//        if (lamp[RED] == mTypLight[9] && lamp[ORANGE] == mTypLight[10] && lamp[GREEN] == mTypLight[11])
-//        {
-//            type = "T4";
-//        }
-//        if (lamp[RED] == mTypLight[12] && lamp[ORANGE] == mTypLight[13] && lamp[GREEN] == mTypLight[14])
-//        {
-//            type = "T5";
-//        }
-//        // Check Result
-//        if(type.isEmpty())
-//        {
-//            machineLog.error("Detected color code contains to no machine type. -> RED: " + lamp[RED] +" ORANGE: " + lamp[ORANGE] + " GREEN: " + lamp[GREEN]);
-//            return;
-//        }
-//        
-//        //fc.machineMap.get(name).setmTyp(type); // hier wird der jeweilige Maschinentyp in die entsprechende zelle (von der Map geholt) gespeichert
-//
-        MachineReportEntry mi = MachineReportEntry
-                .newBuilder()
-                .setName("")
-                .setType("T1")
-                .setZone(ZoneProtos.Zone.Z1)
-                .build();
-//
-//        machineLog.debug("Send machine to refbox. Name: " + name
-//                + " Type: " + type
-//                + " RED: " + lamp[this.RED]
-//                + " ORANGE: " + lamp[this.ORANGE]
-//                + " GREEN: " + lamp[this.GREEN]);
-//
-        MachineReport mr = MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build(); //alle bereits erkannte senden(additiv)
-//        //ProtobufMessage machineReport = new ProtobufMessage(2000, 61, mr);
-//        //peerPrivate.enqueue(machineReport);
+
+    public class Handler implements ProtobufMessageHandler
+    {
+        @Override
+        public void handle_message(ByteBuffer in_msg, GeneratedMessage msg)
+        {
+//            mainLog.debug(msg.getDescriptorForType().getFullName()); // Schreibt die Namen der ankommenden Nachrichten in das Logfile.
+            // Falls die Nachricht ein BeaconSignal ist, 
+            // wird die Methode recvBeacon aufgerufen und der Nachrichtenbuffer mitgegeben.
+            if (msg instanceof BeaconSignal)
+            {
+                recvBeacon(in_msg);
+            }
+
+            // ORDER INFO
+            else if (msg instanceof OrderInfo)
+            {
+                mainLog.debug("Order empfangen, juhee");
+                recvOrder(in_msg);
+            }
+
+            // GAME STATE
+            // Gibt die Aktuelle Spielphase, Spielstatus, Spielzeit, die Punkte und ob noch Zeit vorhanden ist.
+            else if (msg instanceof GameState)
+            {
+                gameState(in_msg);
+            }
+
+            // EXPLORATION INFO
+            // In explophase, every second
+            // Contains the info, which machine type represents which color code
+            else if (msg instanceof ExplorationInfo)
+            {
+                infoExploration(in_msg);
+            }
+
+            // MACHINE INFO
+            // In production phase every 0.25s
+            else if (msg instanceof MachineInfo)
+            {
+                infoMachines(in_msg);
+            }
+        }
+
+        @Override
+        public void connection_lost(IOException e)
+        {
+            mainLog.info("Handler: Connection lost. Message: " + e.getMessage());
+        }
+
+        @Override
+        public void timeout()
+        {
+            mainLog.info("Handler: Timeout");
+        }
     }
 
     /**
      * Thread for Beacon Signal each 2 sec. Started when the private peer can be
      * build (set teamcolor from refbox)
      */
-    private static class BeaconThread extends Thread
+    private class SendBeacon extends Thread
     {
-
         @Override
         public void run()
         {
@@ -233,13 +241,7 @@ public class ComRefBox
                 Time t = Time.newBuilder().setSec(sec).setNsec(nsec).build();
 
                 Pose2D pos = Pose2D.newBuilder().setX(0).setY(0).setOri(0).setTimestamp(t).build();
-                
-                /*OtherRoboPosition otherRoboPosition = fc.getRoboPos(JERSEY_NR);
-                
-                Pose2D pos = Pose2D.newBuilder().setX(otherRoboPosition.getBaconMessagePart(BaconMessagePart.POS_X))
-                        .setY(otherRoboPosition.getBaconMessagePart(BaconMessagePart.POS_Y))
-                        .setOri(otherRoboPosition.getBaconMessagePart(BaconMessagePart.ORIENTATION_AND_CATCHING_PUCK)).setTimestamp(t).build();
-*/
+
                 BeaconSignal baconSignal = BeaconSignal.newBuilder().
                         setTime(t).
                         setSeq(1).
@@ -249,318 +251,343 @@ public class ComRefBox
                         setTeamColor(TEAM_COLOR).
                         setPose(pos).
                         build();
-//                mainLog.debug("Robo detected! Nr: " + baconSignal.getNumber() + 
-//                     " Team: " +  baconSignal.getTeamName() + 
-//                     " Peer: " + baconSignal.getPeerName() + 
-//                     " Live-Time: " + t.getSec() + 
-//                     "s. PosX: " + baconSignal.getPose().getX() + 
-//                     " PosY: " + baconSignal.getPose().getY() + 
-//                     " PosAngle:" + baconSignal.getPose().getOri());
+                mainLog.debug("Ich bin Nr: " + baconSignal.getNumber()
+                              + " Team: " + baconSignal.getTeamName()
+                              + " Peer: " + baconSignal.getPeerName()
+                              + " Live-Time: " + t.getSec()
+                              + "s. PosX: " + baconSignal.getPose().getX()
+                              + " PosY: " + baconSignal.getPose().getY()
+                              + " PosAngle:" + baconSignal.getPose().getOri());
 
                 ProtobufMessage msg = new ProtobufMessage(2000, 1, baconSignal);
-                //peerPublic.enqueue(msg);
+                //peerPublic.enqueue(msg); //zum Test falls privatePeer noch nicht existiert
                 peerPrivate.enqueue(msg);
             }
         }
     }
 
-    private static class Handler implements ProtobufMessageHandler
+    /**
+     *
+     * @param in_msg
+     */
+    public void recvBeacon(ByteBuffer in_msg)
     {
-
-        @Override
-        public void handle_message(ByteBuffer in_msg, GeneratedMessage msg)
+        byte[] array = new byte[in_msg.capacity()];
+        in_msg.rewind();
+        in_msg.get(array);
+        BeaconSignal beaconSignal;
+        Time t;
+        try
         {
-            // BACON SIGNAL
-            if (msg instanceof BeaconSignal)
-            {
-                byte[] array = new byte[in_msg.capacity()];
-                in_msg.rewind();
-                in_msg.get(array);
-                BeaconSignal beaconSignal;
-                Time t;
+            beaconSignal = BeaconSignal.parseFrom(array);
+            t = beaconSignal.getTime();
 
-                try
-                {
-                    beaconSignal = BeaconSignal.parseFrom(array);
-                    t = beaconSignal.getTime();
-
-                    mainLog.debug("Robo detected! Nr: " + beaconSignal.getNumber() + 
-                     " Team: " +  beaconSignal.getTeamName() + 
-                     " Peer: " + beaconSignal.getPeerName() + 
-                     " Live-Time: " + t.getSec() + 
-                     "s. PosX: " + beaconSignal.getPose().getX() + 
-                     " PosY: " + beaconSignal.getPose().getY() + 
-                     " PosAngle:" + beaconSignal.getPose().getOri());
-                    if (beaconSignal.getNumber() != JERSEY_NR && beaconSignal.getNumber() > 0)
-                    {
-/*                        // Not this Robo, so inform the fieldcommander
-                        fc.getRoboPos(beaconSignal.getNumber()).setBaconMessagePart(BaconMessagePart.POS_X, (int) beaconSignal.getPose().getX())
-                                .setBaconMessagePart(BaconMessagePart.POS_Y, (int) beaconSignal.getPose().getY())
-                                .setBaconMessagePart(BaconMessagePart.ORIENTATION_AND_CATCHING_PUCK, (int) beaconSignal.getPose().getOri());
-
-                        OtherRoboPosition tempForDebug = fc.getRoboPos(beaconSignal.getNumber());
-                        mainLog.debug("Solidus Robo detected! Nr: " + beaconSignal.getNumber()
-                                + " PosX: " + tempForDebug.getPosX()
-                                + " PosY: " + tempForDebug.getPosY()
-                                + " PosAngle:" + tempForDebug.getPosOrientation()
-                                + " Is Puck Catching: " + tempForDebug.getIsCatchingPuck());
-  */                  }
-                }
-                catch (InvalidProtocolBufferException e)
-                {
-                    mainLog.fatal("Fault while parsing bacon signal. Message: " + e.getMessage());
-                }
-            }
-            
-            else if (msg instanceof Order)
-            {
-                byte[] array = new byte[in_msg.capacity()];
-                in_msg.rewind();
-                in_msg.get(array);
-                Order order;
-                
-                try
-                {
-                   order = Order.parseFrom(array);
-                   
-                   mainLog.debug(order.getAllFields());
-                }
-                catch (InvalidProtocolBufferException ex)
-                {
-                    mainLog.error("Error while parsing order. Message: " + ex);
-                }
-            }
-
-            // ORDER INFO
-            else if (msg instanceof OrderInfo)
-            {
-                byte[] array = new byte[in_msg.capacity()];
-                in_msg.rewind();
-                in_msg.get(array);
-                OrderInfo info;
-
-                try
-                {
-                    info = OrderInfo.parseFrom(array);
-                    
-                    mainLog.debug("Order info received:");
-                    orderList = info.getOrdersList();
-                    int i = 0;
-                    for (Order o : orderList)
-                    {
-                        mainLog.debug("Order " + i + ":" + o);
-                        ++i;
-                    }
-
-                }
-                catch (InvalidProtocolBufferException ex)
-                {
-                    mainLog.error("Error while parsing order info. Message: " + ex);
-                }
-            }
-
-            // GAME STATE
-            // Gibt die Aktuelle Spielphase, Spielstatus, Spielzeit, die Punkte und ob noch Zeit vorhanden ist.
-            else if (msg instanceof GameState)
-            {
-                byte[] array = new byte[in_msg.capacity()];
-                in_msg.rewind();
-                in_msg.get(array);
-
-                try
-                {
-                    game = GameState.parseFrom(array);
-
-                    gamePhase = game.getPhase().name();
-                    gameState = game.getState().name();
-//                    mainLog.debug("Spielzeit: "+game.getGameTime()+"Spielstatus: "+game.getState()+"Spielphase: "+game.getPhase()+"CyanPunkte: "+game.getPointsCyan()+"MagentaPunkte"+game.getPointsMagenta());
-
-                    mainLog.debug("Gamestate Name : " + gamePhase + " Gamestate State: " + gameState);
-
-                    // Waiting for the first game state message, in which are the colors / temnames defined
-                    if (!cryptoInitFlag)// first time flag
-                    {
-                        cryptoInitFlag = true;
-
-                        if (TEAM_NAME.equals(game.getTeamCyan()))
-                        {
-                            TEAM_COLOR = Team.CYAN;
-                        }
-                        else if (TEAM_NAME.equals(game.getTeamMagenta()))
-                        {
-                            TEAM_COLOR = Team.MAGENTA;
-                        }
-                        else
-                        {
-                            mainLog.debug("No equal teamname in gamestate message. Name in cyan message:" + game.getTeamCyan() + "Name in mangenta message: " + game.getTeamMagenta());
-                            cryptoInitFlag = false; // reset flag
-                            return;
-                        }
-
-                        switch (TEAM_COLOR)
-                        {
-                            case CYAN:
-                                peerPrivate = new ProtobufBroadcastPeer(HOST, local ? CYAN_SENDPORT : CYAN_RECVPORT, CYAN_RECVPORT, true, 2, ENCRYPTION_KEY);
-                                break;
-                            case MAGENTA:
-                                peerPrivate = new ProtobufBroadcastPeer(HOST, local ? MAGENTA_SENDPORT : MAGENTA_RECVPORT, MAGENTA_RECVPORT, true, 2, ENCRYPTION_KEY);
-                                break;
-                        }
-
-                        if (peerPrivate != null)
-                        {
-                            try
-                            {
-                                peerPrivate.start();
-                            }
-                            catch (IOException e)
-                            {
-                                mainLog.fatal("Exception while start private peer. Message: " + e.getMessage());
-                            }
-
-                            // Add Handled Messages
-                            peerPrivate.<BeaconSignal>add_message(BeaconSignal.class);
-                            peerPrivate.<OrderInfo>add_message(OrderInfo.class);
-                            peerPrivate.<MachineInfo>add_message(MachineInfo.class);
-                            peerPrivate.<MachineReport>add_message(MachineReport.class); //only send!
-
-                            Handler handler = new Handler();
-                            peerPrivate.register_handler(handler);
-
-                            // Private Peer created, so start the thread
-                            BeaconThread thread = new BeaconThread();
-                            thread.setName("ComRefBox_Bacon_Thread");
-                            thread.start();
-                        }
-                    }
-                }
-                catch (InvalidProtocolBufferException e)
-                {
-                    mainLog.fatal("Error while parsing game state. Message: " + e.getMessage());
-                }
-            }
-
-            // EXPLORATION INFO
-            // In explophase, every second
-            // Contains the info, which machine type represents which color code
-            else if (msg instanceof ExplorationInfo)
-            {
-                byte[] array = new byte[in_msg.capacity()];
-                in_msg.rewind();
-                in_msg.get(array);
-                ExplorationInfo info;
-
-                mainLog.debug("Exploration info received:");
-
-                try
-                {
-                    info = ExplorationInfo.parseFrom(array);
-//                    mainLog.debug(info.getZonesList().toString());
-//                    mainLog.debug(info.getZones(1).);
-                    mainLog.debug(info.getSignals(1).getType());
-                    ByteString typ;
-
-                    List<ExplorationSignal> sList = info.getSignalsList();
-                    for (int i = 0; i < 6; i++)
-                    {
-                        ExplorationSignal m0 = sList.get(i);
-                        mTypeDef[i][RED] = m0.getLights(0).getState().getNumber();
-                        mTypeDef[i][ORANGE] = m0.getLights(1).getState().getNumber();
-                        mTypeDef[i][GREEN] = m0.getLights(2).getState().getNumber();
-                    }
-
-//                     Array[15] füllen: Station 1 - 3 platz 0 - 2...
-                    mTypLight = new int[18];
-                    int m = 0;
-                    
-                    machineLog.debug("MACHINE DEFINITIONS arrived!");
-
-                    for (int i = 0; i < 18; i += 3)
-                    {
-                        mTypLight[i] = mTypeDef[m][RED];
-                        mTypLight[i + 1] = mTypeDef[m][ORANGE];
-                        mTypLight[i + 2] = mTypeDef[m][GREEN];
-                        
-
-                        String logMessage = "Machine typ M" + m +" -> RED: " + mTypLight[i] + " ORANGE: " + mTypLight[i + 1] + " GREEN: " + mTypLight[i + 2];
-                        machineLog.debug(logMessage);
-
-                        m++;
-                    }
-//                    exMList = info.getMachinesList();
-                    exMList = info.getZonesList();
-//                    jc.setExploMachinesFromRefBox(exMList);
-
-                }
-                catch (InvalidProtocolBufferException ex)
-                {
-                    mainLog.fatal("Error while parsing explo signal. Message: " + ex);
-                }
-
-            }
-
-            // MACHINE INFO
-            // In production phase every 0.25s
-            else if (msg instanceof MachineInfo)
-            {
-                byte[] array = new byte[in_msg.capacity()];
-                in_msg.rewind();
-                in_msg.get(array);
-                try
-                {
-                    MachineInfo mInfo;
-                    mInfo = MachineInfoProtos.MachineInfo.parseFrom(array);
-                    mList = mInfo.getMachinesList();
-                    //jc.setMachineTypesFromRefBox(mList);
-
-                    machineLog.debug("MACHINE INFOS recived!");
-                    for (Machine machine : mList)
-                    {
-                        machineLog.debug("Name: " + machine.getName() + "-> Type: M" + machine.getType());
-                    }
-                }
-                catch (InvalidProtocolBufferException ex)
-                {
-                    mainLog.fatal("Error while parsing machine info. Message: " + ex);
-                }
-            }
-            
-            else if (msg instanceof VersionInfo)
-            {
-                byte[] array = new byte[in_msg.capacity()];
-                in_msg.rewind();
-                in_msg.get(array);
-                try
-                {
-                    VersionInfo  vInfo=VersionInfo.parseFrom(array);
-//                    mainLog.debug("Major: "+vInfo.getVersionMajor()+"Minor: "+vInfo.getVersionMinor()+"Micro: "+vInfo.getVersionMicro()+"String: "+vInfo.getVersionString());
-                    
-                }
-                catch (InvalidProtocolBufferException ex)
-                {
-                    mainLog.fatal("Error while parsing version info. Message: " + ex);
-                }
-            }
+            mainLog.debug("Beaconsignal erhalten");
         }
-
-        @Override
-        public void connection_lost(IOException e)
+        catch (InvalidProtocolBufferException e)
         {
-            mainLog.info("Handler: Connection lost. Message: " + e.getMessage());
-        }
-
-        @Override
-        public void timeout()
-        {
-            mainLog.info("Handler: Timeout");
+            mainLog.fatal("Fault while parsing BeaconSignal. Message: " + e.getMessage());
         }
     }
-    
-    
-    
+
+    public void gameState(ByteBuffer in_msg)
+    {
+        byte[] array = new byte[in_msg.capacity()];
+        in_msg.rewind();
+        in_msg.get(array);
+
+        try
+        {
+            game = GameState.parseFrom(array);
+
+            gamePhase = game.getPhase().name();
+            gameState = game.getState().name();
+
+//            brokerLocal.sendString(BROKERGAMEPHASE, gamePhase);
+//            brokerLocal.sendString(BROKERGAMESTATE, gameState);
+            mainLog.debug("Gamestate Name : " + gamePhase + " Gamestate State: " + gameState);
+
+            // Waiting for the first game state message, in which are the colors / temnames defined
+            if (!cryptoInitFlag)// first time flag
+            {
+                cryptoInitFlag = true;
+
+                if (TEAM_NAME.equals(game.getTeamCyan()))
+                {
+                    TEAM_COLOR = Team.CYAN;
+                }
+                else if (TEAM_NAME.equals(game.getTeamMagenta()))
+                {
+                    TEAM_COLOR = Team.MAGENTA;
+                }
+                else
+                {
+                    mainLog.debug("No equal teamname in gamestate message. Name in cyan message:" + game.getTeamCyan() + "Name in mangenta message: " + game.getTeamMagenta());
+                    cryptoInitFlag = false; // reset flag
+                    return;
+                }
+
+                switch (TEAM_COLOR)
+                {
+                    case CYAN:
+                        peerPrivate = new ProtobufBroadcastPeer(HOST, local ? CYAN_SENDPORT : CYAN_RECVPORT, CYAN_RECVPORT, true, 2, ENCRYPTION_KEY);
+                        break;
+                    case MAGENTA:
+                        peerPrivate = new ProtobufBroadcastPeer(HOST, local ? MAGENTA_SENDPORT : MAGENTA_RECVPORT, MAGENTA_RECVPORT, true, 2, ENCRYPTION_KEY);
+                        break;
+                }
+
+                if (peerPrivate != null)
+                {
+                    try
+                    {
+                        peerPrivate.start();
+                    }
+                    catch (IOException e)
+                    {
+                        mainLog.fatal("Exception while start private peer. Message: " + e.getMessage());
+                    }
+
+                    // Add Handled Messages
+                    peerPrivate.<BeaconSignal>add_message(BeaconSignal.class);
+                    peerPrivate.<OrderInfo>add_message(OrderInfo.class);
+                    peerPrivate.<MachineInfo>add_message(MachineInfo.class);
+                    peerPrivate.<MachineReport>add_message(MachineReport.class); //only send!
+
+                    Handler handler = new Handler();
+                    peerPrivate.register_handler(handler);
+
+                    // Private Peer created, so start the beaconThread
+                    SendBeacon beaconThread = new SendBeacon();
+                    beaconThread.setName("ComRefBox_Beacon_Thread");
+                    beaconThread.start();
+                }
+            }
+        }
+        catch (InvalidProtocolBufferException /*| MqttException*/ e)
+        {
+            mainLog.fatal("Error while parsing game state or not send to the Broker. Message: " + e.getMessage());
+        }
+    }
+
+    public void infoExploration(ByteBuffer in_msg)
+    {
+        byte[] array = new byte[in_msg.capacity()];
+        in_msg.rewind();
+        in_msg.get(array);
+        ExplorationInfo info;
+
+        mainLog.debug("Exploration info received:");
+
+        try
+        {
+            info = ExplorationInfo.parseFrom(array);
+
+            List<ExplorationZone> zList = info.getZonesList();
+            int[] zarray = new int[12];
+            for (int i = 0; i < 12; i++)
+            {
+                if (zList.get(i).toString().contains("CYAN"))
+                {
+                    zarray[i] = zList.get(i).getZone().getNumber();
+                }
+            }
+//            brokerLocal.sendString(BROKERZONES, "-Z" + zarray[1]
+//                          + "-Z" + zarray[2]
+//                          + "-Z" + zarray[3]
+//                          + "-Z" + zarray[4]
+//                          + "-Z" + zarray[5]
+//                          + "-Z" + zarray[6]
+//                          + "-Z" + zarray[7]
+//                          + "-Z" + zarray[8]
+//                          + "-Z" + zarray[9]
+//                          + "-Z" + zarray[10]
+//                          + "-Z" + zarray[11]
+//                          + "-Z" + zarray[12];);
+            mainLog.debug("-Z" + zarray[0]
+                          + "-Z" + zarray[1]
+                          + "-Z" + zarray[2]
+                          + "-Z" + zarray[3]
+                          + "-Z" + zarray[4]
+                          + "-Z" + zarray[5]
+                          + "-Z" + zarray[6]
+                          + "-Z" + zarray[7]
+                          + "-Z" + zarray[8]
+                          + "-Z" + zarray[9]
+                          + "-Z" + zarray[10]
+                          + "-Z" + zarray[11]);
+
+            List<ExplorationSignal> sList = info.getSignalsList();
+
+            for (int i = 0; i < 6; i++)
+            {
+                ExplorationSignal m0 = sList.get(i);
+                String lightPatternString = "" + m0.getLights(0).getState().getNumber()
+                                            + m0.getLights(1).getState().getNumber()
+                                            + m0.getLights(2).getState().getNumber();
+                lightPatternMap.put(lightPatternString, m0.getType());
+            }
+            mainLog.debug("Lichtmuster: " + lightPatternMap.toString());
+        }
+        catch (InvalidProtocolBufferException ex)
+        {
+            mainLog.fatal("Error while parsing explo signal. Message: " + ex);
+        }
+    }
+
+    public void infoMachines(ByteBuffer in_msg)
+    {
+        byte[] array = new byte[in_msg.capacity()];
+        in_msg.rewind();
+        in_msg.get(array);
+        try
+        {
+            MachineInfo mInfo;
+            mInfo = MachineInfoProtos.MachineInfo.parseFrom(array);
+            mList = mInfo.getMachinesList();
+            
+            machineLog.debug("MACHINE INFOS recived!");
+            for (Machine machine : mList)
+            {
+                machineLog.debug("Name: " + machine.getName() + "-> Type: " + machine.getType()+"-> Status:"+machine.getState()+"-> Zone:"+machine.getZone());
+            }
+        }
+        catch (InvalidProtocolBufferException ex)
+        {
+            mainLog.fatal("Error while parsing machine info. Message: " + ex);
+        }
+    }
+
+    public void recvOrder(ByteBuffer in_msg)
+    {
+        byte[] array = new byte[in_msg.capacity()];
+        in_msg.rewind();
+        in_msg.get(array);
+        OrderInfo info;
+
+        try
+        {
+            info = OrderInfo.parseFrom(array);
+
+            mainLog.debug("Order info received:");
+            orderList = info.getOrdersList();
+            int i = 0;
+            for (Order o : orderList)
+            {
+                mainLog.debug("Order " + i + ":" + o);
+                ++i;
+            }
+
+        }
+        catch (InvalidProtocolBufferException ex)
+        {
+            mainLog.error("Error while parsing order info. Message: " + ex);
+        }
+    }
+
+    public void sendDoneJobs()
+    {
+
+    }
+
+    public void sendMachines(Mps discovMachine)
+    {
+        // Da die Methode idToName statisch ist muss sie direkt aus der Klasse aufgerufen werden.
+        // Die ID kommt aus dem vom Broker gesendeten Objekt.
+        String machineName = Mps.idToName(discovMachine.getId());
+
+        // Das Objekt Maschine über den Broker enthält die Koordinaten
+        // Mit der Methode fieldcommander.Zones.zoneDetector() kann die Zone herausgefunden werden. 
+        Zones z = new Zones();
+        String zoneString = z.zoneDedector(discovMachine.getCoord());
+        Zone machineZone;
+        switch (zoneString)
+        {
+            case "Z1": machineZone=Zone.Z1; break;
+            case "Z2": machineZone=Zone.Z2; break;
+            case "Z3": machineZone=Zone.Z3; break;
+            case "Z4": machineZone=Zone.Z4; break;
+            case "Z5": machineZone=Zone.Z5; break;
+            case "Z6": machineZone=Zone.Z6; break;
+            case "Z7": machineZone=Zone.Z7; break;
+            case "Z8": machineZone=Zone.Z8; break;
+            case "Z9": machineZone=Zone.Z9; break;
+            case "Z10": machineZone=Zone.Z10; break;
+            case "Z11": machineZone=Zone.Z11; break;
+            case "Z12": machineZone=Zone.Z12; break;
+            case "Z13": machineZone=Zone.Z13; break;
+            case "Z14": machineZone=Zone.Z14; break;
+            case "Z15": machineZone=Zone.Z15; break;
+            case "Z16": machineZone=Zone.Z16; break;
+            case "Z17": machineZone=Zone.Z17; break;
+            case "Z18": machineZone=Zone.Z18; break;
+            case "Z19": machineZone=Zone.Z19; break;
+            case "Z20": machineZone=Zone.Z20; break;
+            case "Z21": machineZone=Zone.Z21; break;
+            case "Z22": machineZone=Zone.Z22; break;
+            case "Z23": machineZone=Zone.Z23; break;
+            case "Z24": machineZone=Zone.Z24; break;
+            default:
+                machineZone=Zone.Z1;
+                mainLog.debug("Error in the Zone Case, the default Case set the Zone to 1");
+        }
+        
+        // Das Objekt Maschine über den Broker sendet das Lichtmuster der Maschine
+        // Mit einer verkürzten Ifelse-Abfrage wird der Boolean in ein Int geparst.
+        int lampRed = (discovMachine.getLamps().isRedOn() ? 1 : 0);
+        int lampOrange = (discovMachine.getLamps().isOrangeOn() ? 1 : 0);
+        int lampGreen = (discovMachine.getLamps().isGreenOn() ? 1 : 0);
+        String lamps = "" + lampRed + lampOrange + lampGreen;
+        String typeString=lightPatternMap.get(lamps);
+
+        MachineReportEntry mi = MachineReportEntry
+                .newBuilder()
+                .setName(machineName)
+                .setType(typeString)
+                .setZone(machineZone)
+                .build();
+
+        machineLog.debug("Send machine to refbox. Name: "+machineName+"Type: "+typeString+"Zone: "+machineZone); 
+
+        MachineReport mr = MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build(); //alle bereits erkannte senden(additiv)
+//        //ProtobufMessage machineReport = new ProtobufMessage(2000, 61, mr);
+//        //peerPrivate.enqueue(machineReport);
+    }
+
+    @Override
+    public void connectionLost(Throwable thrwbl)
+    {
+        mainLog.info("Broker ComRefBox: Connection lost");
+    }
+
+    @Override
+    public void messageArrived(String topic, MqttMessage message) throws Exception
+    {
+        ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
+
+        if (topic.equals(BROKERMACHINE))
+        {
+            ObjectInputStream o = new ObjectInputStream(b);
+            Serializable d = (Serializable) o.readObject();
+            discovMachine = (Mps) d;
+            sendMachines(discovMachine);
+        }
+    }
+
+    @Override
+    public void deliveryComplete(IMqttDeliveryToken imdt)
+    {
+        mainLog.info("Broker ComRefBox: delivered");
+    }
+
+    @Override
+    public void run()
+    {
+        mainLog.info("Broker ComRefBox: Run");
+    }
+
     public static void main(String[] args) throws AWTException
     {
-       ComRefBox r1=new ComRefBox("192.168.56.101", 4445, 4444);
-//       ComRefBox r1=new ComRefBox("192.168.1.157", 4445, 4444);
+        ComRefBox r1 = new ComRefBox();
     }
 }
