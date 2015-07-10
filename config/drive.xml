@@ -20,5 +20,6 @@
     <entry key="infraredSafetyDistance">0.05</entry>
     <entry key="frontInfraredSafetyDistance">0.05</entry>
     <entry key="mpsSafetyDis">0.25</entry>
-    <entry key="laserShift">103</entry>
+    <entry key="laserShift">103</entry>targetSearchTime
+    <entry key="targetSearchTime">20</entry>
 </properties>
