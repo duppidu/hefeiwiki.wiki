@@ -39,8 +39,7 @@ import org.opencv.imgproc.*;
 public class ColorDetection implements Observer, Runnable, MqttCallback
 {
 
-    private ScheduledExecutorService scheduler;
-
+   // private ScheduledExecutorService scheduler;
     //Client vom MQTT
     MqttClient mqttClient;
 
@@ -142,9 +141,10 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         System.out.println("take Video Capture");
         capture = new VideoCapture(1);
 
+        start();
         //Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
-        scheduler = Executors.newScheduledThreadPool(1);
-        scheduler.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
+        //scheduler = Executors.newScheduledThreadPool(1);
+        //scheduler.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
 
         //Startet einen Scheduler aus dem Scheduler Pool in der Main Klasse
         //und gibt diesem die Werte so das er am Anfang 1 Sekunde wartet und nach diesem alle 50ms aufgerufen wird
@@ -450,15 +450,14 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             capture.release();
 
             // Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
-            scheduler.shutdownNow();
-
+            //scheduler.shutdownNow();
             //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
             colorToTrack = "red";
             trackCount = 1;
             countRed = 0;
             countOrange = 0;
             countGreen = 0;
-            //startDetection = false;
+            startDetection = false;
 
         }
 
@@ -641,7 +640,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
                     Thread.sleep(500);
                     //schliesst die verbindung mit dem Broker
                     mqttClient.close();
-                    
+
                     mqttSend();
                 } else
                 {
@@ -695,6 +694,36 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
              Logger.getLogger(ColorDetection.class.getName()).log(Level.SEVERE, null, ex);
              }*/
         }
+
+    }
+
+    public void start()
+    {
+//Startet die Licht Detektierung
+        while (startDetection == true)
+        {
+            
+                try
+                {
+
+                    controll();
+                    trackCount++;
+                    trackColor();
+                    Thread.sleep(50);
+
+                } catch (IOException ex)
+                {
+                    System.out.println("error");
+                } catch (InterruptedException ex)
+                {
+
+                }
+            
+            
+            
+            
+        }
+
     }
 
     /**
