@@ -80,7 +80,7 @@ public class Drive implements MqttCallback
     private double tmpLaserY; //Temporärer Durchschnitt der Laserwerte in Y
     private double tmpLaserX; //Temporärer Durchschnitt der Laserwerte in Y
     private int laserShift; //Verschiebung des Lasers von der Mitte des Robotinos
-    private double cntZykl =0; //Zähler um Anzahl der Zyklen zu zählen
+    private double cntZykl = 0; //Zähler um Anzahl der Zyklen zu zählen
     private double targetSearchTime; //Zeit aus File, definiert wie lange versucht wird auf Ziel zu fahren
     private double anzZykl; // Speichert den die Anzahl Zyklen welche aus der Zielsuchzeit errechnet werden
 
@@ -108,7 +108,7 @@ public class Drive implements MqttCallback
         ds = new DistanceSensor();
         ds.setSensorNumber(0);//Der vordere Infrarotsensor wird ausgewählt.
         mc = new MarkerCoordinates();
-        
+
         cornerTR = new Coord();
         cornerTL = new Coord();
         cornerBL = new Coord();
@@ -151,7 +151,7 @@ public class Drive implements MqttCallback
         {
             Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
         }
-        
+
         anzZykl = targetSearchTime / 0.075; // Berechnet Zeit zu Zyklen
     }
 
@@ -169,10 +169,10 @@ public class Drive implements MqttCallback
         cornerBL.setPos(target.getX(), target.getY() - 1.2, 45);
         goToTargetCase = "targetAlign";
     }
-    
-        private void setCorner(Coord corner)
+
+    private void setCorner(Coord corner)
     {
-        this.target = target;
+        this.target = corner;
         goToTargetCase = "targetAlign";
     }
 
@@ -473,8 +473,8 @@ public class Drive implements MqttCallback
                 done = false;
                 break;
         }
-        
-        if ( target.inRangeXY(actual, 1))
+
+        if (target.inRangeXY(actual, 1))
         {
             cntZykl++;
             if (cntZykl >= anzZykl)
@@ -484,8 +484,7 @@ public class Drive implements MqttCallback
                 goToTargetCase = "machineAlign";
             }
         }
-            
-            
+
         return done;
     }
 
@@ -714,14 +713,17 @@ public class Drive implements MqttCallback
                     case 0:
                         setCorner(cornerTR);
                         explore++;
+                        exploreCase = "goToCorner";
                         break;
                     case 1:
                         setCorner(cornerTL);
                         explore++;
+                        exploreCase = "goToCorner";
                         break;
                     case 2:
                         setCorner(cornerBL);
                         explore++;
+                        exploreCase = "goToCorner";
                         break;
                     case 3:
                         try
@@ -738,7 +740,6 @@ public class Drive implements MqttCallback
                         break;
 
                 }
-                exploreCase = "goToCorner";
                 break;
 
             case "goToCorner":
