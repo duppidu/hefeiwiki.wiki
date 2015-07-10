@@ -80,6 +80,9 @@ public class Drive implements MqttCallback
     private double tmpLaserY; //Temporärer Durchschnitt der Laserwerte in Y
     private double tmpLaserX; //Temporärer Durchschnitt der Laserwerte in Y
     private int laserShift; //Verschiebung des Lasers von der Mitte des Robotinos
+    private double cntZykl; //Zähler um Anzahl der Zyklen zu zählen
+    private double targetSearchTime; //Zeit aus File, definiert wie lange versucht wird auf Ziel zu fahren
+    private double anzZykl; // Speichert den die Anzahl Zyklen welche aus der Zielsuchzeit errechnet werden
 
     private MqttCom mqtt;
     private OmniDrive od;
@@ -105,6 +108,8 @@ public class Drive implements MqttCallback
         ds = new DistanceSensor();
         ds.setSensorNumber(0);//Der vordere Infrarotsensor wird ausgewählt.
         mc = new MarkerCoordinates();
+        
+        anzZykl = targetSearchTime / 0.075; // Berechnet Zeit zu Zyklen
         cornerTR = new Coord();
         cornerTL = new Coord();
         cornerBL = new Coord();
@@ -131,6 +136,7 @@ public class Drive implements MqttCallback
             infraredOffset = Double.valueOf(prop.getProperty("infraredOffset"));
             mpsSafetyDis = Double.valueOf(prop.getProperty("mpsSafetyDis"));
             laserShift = Integer.valueOf(prop.getProperty("laserShift"));
+            targetSearchTime = Double.valueOf(prop.getProperty("targetSearchTime"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
@@ -419,6 +425,7 @@ public class Drive implements MqttCallback
     {
         boolean done = false;
         tmpCoord.setPos(0, 0, target.calcAngle(actual));
+        cntZykl++;
 
         switch (goToTargetCase)
         {
@@ -466,6 +473,13 @@ public class Drive implements MqttCallback
                 done = false;
                 break;
         }
+        
+        if ( target.inRangeXY(actual, 1) && cntZykl >= anzZykl)
+        {
+            goToTargetCase = "machineAlign";
+        }
+            
+            
         return done;
     }
 

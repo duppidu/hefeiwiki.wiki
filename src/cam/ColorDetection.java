@@ -38,10 +38,9 @@ import org.opencv.imgproc.*;
  */
 public class ColorDetection implements Observer, Runnable, MqttCallback
 {
-    
-   // private ScheduledExecutorService scheduler ; 
-    
-    
+
+    private ScheduledExecutorService scheduler;
+
     //Client vom MQTT
     MqttClient mqttClient;
 
@@ -94,7 +93,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
     int countRed = 0, countOrange = 0, countGreen = 0;
 
     //startet die Lampen detektierung
-    boolean startDetection = false;
+    boolean startDetection = true;
 
     /**
      * Konstruktor der das Programm automatisch beim instanzieren startet
@@ -138,20 +137,18 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         hsv_max = new Scalar(0, 0, 0, 0);
         hsv_min2 = new Scalar(1, 1, 1, 0);
         hsv_max2 = new Scalar(0, 0, 0, 0);
-        
-         //nehem des Video Streams 
-            System.out.println("take Video Capture");
-            capture = new VideoCapture(1);
 
-        /*
-         scheduler = Executors.newScheduledThreadPool(1);
+        //nehem des Video Streams 
+        System.out.println("take Video Capture");
+        capture = new VideoCapture(1);
+
+        //Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
+        scheduler = Executors.newScheduledThreadPool(1);
         scheduler.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
-        */
-        
+
         //Startet einen Scheduler aus dem Scheduler Pool in der Main Klasse
         //und gibt diesem die Werte so das er am Anfang 1 Sekunde wartet und nach diesem alle 50ms aufgerufen wird
-        Main.exSrv.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
-
+        // Main.exSrv.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
         System.out.println("ColorDetection inizialisiert");
     }
 
@@ -400,8 +397,6 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         {
             System.out.println("ColorDetection Started");
 
-            
-
             //Schreibt den Video Stream in eine Matrix    
             //somit wird ersichtlich ob die Kamera läuft da sie dan zu leuchten beginnt
             capture.read(webcam_image);
@@ -453,17 +448,17 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             Thread.sleep(1000);
 
             capture.release();
-         
-            
-            // scheduler.shutdownNow();
-            
+
+            // Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
+            scheduler.shutdownNow();
+
             //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
             colorToTrack = "red";
             trackCount = 1;
             countRed = 0;
             countOrange = 0;
             countGreen = 0;
-            startDetection = false;
+            //startDetection = false;
 
         }
 
@@ -640,12 +635,12 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
                     {
                         Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
                     }
-                    /*
-                     //disconnected vom Broker
-                     mqttClient.disconnect();
-                     Thread.sleep(500);
-                     //schliesst die verbindung mit dem Broker
-                     mqttClient.close();*/
+
+                    //disconnected vom Broker
+                    mqttClient.disconnect();
+                    Thread.sleep(500);
+                    //schliesst die verbindung mit dem Broker
+                    mqttClient.close();
                 } else
                 {
                     System.out.println("nocon");
@@ -691,19 +686,19 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         else
         {
             /*try
-            {
-                Thread.sleep(1000);
-            } catch (InterruptedException ex)
-            {
-                Logger.getLogger(ColorDetection.class.getName()).log(Level.SEVERE, null, ex);
-            }*/
+             {
+             Thread.sleep(1000);
+             } catch (InterruptedException ex)
+             {
+             Logger.getLogger(ColorDetection.class.getName()).log(Level.SEVERE, null, ex);
+             }*/
         }
     }
 
     /**
      * Wird aufgerufen wenn die Verbindung zum Broker verloren geht
      *
-     * @param thrwbl Throable
+     * @param thrwbl Throwable
      */
     @Override
     public void connectionLost(Throwable thrwbl)
