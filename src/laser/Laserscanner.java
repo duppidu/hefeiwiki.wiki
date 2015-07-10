@@ -181,7 +181,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             boolean exist = false;
             for (ExtractedLine line : filteredVectors1)
             {
-                if (!exist)
+                if (!exist && (line.getEndReflection().getPoint().y<0 || line.getStartReflection().getPoint().y<0))
                 {
                     if (!calcPoint(line))
                     {
