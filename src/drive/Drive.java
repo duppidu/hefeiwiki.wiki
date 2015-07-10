@@ -646,7 +646,8 @@ public class Drive implements MqttCallback
                     try
                     {
                         mqtt.sendString("/robo/local/pos/inpos", "next");
-                    } catch (MqttException ex)
+                        Thread.sleep(1000);
+                    } catch (MqttException | InterruptedException ex)
                     {
                         Logger.getLogger(Drive.class.getName()).log(Level.SEVERE, null, ex);
                     }
@@ -667,6 +668,7 @@ public class Drive implements MqttCallback
                 {
                     explore = 0;
                     done = true;
+                    exploreCase = "recMachine";
                 }
                 break;
 

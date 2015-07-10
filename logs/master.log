@@ -1,0 +1,17 @@
+2015-07-09 19:47:22,605 DEBUG [main] Beginning Startup 
+2015-07-09 19:47:22,606 DEBUG [main] Initialize Explocontrol Main... 
+2015-07-09 19:48:05,041 ERROR [main] Callback Exception 
+Keine Verbindung zu Client (32104)
+	at org.eclipse.paho.client.mqttv3.internal.ExceptionHelper.createMqttException(ExceptionHelper.java:27)
+	at org.eclipse.paho.client.mqttv3.internal.ClientComms.sendNoWait(ClientComms.java:132)
+	at org.eclipse.paho.client.mqttv3.MqttAsyncClient.subscribe(MqttAsyncClient.java:657)
+	at org.eclipse.paho.client.mqttv3.MqttClient.subscribe(MqttClient.java:282)
+	at org.eclipse.paho.client.mqttv3.MqttClient.subscribe(MqttClient.java:257)
+	at comm.MqttCom.setCallback(MqttCom.java:61)
+	at Master.ExploControllMain.<init>(ExploControllMain.java:79)
+	at Master.Main.programStartup(Main.java:37)
+	at Master.Main.main(Main.java:65)
+2015-07-09 19:48:05,233 DEBUG [main] Explocontrol Main initialized! 
+2015-07-09 19:48:05,233 DEBUG [main] Initialize Productcontrol Main 
+2015-07-09 20:51:01,452 DEBUG [main] Beginning Startup 
+2015-07-09 20:51:01,452 DEBUG [main] Initialize Explocontrol Main... 

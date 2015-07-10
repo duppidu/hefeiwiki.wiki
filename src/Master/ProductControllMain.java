@@ -5,7 +5,7 @@ package Master;
 
 import comm.MqttCom;
 import drive.Coord;
-import fieldcommander.ExploControll;
+import fieldcommander.ExploController;
 import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,7 +65,7 @@ public class ProductControllMain implements MqttCallback, Runnable
         mqttMaster = new MqttCom(ipMaster, PathMqttUser);
         
         mqttMaster.setCallback(this,NeedJob);
-        ProductControllMain.pc = LogFact.getProductControllMain();// Logger
+        ProductControllMain.pc = LogFact.getMaster();// Logger
         StartUp.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
     }
 
@@ -122,7 +122,7 @@ public class ProductControllMain implements MqttCallback, Runnable
                 pc.debug("Send New Job to Broker");
             } catch (MqttException ex)
             {
-                Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
+                Logger.getLogger(ExploController.class.getName()).log(Level.SEVERE, null, ex);
             }
         }
         /*

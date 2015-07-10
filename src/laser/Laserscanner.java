@@ -24,7 +24,7 @@ import laser.scandatahandling.filters.ThresholdValueFilter;
 import laser.scandatahandling.lineExtraction.ExtractedLine;
 import laser.scandatahandling.lineExtraction.LineExtracter;
 import laser.scandatahandling.scandata.ScandataFactory;
-import static fieldcommander.ExploControll.actParts;
+import static fieldcommander.ExploController.actParts;
 import fieldcommander.Zones;
 import java.awt.Point;
 import java.io.FileInputStream;
@@ -56,7 +56,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     }
 
     //CoordinatesScandata cs;
-    private LineExtracter le1 = new LineExtracter(200); //Instanzierung des Lineextracters mit Übergabe der Toleranz im Konstruktor
+    private LineExtracter le1 = new LineExtracter(300); //Instanzierung des Lineextracters mit Übergabe der Toleranz im Konstruktor
     private LineExtracter le2 = new LineExtracter(100);
     private Zones zo = new Zones();
     private AverageFilter averageFilter;
@@ -162,7 +162,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     {
         List<ExtractedLine> extractVectors1 = le1.extractLines(coordinates);      //Linien werden extrahiert
         List<ExtractedLine> extractVectors2 = le2.extractLines(coordinates);
-        MinNumberReflectionsFilter mn1 = new MinNumberReflectionsFilter(8);
+        MinNumberReflectionsFilter mn1 = new MinNumberReflectionsFilter(6);
         MinNumberReflectionsFilter mn2 = new MinNumberReflectionsFilter(15);     //Instanzierung des Filters nach minimaler Punkteanzahl mit Übergabe der Anzahl Punkte im Konstruktor
         List<ExtractedLine> filteredVectors1 = mn1.filter(extractVectors1);
         List<ExtractedLine> filteredVectors2 = mn2.filter(extractVectors2); //Filtert die Linien nach minimaler Punkteanzahl
@@ -174,14 +174,14 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         {
             status = "noLine";
             cntMachine++;
-            cntNoLine=0;
+            cntNoLine = 0;
             System.out.println("halal");
         } else
         {
             boolean exist = false;
             for (ExtractedLine line : filteredVectors1)
             {
-                if (!exist)
+                if (!exist && line.getEndReflection().getPoint().y > 0 && line.getStartReflection().getPoint().y > 0)
                 {
                     if (!calcPoint(line))
                     {
@@ -298,7 +298,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             {
                 status = "noLine";
                 cntMachine++;
-                cntNoLine=0;
+                cntNoLine = 0;
             }
         }
         System.out.println(status);
@@ -365,7 +365,9 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         /*Rechnet den berechneten Punkt auf das absolute Koordinatenfeld um und
          überprüft mit dem zoneDetector ob der Punkt im richtigen Feld liegt.
          */
-        if (actZone.equals(zo.zoneDedector(calcPointField(targetPoint, middlePoint, actual))))
+        Coord test=calcPointField(targetPoint, middlePoint, actual);
+        System.out.println("Berechnete Zone: "+zo.zoneDedector(test));
+        if (actZone.equals(zo.zoneDedector(test)))
         {
             outOfZone = false;
         } else

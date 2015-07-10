@@ -3,7 +3,7 @@ package main;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.xml.DomDriver;
 import drive.WayController;
-import fieldcommander.ExploControll;
+import fieldcommander.ExploController;
 import java.io.*;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -80,7 +80,7 @@ public class Main
             System.out.println("Start: Waycontroller");
             WayController wc = new WayController();//Start Refbox
             System.out.println("Start: ExploController");
-            ExploControll ec = new ExploControll();     //Create instance of Explocontroller
+            ExploController ec = new ExploController();     //Create instance of Explocontroller
             System.out.println("Start: RefBox");
             PoeRefbox re = new PoeRefbox();             //Create instance of Refbox
             System.out.println("Start: StateMachine");

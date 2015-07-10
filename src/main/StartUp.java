@@ -3,7 +3,7 @@ package main;
 import com.thoughtworks.xstream.XStream;
 import com.thoughtworks.xstream.io.xml.DomDriver;
 import drive.WayController;
-import fieldcommander.ExploControll;
+import fieldcommander.ExploController;
 import java.io.*;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -91,7 +91,7 @@ public class StartUp
     private static void programStartup() throws MqttException, InterruptedException, IOException, TimeoutException, NotConnectedException
     {
         WayController wc = null;
-        ExploControll ec = null;
+        ExploController ec = null;
         PoeRefbox re = null;
         ColorDetection cd = null;
         StateMachine sm = null;
@@ -121,7 +121,7 @@ public class StartUp
                         break;
                     case "initExplo":
                         System.out.println("Initialize Explocontroller");
-                        ec = new ExploControll();
+                        ec = new ExploController();
                         if (ec != null)
                         {
                             System.out.println("Explocontroller Initialized!");
