@@ -39,7 +39,7 @@ import org.opencv.imgproc.*;
 public class ColorDetection implements Observer, Runnable, MqttCallback
 {
 
-    // private ScheduledExecutorService scheduler;
+    private ScheduledExecutorService scheduler;
     //Client vom MQTT
     MqttClient mqttClient;
 
@@ -56,7 +56,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
     private final String mqttUser = "ColorDetection";
 
     //Kamerabild nehmen
-    VideoCapture capture;
+   VideoCapture capture;
 
     //Matrixen der verschiedenen Bilder
     Mat webcam_image, hsv_image, thresholded, thresholded2;
@@ -141,10 +141,10 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         System.out.println("take Video Capture");
         capture = new VideoCapture(1);
 
-        start();
+      
         //Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
-        //scheduler = Executors.newScheduledThreadPool(1);
-        //scheduler.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
+        scheduler = Executors.newScheduledThreadPool(1);
+        scheduler.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
 
         //Startet einen Scheduler aus dem Scheduler Pool in der Main Klasse
         //und gibt diesem die Werte so das er am Anfang 1 Sekunde wartet und nach diesem alle 50ms aufgerufen wird
@@ -452,7 +452,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
        
             Thread.sleep(1000);
             // Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
-            //scheduler.shutdownNow();
+            scheduler.shutdownNow();
             //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
             colorToTrack = "red";
             trackCount = 1;
