@@ -36,9 +36,7 @@ public class ProductControllMain implements MqttCallback, Runnable
     //MQTT Section
     MqttCom mqttRobi1, mqttRobi2, mqttRobi3, mqttMaster;
     private final String PathMqttUser = "ProductControll";
-    private final String PathNewJob1 = "/robo/local/job/newjob1";//Robi 1
-    private final String PathNewJob2 = "/robo/local/job/newjob2";//Robi 2
-    private final String PathNewJob3 = "/robo/local/job/newjob3";//Robi 3
+    private final String PathNewJob = "/robo/local/job/newjob";//Robi 1
     private final String NeedJob = "/field/job/getjob";//Master PC
  
     private final String ipMaster = "tcp://172.26.0.2:1883";
@@ -117,7 +115,7 @@ public class ProductControllMain implements MqttCallback, Runnable
         {
             try
             {
-                mqttRobi1.sendString(PathNewJob1, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
+                mqttRobi1.sendString(PathNewJob, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
                 sendJobRobi1 = false;//Reset von Sendebefehl
                 pc.debug("Send New Job to Broker");
             } catch (MqttException ex)
@@ -131,7 +129,7 @@ public class ProductControllMain implements MqttCallback, Runnable
             try
             {
 
-                mqttRobi2.sendString(PathNewJob2, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
+                mqttRobi2.sendString(PathNewJob, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
                 sendJobRobi2 = false;//Reset von Sendebefehl
             } catch (MqttException ex)
             {
@@ -143,7 +141,7 @@ public class ProductControllMain implements MqttCallback, Runnable
             try
             {
 
-                mqttRobi3.sendString(PathNewJob3, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
+                mqttRobi3.sendString(PathNewJob, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
                 sendJobRobi3 = false;//Reset von Sendebefehl
             } catch (MqttException ex)
             {
