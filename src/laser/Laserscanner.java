@@ -174,14 +174,14 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         {
             status = "noLine";
             cntMachine++;
-            cntNoLine=0;
+            cntNoLine = 0;
             System.out.println("halal");
         } else
         {
             boolean exist = false;
             for (ExtractedLine line : filteredVectors1)
             {
-                if (!exist)
+                if (!exist && line.getEndReflection().getPoint().y > 0 && line.getStartReflection().getPoint().y > 0)
                 {
                     if (!calcPoint(line))
                     {
@@ -298,7 +298,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             {
                 status = "noLine";
                 cntMachine++;
-                cntNoLine=0;
+                cntNoLine = 0;
             }
         }
         System.out.println(status);
@@ -365,7 +365,9 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         /*Rechnet den berechneten Punkt auf das absolute Koordinatenfeld um und
          überprüft mit dem zoneDetector ob der Punkt im richtigen Feld liegt.
          */
-        if (actZone.equals(zo.zoneDedector(calcPointField(targetPoint, middlePoint, actual))))
+        Coord test=calcPointField(targetPoint, middlePoint, actual);
+        System.out.println(zo.zoneDedector(test));
+        if (actZone.equals(zo.zoneDedector(test)))
         {
             outOfZone = false;
         } else
