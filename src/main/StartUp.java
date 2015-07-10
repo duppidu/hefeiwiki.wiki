@@ -146,13 +146,13 @@ public class StartUp
                         break;
                     case "colDetec":
                         System.out.println("Initialize ColorDetection...");
-                        cd = new ColorDetection();
-                        if (cd != null)
+                        //cd = new ColorDetection();
+                        //if (cd != null)
                         {
                             System.out.println("ColorDetection initialized!");
                             cse = "gripper";
-                        } else
-                        {
+                        //} else
+                        //{
                             System.out.println("Error with initializing ColorDetection!");
                         }
                         break;
