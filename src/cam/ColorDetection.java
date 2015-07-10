@@ -39,7 +39,7 @@ import org.opencv.imgproc.*;
 public class ColorDetection implements Observer, Runnable, MqttCallback
 {
 
-   // private ScheduledExecutorService scheduler;
+    // private ScheduledExecutorService scheduler;
     //Client vom MQTT
     MqttClient mqttClient;
 
@@ -150,6 +150,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         //und gibt diesem die Werte so das er am Anfang 1 Sekunde wartet und nach diesem alle 50ms aufgerufen wird
         // Main.exSrv.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
         System.out.println("ColorDetection inizialisiert");
+
     }
 
     /**
@@ -448,7 +449,8 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             Thread.sleep(1000);
 
             capture.release();
-
+       
+            Thread.sleep(1000);
             // Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
             //scheduler.shutdownNow();
             //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
@@ -702,26 +704,23 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 //Startet die Licht Detektierung
         while (startDetection == true)
         {
-            
-                try
-                {
 
-                    controll();
-                    trackCount++;
-                    trackColor();
-                    Thread.sleep(50);
+            try
+            {
 
-                } catch (IOException ex)
-                {
-                    System.out.println("error");
-                } catch (InterruptedException ex)
-                {
+                controll();
+                trackCount++;
+                trackColor();
+                Thread.sleep(50);
 
-                }
-            
-            
-            
-            
+            } catch (IOException ex)
+            {
+                System.out.println("error");
+            } catch (InterruptedException ex)
+            {
+
+            }
+
         }
 
     }
