@@ -241,7 +241,6 @@ public class StateMachine implements Runnable, MqttCallback
             }
             break;
             case "Explo":
-
                 break;
             case "field":
                 try
@@ -292,7 +291,6 @@ public class StateMachine implements Runnable, MqttCallback
                 subState = "Explo";
                 break;
             case "belt":
-            {
                 try
                 {
                     /*try
@@ -307,7 +305,8 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
-            }
+                cd = null;
+                System.gc();
             subState = "Explo";
             break;
             case "Backwards":
