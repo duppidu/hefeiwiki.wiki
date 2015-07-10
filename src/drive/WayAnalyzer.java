@@ -284,17 +284,17 @@ public class WayAnalyzer implements Runnable
                         || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() > fieldOffsetRight)
                         || checkLeftSide() || isAvoidingRight)
                 {
-                    System.out.println(actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() > fieldOffsetTop));
-                    System.out.println(actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() < fieldOffsetLeft));
-                    System.out.println(actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() < fieldOffsetBottom));
-                    System.out.println(actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() > fieldOffsetRight));
-                    System.out.println(checkLeftSide());
-                    System.out.println(isAvoidingRight);
-                    System.out.println("hindernis rechts ausweichen rechts");
+//                    System.out.println(actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() > fieldOffsetTop));
+//                    System.out.println(actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() < fieldOffsetLeft));
+//                    System.out.println(actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() < fieldOffsetBottom));
+//                    System.out.println(actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() > fieldOffsetRight));
+//                    System.out.println(checkLeftSide());
+//                    System.out.println(isAvoidingRight);
+//                    System.out.println("hindernis rechts ausweichen rechts");
                     setAvoidspeedRight(smallestLaserValueRight, Math.PI / 2 - smallestAngleRight);
                 } else// if (isAvoidingRight == false)
                 {
-                    System.out.println("hindernis rechts ausweichen links");
+//                    System.out.println("hindernis rechts ausweichen links");
                     setAvoidspeedLeft(smallestLaserValueRight, smallestAngleRight);
                 }
             } else// (avoidRightCounter < avoidLeftCounter)
@@ -315,17 +315,17 @@ public class WayAnalyzer implements Runnable
                         || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom)
                         || checkRightSide() || isAvoidingLeft)
                 {
-                    System.out.println(actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() > fieldOffsetRight));
-                    System.out.println(actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() > fieldOffsetTop));
-                    System.out.println(actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() < fieldOffsetLeft));
-                    System.out.println(actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom));
-                    System.out.println(checkRightSide());
-                    System.out.println(isAvoidingLeft);
-                    System.out.println("hindernis links ausweichen links");
+//                    System.out.println(actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() > fieldOffsetRight));
+//                    System.out.println(actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() > fieldOffsetTop));
+//                    System.out.println(actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() < fieldOffsetLeft));
+//                    System.out.println(actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom));
+//                    System.out.println(checkRightSide());
+//                    System.out.println(isAvoidingLeft);
+//                    System.out.println("hindernis links ausweichen links");
                     setAvoidspeedLeft(smallestLaserValueLeft, Math.PI / 2 - smallestAngleLeft);
                 } else
                 {
-                    System.out.println("hindernis links ausweichen rechts");
+//                    System.out.println("hindernis links ausweichen rechts");
                     setAvoidspeedRight(smallestLaserValueLeft, smallestAngleLeft);
                 }
             }
