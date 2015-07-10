@@ -284,17 +284,9 @@ public class WayAnalyzer implements Runnable
                         || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() > fieldOffsetRight)
                         || checkLeftSide() || isAvoidingRight)
                 {
-//                    System.out.println(actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() > fieldOffsetTop));
-//                    System.out.println(actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() < fieldOffsetLeft));
-//                    System.out.println(actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() < fieldOffsetBottom));
-//                    System.out.println(actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() > fieldOffsetRight));
-//                    System.out.println(checkLeftSide());
-//                    System.out.println(isAvoidingRight);
-//                    System.out.println("hindernis rechts ausweichen rechts");
                     setAvoidspeedRight(smallestLaserValueRight, Math.PI / 2 - smallestAngleRight);
                 } else// if (isAvoidingRight == false)
                 {
-//                    System.out.println("hindernis rechts ausweichen links");
                     setAvoidspeedLeft(smallestLaserValueRight, smallestAngleRight);
                 }
             } else// (avoidRightCounter < avoidLeftCounter)
@@ -315,17 +307,9 @@ public class WayAnalyzer implements Runnable
                         || actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom)
                         || checkRightSide() || isAvoidingLeft)
                 {
-//                    System.out.println(actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() > fieldOffsetRight));
-//                    System.out.println(actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() > fieldOffsetTop));
-//                    System.out.println(actCoord.getPhi() > 180 && actCoord.getPhi() < 270 && (actCoord.getY() > fieldOffsetTop || actCoord.getX() < fieldOffsetLeft));
-//                    System.out.println(actCoord.getPhi() > 270 && actCoord.getPhi() < 360 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() < fieldOffsetBottom));
-//                    System.out.println(checkRightSide());
-//                    System.out.println(isAvoidingLeft);
-//                    System.out.println("hindernis links ausweichen links");
                     setAvoidspeedLeft(smallestLaserValueLeft, Math.PI / 2 - smallestAngleLeft);
                 } else
                 {
-//                    System.out.println("hindernis links ausweichen rechts");
                     setAvoidspeedRight(smallestLaserValueLeft, smallestAngleLeft);
                 }
             }
@@ -335,28 +319,24 @@ public class WayAnalyzer implements Runnable
                 || sensor1.distance() < infraredSafetyDistance
                 || sensor8.distance() < infraredSafetyDistance)
         {
-            System.out.println("infrarot vorne");
             speed.setSpeed(maxSpeed / -6, 0f, 10f);
         }
 
         if (sensor2.distance() < infraredSafetyDistance
                 || sensor3.distance() < infraredSafetyDistance)
         {
-            System.out.println("infrarot links");
             speed.setSpeed(0f, maxSpeed / -6, 10f);
         }
 
         if (sensor4.distance() < infraredSafetyDistance
                 || sensor5.distance() < infraredSafetyDistance)
         {
-            System.out.println("infrarot hinten");
             speed.setSpeed(maxSpeed / 6, 0f, 10f);
         }
 
         if (sensor6.distance() < infraredSafetyDistance
                 || sensor7.distance() < infraredSafetyDistance)
         {
-            System.out.println("infrarot rechts");
             speed.setSpeed(0f, maxSpeed / 6, 10f);
         }
         /*
