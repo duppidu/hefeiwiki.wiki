@@ -307,6 +307,15 @@ public class StateMachine implements Runnable, MqttCallback
                 }
                 cd = null;
                 System.gc();
+        {
+            try
+            {
+                super.finalize();
+            } catch (Throwable ex)
+            {
+                Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
             subState = "Explo";
             break;
             case "Backwards":
