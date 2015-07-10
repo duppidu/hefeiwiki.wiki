@@ -447,9 +447,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             mqttSend();
 
             Thread.sleep(1000);
-            
             capture.release();
-          capture = new VideoCapture(2);
        
             Thread.sleep(1000);
             // Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
