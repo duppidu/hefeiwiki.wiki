@@ -668,6 +668,7 @@ public class Drive implements MqttCallback
                     explore = 0;
                     done = true;
                 }
+                exploreCase = "recMachine";
                 break;
 
             case "setTarget":
