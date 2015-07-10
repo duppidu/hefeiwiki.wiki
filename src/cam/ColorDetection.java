@@ -140,7 +140,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         //nehem des Video Streams 
         System.out.println("take Video Capture");
         capture = new VideoCapture(1);
-        capture.open(1);
+        
       
         //Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
         scheduler = Executors.newScheduledThreadPool(1);
@@ -166,7 +166,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         if (capture.isOpened())
         {
             //nimmt das aktuelle Webcam Bild
-            //capture.read(webcam_image);
+            capture.read(webcam_image);
 
             if (!webcam_image.empty())
             {
@@ -447,7 +447,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             mqttSend();
 
             Thread.sleep(1000);
-
+            capture.open(1);
             capture.release();
           
        
