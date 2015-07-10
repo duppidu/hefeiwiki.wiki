@@ -241,7 +241,7 @@ public class StateMachine implements Runnable, MqttCallback
             }
             break;
             case "Explo":
-
+                cd = null;
                 break;
             case "field":
                 try
