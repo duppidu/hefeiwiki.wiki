@@ -224,6 +224,7 @@ public class WayController implements MqttCallback, Runnable {
 
                 break;
             case "toOtherSide":
+            case "goToMPS":
 
                 if (drive.goToTarget()) {
                     try {
