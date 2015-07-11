@@ -170,6 +170,7 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     subState = "Wait";
                 }
+                System.out.println("CheckInit");
                 break;
             case "InitCoords":
             {
@@ -184,6 +185,7 @@ public class StateMachine implements Runnable, MqttCallback
                     }
                     sent = true;
                 }
+                System.out.println("InitCoords");
             }
             break;
             case "DriveToField":
@@ -207,6 +209,7 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "Wait";
+                System.out.println("DriveToField");
             }
             break;
             case "Break":
@@ -238,6 +241,7 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "Explo";
+                System.out.println("StartExplo");
             }
             break;
             case "Explo":
@@ -251,6 +255,7 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "Explo";
+                System.out.println("field");
                 break;
             case "mps":
                 try
@@ -260,6 +265,7 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
+                System.out.println("mps");
                 break;
             case "HandleTag":
                 if (handleTag(id).equals("Input"))
@@ -269,6 +275,7 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     subState = "DriveToOtherSide";
                 }
+                System.out.println("HandleTag");
                 break;
             case "Approach":
                 try
@@ -279,6 +286,7 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "Explo";
+                System.out.println("Approach");
                 break;
             case "DriveToOtherSide":
                 try
@@ -289,6 +297,7 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "Explo";
+                System.out.println("DriveToOtherSide");
                 break;
             case "belt":
                 try
@@ -302,6 +311,7 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "Explo";
+                System.out.println("belt");
                 break;
             case "Backwards":
                 try
@@ -312,6 +322,7 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "Explo";
+                System.out.println("Backwards");
                 break;
             case "Break":
 
