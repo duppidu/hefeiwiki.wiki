@@ -310,6 +310,8 @@ public class StateMachine implements Runnable, MqttCallback
                 }*/
                 //cd = null;
                 //System.gc();
+                
+                System.out.println("start Colordetection over extern Jar");
                 Runtime.getRuntime().exec(new String[]{"java","-jar","/home/robotino/hefei/ColorDetection.jar"});
                 
             } catch (IOException ex)
