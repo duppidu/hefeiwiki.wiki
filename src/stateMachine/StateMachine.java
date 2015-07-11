@@ -310,7 +310,8 @@ public class StateMachine implements Runnable, MqttCallback
                 }*/
                 //cd = null;
                 //System.gc();
-                Runtime.getRuntime().exec(new String[]{"sudo java","-jar","ColorDetection.jar"});
+                Runtime.getRuntime().exec(new String[]{"java","-jar","/home/robotino/hefei/ColorDetection.jar"});
+                
             } catch (IOException ex)
             {
                 Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
