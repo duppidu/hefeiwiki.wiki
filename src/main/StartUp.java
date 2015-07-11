@@ -93,7 +93,7 @@ public class StartUp
         WayController wc = null;
         ExploController ec = null;
         PoeRefbox re = null;
-        ColorDetection cd = null;
+        //ColorDetection cd = null;
         StateMachine sm = null;
         ServoControl sp = null;
         

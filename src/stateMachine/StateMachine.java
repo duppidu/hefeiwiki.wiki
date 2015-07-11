@@ -55,7 +55,7 @@ public class StateMachine implements Runnable, MqttCallback
     private String zones;
     private String id;
     private final Coord[] startCoords;
-    private ColorDetection cd;
+   // private ColorDetection cd;
 
     /**
      * Konstruktor. Ein Array of Coord wird mit Koordinaten gefüllt. Ein Thread
@@ -291,22 +291,32 @@ public class StateMachine implements Runnable, MqttCallback
                 subState = "Explo";
                 break;
             case "belt":
+        {
+            try
+            {
+                /* try
+                {
                 try
                 {
-                    /*try
-                     {
-                     mqttLocal.sendString(PATHCOLOR, "start");
-                     } catch (MqttException ex)
-                     {
-                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                     }*/
-                    cd = new ColorDetection();
+                mqttLocal.sendString(PATHCOLOR, "start");
+                } catch (MqttException ex)
+                {
+                Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                }*/
+                /*  cd = new ColorDetection();
                 } catch (MqttException | InterruptedException ex)
                 {
-                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                }
+                Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                }*/
                 //cd = null;
                 //System.gc();
+                Runtime.getRuntime().exec(new String[]{"sudo java","-jar","ColorDetection.jar"});
+            } catch (IOException ex)
+            {
+                Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+                
             subState = "Explo";
             break;
             case "Backwards":
