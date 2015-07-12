@@ -17,5 +17,37 @@
         <libraries xmlns="http://www.netbeans.org/ns/ant-project-libraries/1">
             <definitions>lib/nblibraries.properties</definitions>
         </libraries>
+        <spellchecker-wordlist xmlns="http://www.netbeans.org/ns/spellchecker-wordlist/1">
+            <word>Boolean</word>
+            <word>client</word>
+            <word>eclipse</word>
+            <word>Explophase</word>
+            <word>Explorationsinfo</word>
+            <word>Explorationsphase</word>
+            <word>fieldcommander</word>
+            <word>geparst</word>
+            <word>Handler</word>
+            <word>Ifelse</word>
+            <word>Integer</word>
+            <word>Lampenmuster</word>
+            <word>Lichtmuster</word>
+            <word>Lichtsignalmuster</word>
+            <word>Maschineninfo</word>
+            <word>Message</word>
+            <word>Mps</word>
+            <word>mqttv</word>
+            <word>msg</word>
+            <word>org</word>
+            <word>paho</word>
+            <word>Refbox</word>
+            <word>Robotername</word>
+            <word>Runnable</word>
+            <word>Schiedsrichterbox</word>
+            <word>Spielstatus</word>
+            <word>Spielzustand</word>
+            <word>Teamfarbe</word>
+            <word>Thread</word>
+            <word>Topic</word>
+        </spellchecker-wordlist>
     </configuration>
 </project>

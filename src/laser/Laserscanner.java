@@ -56,7 +56,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     }
 
     //CoordinatesScandata cs;
-    private LineExtracter le1 = new LineExtracter(30); //Instanzierung des Lineextracters mit Übergabe der Toleranz im Konstruktor
+    private LineExtracter le1 = new LineExtracter(80); //Instanzierung des Lineextracters mit Übergabe der Toleranz im Konstruktor
     private LineExtracter le2 = new LineExtracter(100);
     private Zones zo = new Zones();
     private AverageFilter averageFilter;
@@ -65,7 +65,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     private ILaserscanner tim;
 
     private List<CoordinatesScandata> coordinates;
-    private List<ExtractedLine> vectors;
 
     private Point targetPoint, middlePoint;
     private int[] distances;
@@ -166,9 +165,8 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         MinNumberReflectionsFilter mn2 = new MinNumberReflectionsFilter(15);     //Instanzierung des Filters nach minimaler Punkteanzahl mit Übergabe der Anzahl Punkte im Konstruktor
         List<ExtractedLine> filteredVectors1 = mn1.filter(extractVectors1);
         List<ExtractedLine> filteredVectors2 = mn2.filter(extractVectors2); //Filtert die Linien nach minimaler Punkteanzahl
-        this.vectors = filteredVectors2;
         String status = null;
-        boolean[] tmp1 = new boolean[vectors.size()];
+        boolean[] tmp1 = new boolean[filteredVectors2.size()];
         int cnt = 0;
         if (filteredVectors1.isEmpty())
         {
@@ -193,7 +191,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             {
                 System.out.println("koscher");
                 //Überprüfen ob bis jetzt relevante Linien gefunden wurden
-                if (vectors.isEmpty())
+                if (filteredVectors2.isEmpty())
                 {
                     System.out.println("drägedi");
                     System.out.println("No Line detected!");
@@ -207,7 +205,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 } else
                 {
                     //Filtert die Linien nach Länge der zu erkennenden Maschine
-                    for (ExtractedLine line : vectors)
+                    for (ExtractedLine line : filteredVectors2)
                     {
                         int x, y;
                         double lenght = 0;
@@ -241,7 +239,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                     {
                         if (tmp1[ii])
                         {
-                            this.vectors.remove(i);
+                            filteredVectors2.remove(i);
                             i--;
                         }
                         ii++;
@@ -250,9 +248,9 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                     /*Filtert die Linien mithilfe der calcPoint Methode und löscht sie
                      auf die selbe Art wie bei der Längenfilterung.
                      */
-                    boolean[] tmp2 = new boolean[vectors.size()];
+                    boolean[] tmp2 = new boolean[filteredVectors2.size()];
                     cnt = 0;
-                    for (ExtractedLine line : vectors)
+                    for (ExtractedLine line : filteredVectors2)
                     {
                         if (calcPoint(line))
                         {
@@ -269,14 +267,14 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                     {
                         if (tmp2[ii])
                         {
-                            this.vectors.remove(i);
+                            filteredVectors2.remove(i);
                             i--;
                         }
                         ii++;
                         i++;
                     }
                     //Überprüfung ob relevante Linien existieren
-                    if (vectors.isEmpty())
+                    if (filteredVectors2.isEmpty())
                     {
                         System.out.println("dürüm");
                         System.out.println("No relevant Line detected!");
@@ -289,8 +287,8 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                         }
                     } else
                     {
-                        calcPoint(vectors.get(0));
-                        status = vectors.size() + " relevant Lines detected!";
+                        calcPoint(filteredVectors2.get(0));
+                        status = filteredVectors2.size() + " relevant Lines detected!";
                         cntMachine++;
                     }
                 }
@@ -464,7 +462,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 middlePoint.y = 1000;
                 break;
         }
-        vectors.removeAll(vectors);
         return targetPoint;
     }
 
