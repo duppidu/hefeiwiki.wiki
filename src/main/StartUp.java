@@ -11,7 +11,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import refBox.PoeRefbox;
-import cam.ColorDetection;
 import com.tinkerforge.NotConnectedException;
 import com.tinkerforge.TimeoutException;
 import servo.ServoControl;
@@ -93,7 +92,7 @@ public class StartUp
         WayController wc = null;
         ExploController ec = null;
         PoeRefbox re = null;
-        ColorDetection cd = null;
+        //ColorDetection cd = null;
         StateMachine sm = null;
         ServoControl sp = null;
         
@@ -107,7 +106,7 @@ public class StartUp
                 switch (cse)
                 {
                     case "start":
-                    System.out.println(Main.cfg.teamColor);
+                    System.out.println(StartUp.cfg.teamColor);
                         System.out.println("Initialize Waycontroller...");
                         wc = new WayController();
                         if (wc != null)
@@ -125,37 +124,25 @@ public class StartUp
                         if (ec != null)
                         {
                             System.out.println("Explocontroller Initialized!");
-                            cse = "initRef";
+                            cse = "gripper";
                         } else
                         {
                             System.out.println("Error with initializing Explocontroller!");
                         }
                         break;
-                    case "initRef":
+                    /*case "initRef":
                         System.out.println("Initialize Refbox...");
                         re = new PoeRefbox();
 
                         if (re != null)
                         {
                             System.out.println("Refbox initialized!");
-                            cse = "colDetec";
+                            cse = "gripper";
                         } else
                         {
                             System.out.println("Error with initializing Refbox!");
                         }
-                        break;
-                    case "colDetec":
-                        System.out.println("Initialize ColorDetection...");
-                        //cd = new ColorDetection();
-                        //if (cd != null)
-                        {
-                            System.out.println("ColorDetection initialized!");
-                            cse = "gripper";
-                        //} else
-                        //{
-                            System.out.println("Error with initializing ColorDetection!");
-                        }
-                        break;
+                        break;*/
                         case "gripper":
                         System.out.println("Initialize ServoControl...");
                         sp = new ServoControl();
@@ -188,7 +175,7 @@ public class StartUp
 
             } catch (IOException ex)
             {
-                Logger.getLogger(Main.class.getName()).log(Level.SEVERE, null, ex);
+                Logger.getLogger(StartUp.class.getName()).log(Level.SEVERE, null, ex);
             }
 
         }

@@ -11,7 +11,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import refBox.PoeRefbox;
-import stateMachine.PoeStateMachine;
 
 /**
  *
@@ -84,7 +83,7 @@ public class Main
             System.out.println("Start: RefBox");
             PoeRefbox re = new PoeRefbox();             //Create instance of Refbox
             System.out.println("Start: StateMachine");
-            PoeStateMachine sm = new PoeStateMachine();
+            //PoeStateMachine sm = new PoeStateMachine();
             re.start();
         } catch (IOException ex)
         {

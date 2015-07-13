@@ -11,7 +11,8 @@ import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-import main.Main;
+import main.StartUp;
+//import main.Main;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -31,8 +32,7 @@ public class ProductControllLocal implements MqttCallback, Runnable {
     //MQTT Section
     MqttCom mqtt, mqttMain;
     private final String PathMqttUser = "ProductControllLocal";
-    //public String PathNewJob = "/robo/local/job/newjob" + main.Main.cfg.roboNr;// Bsp: ../job/newJob1 or ../job/newJob2 
-    private final String PathNewJob = "/robo/local/job/newjob1";
+    public String PathNewJob = "/robo/local/job/newjob";// Bsp: ../job/newJob1 or ../job/newJob2 
     private final String PathGetJob = "/field/job/getjob";//auf dem Master Computer
     private final String PathInPos = "/robo/local/pos/inpos";
     private final String PathTarget = "/robo/local/pos/target";
@@ -62,7 +62,7 @@ public class ProductControllLocal implements MqttCallback, Runnable {
             System.out.println("Callback Exception");
         }
 
-        Main.exSrv.scheduleAtFixedRate(this, 0, 2000, TimeUnit.MILLISECONDS);
+        StartUp.exSrv.scheduleAtFixedRate(this, 0, 2000, TimeUnit.MILLISECONDS);
     }
 
     /**
@@ -124,8 +124,8 @@ public class ProductControllLocal implements MqttCallback, Runnable {
 
             try {
 
-                mqttMain.sendString(PathGetJob, Main.cfg.roboNr + "");//Senden von Robo ID um neuen Job zu erhalten
-                System.out.println("Robi Nr." + Main.cfg.roboNr + " hat neuen Job angefordert");
+                mqttMain.sendString(PathGetJob, StartUp.cfg.roboNr + "");//Senden von Robo ID um neuen Job zu erhalten
+                System.out.println("Robi Nr." + StartUp.cfg.roboNr + " hat neuen Job angefordert");
 
             } catch (MqttException ex) {
                 System.out.println(ex);

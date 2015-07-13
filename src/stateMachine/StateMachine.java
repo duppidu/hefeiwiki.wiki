@@ -5,7 +5,6 @@
  */
 package stateMachine;
 
-import cam.ColorDetection;
 import cam.MarkerDetection;
 import comm.MqttCom;
 import drive.Coord;
@@ -55,7 +54,7 @@ public class StateMachine implements Runnable, MqttCallback
     private String zones;
     private String id;
     private final Coord[] startCoords;
-    private ColorDetection cd;
+    // private ColorDetection cd;
 
     /**
      * Konstruktor. Ein Array of Coord wird mit Koordinaten gefüllt. Ein Thread
@@ -170,6 +169,7 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     subState = "Wait";
                 }
+                System.out.println("CheckInit");
                 break;
             case "InitCoords":
             {
@@ -184,6 +184,7 @@ public class StateMachine implements Runnable, MqttCallback
                     }
                     sent = true;
                 }
+                System.out.println("InitCoords");
             }
             break;
             case "DriveToField":
@@ -207,6 +208,7 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "Wait";
+                System.out.println("DriveToField");
             }
             break;
             case "Break":
@@ -238,6 +240,7 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "Explo";
+                System.out.println("StartExplo");
             }
             break;
             case "Explo":
@@ -251,6 +254,7 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "Explo";
+                System.out.println("field");
                 break;
             case "mps":
                 try
@@ -260,6 +264,7 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
+                System.out.println("mps");
                 break;
             case "HandleTag":
                 if (handleTag(id).equals("Input"))
@@ -269,6 +274,7 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     subState = "DriveToOtherSide";
                 }
+                System.out.println("HandleTag");
                 break;
             case "Approach":
                 try
@@ -279,6 +285,7 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "Explo";
+                System.out.println("Approach");
                 break;
             case "DriveToOtherSide":
                 try
@@ -289,26 +296,22 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "Explo";
+                System.out.println("DriveToOtherSide");
                 break;
             case "belt":
                 try
                 {
-                    /*try
-                     {
-                     mqttLocal.sendString(PATHCOLOR, "start");
-                     } catch (MqttException ex)
-                     {
-                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                     }*/
-                    cd = new ColorDetection();
-                } catch (MqttException | InterruptedException ex)
+                    Runtime.getRuntime().exec(new String[]
+                    {
+                        "java", "-jar", "/home/robotino/hefei/ColorDetection.jar"
+                    });
+                } catch (IOException ex)
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                cd = null;
-                System.gc();
-            subState = "Explo";
-            break;
+                subState = "Explo";
+                System.out.println("belt");
+                break;
             case "Backwards":
                 try
                 {
@@ -318,6 +321,7 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "Explo";
+                System.out.println("Backwards");
                 break;
             case "Break":
 
@@ -436,10 +440,7 @@ public class StateMachine implements Runnable, MqttCallback
                 break;
             //Empfängt die Meldung, wenn die Farben erkannt wurden.
             case PATHCOLOR:
-                if (!message.toString().equals("start"))
-                {
                     subState = "Backwards";
-                }
                 break;
             default:
                 //System.out.println("Ungültiges topic!");

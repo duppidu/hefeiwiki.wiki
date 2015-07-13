@@ -10,8 +10,6 @@ import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import main.LogFact;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
@@ -19,18 +17,22 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
 /**
- *
- * @author Felix
+ *Die Klasse ExploControllMain dient dazu, den Robotinos
+ * bei anfrage auf einem Bestimmten MQTT Topic eine neue Nummer
+ * eines zu entdeckenden Feldes zuzusenden. 
+ * die Felder werden der Klasse der Refbox auf einem MQTT Topic Übermittelt
+ * 
+ * 
+ * @author Lukas Hofmann, Felix Bärtschi
  */
-public class ExploControllMain implements MqttCallback, Runnable
-{
+public class ExploControllMain implements MqttCallback, Runnable {
 
     private Boolean sendExploJobRobi1 = false;
     private Boolean sendExploJobRobi2 = false;
     private Boolean sendExploJobRobi3 = false;
     private String Zone;//Sendet die Anzufahrende Zone dem Robi (neuer Job)
     private String actualRef;
-    public static String[] actParts;
+    private String[] actParts;
 
     //Banötigte instanzen werden erstellt.
     Zones z = new Zones();
@@ -38,12 +40,10 @@ public class ExploControllMain implements MqttCallback, Runnable
 
     //MQTT Section
     MqttCom mqttRobi1, mqttRobi2, mqttRobi3, mqttMaster;
-    private final String PathMqttUser = "ProductControll";
-    private final String PathNewExploJob1 = "/robo/local/explo/newjob1";//Robi 1
-    private final String PathNewExploJob2 = "/robo/local/explo/newjob2";//Robi 2
-    private final String PathNewExploJob3 = "/robo/local/explo/newjob3";//Robi 3
-    private final String NeedExploJob = "/field/explo/getjob";//Master PC
-    private final String PathZone = "/robo/local/refbox/zones";//Erhaltene Zonen von Refbox
+    private final String PATHMWTTUSER = "ExploControllMain";
+    private final String PATHNEWEXPLOJOB = "/robo/local/explo/newjob";//Robi 1
+    private final String PATHNEEDEXPLOJOB = "/field/explo/getjob";//Master PC
+    private final String PATHZONE = "/field/refbox/zones";//Erhaltene Zonen von Refbox
 
     private final String IpMaster = "tcp://172.26.0.2:1883";
     private final String IpRobi1 = "tcp://172.26.1.1:1883";
@@ -59,23 +59,20 @@ public class ExploControllMain implements MqttCallback, Runnable
      *
      * @throws MqttException
      */
-    public ExploControllMain() throws MqttException
-    {
+    public ExploControllMain() throws MqttException {
 
-        mqttRobi1 = new MqttCom(IpRobi1, PathMqttUser);
+        mqttRobi1 = new MqttCom(IpRobi1, PATHMWTTUSER);
         //mqttRobi2 = new MqttCom(IpRobi2, PathMqttUser);
         //mqttRobi3 = new MqttCom(IpRobi3, PathMqttUser);
-        mqttMaster = new MqttCom(IpMaster, PathMqttUser);
+        mqttMaster = new MqttCom(IpMaster, PATHMWTTUSER);
         ExploControllMain.ecm = LogFact.getMaster();// Logger
 
-        try
-        {
+        try {
 
-            mqttMaster.setCallback(this, NeedExploJob);
-            mqttMaster.setCallback(this, PathZone);
+            mqttMaster.setCallback(this, PATHNEEDEXPLOJOB);
+            mqttMaster.setCallback(this, PATHZONE);
 
-        } catch (MqttException ex)
-        {
+        } catch (MqttException ex) {
             //Gibt allfällige exceptions aus.
             ecm.error("Callback Exception", ex);
         }
@@ -84,186 +81,245 @@ public class ExploControllMain implements MqttCallback, Runnable
     }
 
     @Override
-    public void messageArrived(String topic, MqttMessage message) throws Exception
-    {
+    public void messageArrived(String topic, MqttMessage message) throws Exception {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
 
-        if (topic.equals(NeedExploJob))
-        {
-            
-            if (message.toString().equals("1"))
-            {
-                sendExploJobRobi1 = true;
-                ecm.debug("Message: Need ExploJob From Robotino 1");
-                
-                
-            }
-            if (message.toString().equals("2"))
-            {
-                sendExploJobRobi2 = true;
-                ecm.debug("Message: Need ExploJob From Robotino 2");
-            }
-            if (message.toString().equals("3"))
-            {
-                sendExploJobRobi3 = true;
-                ecm.debug("Message: Need ExploJob From Robotino 3");
+        switch (topic) {
 
-            }
+            case PATHNEEDEXPLOJOB:
+                if (message.toString().equals("1")) {
+                    sendExploJobRobi1 = true;
+                    ecm.debug("Message: Need ExploJob From Robotino 1");
 
+                }
+                if (message.toString().equals("2")) {
+                    sendExploJobRobi2 = true;
+                    ecm.debug("Message: Need ExploJob From Robotino 2");
+                }
+                if (message.toString().equals("3")) {
+                    sendExploJobRobi3 = true;
+                    ecm.debug("Message: Need ExploJob From Robotino 3");
+
+                }
+                break;
+
+            case PATHZONE:
+                actualRef = message.toString();
+                actParts = actualRef.split("-Z");
+                prioritySort(actParts);
+                ecm.debug("ActualRef: " + actualRef);
+
+                break;
+
+            default:
+                ecm.error("Message Arrive in Default Case MSG: " + message.toString());
+                break;
         }
-        if (topic.equals(PathZone))
-        {
-
-            actualRef = message.toString();
-            actParts = actualRef.split("-Z");
-            handleexploCoords(actParts);
-            ecm.debug("ActualRef: " + actualRef);
-
-        }
-
     }
 
     @Override
-    public void connectionLost(Throwable thrwbl)
-    {
+    public void connectionLost(Throwable thrwbl) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public void deliveryComplete(IMqttDeliveryToken imdt)
-    {
+    public void deliveryComplete(IMqttDeliveryToken imdt) {
         //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public void run()
-    {
+    public void run() {
         if (sendExploJobRobi1)//Senden an Robi 1
         {
-            try
-            {
-                mqttRobi1.sendString(PathNewExploJob1, Zone);
-            } catch (MqttException ex)
-            {
+            try {
+                mqttRobi1.sendString(PATHNEWEXPLOJOB, jobHandler());
+                sendExploJobRobi1 = false;
+            } catch (MqttException ex) {
                 ecm.error("Exception Send Job to Robi 1", ex);
             }
-        } else if (sendExploJobRobi2)//Senden an Robi 2
-        {
-            try
-            {
-                mqttRobi2.sendString(PathNewExploJob2, Zone);
-            } catch (MqttException ex)
-            {
-                Logger.getLogger(ExploControllMain.class.getName()).log(Level.SEVERE, null, ex);
-            }
-        } else if (sendExploJobRobi3)//Senden an Robi 3
-        {
-            try
-            {
-                mqttRobi3.sendString(PathNewExploJob3, Zone);
-            } catch (MqttException ex)
-            {
-                Logger.getLogger(ExploControllMain.class.getName()).log(Level.SEVERE, null, ex);
-            }
         }
-    }
-    /**
-    public void prioritiSort()
-    {
-        String temp;
-        if(actParts.equals("Z21"))
-        {
-       
-        }
-        
-        
-    }
-    * **/
 
-    public void handleexploCoords(String[] string)
-    {
-        int i = 0;
-        String temp;
+        if (sendExploJobRobi2)//Senden an Robi 2
+        {
+            try {
+                mqttRobi2.sendString(PATHNEWEXPLOJOB, jobHandler());
+                sendExploJobRobi2 = false;
+            } catch (MqttException ex) {
+                ecm.error("Exception Send Job to Robi 2", ex);
+            }
+        }
+
+        if (sendExploJobRobi3)//Senden an Robi 3
+        {
+            try {
+                mqttRobi3.sendString(PATHNEWEXPLOJOB, jobHandler());
+                sendExploJobRobi3 = false;
+            } catch (MqttException ex) {
+                ecm.error("Exception Send Job to Robi 3", ex);
+            }
+        }
+    }
+
+    /**
+     * Sobald von der Refbox ein String mit den Feldern eintrift, wird er in ein
+     * Array aufgesplittet und zum Sortieren Übergeben. Sortiert Wird nach den
+     * Feststehenden 4 Felder in denen in jedem Fall eine MPS stehen wird.
+     * (21/16 || 9/4)
+     *
+     * @param string -Array von Strings mit Feldnummern
+     */
+    public void prioritySort(String[] string) throws MqttException {
 
         /**
-         * Der erste Arrayplatz wird durch die split Methode leer beschrieben.
-         * Alle Werte, werden im Array um 1Platz hochgeschoben. Der
-         * dazugehörige, übergeordnete String wird in eine themporäre Variable
-         * geschriben. Die Variable wird in den aktuellen Platz Kopiert.
+         * Als erstes Wird die in der /config/cfg.xml gesetzte Teamfarbe
+         * Überprüft
          */
-        if (string[i].contains(""))
-        {
-            while (i < (string.length - 1))
-            {
-                temp = string[i + 1];
-                string[i] = temp;
-                i++;
-            }
-        }
-        if(main.StartUp.cfg.teamColor.equals("Magenta"))
-        {
-            String v1;
-            String v2;
-            for (int k = 0; k <= string.length-1; k++)
-            {
-                if(string[k].equals("16"))
-                {
-                    v1 = string[k];
-                }
-                if(string[k].equals("21"))
-                {
-                    v2 = string[k];
-                } 
-            }
-            
-        }
-        if(main.StartUp.cfg.teamColor.equals("Cyan"))
-        {
-            
-        }
-        //check if Team color und dann
-        //Cyan 9/4 filtern
-        //Magenta 21/16 filtern
+        if (main.StartUp.cfg.teamColor.equals("Magenta")) {
+            /**
+             * Mit einer For-Schlaufe, wird das Array nach der Zahl 16
+             * durchsucht.
+             */
+            for (int k = 0; k < string.length; k++) {
 
-        ecm.debug("Coords Array Handled");
+                /**
+                 * Ist die Zahl 16 gefunden, Wird die Zahl in der List
+                 * hinzugefügt und der Arrayplatz mit 0 überschrieben.
+                 */
+                if (string[k].equals("16")) {
+                    exploJobs.add(string[k]);
+                    string[k] = "0";
+
+                    /**
+                     * In einer Weiteren For-Schlaufe wird nach der Zahl 21
+                     * gesucht. Ist auch diese gefunden, wird auch sie in der
+                     * List hinzugefügt und der Arrayplatz Überschrieben.
+                     */
+                    for (int i = 0; i < string.length; i++) {
+                        if (string[i].equals("21")) {
+                            exploJobs.add(string[i]);
+                            string[i] = "0";
+
+                            /**
+                             * Als Letztes werden alle die Arrayplätze, welche
+                             * Weder einer 0 entsprechen oder Leer sind in der
+                             * Liste hinzugefügt und auch diese Plätze auf 0
+                             * gesetzt
+                             */
+                            for (int j = 0; j < string.length; j++) {
+                                if (!string[j].equals("0") && !string[j].isEmpty()) {
+                                    exploJobs.add(string[j]);
+                                    string[j] = "0";
+
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        /**
+         * Mit einer For-Schlaufe, wird das Array nach der Zahl 16 durchsucht.
+         */
+        if (main.StartUp.cfg.teamColor.equals("Cyan")) {
+
+            /**
+             * Mit einer For-Schlaufe, wird das Array nach der Zahl 16
+             * durchsucht.
+             */
+            for (int k = 0; k < string.length; k++) {
+
+                /**
+                 * Ist die Zahl 9 gefunden, Wird die Zahl in der List
+                 * hinzugefügt und der Arrayplatz mit 0 überschrieben.
+                 */
+                if (string[k].equals("9")) {
+                    exploJobs.add(string[k]);
+                    string[k] = "0";
+
+                    /**
+                     * In einer Weiteren For-Schlaufe wird nach der Zahl 21
+                     * gesucht. Ist auch diese gefunden, wird auch sie in der
+                     * List hinzugefügt und der Arrayplatz Überschrieben.
+                     */
+                    for (int i = 0; i < string.length; i++) {
+                        if (string[i].equals("4")) {
+                            exploJobs.add(string[i]);
+                            string[i] = "0";
+
+                            /**
+                             * Als Letztes werden alle die Arrayplätze, welche
+                             * Weder einer 0 entsprechen oder Leer sind in der
+                             * Liste hinzugefügt und auch diese Plätze auf 0
+                             * gesetzt
+                             */
+                            for (int j = 0; j < string.length; j++) {
+                                if (!string[j].equals("0") && !string[j].isEmpty()) {
+                                    exploJobs.add(string[j]);
+                                    string[j] = "0";
+
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        //Debug meldungen mit der Reihenfolge der Felder in der Liste
+        ecm.debug("Sorted List With Fields to Explore");
+        for (String st : exploJobs) {
+            ecm.debug(st + "|");
+        }
+        ecm.debug("Zones Array Handled and Emptyed");
+        
+        /**
+         * Senden der ersten Jobs auf die Robotinos
+         * damit mit dem explorieren begonnen werden kann
+         */
+        mqttRobi1.sendString(PATHNEWEXPLOJOB, jobHandler());
+        mqttRobi2.sendString(PATHNEWEXPLOJOB, jobHandler());
+        mqttRobi3.sendString(PATHNEWEXPLOJOB, jobHandler());
     }
 
-   
-    
+    /**
+     * Die Jobhandler Methode, nimmt immer den ersten job in der Liste, gibt ihn
+     * als Rückgabewert zurück und entfehrnt ihn danach aus der Liste.
+     *
+     * @return -Zonen Nummer Als String
+     */
+    public String jobHandler() {
+        String temp = null;
+        temp = exploJobs.get(0);
+        ecm.debug("Found New Zone to Explore: " + temp);
+        exploJobs.remove(0);
+        ecm.debug("zone removed and returned");
+        return temp;
+    }
 
-    
     /**
      * Main
      *
      * @param args
      * @throws org.eclipse.paho.client.mqttv3.MqttException
      */
-    public static void main(String[] args) throws MqttException, Exception
-    {
-       ExploControllMain explo=new ExploControllMain();
-        System.out.println("Variabeltest: "+explo.sendExploJobRobi1);
+    public static void main(String[] args) throws MqttException, Exception {
+        ExploControllMain ex = new ExploControllMain();
+        System.out.println("Variabeltest: " + ex.sendExploJobRobi1);
         MqttCom mqttMaster = new MqttCom("tcp://172.26.0.2:1883", "ExploControllMain");
         MqttCom mqttcLocal = new MqttCom("tcp://172.26.1.1:1883", "ExploControllMain");
-        
-        mqttMaster.sendString("/field/refbox/zones", "-Z1-Z2-Z3-Z21-Z16-Z15");//Zonen von Refbox
-        
+
+        mqttMaster.sendString("/field/refbox/zones", "-Z1-Z2-Z3-Z16-Z21-Z15-Z4");//Zonen von Refbox
+
         Thread.sleep(2000);
-        
+
         mqttMaster.sendString("/field/explo/getjob", "1");
+
         Thread.sleep(2000);
-        System.out.println("Variabeltest: "+explo.sendExploJobRobi1);
-        
-        for(int i = 1; i <= actParts.length; i++)
-        {
-        System.out.println(actParts[i]);
-        }
-        
-        
-        
-        
-       
-        
-        
-   
+
+        mqttMaster.sendString("/field/explo/getjob", "1");
+
+        Thread.sleep(2000);
+
+        mqttMaster.sendString("/field/explo/getjob", "1");
+
     }
 }
