@@ -383,7 +383,7 @@ public class WayAnalyzer implements Runnable {
         } else {
             float avoidSpeed = (float) (disObstacle / wide);
             avoidSpeed = 1 - avoidSpeed;
-            speed.setSpeed((float) ((disObstacle / wide - 0.8/*0.7*/) * maxSpeed), (float) (avoidSpeed * Math.cos(angle) * -maxSpeed * 0.7 /*0.5*/), 10f);
+            speed.setSpeed((float) ((disObstacle / wide - 0.8) * maxSpeed), (float) (avoidSpeed * Math.cos(angle) * -maxSpeed * 0.7), 10f);
             isAvoidingRight = true;
         }
     }

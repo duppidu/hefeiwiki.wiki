@@ -12,7 +12,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import main.Main;
+import main.StartUp;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttClient;
@@ -50,7 +50,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
     private final String pathMqtt = "/robo/local/cam/color";
 
     //Broker IP
-    private final String ipMqttLocal = "tcp://" + Main.cfg.robotIp + ":1883";
+    private final String ipMqttLocal = "tcp://" + StartUp.cfg.robotIp + ":1883";
 
     //Username
     private final String mqttUser = "ColorDetection";

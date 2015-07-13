@@ -37,6 +37,7 @@ public class WayController implements MqttCallback, Runnable {
     private Coord coordTarget;      //Def Zielkoordinaten
     private Coord machinedirektCoord;//Def Maschinen Input Koordinaten
     private Coord machineCounterPartCoord;//Def Maschine Output Koordinaten
+    private Coord repairCoord;
     private Laserscanner ls;        //Def Laser
     private RobotCom com;           //Def Hardware Kommunikation
     private Drive drive;            //Def Driveklasse
@@ -48,12 +49,14 @@ public class WayController implements MqttCallback, Runnable {
     private FileInputStream fis;    //Def InputStream
 
     private String quest = "awaiting";//Def Aktueller Aufgabenträger
-    private String memoryQuest="awaiting";         //Def Aufgabenspeicher
+    private String memoryQuest = "awaiting";         //Def Aufgabenspeicher
+    private String phase = "empty"; //Def Aktueller Statusträger
     private String pathInPos = "/robo/local/pos/inpos"; //Def Link InPos Topic
     private String pathActions = "/robo/local/pos/actions"; //Def Link Action Topic
     private String pathTarget = "/robo/local/pos/target";   //Def Link Target Topic
     private String pathInit = "/robo/local/pos/init";       //Def Link Init Topic
     private String pathTag = "/robo/local/cam/tag";         //Def Link Tag erkennung
+    private String pathPhase = "/robo/local/statemachine/phase";         //Def Link Tag erkennung
 
     private double x, y, phiRad, distanceFromFile = 0, InToOutLenghtFromFile = 0, tmpPhiRad;  //Def der Double Datentypen
 
@@ -65,6 +68,7 @@ public class WayController implements MqttCallback, Runnable {
 
         machinedirektCoord = new Coord();
         machineCounterPartCoord = new Coord();
+        repairCoord = new Coord();
 
         prop = new Properties();    //Instanz Persistierung
         try {
@@ -87,6 +91,7 @@ public class WayController implements MqttCallback, Runnable {
         mqtt.setCallback(this, pathInPos);//Anmeldung auf Broker mit Klasse(Waycontroller) und Pfad(/robo/local/pos/inPos)
         mqtt.setCallback(this, pathInit);//Anmeldung auf Broker mit Klasse(Waycontroller) und Pfad(/robo/local/pos/init)
         mqtt.setCallback(this, pathTag);//Anmeldung auf Broker mit Klasse(Waycontroller) und Pfad(/robo/local/pos/init)
+        mqtt.setCallback(this, pathPhase);//Anmeldung auf Broker mit Klasse(Waycontroller) und Pfad(/robo/local/refbox/phase)
 
         Main.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);//Parameter für Waycontroller des Scheduler Executer Services
 
@@ -243,14 +248,54 @@ public class WayController implements MqttCallback, Runnable {
              */
             case "approach":
 
-                if (drive.approach()) {
+                switch (phase) {
+
+                    case "EXPLORATION":
+
+                        if (drive.approach(0)) {
+
+                            try {
+                                
+                                calcInOutCoord();
+                                
+                                mqtt.sendString(pathInPos, "belt");
+
+                            } catch (MqttException | IOException ex) {
+                                Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                            }
+                            quest = "awaiting";
+                        }
+                        break;
+                    case "PRODUCTION":
+                        if (drive.approach(0)) {
+                            
+                            calcActCoord();
+                            
+                            try {
+                                mqtt.sendString(pathInPos, "belt");
+
+                            } catch (MqttException ex) {
+                                Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                            }
+                            quest = "awaiting";
+                        }
+
+                        break;
+                    default:
+                        System.out.println("Invalid Case in WayController, No Phase avaiable: " + phase);
+                        phase = "empty";
+                        break;
+                }
+                break;
+
+            case "approach.1":
+
+                if (drive.approach(1)) {
 
                     try {
-                        System.out.println("approach is true");
-                        calcInOutCoord(/*mpsPosition*/);
-                        mqtt.sendString(pathInPos, "belt");
+                        mqtt.sendString(pathInPos, "belt.1");
 
-                    } catch (MqttException | IOException ex) {
+                    } catch (MqttException ex) {
                         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
                     }
                     quest = "awaiting";
@@ -258,6 +303,49 @@ public class WayController implements MqttCallback, Runnable {
 
                 break;
 
+            case "approach.2":
+
+                if (drive.approach(2)) {
+
+                    try {
+                        mqtt.sendString(pathInPos, "belt.2");
+
+                    } catch (MqttException ex) {
+                        Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    quest = "awaiting";
+                }
+
+                break;
+            case "approach.3":
+
+                if (drive.approach(3)) {
+
+                    try {
+                        mqtt.sendString(pathInPos, "belt.3");
+
+                    } catch (MqttException ex) {
+                        Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    quest = "awaiting";
+                }
+
+                break;
+
+            case "approach.4":
+
+                if (drive.approach(4)) {
+
+                    try {
+                        mqtt.sendString(pathInPos, "belt.4");
+
+                    } catch (MqttException ex) {
+                        Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    quest = "awaiting";
+                }
+
+                break;
             /*
              Der Auftrag "backward" gibt der Driveklasse den Auftrag rüchwärts zu fahren.
              Es wird die Methode "backwards" der Driveklasse aufgerufen. Sobald diese den Wert "true"
@@ -310,7 +398,7 @@ public class WayController implements MqttCallback, Runnable {
              Anschliessend wird der Auftrag auf "awaiting" gesetzt.
              */
             default:
-                System.out.println("Invalid Case in WayController: "+quest);
+                System.out.println("Invalid Case in WayController, no quest avaiable: " + quest);
                 quest = "awaiting";
                 break;
         }
@@ -341,9 +429,6 @@ public class WayController implements MqttCallback, Runnable {
         machinedirektCoord.setY((drive.actual.getY() - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
         machinedirektCoord.setPhi(drive.actual.getPhi());//Setzen von Phi
 
-        machinedirektCoord.setPhi(drive.actual.getPhi());//Setzen von Phi
-
-
         /*
          Berechnungen von Input zu Output wenn Roboter zwischen 0 bis 90 Grad steht
          */
@@ -359,13 +444,29 @@ public class WayController implements MqttCallback, Runnable {
             machineCounterPartCoord.setPhi((drive.actual.getPhi() - 180));
         }
 
-                try {
+        try {
 
-                    mqtt.send("/robo/local/pos/input", machinedirektCoord);
-                    mqtt.send("/robo/local/pos/output", machineCounterPartCoord);
-                } catch (MqttException ex) {
-                    Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
-                }
+            mqtt.send("/robo/local/pos/input", machinedirektCoord);
+            mqtt.send("/robo/local/pos/output", machineCounterPartCoord);
+        } catch (MqttException ex) {
+            Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+
+    public void calcActCoord() {
+
+        phiRad = Math.toRadians(coordTarget.getPhi());//umrechnen des Winkels nach Radiant
+
+        /*
+         
+         */
+        y = (Math.sin(phiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
+        x = (Math.cos(phiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
+        repairCoord.setX((coordTarget.getX() + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
+        repairCoord.setY((coordTarget.getY() + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
+        repairCoord.setPhi(coordTarget.getPhi());//Setzen von Phi
+        drive.pc.setPos(repairCoord);
+
     }
 
     @Override
@@ -410,6 +511,11 @@ public class WayController implements MqttCallback, Runnable {
                 memoryQuest = quest;
             }
             quest = message.toString();
+        }
+
+        if (topic.equals(pathPhase)) {
+
+            phase = message.toString();
         }
 
     }
