@@ -63,6 +63,10 @@ public class Drive implements MqttCallback
     private double distToMachine; //Distanz bis zur MPS
     private double infraredOffset; //Distanz des Infrarotsensors bis zum Rand des Robotinos.
     private double mpsSafetyDis; //Distanz die während des Rückwärtsfahren erreicht werden muss.
+    private double pos1Offset;
+    private double pos2Offset;
+    private double pos3Offset;
+    private double pos4Offset;
 
     private float maxSpeed; //Maximale Geschwindigkeit
     public static float xSpeed; //Geschwindigkeit in X Richtung
@@ -86,7 +90,7 @@ public class Drive implements MqttCallback
 
     private MqttCom mqtt;
     private OmniDrive od;
-    private PositionController pc;
+    public PositionController pc;
     private Laserscanner ls;
     private DistanceSensor ds;
     private MarkerCoordinates mc;
@@ -136,6 +140,10 @@ public class Drive implements MqttCallback
             mpsSafetyDis = Double.valueOf(prop.getProperty("mpsSafetyDis"));
             laserShift = Integer.valueOf(prop.getProperty("laserShift"));
             targetSearchTime = Double.valueOf(prop.getProperty("targetSearchTime"));
+            pos1Offset = Double.valueOf(prop.getProperty("pos1Offset"));
+            pos2Offset = Double.valueOf(prop.getProperty("pos2Offset"));
+            pos3Offset = Double.valueOf(prop.getProperty("pos3Offset"));
+            pos4Offset = Double.valueOf(prop.getProperty("pos4Offset"));
         } catch (IOException ex)
         {
             ex.printStackTrace();
@@ -166,7 +174,7 @@ public class Drive implements MqttCallback
         this.target = target;
         cornerTR.setPos(target.getX(), target.getY() + 1.2, 225);
         cornerTL.setPos(target.getX() - 1.7, target.getY() + 1.2, 315);
-        cornerBL.setPos(target.getX() - 1.7, target.getY() - 1.2, 45);
+        cornerBL.setPos(target.getX() - 1.7, target.getY(), 45);
         goToTargetCase = "targetAlign";
     }
 
@@ -335,7 +343,7 @@ public class Drive implements MqttCallback
      * @author Bryan
      * @return True wenn sich der Robotino vor der MPS befindet.
      */
-    public boolean approach()
+    public boolean approach(int position)
     {
         boolean done = false;
         try
@@ -372,8 +380,68 @@ public class Drive implements MqttCallback
                     {
                         ySpeed = 0f;
                         mc.terminateCoordinateDetection();
+                        switch (position)
+                        {
+                            case 0:
+                                approachCase = "approache";
+                                break;
+                            case 1:
+                                if (actual.getPhi() < 90)
+                                {
+                                    setTarget(new Coord(actual.getX() + pos1Offset * Math.cos(Math.toRadians(270 + actual.getPhi())), actual.getY() + pos1Offset * Math.sin(Math.toRadians(270 + actual.getPhi())), 0));
+                                } else
+                                {
+                                    setTarget(new Coord(actual.getX() + pos1Offset * Math.cos(Math.toRadians(actual.getPhi()-90)), actual.getY() + pos1Offset * Math.sin(Math.toRadians(actual.getPhi()-90)), 0));
+                                }
+                                approachCase = "sideways";
+                                break;
+                            case 2:
+                                if (actual.getPhi() < 90)
+                                {
+                                    setTarget(new Coord(actual.getX() + pos2Offset * Math.cos(Math.toRadians(270 + actual.getPhi())), actual.getY() + pos2Offset * Math.sin(Math.toRadians(270 + actual.getPhi())), 0));
+                                } else
+                                {
+                                    setTarget(new Coord(actual.getX() + pos2Offset * Math.cos(Math.toRadians(actual.getPhi()-90)), actual.getY() + pos2Offset * Math.sin(Math.toRadians(actual.getPhi()-90)), 0));
+                                }
+                                approachCase = "sideways";
+                                break;
+                            case 3:
+                                if (actual.getPhi() < 90)
+                                {
+                                    setTarget(new Coord(actual.getX() + pos3Offset * Math.cos(Math.toRadians(270 + actual.getPhi())), actual.getY() + pos3Offset * Math.sin(Math.toRadians(270 + actual.getPhi())), 0));
+                                } else
+                                {
+                                    setTarget(new Coord(actual.getX() + pos3Offset * Math.cos(Math.toRadians(actual.getPhi()-90)), actual.getY() + pos3Offset * Math.sin(Math.toRadians(actual.getPhi()-90)), 0));
+                                }
+                                approachCase = "sideways";
+                                break;
+                            case 4:
+                                if (actual.getPhi() < 90)
+                                {
+                                    setTarget(new Coord(actual.getX() + pos4Offset * Math.cos(Math.toRadians(270 + actual.getPhi())), actual.getY() + pos4Offset * Math.sin(Math.toRadians(270 + actual.getPhi())), 0));
+                                } else
+                                {
+                                    setTarget(new Coord(actual.getX() + pos4Offset * Math.cos(Math.toRadians(actual.getPhi()-90)), actual.getY() + pos4Offset * Math.sin(Math.toRadians(actual.getPhi()-90)), 0));
+                                }
+                                approachCase = "sideways";
+                                break;
+                            default:
+                                break;
+                        }
+                    }
+                    break;
+                    
+                case "sideways":
+                    if (target.inRangeXY(actual, toleranz))
+                    {
+                        ySpeed = 0f;
                         approachCase = "approache";
                     }
+                    else
+                    {
+                        ySpeed = aproachSpeed;
+                    }
+                    od.setVelocity(0f, ySpeed, 0f);
                     break;
 
                 case "approache":
