@@ -63,7 +63,7 @@ public class Drive implements MqttCallback
     private double distToMachine; //Distanz bis zur MPS
     private double infraredOffset; //Distanz des Infrarotsensors bis zum Rand des Robotinos.
     private double mpsSafetyDis; //Distanz die während des Rückwärtsfahren erreicht werden muss.
-    private double pos1Offset;
+    private double pos1Offset; //
     private double pos2Offset;
     private double pos3Offset;
     private double pos4Offset;
