@@ -27,7 +27,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 public class StateMachine implements Runnable, MqttCallback
 {
     private String phase = "PRE_GAME", subState = "CheckInit";//Providurisch!!!!
-    private String state;
+    private String state=null;
     private MqttCom mqttLocal;
     private MqttCom mqttGeneral;
     private MarkerDetection md;
@@ -53,6 +53,7 @@ public class StateMachine implements Runnable, MqttCallback
     private final int TIMEGOFIELD = 5000;
     private String zones;
     private String id;
+    private String tmpState=null;
     private final Coord[] startCoords;
     // private ColorDetection cd;
 
@@ -102,30 +103,34 @@ public class StateMachine implements Runnable, MqttCallback
 
     public void handlePause()
     {
-        switch (state)
+        if (!tmpState.equals(state))
         {
-            case "RUNNING":
-                try
-                {
-                    mqttLocal.sendString(PATHACTIONS, "play");
-                } catch (MqttException ex)
-                {
-                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                }
-                break;
-            case "WAIT_START":
-            case "PAUSED":
-            case "INIT":
-                try
-                {
-                    mqttLocal.sendString(PATHACTIONS, "pause");
-                } catch (MqttException ex)
-                {
-                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                }
-                break;
-            default:
-                break;
+            tmpState = state;
+            switch (state)
+            {
+                case "RUNNING":
+                    try
+                    {
+                        mqttLocal.sendString(PATHACTIONS, "play");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    break;
+                case "WAIT_START":
+                case "PAUSED":
+                case "INIT":
+                    try
+                    {
+                        mqttLocal.sendString(PATHACTIONS, "pause");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    break;
+                default:
+                    break;
+            }
         }
     }
 
@@ -134,6 +139,7 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handle()
     {
+        //handlePause();
         switch (phase)
         {
             case "PRE_GAME":
@@ -358,7 +364,7 @@ public class StateMachine implements Runnable, MqttCallback
      * Run Methode des Threads. Sie führt die handle Methode aus.
      */
     @Override
-    public void run()
+     public void run()
     {
         handle();
     }
@@ -440,7 +446,7 @@ public class StateMachine implements Runnable, MqttCallback
                 break;
             //Empfängt die Meldung, wenn die Farben erkannt wurden.
             case PATHCOLOR:
-                    subState = "Backwards";
+                subState = "Backwards";
                 break;
             default:
                 //System.out.println("Ungültiges topic!");

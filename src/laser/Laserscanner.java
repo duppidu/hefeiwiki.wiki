@@ -5,6 +5,7 @@
  */
 package laser;
 
+import comm.MqttCom;
 import drive.Coord;
 import static drive.Drive.actual;
 import laser.laserScanner.ILaserscanner;
@@ -24,7 +25,6 @@ import laser.scandatahandling.filters.ThresholdValueFilter;
 import laser.scandatahandling.lineExtraction.ExtractedLine;
 import laser.scandatahandling.lineExtraction.LineExtracter;
 import laser.scandatahandling.scandata.ScandataFactory;
-import static fieldcommander.ExploController.actParts;
 import fieldcommander.Zones;
 import java.awt.Point;
 import java.io.FileInputStream;
@@ -35,12 +35,16 @@ import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import main.StartUp;
+import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
+import org.eclipse.paho.client.mqttv3.MqttCallback;
+import org.eclipse.paho.client.mqttv3.MqttException;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
 
 /**
  *
  * @author Michael Johner
  */
-public class Laserscanner implements ILaserscannerListener, ILaserscannerOperator
+public class Laserscanner implements ILaserscannerListener, ILaserscannerOperator, MqttCallback
 {
     //Die Klasse wird Singleton gemacht
     private static final Laserscanner INSTANCE = new Laserscanner();
@@ -58,6 +62,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     //CoordinatesScandata cs;
     private LineExtracter le1 = new LineExtracter(80); //Instanzierung des Lineextracters mit Übergabe der Toleranz im Konstruktor
     private LineExtracter le2 = new LineExtracter(100);
+    private MqttCom mqttLocal;
     private Zones zo = new Zones();
     private AverageFilter averageFilter;
     private ThresholdValueFilter thresholdValueFilter;
@@ -71,7 +76,10 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     private int laserShift;             //Verschiebung des Lasers vom Mittelpunkt des Robotinos
     private int cntNoLine = 0;
     private final int measureCorners = 4;
-    private String laserIp;
+    private String laserIp, actZone;
+    private final String PATHACTZONE = "/robo/local/explo/newjob";
+    private final String BROKERLOCIP = "tcp://" + StartUp.cfg.robotIp + ":1883";
+    private final String CLIENTID = "Laserscanner";
 
     /**
      * Konstruktor. Verbindung zum Laser wird aufgebaut und die Verschiebung des
@@ -94,7 +102,10 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             FileInputStream fis1 = new FileInputStream("./config/drive.xml");
             prop.loadFromXML(fis1);
             laserShift = Integer.valueOf(prop.getProperty("laserShift"));
-        } catch (IOException | InterruptedException ex)
+            mqttLocal = new MqttCom(BROKERLOCIP, CLIENTID);
+            
+            mqttLocal.setCallback(this, PATHACTZONE);
+        } catch (IOException | InterruptedException | MqttException ex)
         {
             Logger.getLogger(Laserscanner.class.getName()).log(Level.SEVERE, null, ex);
         }
@@ -314,9 +325,10 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     public boolean calcPoint(ExtractedLine line)
     {
         int tmpx, tmpy, x, y, tmp;
-        String actZone = null;
-        String[] actZones = actParts;
         boolean outOfZone;
+        /*String actZone = null;
+        String[] actZones = actParts;
+        
         //Übernimmt je nach Robotinonummer ein anderes Feld
         switch (StartUp.cfg.roboNr)
         {
@@ -333,7 +345,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 System.out.println("Fail! I am no Robi like 1-3!");
                 break;
         }
-        actZone = "Z" + actZone;
+        actZone = "Z" + actZone;*/
         System.out.println("Zielzone: " + actZone);
         //Berechnung des Mittelpunktes von der Maschine
         tmpx = (line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x) / 2;
@@ -530,5 +542,23 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     {
         return distances;
 
+    }
+
+    @Override
+    public void connectionLost(Throwable thrwbl)
+    {
+        
+    }
+
+    @Override
+    public void messageArrived(String topic, MqttMessage message) throws Exception
+    {
+        actZone="Z"+message.toString();
+    }
+
+    @Override
+    public void deliveryComplete(IMqttDeliveryToken imdt)
+    {
+        
     }
 }
