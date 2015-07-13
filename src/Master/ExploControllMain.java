@@ -174,6 +174,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
          * Als erstes Wird die in der /config/cfg.xml gesetzte Teamfarbe
          * Überprüft
          */
+        int hei = 0;
         if (main.StartUp.cfg.teamColor.equals("Magenta")) {
             /**
              * Mit einer For-Schlaufe, wird das Array nach der Zahl 16
@@ -209,13 +210,14 @@ public class ExploControllMain implements MqttCallback, Runnable {
                                 if (!string[j].equals("0") && !string[j].isEmpty()) {
                                     exploJobs.add(string[j]);
                                     string[j] = "0";
-
+                                    hei++;
                                 }
                             }
                         }
                     }
                 }
             }
+            System.out.println("hei"+hei);
         }
         /**
          * Mit einer For-Schlaufe, wird das Array nach der Zahl 16 durchsucht.
@@ -304,8 +306,8 @@ public class ExploControllMain implements MqttCallback, Runnable {
     public static void main(String[] args) throws MqttException, Exception {
         ExploControllMain ex = new ExploControllMain();
         System.out.println("Variabeltest: " + ex.sendExploJobRobi1);
-        MqttCom mqttMaster = new MqttCom("tcp://172.26.0.2:1883", "ExploControllMain");
-        MqttCom mqttcLocal = new MqttCom("tcp://172.26.1.1:1883", "ExploControllMain");
+        MqttCom mqttMaster = new MqttCom("tcp://172.26.0.2:1883", "ExploControllMainMain");
+        MqttCom mqttcLocal = new MqttCom("tcp://172.26.1.1:1883", "ExploControllMainMain");
 
         mqttMaster.sendString("/field/refbox/zones", "-Z1-Z2-Z3-Z16-Z21-Z15-Z4");//Zonen von Refbox
 
