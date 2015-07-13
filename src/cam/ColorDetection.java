@@ -195,13 +195,13 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
                 switch (colorToTrack)
                 {
                     case "red":
-                        surchRed();
+                        searchRed();
                         break;
                     case "orange":
-                        surchOrange();
+                        searchOrange();
                         break;
                     case "green":
-                        surchGreen();
+                       searchGreen();
                         break;
 
                     default:
@@ -230,7 +230,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
      * detektiert werden kann. Die suche wird nur durch die Position
      * eingeschränkt.
      */
-    public void surchRed()
+    public void searchRed()
     {
         //Werte für Rot nicht leuchtend
         /*
@@ -284,7 +284,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
      * detektiert werden kann. Die suche wird nur durch die Position
      * eingeschränkt.
      */
-    public void surchOrange()
+    public void searchOrange()
     {
         //Werte für Orange nicht leuchtend
         /*
@@ -337,7 +337,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
      * detektiert werden kann. Die suche wird nur durch die Position
      * eingeschränkt.
      */
-    public void surchGreen()
+    public void searchGreen()
     {
         //Werte für Grün nicht Leuchtnend
         /*
