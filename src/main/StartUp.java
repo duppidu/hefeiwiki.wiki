@@ -106,7 +106,7 @@ public class StartUp
                 switch (cse)
                 {
                     case "start":
-                    System.out.println(Main.cfg.teamColor);
+                    System.out.println(StartUp.cfg.teamColor);
                         System.out.println("Initialize Waycontroller...");
                         wc = new WayController();
                         if (wc != null)
@@ -175,7 +175,7 @@ public class StartUp
 
             } catch (IOException ex)
             {
-                Logger.getLogger(Main.class.getName()).log(Level.SEVERE, null, ex);
+                Logger.getLogger(StartUp.class.getName()).log(Level.SEVERE, null, ex);
             }
 
         }
