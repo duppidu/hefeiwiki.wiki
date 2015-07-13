@@ -27,7 +27,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 public class StateMachine implements Runnable, MqttCallback
 {
     private String phase = "PRE_GAME", subState = "Wait";//Providurisch!!!!
-    private String state=null;
+    private String state="INIT";
     private MqttCom mqttLocal;
     private MqttCom mqttGeneral;
     private MarkerDetection md;
@@ -53,7 +53,7 @@ public class StateMachine implements Runnable, MqttCallback
     private final int TIMEGOFIELD = 5000;
     private String zones;
     private String id;
-    private String tmpState=null;
+    private String tmpState="";
     private final Coord[] startCoords;
     // private ColorDetection cd;
 
@@ -111,6 +111,7 @@ public class StateMachine implements Runnable, MqttCallback
                 case "RUNNING":
                     try
                     {
+                        System.out.println("schmul");
                         mqttLocal.sendString(PATHACTIONS, "play");
                     } catch (MqttException ex)
                     {
@@ -127,6 +128,7 @@ public class StateMachine implements Runnable, MqttCallback
                     {
                         Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                     }
+                    System.out.println("haaaalt stop");
                     break;
                 default:
                     break;
@@ -139,7 +141,6 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handle()
     {
-        //handlePause();
         switch (phase)
         {
             case "SETUP":
@@ -167,7 +168,7 @@ public class StateMachine implements Runnable, MqttCallback
             case "Wait":
                 if (state.equals("RUNNING"))
                 {
-                    subState="Checkinit";
+                    subState="CheckInit";
                 }
                 break;
             case "CheckInit":
@@ -234,16 +235,20 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handleExplo()
     {
+        //subState="Wait";
         switch (subState)
         {
             case "Wait":
-                subState = "StartExplo";//Provisorisch!!!!!
+                if (state.equals("RUNNING"))
+                {
+                    subState="StartExplo";
+                }
                 break;
             case "StartExplo":
             {
                 try
                 {
-                    mqttLocal.sendString(PATHSTATEZONES, zones);
+                    mqttLocal.sendString(PATHINPOS, "next");
                 } catch (MqttException ex)
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
@@ -337,6 +342,7 @@ public class StateMachine implements Runnable, MqttCallback
                 break;
             default:
                 System.out.println("Invalid substate: " + subState);
+                subState="Wait";
                 break;
         }
     }
@@ -370,6 +376,7 @@ public class StateMachine implements Runnable, MqttCallback
      public void run()
     {
         handle();
+        handlePause();
     }
 
     /**
@@ -416,9 +423,7 @@ public class StateMachine implements Runnable, MqttCallback
                 break;
             //Empfängt die aktuelle Spielphase von der Refbox.
             case PATHPHASE:
-                System.out.println("mach ändlech");
                 phase = message.toString();
-                System.out.println("jawohl");
                 break;
             //Empfängt die Bestätigung, dass die Position gesetzt wurde.
             case PATHINIT:
@@ -438,7 +443,7 @@ public class StateMachine implements Runnable, MqttCallback
             case PATHINPOS:
                 if (!phase.equals("SETUP"))
                 {
-                    if (!message.toString().equals("backwards"))
+                    if (!message.toString().equals("backwards") && !message.toString().equals("next"))
                     {
                         subState = message.toString();
                     }

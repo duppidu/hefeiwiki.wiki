@@ -56,7 +56,7 @@ public class Main {
                     }
                     break;
                 default:
-                    mainLogger.error("Startup In Default state");
+                    //mainLogger.error("Startup In Default state");
                     break;
             }
         }
