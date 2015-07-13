@@ -26,7 +26,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  */
 public class StateMachine implements Runnable, MqttCallback
 {
-    private String phase = "PRE_GAME", subState = "CheckInit";//Providurisch!!!!
+    private String phase = "PRE_GAME", subState = "Wait";//Providurisch!!!!
     private String state=null;
     private MqttCom mqttLocal;
     private MqttCom mqttGeneral;
@@ -142,7 +142,7 @@ public class StateMachine implements Runnable, MqttCallback
         //handlePause();
         switch (phase)
         {
-            case "PRE_GAME":
+            case "SETUP":
                 handleSetup();
                 break;
             case "EXPLORATION":
@@ -165,7 +165,10 @@ public class StateMachine implements Runnable, MqttCallback
         switch (subState)
         {
             case "Wait":
-
+                if (state.equals("RUNNING"))
+                {
+                    subState="Checkinit";
+                }
                 break;
             case "CheckInit":
                 if (roboOnField == roboNr - 1)
@@ -221,7 +224,7 @@ public class StateMachine implements Runnable, MqttCallback
 
                 break;
             default:
-                //System.out.println("Invalid subState: "+subState);
+                System.out.println("Invalid subState: "+subState);
                 break;
         }
     }
@@ -333,7 +336,7 @@ public class StateMachine implements Runnable, MqttCallback
 
                 break;
             default:
-                //System.out.println("Invalid substate: " + subState);
+                System.out.println("Invalid substate: " + subState);
                 break;
         }
     }
@@ -413,7 +416,9 @@ public class StateMachine implements Runnable, MqttCallback
                 break;
             //Empfängt die aktuelle Spielphase von der Refbox.
             case PATHPHASE:
+                System.out.println("mach ändlech");
                 phase = message.toString();
+                System.out.println("jawohl");
                 break;
             //Empfängt die Bestätigung, dass die Position gesetzt wurde.
             case PATHINIT:
@@ -431,7 +436,7 @@ public class StateMachine implements Runnable, MqttCallback
                 break;
             //Empfängt die aktuelle Position des Robotinos.
             case PATHINPOS:
-                if (!phase.equals("PRE_GAME"))
+                if (!phase.equals("SETUP"))
                 {
                     if (!message.toString().equals("backwards"))
                     {
