@@ -5,7 +5,6 @@
  */
 package stateMachine;
 
-import cam.ColorDetection;
 import cam.MarkerDetection;
 import comm.MqttCom;
 import drive.Coord;
@@ -441,10 +440,7 @@ public class StateMachine implements Runnable, MqttCallback
                 break;
             //Empfängt die Meldung, wenn die Farben erkannt wurden.
             case PATHCOLOR:
-                if (!message.toString().equals("start"))
-                {
                     subState = "Backwards";
-                }
                 break;
             default:
                 //System.out.println("Ungültiges topic!");

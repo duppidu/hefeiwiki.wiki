@@ -124,13 +124,13 @@ public class StartUp
                         if (ec != null)
                         {
                             System.out.println("Explocontroller Initialized!");
-                            cse = "initRef";
+                            cse = "gripper";
                         } else
                         {
                             System.out.println("Error with initializing Explocontroller!");
                         }
                         break;
-                    case "initRef":
+                    /*case "initRef":
                         System.out.println("Initialize Refbox...");
                         re = new PoeRefbox();
 
@@ -142,7 +142,7 @@ public class StartUp
                         {
                             System.out.println("Error with initializing Refbox!");
                         }
-                        break;
+                        break;*/
                         case "gripper":
                         System.out.println("Initialize ServoControl...");
                         sp = new ServoControl();

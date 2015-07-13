@@ -63,7 +63,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     private ThresholdValueFilter thresholdValueFilter;
     private List<IScanReflectionData> calculatedAverage;
     private ILaserscanner tim;
-
     private List<CoordinatesScandata> coordinates;
 
     private Point targetPoint, middlePoint;
@@ -197,7 +196,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                     System.out.println("No Line detected!");
                     status = "notDetected";
                     cntNoLine++;
-                    if (cntNoLine == measureCorners)
+                    if (cntNoLine >= measureCorners)
                     {
                         cntNoLine = 0;
                         cntMachine++;
@@ -214,12 +213,11 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                         line.getStartReflection().getPoint().y = line.getStartReflection().getPoint().y + laserShift;
 
                         //Berechnet die Länge der Linien mithilfe von Phytagoras
-                        x = line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x;
+                        x = line.getEndReflection(). getPoint().x - line.getStartReflection().getPoint().x;
                         y = line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y;
                         x = (int) Math.pow(x, 2);
                         y = (int) Math.pow(y, 2);
                         lenght = Math.sqrt(x + y);
-                        System.out.println("Länge: " + lenght);
 
                         /*Überschreiben aller Linien, die gelöscht werden müssen in ein
                          Array of boolean, weil die Einträge in einer Liste nach dem Löschen
@@ -280,7 +278,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                         System.out.println("No relevant Line detected!");
                         status = "notDetected";
                         cntNoLine++;
-                        if (cntNoLine == measureCorners)
+                        if (cntNoLine >= measureCorners)
                         {
                             cntNoLine = 0;
                             cntMachine++;
