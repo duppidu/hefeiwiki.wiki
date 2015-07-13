@@ -22,4 +22,8 @@
     <entry key="mpsSafetyDis">0.25</entry>
     <entry key="laserShift">103</entry>targetSearchTime
     <entry key="targetSearchTime">20</entry>
+    <entry key="pos1Offset">0.1</entry>
+    <entry key="pos2Offset">0.2</entry>
+    <entry key="pos3Offset">0.3</entry>
+    <entry key="pos4Offset">0.4</entry>
 </properties>
