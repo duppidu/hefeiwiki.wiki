@@ -15,51 +15,63 @@ import java.util.List;
  */
 public class Job implements Serializable
 {
- 
- private int startTime;
- private int endTime;
- private int deltaTime;
- private int product;
- 
+
+    private int startTime;
+    private int endTime;
+    private int deltaTime;
+    private int product;
+
     static List<Job> jobs = new ArrayList<>();//Liste mit allen Produkten
-    
-     public Job(int startTime, int endTime, int product, int deltaTime)
+
+    public Job(int startTime, int endTime, int product, int deltaTime)
     {
         this.startTime = startTime;
         this.endTime = endTime;
         this.product = product;
-        this.deltaTime=deltaTime;
+        this.deltaTime = deltaTime;
     }
 
     Job()
     {
-        
-    }
-    
-    public void saveJob(Job job)
-    {
-    jobs.add(job);    
-    }
-    
-    public void deltaTimeSort()
-    {
-    Job temp;
-    for(int i=0; i<=jobs.size(); i++)
-    {
-        if(jobs.get(i).deltaTime<=jobs.get(i+1).deltaTime)
-        {
-            temp=jobs.get(i);
-            
-        }
-    
-    }
-    
-    
-    
-        
+
     }
 
-  
+    public void saveJob(Job job)
+    {
+        jobs.add(job);
+    }
+
+    public void deltaTimeSort()
+    {
+        Job temp;
+        for (int i = jobs.size(); --i >= 0;)
+        {
+            System.out.println("i: "+i);
+            for (int j = 0; j < i ; j++)
+            {
+                System.out.println("j: "+j);
+                if (jobs.get(j).deltaTime > jobs.get(j + 1).deltaTime)
+                {
+                    System.out.println("change" + jobs.get(j) + " <<<<<with>>>>> " + jobs.get(j + 1));
+                    temp = jobs.get(j);
+                    jobs.set(j, jobs.get(j + 1));
+                    jobs.set(j + 1, temp);
+
+                } else
+                {
+                    System.out.println("no change");
+                }
+            }
+        }
+
+    }
+
+    @Override
+    public String toString()
+    {
+        return "Job{" + "startTime=" + startTime + ", endTime=" + endTime + ", deltaTime=" + deltaTime + ", product=" + product + '}';
+    }
+
     public int getStartTime()
     {
         return startTime;
@@ -99,6 +111,5 @@ public class Job implements Serializable
     {
         this.product = product;
     }
-    
-    
+
 }
