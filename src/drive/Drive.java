@@ -503,6 +503,7 @@ public class Drive implements MqttCallback
                 {
                     goToTargetCase = "accelerate";
                 }
+                cntZykl = 0;
                 break;
 
             case "accelerate":
@@ -521,6 +522,7 @@ public class Drive implements MqttCallback
                 {
                     goToTargetCase = "decelerate";
                 }
+                cntZykl = 0;
                 break;
 
             case "decelerate":
@@ -535,6 +537,7 @@ public class Drive implements MqttCallback
             case "machineAlign":
                 //An target ausrichten
                 done = align(target);
+                cntZykl = 0;
                 break;
 
             default:
