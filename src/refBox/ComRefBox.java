@@ -60,21 +60,22 @@ public class ComRefBox implements MqttCallback, Runnable
     private static org.apache.log4j.Logger machineLog, mainLog;
 
     // Daten aus dem Config-File werden in Variablen gespeichert.
-    private static final String TEAM_NAME = Main.cfg.teamName;
-    private static final String ENCRYPTION_KEY = Main.cfg.encKey;
-    private static final int JERSEY_NR = Main.cfg.roboNr;
-    private static final String ROBOT_NAME = Main.cfg.teamName + Main.cfg.roboNr;
-    private static final String HOST = Main.cfg.refBoxIp;
+    private static final String TEAM_NAME = StartUp.cfg.teamName;
+    private static final String ENCRYPTION_KEY = StartUp.cfg.encKey;
+    private static final int JERSEY_NR = StartUp.cfg.roboNr;
+    private static final String ROBOT_NAME = StartUp.cfg.teamName + StartUp.cfg.roboNr;
+    private static final String HOST = StartUp.cfg.refBoxIp;
 
     // Variablen für die Kommunikation mit dem Broker.
-    private MqttCom brokerLocal;
-    private MqttCom brokerCentral;
+    private MqttCom brokerLocal; //Broker der lokal auf dem Robotino läuft.
+    private MqttCom brokerCentral; //Broker der zentral auf einem RaspberryPi läuft.
     private static final String BROKERGAMEPHASE = "/robo/local/refbox/phase";
     private static final String BROKERGAMESTATE = "/robo/local/refbox/state";
     private static final String BROKERZONES = "/robo/local/refbox/zones";
     private static final String BROKERCENTRALZONES = "/field/refbox/zones";
     private static final String BROKERMACHINE = "/field/complete/machine";
     private static final String BROKERUSER = "ComRefBox";
+    private boolean firstSendFlag = false; // Initflag, dass die Zonen nur einmal auf den Broker geschickt werden.
 
     // Verbindungen zur Refbox
     private static ProtobufBroadcastPeer peerPublic;   //Zum Öffnen des öffentlichen Kanals.
@@ -101,7 +102,7 @@ public class ComRefBox implements MqttCallback, Runnable
 
     // Spielzustand
     private static GameState game; //Game Status aus der GameState Nachricht.
-    private static String gamePhase; //Aktuelle Spielphase (PRE_GAME, EXPLORATION, PRODUCTION, POST_GAME).
+    private static String gamePhase; //Aktuelle Spielphase (PRE_GAME, SETUP, EXPLORATION, PRODUCTION, POST_GAME).
     private static String gameState; //Aktueller Spielstatus (WAIT_START, RUNNING, PAUSED).
     private String lastGamePhase; //Vorherige Spielphase.
     private String lastGameState; //Vorheriger Spielstatus.
@@ -121,7 +122,7 @@ public class ComRefBox implements MqttCallback, Runnable
         ComRefBox.mainLog = LogFact.getMain(); //Hauptlogger
         ComRefBox.machineLog = LogFact.getMachine(); //Logger für die maschinenspezifischen Meldungen.
         // Verbindung zum Broker herstellen.
-//        comBroker();
+        comBroker();
         // Den öffentlichen Kanal aufbauen.
         setPeerPublic();
     }
@@ -186,7 +187,7 @@ public class ComRefBox implements MqttCallback, Runnable
         @Override
         public void handle_message(ByteBuffer in_msg, GeneratedMessage msg)
         {
-//            mainLog.debug(msg.getDescriptorForType().getFullName()); // Schreibt die Namen der ankommenden Nachrichten in das Logfile.
+            mainLog.info(msg.getDescriptorForType().getFullName()); // Schreibt die Namen der ankommenden Nachrichten in das Logfile.
             // Falls die Nachricht ein BeaconSignal ist, 
             // wird die Methode recvBeacon aufgerufen und der Nachrichtenbuffer mitgegeben.
             if (msg instanceof BeaconSignal)
@@ -283,7 +284,7 @@ public class ComRefBox implements MqttCallback, Runnable
                         setTeamColor(TEAM_COLOR).
                         setPose(pos).
                         build();
-                mainLog.debug(beaconSignal);
+                mainLog.debug("BeaconSignal from " + ROBOT_NAME + " is sended");
 //                mainLog.debug("Ich bin Nr: " + beaconSignal.getNumber()
 //                              + " Team: " + beaconSignal.getTeamName()
 //                              + " Peer: " + beaconSignal.getPeerName()
@@ -354,8 +355,8 @@ public class ComRefBox implements MqttCallback, Runnable
             gameState = game.getState().name();
             if (!gamePhase.equals(lastGamePhase) | !gameState.equals(lastGameState))
             {
-//                brokerLocal.sendString(BROKERGAMEPHASE, gamePhase);
-//                brokerLocal.sendString(BROKERGAMESTATE, gameState);
+                brokerLocal.sendString(BROKERGAMEPHASE, gamePhase);
+                brokerLocal.sendString(BROKERGAMESTATE, gameState);
                 lastGamePhase = gamePhase;
                 lastGameState = gameState;
             }
@@ -419,7 +420,7 @@ public class ComRefBox implements MqttCallback, Runnable
                 }
             }
         }
-        catch (InvalidProtocolBufferException /*| MqttException*/ e)
+        catch (InvalidProtocolBufferException | MqttException e)
         {
             mainLog.fatal("Error while parsing game state or not send to the Broker. Message: " + e.getMessage());
         }
@@ -454,25 +455,53 @@ public class ComRefBox implements MqttCallback, Runnable
 
             zoneList = info.getZonesList();
             int[] zarray = new int[12];
-            for (int i = 0; i < 12; i++)
+            switch (TEAM_COLOR.name())
             {
-                if (zoneList.get(i).toString().contains(TEAM_COLOR.name()))
+                case "CYAN":
+                    for (int i = 0; i < 12; i++)
+                    {
+                        zarray[i] = zoneList.get(i).getZone().getNumber();
+                    }
+                    break;
+                case "MAGENTA":
+                    for (int i = 0; i < 12; i++)
+                    {
+                        zarray[i] = zoneList.get(i + 12).getZone().getNumber();
+                    }
+                    break;
+                default:
+                    mainLog.debug("No Teamname to set the Zones in Explo.");
+            }
+//            for (int i = 0; i < 12; i++)
+//            {
+//                if (zoneList.get(i).toString().contains(TEAM_COLOR.name()))
+//                {
+//                    zarray[i] = zoneList.get(i).getZone().getNumber();
+//                }
+//            }
+            if (!firstSendFlag)
+            {
+                try
                 {
-                    zarray[i] = zoneList.get(i).getZone().getNumber();
+                    firstSendFlag = true;
+                    brokerCentral.sendString(BROKERCENTRALZONES, "-Z" + zarray[0]
+                                                                 + "-Z" + zarray[1]
+                                                                 + "-Z" + zarray[2]
+                                                                 + "-Z" + zarray[3]
+                                                                 + "-Z" + zarray[4]
+                                                                 + "-Z" + zarray[5]
+                                                                 + "-Z" + zarray[6]
+                                                                 + "-Z" + zarray[7]
+                                                                 + "-Z" + zarray[8]
+                                                                 + "-Z" + zarray[9]
+                                                                 + "-Z" + zarray[10]
+                                                                 + "-Z" + zarray[11]);
+                }
+                catch (MqttException ex)
+                {
+                    mainLog.error("Error while send the zones to Broker: " + ex.getMessage());
                 }
             }
-//            brokerLocal.sendString(BROKERZONES, "-Z" + zarray[1]
-//                          + "-Z" + zarray[2]
-//                          + "-Z" + zarray[3]
-//                          + "-Z" + zarray[4]
-//                          + "-Z" + zarray[5]
-//                          + "-Z" + zarray[6]
-//                          + "-Z" + zarray[7]
-//                          + "-Z" + zarray[8]
-//                          + "-Z" + zarray[9]
-//                          + "-Z" + zarray[10]
-//                          + "-Z" + zarray[11]
-//                          + "-Z" + zarray[12];);
             mainLog.debug("-Z" + zarray[0]
                           + "-Z" + zarray[1]
                           + "-Z" + zarray[2]
@@ -599,7 +628,7 @@ public class ComRefBox implements MqttCallback, Runnable
         // Das Objekt Maschine über den Broker enthält die Koordinaten
         // Mit der Methode fieldcommander.Zones.zoneDetector() kann die Zone herausgefunden werden. 
         Zones z = new Zones();
-        String zoneString = z.zoneDedector(discovMachine.getCoord());
+        String zoneString = z.zoneDetector(discovMachine.getCoord());
         Zone machineZone;
         switch (zoneString)
         {

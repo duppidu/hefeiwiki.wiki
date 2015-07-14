@@ -66,7 +66,7 @@ public class Zones
      
    
 
-     public String zoneDedector(Coord coord)
+     public String zoneDetector(Coord coord)
     {
         
         if ((coord.getX() >= this.getCoord(1).getX()-this.getLength() && coord.getX() <= this.getCoord(1).getX()) && (coord.getY() >= this.getCoord(1).getY() && coord.getY() <= this.getCoord(1).getY()+this.getHeight()))//Zone Z1

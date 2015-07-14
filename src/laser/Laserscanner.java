@@ -374,8 +374,8 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
          überprüft mit dem zoneDetector ob der Punkt im richtigen Feld liegt.
          */
         Coord test=calcPointField(targetPoint, middlePoint, actual);
-        System.out.println("Berechnete Zone: "+zo.zoneDedector(test));
-        if (actZone.equals(zo.zoneDedector(test)))
+        System.out.println("Berechnete Zone: "+zo.zoneDetector(test));
+        if (actZone.equals(zo.zoneDetector(test)))
         {
             outOfZone = false;
         } else
