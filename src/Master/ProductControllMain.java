@@ -7,8 +7,12 @@ import comm.MqttCom;
 import drive.Coord;
 import fieldcommander.ExploController;
 import java.io.ByteArrayInputStream;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -18,8 +22,9 @@ import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
+
 /**
- * 
+ *
  * @author Felix Bärtschi, Lukas Hofmann
  */
 public class ProductControllMain implements MqttCallback, Runnable
@@ -37,14 +42,18 @@ public class ProductControllMain implements MqttCallback, Runnable
     private final String PathMqttUser = "ProductControll";
     private final String PathNewJob = "/robo/local/job/newjob";//Robi 1
     private final String NeedJob = "/field/job/getjob";//Master PC
- 
+    private final String PhathNewJob = "/field/job/newjob";
+
     private final String ipMaster = "tcp://172.26.0.2:1883";
     private final String IpRobi1 = "tcp://172.26.1.1:1883";
     private final String IpRobi2 = "tcp://172.26.1.2:1883";
     private final String IpRobi3 = "tcp://172.26.1.3:1883";
 
     static List<Integer> jobs = new ArrayList<>();//Speichern von allen Jobs
+
     
+
+
     private static org.apache.log4j.Logger pc;
 
     /**
@@ -55,13 +64,13 @@ public class ProductControllMain implements MqttCallback, Runnable
     public ProductControllMain() throws MqttException
     {
         //ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
-        
+
         mqttRobi1 = new MqttCom(IpRobi1, PathMqttUser);
         //mqttRobi2 = new MqttCom(IpRobi2, PathMqttUser);
         //mqttRobi3 = new MqttCom(IpRobi3, PathMqttUser);
         mqttMaster = new MqttCom(ipMaster, PathMqttUser);
-        
-        mqttMaster.setCallback(this,NeedJob);
+
+        mqttMaster.setCallback(this, NeedJob);
         ProductControllMain.pc = LogFact.getMaster();// Logger
         StartUp.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
     }
@@ -78,7 +87,6 @@ public class ProductControllMain implements MqttCallback, Runnable
     public void messageArrived(String topic, MqttMessage message) throws Exception
     {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
-
 
         /**
          * Auswahl des Robis
@@ -99,17 +107,21 @@ public class ProductControllMain implements MqttCallback, Runnable
             {
                 sendJobRobi3 = true;
                 pc.debug("Message: Need Job From Robotino 3");
-                
+
             }
 
         }
+         if (topic.equals(PhathNewJob))
+         {
+         //in Arbeit
+         }
 
     }
 
     @Override
     public void run()
     {
-        
+
         if (sendJobRobi1)//Auftrag für Robi1
         {
             try
@@ -123,30 +135,30 @@ public class ProductControllMain implements MqttCallback, Runnable
             }
         }
         /*
-        if (sendJobRobi2)//Auftrag für Robi2
-        {
-            try
-            {
+         if (sendJobRobi2)//Auftrag für Robi2
+         {
+         try
+         {
 
-                mqttRobi2.sendString(PathNewJob, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
-                sendJobRobi2 = false;//Reset von Sendebefehl
-            } catch (MqttException ex)
-            {
-                Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
-            }
-        }
-        if (sendJobRobi3)//Auftrag ür Robi3
-        {
-            try
-            {
+         mqttRobi2.sendString(PathNewJob, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
+         sendJobRobi2 = false;//Reset von Sendebefehl
+         } catch (MqttException ex)
+         {
+         Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
+         }
+         }
+         if (sendJobRobi3)//Auftrag ür Robi3
+         {
+         try
+         {
 
-                mqttRobi3.sendString(PathNewJob, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
-                sendJobRobi3 = false;//Reset von Sendebefehl
-            } catch (MqttException ex)
-            {
-                Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
-            }
-        }*/
+         mqttRobi3.sendString(PathNewJob, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
+         sendJobRobi3 = false;//Reset von Sendebefehl
+         } catch (MqttException ex)
+         {
+         Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
+         }
+         }*/
     }
 
     /**
@@ -169,7 +181,7 @@ public class ProductControllMain implements MqttCallback, Runnable
                         pc.debug("Found Job: " + k);// Log Entry
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
-                        pc.debug("Removed Job: "+k);// Log Entry
+                        pc.debug("Removed Job: " + k);// Log Entry
                         i = jobs.size();//beenden der Schleife
                         k = 3;//beenden der Schleife
                         pc.debug("Return Job and Continue");// Log Entry
@@ -186,7 +198,7 @@ public class ProductControllMain implements MqttCallback, Runnable
                         pc.debug("Found Job: " + k);// Log Entry
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
-                        pc.debug("Removed Job: "+k);// Log Entry
+                        pc.debug("Removed Job: " + k);// Log Entry
                         i = jobs.size();//beenden der Schleife
                         k = 3;//beenden der Schleife
                         pc.debug("Return Job and Continue");// Log Entry
@@ -202,7 +214,7 @@ public class ProductControllMain implements MqttCallback, Runnable
                         pc.debug("Found Job: " + k);// Log Entry
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
-                        pc.debug("Removed Job: "+k);// Log Entry
+                        pc.debug("Removed Job: " + k);// Log Entry
                         i = jobs.size();//beenden der Schleife
                         k = 3;//beenden der Schleife
                         pc.debug("Return Job and Continue");// Log Entry
@@ -218,7 +230,7 @@ public class ProductControllMain implements MqttCallback, Runnable
                         pc.debug("Found Job: " + k);// Log Entry
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
-                        pc.debug("Removed Job: "+k);// Log Entry
+                        pc.debug("Removed Job: " + k);// Log Entry
                         i = jobs.size();//beenden der Schleife
                         k = 3;//beenden der Schleife
                         pc.debug("Return Job and Continue");// Log Entry
@@ -250,29 +262,50 @@ public class ProductControllMain implements MqttCallback, Runnable
 
     }
 
-    public static void main(String[] args) throws MqttException
+    public String time()
     {
+        DateFormat formatter = new SimpleDateFormat("HHmmss");
+        formatter.setTimeZone(TimeZone.getTimeZone("GMT+2:00"));
+        return formatter.format(new Date());
+
+    }
+
+    public static void main(String[] args) throws MqttException, InterruptedException
+    {
+
+        //ProductControllMain pc = new ProductControllMain();
+        Job j=new Job();
+        /*  pc.jobs.add(3);
+         pc.jobs.add(0);
+         pc.jobs.add(1);
+         pc.jobs.add(1);
+         pc.jobs.add(1);
+         pc.jobs.add(2);
+         pc.jobs.add(3);
+         MqttCom mqtt = new MqttCom("tcp://172.26.0.2:1883", "test");
+         mqtt.sendString("/field/job/getjob", "1");*/
+
+     
         
-        ProductControllMain pc = new ProductControllMain();
-        pc.jobs.add(3);
-        pc.jobs.add(0);
-        pc.jobs.add(1);
-        pc.jobs.add(1);
-        pc.jobs.add(1);
-        pc.jobs.add(2);
-        pc.jobs.add(3);
-        MqttCom mqtt = new MqttCom("tcp://172.26.0.2:1883", "test");
-        mqtt.sendString("/field/job/getjob", "1");
+        j.saveJob(new Job(1,2,3,4));
         
-            //testcommit
-            //Testcommit
+ 
+        System.out.println("Product: "+j.jobs.get(0).getProduct());
+        System.out.println("DeltaTime: "+j.jobs.get(0).getDeltaTime());
+        System.out.println("EndTime: "+j.jobs.get(0).getEndTime());
+        System.out.println("StartTime: "+j.jobs.get(0).getStartTime());
+       
+
+
+        //testcommit
+        //Testcommit
         /*
-        System.out.println("Size: " + pc.jobs.size());
-        System.out.println(pc.jobHandler());
-        System.out.println("New Size: " + pc.jobs.size());
-        System.out.println(pc.jobHandler());
-        System.out.println("New Size: " + pc.jobs.size());
-        */
+         System.out.println("Size: " + pc.jobs.size());
+         System.out.println(pc.jobHandler());
+         System.out.println("New Size: " + pc.jobs.size());
+         System.out.println(pc.jobHandler());
+         System.out.println("New Size: " + pc.jobs.size());
+         */
     }
 
 }
