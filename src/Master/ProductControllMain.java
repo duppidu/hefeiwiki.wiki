@@ -287,14 +287,30 @@ public class ProductControllMain implements MqttCallback, Runnable
 
      
         
-        j.saveJob(new Job(1,2,3,4));
+        j.saveJob(new Job(12,2,73,41));//1
+        j.saveJob(new Job(13,232,83,24));//2
+        j.saveJob(new Job(15,32,3,84));//3
+        j.saveJob(new Job(51,22,30,94));//4
+        j.saveJob(new Job(81,24,23,4));//5
+        j.saveJob(new Job(81,24,23,4));//6
         
+
+        j.deltaTimeSort();
+
+        
+        System.out.println("Platz 0: "+j.jobs.get(0).getDeltaTime());//1
+         System.out.println("Platz 1: "+j.jobs.get(1).getDeltaTime());//2
+          System.out.println("Platz 2: "+j.jobs.get(2).getDeltaTime());//3
+           System.out.println("Platz 3: "+j.jobs.get(3).getDeltaTime());//4
+            System.out.println("Platz 4: "+j.jobs.get(4).getDeltaTime());//5
+             System.out.println("Platz 5: "+j.jobs.get(5).getDeltaTime());//6
+            
  
-        System.out.println("Product: "+j.jobs.get(0).getProduct());
+        /*System.out.println("Product: "+j.jobs.get(0).getProduct());
         System.out.println("DeltaTime: "+j.jobs.get(0).getDeltaTime());
         System.out.println("EndTime: "+j.jobs.get(0).getEndTime());
         System.out.println("StartTime: "+j.jobs.get(0).getStartTime());
-       
+       */
 
 
         //testcommit
