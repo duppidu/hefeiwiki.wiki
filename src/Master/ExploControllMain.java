@@ -186,7 +186,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
                  * Ist die Zahl 16 gefunden, Wird die Zahl in der List
                  * hinzugefügt und der Arrayplatz mit 0 überschrieben.
                  */
-                if (string[k].equals("16")) {
+                if (string[k].equals("17")) {
                     exploJobs.add(string[k]);
                     string[k] = "0";
 
@@ -307,10 +307,10 @@ public class ExploControllMain implements MqttCallback, Runnable {
         ExploControllMain ex = new ExploControllMain();
 
         //System.out.println("Variabeltest: " + ex.sendExploJobRobi1);
-        MqttCom mqttMaster = new MqttCom("tcp://172.26.0.2:1883", "ExploControllMainMain");
+       // MqttCom mqttMaster = new MqttCom("tcp://172.26.0.2:1883", "ExploControllMainMain");
         //MqttCom mqttcLocal = new MqttCom("tcp://172.26.1.1:1883", "ExploControllMainMain");
         
-        mqttMaster.sendString("/field/refbox/zones", "-Z1-Z2-Z3-Z16-Z21-Z15-Z4");//Zonen von Refbox
+        //mqttMaster.sendString("/field/refbox/zones", "-Z1-Z2-Z3-Z16-Z21-Z15-Z4");//Zonen von Refbox
         /**
         Thread.sleep(2000);
 

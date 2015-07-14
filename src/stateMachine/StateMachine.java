@@ -248,7 +248,7 @@ public class StateMachine implements Runnable, MqttCallback
             {
                 try
                 {
-                    mqttLocal.sendString(PATHINPOS, "next");
+                    mqttLocal.sendString(PATHSTATEZONES, "start");
                 } catch (MqttException ex)
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
