@@ -13,6 +13,7 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import refBox.PoeRefbox;
 import com.tinkerforge.NotConnectedException;
 import com.tinkerforge.TimeoutException;
+import fieldcommander.ExploControllLocal;
 import servo.ServoControl;
 import stateMachine.StateMachine;
 
@@ -90,7 +91,7 @@ public class StartUp
     private static void programStartup() throws MqttException, InterruptedException, IOException, TimeoutException, NotConnectedException
     {
         WayController wc = null;
-        ExploController ec = null;
+        ExploControllLocal ec = null;
         PoeRefbox re = null;
         //ColorDetection cd = null;
         StateMachine sm = null;
@@ -120,17 +121,17 @@ public class StartUp
                         break;
                     case "initExplo":
                         System.out.println("Initialize Explocontroller");
-                        ec = new ExploController();
+                        ec = new ExploControllLocal();
                         if (ec != null)
                         {
                             System.out.println("Explocontroller Initialized!");
-                            cse = "gripper";
+                            cse = "initRef";
                         } else
                         {
                             System.out.println("Error with initializing Explocontroller!");
                         }
                         break;
-                    /*case "initRef":
+                    case "initRef":
                         System.out.println("Initialize Refbox...");
                         re = new PoeRefbox();
 
@@ -142,7 +143,7 @@ public class StartUp
                         {
                             System.out.println("Error with initializing Refbox!");
                         }
-                        break;*/
+                        break;
                         case "gripper":
                         System.out.println("Initialize ServoControl...");
                         sp = new ServoControl();

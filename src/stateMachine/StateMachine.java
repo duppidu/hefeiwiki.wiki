@@ -26,8 +26,8 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  */
 public class StateMachine implements Runnable, MqttCallback
 {
-    private String phase = "PRE_GAME", subState = "CheckInit";//Providurisch!!!!
-    private String state;
+    private String phase = "PRE_GAME", subState = "Wait";//Providurisch!!!!
+    private String state="INIT";
     private MqttCom mqttLocal;
     private MqttCom mqttGeneral;
     private MarkerDetection md;
@@ -53,6 +53,7 @@ public class StateMachine implements Runnable, MqttCallback
     private final int TIMEGOFIELD = 5000;
     private String zones;
     private String id;
+    private String tmpState="";
     private final Coord[] startCoords;
     // private ColorDetection cd;
 
@@ -102,30 +103,36 @@ public class StateMachine implements Runnable, MqttCallback
 
     public void handlePause()
     {
-        switch (state)
+        if (!tmpState.equals(state))
         {
-            case "RUNNING":
-                try
-                {
-                    mqttLocal.sendString(PATHACTIONS, "play");
-                } catch (MqttException ex)
-                {
-                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                }
-                break;
-            case "WAIT_START":
-            case "PAUSED":
-            case "INIT":
-                try
-                {
-                    mqttLocal.sendString(PATHACTIONS, "pause");
-                } catch (MqttException ex)
-                {
-                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                }
-                break;
-            default:
-                break;
+            tmpState = state;
+            switch (state)
+            {
+                case "RUNNING":
+                    try
+                    {
+                        System.out.println("schmul");
+                        mqttLocal.sendString(PATHACTIONS, "play");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    break;
+                case "WAIT_START":
+                case "PAUSED":
+                case "INIT":
+                    try
+                    {
+                        mqttLocal.sendString(PATHACTIONS, "pause");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    System.out.println("haaaalt stop");
+                    break;
+                default:
+                    break;
+            }
         }
     }
 
@@ -136,7 +143,7 @@ public class StateMachine implements Runnable, MqttCallback
     {
         switch (phase)
         {
-            case "PRE_GAME":
+            case "SETUP":
                 handleSetup();
                 break;
             case "EXPLORATION":
@@ -159,7 +166,10 @@ public class StateMachine implements Runnable, MqttCallback
         switch (subState)
         {
             case "Wait":
-
+                if (state.equals("RUNNING"))
+                {
+                    subState="CheckInit";
+                }
                 break;
             case "CheckInit":
                 if (roboOnField == roboNr - 1)
@@ -215,7 +225,7 @@ public class StateMachine implements Runnable, MqttCallback
 
                 break;
             default:
-                //System.out.println("Invalid subState: "+subState);
+                System.out.println("Invalid subState: "+subState);
                 break;
         }
     }
@@ -225,16 +235,20 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handleExplo()
     {
+        //subState="Wait";
         switch (subState)
         {
             case "Wait":
-                subState = "StartExplo";//Provisorisch!!!!!
+                if (state.equals("RUNNING"))
+                {
+                    subState="StartExplo";
+                }
                 break;
             case "StartExplo":
             {
                 try
                 {
-                    mqttLocal.sendString(PATHSTATEZONES, zones);
+                    mqttLocal.sendString(PATHINPOS, "next");
                 } catch (MqttException ex)
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
@@ -327,7 +341,8 @@ public class StateMachine implements Runnable, MqttCallback
 
                 break;
             default:
-                //System.out.println("Invalid substate: " + subState);
+                System.out.println("Invalid substate: " + subState);
+                subState="Wait";
                 break;
         }
     }
@@ -358,9 +373,10 @@ public class StateMachine implements Runnable, MqttCallback
      * Run Methode des Threads. Sie führt die handle Methode aus.
      */
     @Override
-    public void run()
+     public void run()
     {
         handle();
+        handlePause();
     }
 
     /**
@@ -425,9 +441,9 @@ public class StateMachine implements Runnable, MqttCallback
                 break;
             //Empfängt die aktuelle Position des Robotinos.
             case PATHINPOS:
-                if (!phase.equals("PRE_GAME"))
+                if (!phase.equals("SETUP"))
                 {
-                    if (!message.toString().equals("backwards"))
+                    if (!message.toString().equals("backwards") && !message.toString().equals("next"))
                     {
                         subState = message.toString();
                     }
@@ -440,7 +456,7 @@ public class StateMachine implements Runnable, MqttCallback
                 break;
             //Empfängt die Meldung, wenn die Farben erkannt wurden.
             case PATHCOLOR:
-                    subState = "Backwards";
+                subState = "Backwards";
                 break;
             default:
                 //System.out.println("Ungültiges topic!");

@@ -1,16 +1,16 @@
-
 package cam;
 
 import java.io.Serializable;
 
 /**
  *
- * @author thomas.duppenthaler 
- * Falls On und Flashing beides False ist leuchtet die Lampe nicht
+ * @author thomas.duppenthaler Falls On und Flashing beides False ist leuchtet
+ * die Lampe nicht
  */
 public class Lamps implements Serializable
 {
     boolean redOn, redFlashing, orangeOn, orangeFlashing, greenOn, greenFlashing;
+    String status = "status unknown";
 
     /**
      * Konstruktor bei welchem alle werte mitgegeben werden können. Dieser wird
@@ -114,7 +114,7 @@ public class Lamps implements Serializable
     /**
      * Rückgabe ob Rot blinkt
      *
-     * @return  boolean   
+     * @return boolean
      */
     public boolean isRedFlashing()
     {
@@ -159,6 +159,58 @@ public class Lamps implements Serializable
     public boolean isGreenFlashing()
     {
         return greenFlashing;
+    }
+/**
+ * Gibt den Status der Maschine zurück der über die Lampenerkennung ermittelt wurde
+ * @return String mit dem Status der Maschine
+ */
+    public String getStatus()
+    {
+        
+        //Die Maschine ist Hardware technisch offline und muss von einem Verantwortlichen resetet werden
+        
+        if (redOn == false && redFlashing == false && orangeOn == false && orangeFlashing == false && greenOn == false && greenFlashing == false)
+        {
+            status = "offline";
+        }
+
+        //Die Maschine ist ausser Betrieb
+        else if (redOn == true)
+        {
+            status = "outOfOrder";
+        }
+        
+        //Die Maschine ist bereit und funktioniert
+        else if (greenOn == true)
+        {
+            status = "ready";
+        }
+        
+        //Die Maschine hat einen Befehl erhalten und akzeptiert
+        else if (greenFlashing == true)
+        {
+            status = "accepted";
+        }
+        
+        //Die Maschine ist beschäftigt
+        else if (orangeOn == true)
+        {
+            status = "busy";
+        }
+        
+        //Die Maschine ist defekt
+        else if (redFlashing == true && orangeFlashing == true)
+        {
+            status = "broken";
+        }
+        
+        //Das erkannte Bild ist in der Produktion nicht möglich zu erhalten
+        //Falls dies doch erkannt wird traf ein Fehler bei der Dedektierung ein.
+        else
+        {
+            status="notPosible";
+        }
+        return status;
     }
 
     /**
