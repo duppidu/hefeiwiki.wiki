@@ -17,6 +17,7 @@ import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
+import static drive.Drive.actual;
 
 /**
  * Die StateMachine steuert die Abläufe der verschiedenen Spielphasen, sofern
@@ -26,6 +27,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  */
 public class StateMachine implements Runnable, MqttCallback
 {
+
     private String phase = "PRE_GAME", subState = "Wait";//Providurisch!!!!
     private String state = "INIT";
     private MqttCom mqttLocal;
@@ -34,7 +36,7 @@ public class StateMachine implements Runnable, MqttCallback
     private final String BROKERLOCIP = "tcp://" + StartUp.cfg.robotIp + ":1883";
     private final String BROKERGENIP = "tcp://" + StartUp.cfg.mqttBrokerIp + ":1883";
     private final int roboNr = StartUp.cfg.roboNr;
-    private final String CLIENTID = "StateMachine"+roboNr;
+    private final String CLIENTID = "StateMachine" + roboNr;
     private final String PATHACTIONS = "/robo/local/pos/actions";
     private final String PATHINPOS = "/robo/local/pos/inpos";
     private final String PATHTAG = "/robo/local/cam/tag";
@@ -199,7 +201,6 @@ public class StateMachine implements Runnable, MqttCallback
             }
             break;
             case "DriveToField":
-            {
                 Coord target = null;
                 target = startCoords[roboNr - 1];
 
@@ -212,16 +213,28 @@ public class StateMachine implements Runnable, MqttCallback
                     mqttLocal.send(PATHTARGET, target);
                     Thread.sleep(100);
                     mqttLocal.sendString(PATHACTIONS, "goToTarget");
-                    Thread.sleep(TIMEGOFIELD);
-                    mqttGeneral.sendString(PATHONFIELD, "" + roboNr);
+
                 } catch (MqttException | InterruptedException ex)
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                subState = "Wait";
+                subState = "WaitToField";
                 System.out.println("DriveToField");
-            }
-            break;
+                break;
+            case "WaitToField":
+                if (actual.getY() < 0)
+                {
+                    try
+                    {
+                        mqttGeneral.sendString(PATHONFIELD, "" + roboNr);
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    subState = "Wait";
+                }
+                System.out.println("WaitToField");
+                break;
             default:
                 System.out.println("Invalid subState: " + subState);
                 break;
