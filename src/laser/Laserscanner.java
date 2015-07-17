@@ -183,7 +183,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             status = "noLine";
             cntMachine++;
             cntNoLine = 0;
-            System.out.println("halal");
         } else
         {
             boolean exist = false;
@@ -199,11 +198,9 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             }
             if (exist)
             {
-                System.out.println("koscher");
                 //Überprüfen ob bis jetzt relevante Linien gefunden wurden
                 if (filteredVectors2.isEmpty())
                 {
-                    System.out.println("drägedi");
                     System.out.println("No Line detected!");
                     status = "notDetected";
                     cntNoLine++;
@@ -285,7 +282,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                     //Überprüfung ob relevante Linien existieren
                     if (filteredVectors2.isEmpty())
                     {
-                        System.out.println("dürüm");
                         System.out.println("No relevant Line detected!");
                         status = "notDetected";
                         cntNoLine++;
