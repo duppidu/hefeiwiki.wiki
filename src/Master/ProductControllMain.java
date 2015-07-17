@@ -262,13 +262,7 @@ public class ProductControllMain implements MqttCallback, Runnable
 
     }
 
-    public String time()
-    {
-        DateFormat formatter = new SimpleDateFormat("HHmmss");
-        formatter.setTimeZone(TimeZone.getTimeZone("GMT+2:00"));
-        return formatter.format(new Date());
-
-    }
+    
 
     public static void main(String[] args) throws MqttException, InterruptedException
     {
