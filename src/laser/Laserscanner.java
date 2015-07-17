@@ -61,7 +61,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
 
     //CoordinatesScandata cs;
     private LineExtracter le1 = new LineExtracter(80); //Instanzierung des Lineextracters mit Übergabe der Toleranz im Konstruktor
-    private LineExtracter le2 = new LineExtracter(100);
+    private LineExtracter le2 = new LineExtracter(50);
     private MqttCom mqttLocal;
     private Zones zo = new Zones();
     private AverageFilter averageFilter;

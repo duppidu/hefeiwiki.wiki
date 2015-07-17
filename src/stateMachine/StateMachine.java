@@ -131,6 +131,7 @@ public class StateMachine implements Runnable, MqttCallback
                     System.out.println("haaaalt stop");
                     break;
                 default:
+                    System.out.println("Invalid State:"+phase);
                     break;
             }
         }
@@ -143,6 +144,8 @@ public class StateMachine implements Runnable, MqttCallback
     {
         switch (phase)
         {
+            case "PRE_GAME":
+                break;
             case "SETUP":
                 handleSetup();
                 break;
@@ -221,9 +224,6 @@ public class StateMachine implements Runnable, MqttCallback
                 System.out.println("DriveToField");
             }
             break;
-            case "Break":
-
-                break;
             default:
                 System.out.println("Invalid subState: "+subState);
                 break;
@@ -243,6 +243,7 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     subState="StartExplo";
                 }
+                System.out.println("Wait");
                 break;
             case "StartExplo":
             {
@@ -337,9 +338,6 @@ public class StateMachine implements Runnable, MqttCallback
                 subState = "Explo";
                 System.out.println("Backwards");
                 break;
-            case "Break":
-
-                break;
             default:
                 System.out.println("Invalid substate: " + subState);
                 subState="Wait";
@@ -355,9 +353,6 @@ public class StateMachine implements Runnable, MqttCallback
         switch (subState)
         {
             case "Work":
-
-                break;
-            case "Break":
 
                 break;
             case "Error":

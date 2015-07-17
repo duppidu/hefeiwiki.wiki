@@ -45,10 +45,10 @@ public class ExploControllMain implements MqttCallback, Runnable {
     private final String PATHNEEDEXPLOJOB = "/field/explo/getjob";//Master PC
     private final String PATHZONE = "/field/refbox/zones";//Erhaltene Zonen von Refbox
 
-    private final String IpMaster = "tcp://172.26.0.2:1883";
-    private final String IpRobi1 = "tcp://172.26.1.1:1883";
-    private final String IpRobi2 = "tcp://172.26.1.2:1883";
-    private final String IpRobi3 = "tcp://172.26.1.3:1883";
+    private final String IpMaster = "tcp://172.20.0.2:1883";
+    private final String IpRobi1 = "tcp://172.20.1.1:1883";
+    private final String IpRobi2 = "tcp://172.20.1.2:1883";
+    private final String IpRobi3 = "tcp://172.20.1.3:1883";
 
     static List<String> exploJobs = new ArrayList<>();//Speichern von allen ExploJobs
 
@@ -328,8 +328,8 @@ public class ExploControllMain implements MqttCallback, Runnable {
         ExploControllMain ex = new ExploControllMain();
 
         //System.out.println("Variabeltest: " + ex.sendExploJobRobi1);
-       // MqttCom mqttMaster = new MqttCom("tcp://172.26.0.2:1883", "ExploControllMainMain");
-        //MqttCom mqttcLocal = new MqttCom("tcp://172.26.1.1:1883", "ExploControllMainMain");
+       // MqttCom mqttMaster = new MqttCom("tcp://172.20.0.2:1883", "ExploControllMainMain");
+        //MqttCom mqttcLocal = new MqttCom("tcp://172.20.1.1:1883", "ExploControllMainMain");
         
         //mqttMaster.sendString("/field/refbox/zones", "-Z1-Z2-Z3-Z16-Z21-Z15-Z4");//Zonen von Refbox
         /**
