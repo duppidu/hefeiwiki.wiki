@@ -44,10 +44,10 @@ public class ProductControllMain implements MqttCallback, Runnable
     private final String NeedJob = "/field/job/getjob";//Master PC
     private final String PhathNewJob = "/field/job/newjob";
 
-    private final String ipMaster = "tcp://172.26.0.2:1883";
-    private final String IpRobi1 = "tcp://172.26.1.1:1883";
-    private final String IpRobi2 = "tcp://172.26.1.2:1883";
-    private final String IpRobi3 = "tcp://172.26.1.3:1883";
+    private final String ipMaster = "tcp://172.20.0.2:1883";
+    private final String IpRobi1 = "tcp://172.20.1.1:1883";
+    private final String IpRobi2 = "tcp://172.20.1.2:1883";
+    private final String IpRobi3 = "tcp://172.20.1.3:1883";
 
     static List<Integer> jobs = new ArrayList<>();//Speichern von allen Jobs
 
@@ -271,7 +271,7 @@ public class ProductControllMain implements MqttCallback, Runnable
          pc.jobs.add(1);
          pc.jobs.add(2);
          pc.jobs.add(3);
-         MqttCom mqtt = new MqttCom("tcp://172.26.0.2:1883", "test");
+         MqttCom mqtt = new MqttCom("tcp://172.20.0.2:1883", "test");
          mqtt.sendString("/field/job/getjob", "1");*/
 
         j.saveJob(new Job(12, 2, 73, 41));//1 erste Zahl=aktuellezeit
