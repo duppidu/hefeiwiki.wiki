@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import main.LogFact;
+import main.StartUp;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -45,10 +46,10 @@ public class ExploControllMain implements MqttCallback, Runnable {
     private final String PATHNEEDEXPLOJOB = "/field/explo/getjob";//Master PC
     private final String PATHZONE = "/field/refbox/zones";//Erhaltene Zonen von Refbox
 
-    private final String IpMaster = "tcp://172.20.0.2:1883";
-    private final String IpRobi1 = "tcp://172.20.1.1:1883";
-    private final String IpRobi2 = "tcp://172.20.1.2:1883";
-    private final String IpRobi3 = "tcp://172.20.1.3:1883";
+    private String ipMaster;
+    private String ipRobi1;
+    private String ipRobi2;
+    private String ipRobi3;
 
     static List<String> exploJobs = new ArrayList<>();//Speichern von allen ExploJobs
 
@@ -61,10 +62,15 @@ public class ExploControllMain implements MqttCallback, Runnable {
      */
     public ExploControllMain() throws MqttException {
 
-        mqttRobi1 = new MqttCom(IpRobi1, PATHMWTTUSER);
-        //mqttRobi2 = new MqttCom(IpRobi2, PathMqttUser);
-        //mqttRobi3 = new MqttCom(IpRobi3, PathMqttUser);
-        mqttMaster = new MqttCom(IpMaster, PATHMWTTUSER);
+        ipMaster = "tcp://"+ main.StartUp.cfg.ipMaster + ":1883";
+        ipRobi1 = "tcp://" + StartUp.cfg.ipRobi1 + ":1883";
+        ipRobi2 = "tcp://" + StartUp.cfg.ipRobi2 + ":1883";
+        ipRobi3 = "tcp://" + StartUp.cfg.ipRobi3 + ":1883";
+        
+        mqttRobi1 = new MqttCom(ipRobi1, PATHMWTTUSER);
+        //mqttRobi2 = new MqttCom(ipRobi2, PathMqttUser);
+        //mqttRobi3 = new MqttCom(ipRobi3, PathMqttUser);
+        mqttMaster = new MqttCom(ipMaster, PATHMWTTUSER);
         ExploControllMain.ecm = LogFact.getMaster();// Logger
 
         try {

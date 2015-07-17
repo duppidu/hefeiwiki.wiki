@@ -7,4 +7,8 @@
     <refBoxIp>172.20.255.255</refBoxIp>
     <encKey>randomkey</encKey>
     <laserIp>192.168.137.2</laserIp>
+    <ipMaster>172.20.0.2</ipMaster>
+    <ipRobi1>172.20.1.1</ipRobi1>
+    <ipRobi2>172.20.1.2</ipRobi2>
+    <ipRobi3>172.20.1.3</ipRobi3>
 </main.Cfg>
