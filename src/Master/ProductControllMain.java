@@ -27,8 +27,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  *
  * @author Felix Bärtschi, Lukas Hofmann
  */
-public class ProductControllMain implements MqttCallback, Runnable
-{
+public class ProductControllMain implements MqttCallback, Runnable {
 
     private int res = 0;
     private String NewJob;
@@ -44,10 +43,10 @@ public class ProductControllMain implements MqttCallback, Runnable
     private final String NeedJob = "/field/job/getjob";//Master PC
     private final String PhathNewJob = "/field/job/newjob";
 
-    private final String ipMaster = "tcp://172.20.0.2:1883";
-    private final String IpRobi1 = "tcp://172.20.1.1:1883";
-    private final String IpRobi2 = "tcp://172.20.1.2:1883";
-    private final String IpRobi3 = "tcp://172.20.1.3:1883";
+    private String ipMaster;
+    private String ipRobi1;
+    private String ipRobi2;
+    private String ipRobi3;
 
     static List<Integer> jobs = new ArrayList<>();//Speichern von allen Jobs
 
@@ -58,13 +57,17 @@ public class ProductControllMain implements MqttCallback, Runnable
      *
      * @throws MqttException
      */
-    public ProductControllMain() throws MqttException
-    {
+    public ProductControllMain() throws MqttException {
         //ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
 
-        mqttRobi1 = new MqttCom(IpRobi1, PathMqttUser);
-        //mqttRobi2 = new MqttCom(IpRobi2, PathMqttUser);
-        //mqttRobi3 = new MqttCom(IpRobi3, PathMqttUser);
+        ipMaster = "tcp://"+ main.StartUp.cfg.ipMaster + ":1883";
+        ipRobi1 = "tcp://" + StartUp.cfg.ipRobi1 + ":1883";
+        ipRobi2 = "tcp://" + StartUp.cfg.ipRobi2 + ":1883";
+        ipRobi3 = "tcp://" + StartUp.cfg.ipRobi3 + ":1883";
+
+        mqttRobi1 = new MqttCom(ipRobi1, PathMqttUser);
+        //mqttRobi2 = new MqttCom(ipRobi2, PathMqttUser);
+        //mqttRobi3 = new MqttCom(ipRobi3, PathMqttUser);
         mqttMaster = new MqttCom(ipMaster, PathMqttUser);
 
         mqttMaster.setCallback(this, NeedJob);
@@ -81,27 +84,22 @@ public class ProductControllMain implements MqttCallback, Runnable
      * @throws Exception
      */
     @Override
-    public void messageArrived(String topic, MqttMessage message) throws Exception
-    {
+    public void messageArrived(String topic, MqttMessage message) throws Exception {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
 
         /**
          * Auswahl des Robis
          */
-        if (topic.equals(NeedJob))
-        {
-            if (message.toString().equals("1"))
-            {
+        if (topic.equals(NeedJob)) {
+            if (message.toString().equals("1")) {
                 sendJobRobi1 = true;
                 pc.debug("Message: Need Job From Robotino 1");
             }
-            if (message.toString().equals("2"))
-            {
+            if (message.toString().equals("2")) {
                 sendJobRobi2 = true;
                 pc.debug("Message: Need Job From Robotino 2");
             }
-            if (message.toString().equals("3"))
-            {
+            if (message.toString().equals("3")) {
                 sendJobRobi3 = true;
                 pc.debug("Message: Need Job From Robotino 3");
 
@@ -116,18 +114,15 @@ public class ProductControllMain implements MqttCallback, Runnable
     }
 
     @Override
-    public void run()
-    {
+    public void run() {
 
         if (sendJobRobi1)//Auftrag für Robi1
         {
-            try
-            {
+            try {
                 mqttRobi1.sendString(PathNewJob, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
                 sendJobRobi1 = false;//Reset von Sendebefehl
                 pc.debug("Send New Job to Broker");
-            } catch (MqttException ex)
-            {
+            } catch (MqttException ex) {
                 Logger.getLogger(ExploController.class.getName()).log(Level.SEVERE, null, ex);
             }
         }
@@ -163,18 +158,14 @@ public class ProductControllMain implements MqttCallback, Runnable
      *
      * @return
      */
-    public Integer jobHandler()
-    {
+    public Integer jobHandler() {
         int NewJob = 0;
-        for (int k = 0; k <= 3; k++)
-        {
+        for (int k = 0; k <= 3; k++) {
             if (k == 0)//Suchen nach Job mit Produkt 0
             {
-                for (int i = 0; i <= jobs.size() - 1; i++)
-                {
+                for (int i = 0; i <= jobs.size() - 1; i++) {
 
-                    if (jobs.get(i) == 0)
-                    {
+                    if (jobs.get(i) == 0) {
                         pc.debug("Found Job: " + k);// Log Entry
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
@@ -187,11 +178,9 @@ public class ProductControllMain implements MqttCallback, Runnable
 
             } else if (k == 1)//Suchen nach Job mit Produkt 1
             {
-                for (int i = 0; i <= jobs.size() - 1; i++)
-                {
+                for (int i = 0; i <= jobs.size() - 1; i++) {
 
-                    if (jobs.get(i) == 1)
-                    {
+                    if (jobs.get(i) == 1) {
                         pc.debug("Found Job: " + k);// Log Entry
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
@@ -203,11 +192,9 @@ public class ProductControllMain implements MqttCallback, Runnable
                 }
             } else if (k == 2)//Suchen nach Job mit Produkt 2
             {
-                for (int i = 0; i <= jobs.size() - 1; i++)
-                {
+                for (int i = 0; i <= jobs.size() - 1; i++) {
 
-                    if (jobs.get(i) == 2)
-                    {
+                    if (jobs.get(i) == 2) {
                         pc.debug("Found Job: " + k);// Log Entry
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
@@ -219,11 +206,9 @@ public class ProductControllMain implements MqttCallback, Runnable
                 }
             } else if (k == 3)//Suchen nach Job mit Produkt 3
             {
-                for (int i = 0; i <= jobs.size() - 1; i++)
-                {
+                for (int i = 0; i <= jobs.size() - 1; i++) {
 
-                    if (jobs.get(i) == 3)
-                    {
+                    if (jobs.get(i) == 3) {
                         pc.debug("Found Job: " + k);// Log Entry
                         NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
                         jobs.remove(i);//löschen des gefundenen Auftrages
@@ -241,20 +226,17 @@ public class ProductControllMain implements MqttCallback, Runnable
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return "ProductControll{" + "NewJob=" + NewJob + '}';
     }
 
     @Override
-    public void connectionLost(Throwable thrwbl)
-    {
+    public void connectionLost(Throwable thrwbl) {
         //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public void deliveryComplete(IMqttDeliveryToken imdt)
-    {
+    public void deliveryComplete(IMqttDeliveryToken imdt) {
         //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
 
     }
