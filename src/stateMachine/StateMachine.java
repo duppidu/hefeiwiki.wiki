@@ -476,7 +476,7 @@ public class StateMachine implements Runnable, MqttCallback
      * erkannt, wird die Maschine angefahren. Wird ein Output erkannt wird um
      * die Maschine herum gefahren.
      *
-     * @param ids MQTT Nachricht die vom Broker kam
+     * @param ids ID als String
      * @return String Input oder Output
      */
     public String handleTag(String ids)
