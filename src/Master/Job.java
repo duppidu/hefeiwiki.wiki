@@ -109,6 +109,9 @@ public class Job implements Serializable
      */
     public void ActualiseTime()
     {
+    
+        
+        
         
         for (int i = 0; i <= jobs.size() -1; i++)//Durchlaufen aller Listen Plätze
         {
@@ -119,6 +122,7 @@ public class Job implements Serializable
             System.out.println("deltaTime in Sort: "+ dt);
             jobs.add(i, new Job(ta,dt,jobs.get(i).product,jobs.get(i).endTime));
             System.out.println(i);
+           
            
         }
     }
