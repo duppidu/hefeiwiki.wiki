@@ -106,7 +106,8 @@ public class ProductControllMain implements MqttCallback, Runnable {
             }
 
         }
-        if (topic.equals(PhathNewJob)) {
+        if (topic.equals(PhathNewJob))
+        {
             //in Arbeit
         }
 
@@ -240,7 +241,8 @@ public class ProductControllMain implements MqttCallback, Runnable {
 
     }
 
-    public static void main(String[] args) throws MqttException, InterruptedException {
+    public static void main(String[] args) throws MqttException, InterruptedException
+    {
 
         //ProductControllMain pc = new ProductControllMain();
         Job j = new Job();
@@ -254,14 +256,17 @@ public class ProductControllMain implements MqttCallback, Runnable {
          MqttCom mqtt = new MqttCom("tcp://172.20.0.2:1883", "test");
          mqtt.sendString("/field/job/getjob", "1");*/
 
-        j.saveJob(new Job(12, 2, 73, 41));//1
-        j.saveJob(new Job(13, 232, 83, 24));//2
+        j.saveJob(new Job(12, 2, 73, 41));//1 erste Zahl=aktuellezeit
+        j.saveJob(new Job(13, 232, 83, 24));//2 letze Zahl = Abgabezeit
         j.saveJob(new Job(15, 32, 3, 84));//3
         j.saveJob(new Job(51, 22, 30, 94));//4
         j.saveJob(new Job(81, 24, 23, 4));//5
         j.saveJob(new Job(81, 24, 23, 4));//6
 
+        System.out.println("Start Time vor Sort: " + j.jobs.get(0).getStartTime());
         j.deltaTimeSort();
+
+        System.out.println("Start Time nach Sort: " + j.jobs.get(0).getStartTime());
 
         System.out.println("Platz 0: " + j.jobs.get(0).getDeltaTime());//1
         System.out.println("Platz 1: " + j.jobs.get(1).getDeltaTime());//2

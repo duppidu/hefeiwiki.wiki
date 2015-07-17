@@ -467,7 +467,6 @@ public class Drive implements MqttCallback {
                 if (travel()) {
                     goToTargetCase = "decelerate";
                 }
-                cntZykl = 0;
                 break;
 
             case "decelerate":
@@ -481,7 +480,6 @@ public class Drive implements MqttCallback {
             case "machineAlign":
                 //An target ausrichten
                 done = align(target);
-                cntZykl = 0;
                 break;
 
             default:
@@ -489,7 +487,8 @@ public class Drive implements MqttCallback {
                 break;
         }
 
-        if (target.inRangeXY(actual, 1)) {
+        if (target.inRangeXY(actual, 1) && (goToTargetCase.equals("travel") || goToTargetCase.equals("decelerate")))
+        {
             cntZykl++;
             if (cntZykl >= anzZykl) {
                 xSpeed = 0f;
@@ -497,7 +496,10 @@ public class Drive implements MqttCallback {
                 //goToTargetCase = "machineAlign";
             }
         }
-
+        else
+        {
+                cntZykl = 0;
+        }
         return done;
     }
 
