@@ -109,19 +109,22 @@ public class Job implements Serializable
      */
     public void ActualiseTime()
     {
-    
-        
+        System.out.println("Job Size: "+jobs.size());        
         
         
         for (int i = 0; i <= jobs.size() -1; i++)//Durchlaufen aller Listen Plätze
         {
             
             int ta=timeAct();
-            int dt=jobs.get(i).endTime-ta;
+            int et=jobs.get(i).endTime;
+            int dt=et-ta;
+            int pr=jobs.get(i).product;
+           
+            
             System.out.println("timeAct in Sort: " + ta);
             System.out.println("deltaTime in Sort: "+ dt);
-            jobs.add(i, new Job(ta,dt,jobs.get(i).product,jobs.get(i).endTime));
-            System.out.println(i);
+            jobs.set(i, new Job(ta, dt, pr, dt));
+            System.out.println("Aktuelle Schlauffe: "+i);
            
            
         }
