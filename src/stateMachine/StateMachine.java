@@ -27,7 +27,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 public class StateMachine implements Runnable, MqttCallback
 {
     private String phase = "PRE_GAME", subState = "Wait";//Providurisch!!!!
-    private String state="INIT";
+    private String state = "INIT";
     private MqttCom mqttLocal;
     private MqttCom mqttGeneral;
     private MarkerDetection md;
@@ -53,7 +53,7 @@ public class StateMachine implements Runnable, MqttCallback
     private final int TIMEGOFIELD = 5000;
     private String zones;
     private String id;
-    private String tmpState="";
+    private String tmpState = "";
     private final Coord[] startCoords;
     // private ColorDetection cd;
 
@@ -111,7 +111,6 @@ public class StateMachine implements Runnable, MqttCallback
                 case "RUNNING":
                     try
                     {
-                        System.out.println("schmul");
                         mqttLocal.sendString(PATHACTIONS, "play");
                     } catch (MqttException ex)
                     {
@@ -128,10 +127,9 @@ public class StateMachine implements Runnable, MqttCallback
                     {
                         Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                     }
-                    System.out.println("haaaalt stop");
                     break;
                 default:
-                    System.out.println("Invalid State:"+phase);
+                    System.out.println("Invalid State:" + phase);
                     break;
             }
         }
@@ -171,7 +169,7 @@ public class StateMachine implements Runnable, MqttCallback
             case "Wait":
                 if (state.equals("RUNNING"))
                 {
-                    subState="CheckInit";
+                    subState = "CheckInit";
                 }
                 break;
             case "CheckInit":
@@ -225,7 +223,7 @@ public class StateMachine implements Runnable, MqttCallback
             }
             break;
             default:
-                System.out.println("Invalid subState: "+subState);
+                System.out.println("Invalid subState: " + subState);
                 break;
         }
     }
@@ -241,7 +239,7 @@ public class StateMachine implements Runnable, MqttCallback
             case "Wait":
                 if (state.equals("RUNNING"))
                 {
-                    subState="StartExplo";
+                    subState = "StartExplo";
                 }
                 System.out.println("Wait");
                 break;
@@ -340,7 +338,7 @@ public class StateMachine implements Runnable, MqttCallback
                 break;
             default:
                 System.out.println("Invalid substate: " + subState);
-                subState="Wait";
+                subState = "Wait";
                 break;
         }
     }
@@ -368,7 +366,7 @@ public class StateMachine implements Runnable, MqttCallback
      * Run Methode des Threads. Sie führt die handle Methode aus.
      */
     @Override
-     public void run()
+    public void run()
     {
         handle();
         handlePause();
