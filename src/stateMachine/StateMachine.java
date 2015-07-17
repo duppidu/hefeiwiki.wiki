@@ -175,7 +175,7 @@ public class StateMachine implements Runnable, MqttCallback
                 }
                 break;
             case "CheckInit":
-                if (roboOnField == roboNr - 1)
+                if (roboOnField == (roboNr - 1))
                 {
                     subState = "InitCoords";
                 } else
