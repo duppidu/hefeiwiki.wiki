@@ -1,13 +1,15 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * 
  */
 package Master;
 
 import java.io.Serializable;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.TimeZone;
 
 /**
  *
@@ -16,16 +18,23 @@ import java.util.List;
 public class Job implements Serializable
 {
 
-    private int startTime;
+    private int actTime;
     private int endTime;
     private int deltaTime;
     private int product;
 
     static List<Job> jobs = new ArrayList<>();//Liste mit allen Produkten
 
+    /**
+     * 
+     * @param startTime
+     * @param endTime
+     * @param product
+     * @param deltaTime 
+     */
     public Job(int startTime, int endTime, int product, int deltaTime)
     {
-        this.startTime = startTime;
+        this.actTime = startTime;
         this.endTime = endTime;
         this.product = product;
         this.deltaTime = deltaTime;
@@ -35,12 +44,19 @@ public class Job implements Serializable
     {
 
     }
-
+/**
+ * Speichert einen neuen Job in der Liste Jobs.
+ * @param job 
+ */
     public void saveJob(Job job)
     {
         jobs.add(job);
     }
-
+/**
+ * Sortiert die Liste jobs nach der Delta Zeit.
+ * Die Delta Zeit, ist die Differenz von der aktuellen Zeit zu der abzugebender Zeit.
+ * 
+ */
     public void deltaTimeSort()
     {
         Job temp;
@@ -66,20 +82,47 @@ public class Job implements Serializable
 
     }
 
+    /**
+     * Auslesen der aktuellen Systemzeit.
+     * Rückgabe von aktueller Systemzeit  als int HHmmss Bsp: 141202
+     * @return 
+     */
+    public Integer timeAct()
+    {
+        String Time;
+        DateFormat formatter = new SimpleDateFormat("HHmmss");
+        formatter.setTimeZone(TimeZone.getTimeZone("GMT+2:00"));
+        Time= (formatter.format(new Date()));//Abspeichern von der Zeit in der Variabel Time
+        return Integer.parseInt(Time);// Rückgabewert und umwandeln von String nach int.
+
+    }
+    /**
+     * Erneuert die Actuelle Zeit in der Liste jobs.
+     * Danach kann die Liste mit deltaTimeSort() Sortiert werden.
+     */
+    public void ActualiseTime()
+    {
+    for(int i=0;i<=jobs.size();i++)//Durchlaufen aller Listen Plätze
+    {
+    jobs.set(i, this).actTime=timeAct();//Schreiben von aktueller Zeit in Liste
+        System.out.println(""+i);
+    }
+    }
+    
     @Override
     public String toString()
     {
-        return "Job{" + "startTime=" + startTime + ", endTime=" + endTime + ", deltaTime=" + deltaTime + ", product=" + product + '}';
+        return "Job{" + "startTime=" + actTime + ", endTime=" + endTime + ", deltaTime=" + deltaTime + ", product=" + product + '}';
     }
 
     public int getStartTime()
     {
-        return startTime;
+        return actTime;
     }
 
     public void setStartTime(int startTime)
     {
-        this.startTime = startTime;
+        this.actTime = startTime;
     }
 
     public int getEndTime()
@@ -110,6 +153,16 @@ public class Job implements Serializable
     public void setProduct(int product)
     {
         this.product = product;
+    }
+    
+    
+    /**
+     * Main
+     * @param args 
+     */
+    public static void main(String[] args)
+    {
+        
     }
 
 }
