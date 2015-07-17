@@ -33,7 +33,8 @@ public class StateMachine implements Runnable, MqttCallback
     private MarkerDetection md;
     private final String BROKERLOCIP = "tcp://" + StartUp.cfg.robotIp + ":1883";
     private final String BROKERGENIP = "tcp://" + StartUp.cfg.mqttBrokerIp + ":1883";
-    private final String CLIENTID = "StateMachine";
+    private final int roboNr = StartUp.cfg.roboNr;
+    private final String CLIENTID = "StateMachine"+roboNr;
     private final String PATHACTIONS = "/robo/local/pos/actions";
     private final String PATHINPOS = "/robo/local/pos/inpos";
     private final String PATHTAG = "/robo/local/cam/tag";
@@ -48,7 +49,6 @@ public class StateMachine implements Runnable, MqttCallback
     private final String PATHONFIELD = "/field/stateMachine/onField";
     private boolean sent = false;
     private final String team = StartUp.cfg.teamColor;
-    private final int roboNr = StartUp.cfg.roboNr;
     private int roboOnField = 0;
     private final int TIMEGOFIELD = 5000;
     private String zones;
