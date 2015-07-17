@@ -50,9 +50,9 @@ public class ProductControllLocal implements MqttCallback, Runnable {
 
         System.out.println("Scheduler startet");
         // mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", PathMqttUser);
-        mqtt = new MqttCom("tcp://172.26.1.1:1883", PathMqttUser);//IP von dem Local Broker
-        //mqtt = new MqttCom("tcp://172.26.1.1:1883", PathMqttUser);
-        mqttMain = new MqttCom("tcp://172.26.0.2:1883", PathMqttUser);//IP von dem Main Computer
+        mqtt = new MqttCom("tcp://172.20.1.1:1883", PathMqttUser);//IP von dem Local Broker
+        //mqtt = new MqttCom("tcp://172.20.1.1:1883", PathMqttUser);
+        mqttMain = new MqttCom("tcp://172.20.0.2:1883", PathMqttUser);//IP von dem Main Computer
 
         try {
             mqtt.setCallback(this, PathNewJob);
@@ -290,7 +290,7 @@ public class ProductControllLocal implements MqttCallback, Runnable {
         hmMachine.put("CS2In", machine2);
         hmMachine.put("DSIn", machine3);
 
-        MqttCom mc = new MqttCom("tcp://172.26.1.1:1883", "hugogaga");
+        MqttCom mc = new MqttCom("tcp://172.20.1.1:1883", "mainTest");
         Thread.sleep(4000);
         // mc.sendString("/robo/local/job/newjob1", "0");
         mc.sendString("/robo/local/pos/actions", "backwards");
