@@ -131,6 +131,7 @@ public class StateMachine implements Runnable, MqttCallback
                     System.out.println("haaaalt stop");
                     break;
                 default:
+                    System.out.println("Invalid State:"+phase);
                     break;
             }
         }
@@ -143,6 +144,8 @@ public class StateMachine implements Runnable, MqttCallback
     {
         switch (phase)
         {
+            case "PRE_GAME":
+                break;
             case "SETUP":
                 handleSetup();
                 break;
@@ -221,9 +224,6 @@ public class StateMachine implements Runnable, MqttCallback
                 System.out.println("DriveToField");
             }
             break;
-            case "Break":
-
-                break;
             default:
                 System.out.println("Invalid subState: "+subState);
                 break;
@@ -243,12 +243,13 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     subState="StartExplo";
                 }
+                System.out.println("Wait");
                 break;
             case "StartExplo":
             {
                 try
                 {
-                    mqttLocal.sendString(PATHINPOS, "next");
+                    mqttLocal.sendString(PATHSTATEZONES, "start");
                 } catch (MqttException ex)
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
@@ -337,9 +338,6 @@ public class StateMachine implements Runnable, MqttCallback
                 subState = "Explo";
                 System.out.println("Backwards");
                 break;
-            case "Break":
-
-                break;
             default:
                 System.out.println("Invalid substate: " + subState);
                 subState="Wait";
@@ -355,9 +353,6 @@ public class StateMachine implements Runnable, MqttCallback
         switch (subState)
         {
             case "Work":
-
-                break;
-            case "Break":
 
                 break;
             case "Error":
@@ -476,7 +471,7 @@ public class StateMachine implements Runnable, MqttCallback
      * erkannt, wird die Maschine angefahren. Wird ein Output erkannt wird um
      * die Maschine herum gefahren.
      *
-     * @param ids MQTT Nachricht die vom Broker kam
+     * @param ids ID als String
      * @return String Input oder Output
      */
     public String handleTag(String ids)

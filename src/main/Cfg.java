@@ -12,7 +12,7 @@ public class Cfg
   public String teamName="Solidus";     //
   public String mqttBrokerIp="localhost";
   public String robotIp="localhost";
-  public String refBoxIp = "172.26.255.255";
+  public String refBoxIp = "172.20.255.255";
   public String encKey = "randomkey";
   public String laserIp ="192.168.137.2";
 

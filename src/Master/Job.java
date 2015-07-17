@@ -1,13 +1,15 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ *
  */
 package Master;
 
 import java.io.Serializable;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.TimeZone;
 
 /**
  *
@@ -15,59 +17,126 @@ import java.util.List;
  */
 public class Job implements Serializable
 {
- 
- private int startTime;
- private int endTime;
- private int deltaTime;
- private int product;
- 
+
+    private int actTime;
+    private int endTime;
+    private int deltaTime;
+    private int product;
+
     static List<Job> jobs = new ArrayList<>();//Liste mit allen Produkten
-    
-     public Job(int startTime, int endTime, int product, int deltaTime)
+
+    /**
+     *
+     * @param startTime
+     * @param endTime
+     * @param product
+     * @param deltaTime
+     */
+    public Job(int startTime, int endTime, int product, int deltaTime)
     {
-        this.startTime = startTime;
+        this.actTime = startTime;
         this.endTime = endTime;
         this.product = product;
-        this.deltaTime=deltaTime;
+        this.deltaTime = deltaTime;
     }
 
     Job()
     {
-        
-    }
-    
-    public void saveJob(Job job)
-    {
-    jobs.add(job);    
-    }
-    
-    public void deltaTimeSort()
-    {
-    Job temp;
-    for(int i=0; i<=jobs.size(); i++)
-    {
-        if(jobs.get(i).deltaTime<=jobs.get(i+1).deltaTime)
-        {
-            temp=jobs.get(i);
-            
-        }
-    
-    }
-    
-    
-    
-        
+
     }
 
-  
+    /**
+     * Speichert einen neuen Job in der Liste Jobs.
+     *
+     * @param job
+     */
+    public void saveJob(Job job)
+    {
+        jobs.add(job);
+    }
+
+    /**
+     * Sortiert die Liste jobs nach der Delta Zeit. Die Delta Zeit, ist die
+     * Differenz von der aktuellen Zeit zu der abzugebender Zeit.
+     *
+     */
+    public void deltaTimeSort()
+    {
+
+        Job temp;
+        ActualiseTime();//Aktualisieren der Zeit in der Liste
+        for (int i = jobs.size(); --i >= 0;)
+        {
+            System.out.println("i: " + i);
+            for (int j = 0; j < i; j++)
+            {
+                System.out.println("j: " + j);
+                if (jobs.get(j).deltaTime > jobs.get(j + 1).deltaTime)
+                {
+                    System.out.println("change" + jobs.get(j) + " <<<<<with>>>>> " + jobs.get(j + 1));
+                    temp = jobs.get(j);
+                    jobs.set(j, jobs.get(j + 1));
+                    jobs.set(j + 1, temp);
+
+                } else
+                {
+                    System.out.println("no change");
+                }
+            }
+        }
+
+    }
+
+    /**
+     * Auslesen der aktuellen Systemzeit. Rückgabe von aktueller Systemzeit als
+     * int HHmmss Bsp: 141202
+     *
+     * @return
+     */
+    static public Integer timeAct()
+    {
+        String Time;
+        DateFormat formatter = new SimpleDateFormat("HHmmss");
+        formatter.setTimeZone(TimeZone.getTimeZone("GMT+2:00"));
+        Time = (formatter.format(new Date()));//Abspeichern von der Zeit in der Variabel Time
+        return Integer.parseInt(Time);// Rückgabewert und umwandeln von String nach int.
+
+    }
+
+    /**
+     * Erneuert die Actuelle Zeit in der Liste jobs. Danach kann die Liste mit
+     * deltaTimeSort() Sortiert werden.
+     */
+    public void ActualiseTime()
+    {
+        
+        for (int i = 0; i <= jobs.size() -1; i++)//Durchlaufen aller Listen Plätze
+        {
+            
+            int ta=timeAct();
+            int dt=jobs.get(i).endTime-ta;
+            System.out.println("timeAct in Sort: " + ta);
+            System.out.println("deltaTime in Sort: "+ dt);
+            jobs.add(i, new Job(ta,dt,jobs.get(i).product,jobs.get(i).endTime));
+            System.out.println(i);
+           
+        }
+    }
+
+    @Override
+    public String toString()
+    {
+        return "Job{" + "startTime=" + actTime + ", endTime=" + endTime + ", deltaTime=" + deltaTime + ", product=" + product + '}';
+    }
+
     public int getStartTime()
     {
-        return startTime;
+        return actTime;
     }
 
     public void setStartTime(int startTime)
     {
-        this.startTime = startTime;
+        this.actTime = startTime;
     }
 
     public int getEndTime()
@@ -99,6 +168,34 @@ public class Job implements Serializable
     {
         this.product = product;
     }
-    
-    
+
+    /**
+     * Main
+     *
+     * @param args
+     */
+    public static void main(String[] args)
+    {
+        Job j = new Job();
+        j.saveJob(new Job(12, 2, 73, 41));
+        j.saveJob(new Job(13,232,83,24));//2 letze Zahl = Abgabezeit
+        j.saveJob(new Job(15,32,3,84));//3
+        j.saveJob(new Job(51,22,30,94));//4
+        j.saveJob(new Job(81,24,23,4));//5
+        j.saveJob(new Job(81,24,23,4));//6
+        
+        System.out.println("ActTime vor Sort: " + j.jobs.get(0).actTime);//1
+        System.out.println("Prodact: "+j.jobs.get(0).product);
+        System.out.println("End Time: "+j.jobs.get(0).endTime);
+        System.out.println(timeAct());
+        j.ActualiseTime();
+
+        System.out.println("ActTime nach Sort: " + j.jobs.get(0).actTime);//1
+        System.out.println("DeltaTime: "+j.jobs.get(0).deltaTime);
+       // System.out.println("Prodact: "+j.jobs.get(0).product);
+       // System.out.println("End Time: "+j.jobs.get(0).endTime);
+        System.out.println("ActTime nach Sort: " + j.jobs.get(1).actTime);//2
+        System.out.println(jobs.size());
+    }
+
 }
