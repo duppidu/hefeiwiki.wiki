@@ -72,7 +72,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
     private final String PATHMAPMACHINE = "/field/map/machine";
     private final String PATHNEWJOB = "/robo/local/explo/newjob";
     private final String PATHGETJOB = "/field/explo/getjob";
-    private final String PATHMQTTUSER = "ExploControll";
+    private final String PATHMQTTUSER = "ExploControll"+main.StartUp.cfg.roboNr;
 
     //Banötigte instanzen werden erstellt.
     Zones z = new Zones();

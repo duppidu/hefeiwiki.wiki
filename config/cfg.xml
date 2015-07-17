@@ -1,6 +1,6 @@
 <main.Cfg>
     <roboNr>1</roboNr>
-    <teamColor>Magenta</teamColor>
+    <teamColor>Cyan</teamColor>
     <teamName>Solidus</teamName>
     <mqttBrokerIp>172.20.0.2</mqttBrokerIp>
     <robotIp>127.0.0.1</robotIp>
