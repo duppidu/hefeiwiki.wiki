@@ -49,8 +49,11 @@ public class StateMachine implements Runnable, MqttCallback
     private final String PATHREFZONES = "/robo/local/refbox/zones";
     private final String PATHSTATEZONES = "/robo/local/statemachine/zones";
     private final String PATHONFIELD = "/field/stateMachine/onField";
+    private final String PATHMACHINEPHASE = "/robo/local/statemachine/phase";
     private boolean sent = false;
+    private boolean changed=false;
     private final String team = StartUp.cfg.teamColor;
+    private String lastPhase="";
     private int roboOnField = 0;
     private final int TIMEGOFIELD = 5000;
     private String zones;
@@ -142,18 +145,53 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handle()
     {
+        if (!lastPhase.equals(phase))
+        {
+            changed=true;
+        }
         switch (phase)
         {
             case "PRE_GAME":
                 break;
             case "SETUP":
                 handleSetup();
+                if (changed)
+                {
+                    try
+                    {
+                        mqttLocal.sendString(PATHMACHINEPHASE, "SETUP");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    changed=false;
+                }
                 break;
             case "EXPLORATION":
                 handleExplo();
+                if (changed)
+                {
+                    try
+                    {
+                        mqttLocal.sendString(PATHMACHINEPHASE, "EXPLORATION");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                }
                 break;
             case "PRODUCTION":
                 handleProd();
+                if (changed)
+                {
+                    try
+                    {
+                        mqttLocal.sendString(PATHMACHINEPHASE, "PRODUCTION");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                }
                 break;
             default:
                 System.out.println("Invalid Phase: " + phase);
