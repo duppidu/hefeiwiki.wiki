@@ -6,10 +6,13 @@
 package drive;
 
 import comm.MqttCom;
+import java.io.ByteArrayInputStream;
 import laser.Laserscanner;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.Serializable;
 import java.util.Properties;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -17,7 +20,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import main.Main;
+import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
+import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
+import org.eclipse.paho.client.mqttv3.MqttMessage;
 import rec.robotino.api2.DistanceSensor;
 
 /**
@@ -31,13 +37,14 @@ import rec.robotino.api2.DistanceSensor;
  *
  * @author Ken Kaufmann
  */
-public class WayAnalyzer implements Runnable {
+public class WayAnalyzer implements Runnable, MqttCallback {
 
     private int[] laserValues = new int[270];//Def Array für Laserwerte
     private int valueTillAvoid, arrayposLeftside = 135, arrayposRightside = 45, criticalCounterLeft = 0, criticalCounterRight = 0, smallestLaserValueLeft = 40000, smallestLaserValueRight = 40000, avoidLeftCounter = 0, avoidRightCounter = 0, arrayPosObstLeft = 210, arrayPosObstRight = 30;//Def der Integer
     private float maxSpeed = 0f;//Def float
     private float frontInfraredSafetyDistance;
     private float infraredSafetyDistance;
+    private float xSpeed;
     private double wide, targetDistance, angleLeftRad, angleRightRad, smallestAngleLeft, smallestAngleRight, widthOfLane, fieldOffsetRight, fieldOffsetLeft, fieldOffsetTop, fieldOffsetBottom, distObstLeft, distObstRight;//Def double
     private Speed tmpSpeed;
     private boolean isAvoidingRight = false, isAvoidingLeft = false;
@@ -45,6 +52,7 @@ public class WayAnalyzer implements Runnable {
     private MqttCom mqtt;   //Def Mosquito Broker
     private Properties prop;//Def Persistierung
     private Speed speed;      //Def Speedklasse
+    private Speed actualSpeed;
     private Coord actCoord;      // Def Koordinaten
     private Laserscanner ls;// Instanzierung der aktuellen Laserdaten Singelton
 
@@ -338,7 +346,7 @@ public class WayAnalyzer implements Runnable {
         } else {
             float avoidSpeed = (float) (disObstacle / wide);
             avoidSpeed = 1 - avoidSpeed;
-            speed.setSpeed((float) ((disObstacle / wide - 0.8) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * maxSpeed * 0.7), 10f);
+            speed.setSpeed((float) ((disObstacle / wide - 0.4 - xSpeed) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * maxSpeed * 0.7), 10f);
             isAvoidingLeft = true;
         }
     }
@@ -365,7 +373,7 @@ public class WayAnalyzer implements Runnable {
         } else {
             float avoidSpeed = (float) (disObstacle / wide);
             avoidSpeed = 1 - avoidSpeed;
-            speed.setSpeed((float) ((disObstacle / wide - 0.8) * maxSpeed), (float) (avoidSpeed * Math.cos(angle) * -maxSpeed * 0.7), 10f);
+            speed.setSpeed((float) ((disObstacle / wide - 0.4 - xSpeed) * maxSpeed), (float) (avoidSpeed * Math.cos(angle) * -maxSpeed * 0.7), 10f);
             isAvoidingRight = true;
         }
     }
@@ -481,5 +489,39 @@ public class WayAnalyzer implements Runnable {
             speed.setSpeed(0f, maxSpeed / 6, 10f);
         }
 }
+
+    @Override
+    public void connectionLost(Throwable thrwbl)
+    {
+        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+    }
+
+    @Override
+    public void messageArrived(String string, MqttMessage mm) throws Exception
+    {
+            ByteArrayInputStream b = new ByteArrayInputStream(mm.getPayload());
+            try
+            {
+                ObjectInputStream o = new ObjectInputStream(b);
+                Serializable d = (Serializable) o.readObject();
+                actualSpeed = (Speed) d;
+                if (actualSpeed.getVx()<0f)
+                {
+                    xSpeed = 0f;
+                }
+                else
+                { 
+                    xSpeed = actualSpeed.getVx();
+                }
+            } catch (IOException | ClassNotFoundException ex)
+            {
+                System.out.println(ex);
+            }
+    }
+
+    @Override
+    public void deliveryComplete(IMqttDeliveryToken imdt)
+    {
+    }
 
 }
