@@ -22,8 +22,13 @@ public class Job implements Serializable
     private int endTime;
     private int deltaTime;
     private int product;
+    private int timeDownP1 = 100;//Time Down Product 1   Ab dieser Zeit wird die Priorität des Produktes zurükgestellt  
+    private int timeDownP2 = 100;//Time Down Product 2   Ab dieser Zeit wird die Priorität des Produktes zurükgestellt 
+    private int timeDownP3 = 100;//Time Down Product 3   Ab dieser Zeit wird die Priorität des Produktes zurükgestellt 
+    private int timeDownP4 = 100;//Time Down Product 4   Ab dieser Zeit wird die Priorität des Produktes zurükgestellt 
 
     static List<Job> jobs = new ArrayList<>();//Liste mit allen Produkten
+    static List<Job> jobsTimeDown = new ArrayList<>();//Liste mit gespeicherten Produkten dessen Zeit abgelaufen ist
 
     /**
      *
@@ -62,15 +67,15 @@ public class Job implements Serializable
      */
     public void deltaTimeSort()
     {
-
+        System.out.println("-------------------------------deltaTimeSort() Start!-------------------------------");
         Job temp;
         ActualiseTime();//Aktualisieren der Zeit in der Liste
         for (int i = jobs.size(); --i >= 0;)
         {
-            System.out.println("i: " + i);
+
             for (int j = 0; j < i; j++)
             {
-                System.out.println("j: " + j);
+
                 if (jobs.get(j).deltaTime > jobs.get(j + 1).deltaTime)
                 {
                     System.out.println("change" + jobs.get(j) + " <<<<<with>>>>> " + jobs.get(j + 1));
@@ -80,7 +85,7 @@ public class Job implements Serializable
 
                 } else
                 {
-                    System.out.println("no change");
+                    System.out.println("Product Nr:" + j + " >>> " + jobs.get(j).product + " NO CHANGE");
                 }
             }
         }
@@ -109,24 +114,73 @@ public class Job implements Serializable
      */
     public void ActualiseTime()
     {
-        System.out.println("Job Size: "+jobs.size());        
-        
-        
-        for (int i = 0; i <= jobs.size() -1; i++)//Durchlaufen aller Listen Plätze
+        System.out.println("-------------------------------ActualiseTime() Systemzeit mit Produkten abgeglichen-------------------------------");
+
+        for (int i = 0; i <= jobs.size() - 1; i++)//Durchlaufen aller Listen Plätze
         {
+
+            int ta = timeAct();//Aktuelle System Zeit
+            int et = jobs.get(i).endTime;//EndTime
+            int dt = et - ta;//Delta Time
+            int pr = jobs.get(i).product;//Produkt Nummer
+            jobs.set(i, new Job(ta, et, pr, dt));
+
+        }
+    }
+
+    public void jobTimeDownClearer()
+    {
+        System.out.println("-------------------------------jobTimeDownClearer() Start-------------------------------");
+        int prodNr = 10;
+        int sizeRepear=0;
+
+        for (int i = 0; i <= (jobs.size() - 1); i++)
+        {
+            prodNr = jobs.get(i).product;
             
-            int ta=timeAct();
-            int et=jobs.get(i).endTime;
-            int dt=et-ta;
-            int pr=jobs.get(i).product;
-           
-            
-            System.out.println("timeAct in Sort: " + ta);
-            System.out.println("deltaTime in Sort: "+ dt);
-            jobs.set(i, new Job(ta, dt, pr, dt));
-            System.out.println("Aktuelle Schlauffe: "+i);
-           
-           
+            switch (prodNr)
+            {
+
+                case 0://Produkt 1
+                    if ((jobs.get(i).deltaTime - timeDownP1) <= 0)
+                    {
+                        jobsTimeDown.add(jobs.get(i));
+                        jobs.remove(i);
+                        sizeRepear++;
+                        i--;
+
+                    }
+                    break;
+                case 1://Produkt 2
+                    if ((jobs.get(i).deltaTime - timeDownP2) <= 0)
+                    {
+                        jobsTimeDown.add(jobs.get(i));
+                        jobs.remove(i);
+                        i--;
+                    }
+                    break;
+                case 2://Produkt 3
+                    if ((jobs.get(i).deltaTime - timeDownP3) <= 0)
+                    {
+                        jobsTimeDown.add(jobs.get(i));
+                        jobs.remove(i);
+                        i--;
+
+                    }
+                    break;
+                case 3://Produkt 4
+                    if ((jobs.get(i).deltaTime - timeDownP4) <= 0)
+                    {
+                        jobsTimeDown.add(jobs.get(i));
+                        jobs.remove(i);
+                        i--;
+
+                    }
+                    break;
+                default:
+                    break;
+
+            }
         }
     }
 
@@ -184,25 +238,23 @@ public class Job implements Serializable
     public static void main(String[] args)
     {
         Job j = new Job();
-        j.saveJob(new Job(12, 2, 73, 41));
-        j.saveJob(new Job(13,232,83,24));//2 letze Zahl = Abgabezeit
-        j.saveJob(new Job(15,32,3,84));//3
-        j.saveJob(new Job(51,22,30,94));//4
-        j.saveJob(new Job(81,24,23,4));//5
-        j.saveJob(new Job(81,24,23,4));//6
-        
-        System.out.println("ActTime vor Sort: " + j.jobs.get(0).actTime);//1
-        System.out.println("Prodact: "+j.jobs.get(0).product);
-        System.out.println("End Time: "+j.jobs.get(0).endTime);
-        System.out.println(timeAct());
-        j.ActualiseTime();
 
-        System.out.println("ActTime nach Sort: " + j.jobs.get(0).actTime);//1
-        System.out.println("DeltaTime: "+j.jobs.get(0).deltaTime);
-       // System.out.println("Prodact: "+j.jobs.get(0).product);
-       // System.out.println("End Time: "+j.jobs.get(0).endTime);
-        System.out.println("ActTime nach Sort: " + j.jobs.get(1).actTime);//2
-        System.out.println(jobs.size());
+        j.saveJob(new Job(12, 2, 0, 401));//1
+        j.saveJob(new Job(13, 232, 1, 24));//2         2letze Zahl = ProduktNummer
+        j.saveJob(new Job(15, 32, 2, 84));//3           letzte zahl =DeltaTime 
+        j.saveJob(new Job(51, 199999, 3, 94));//4          zweite Zahl =EndProdukt abgabe
+        j.saveJob(new Job(81, 24, 3, 4));//5           erste Zahl = aktuelle System Zeit
+        j.saveJob(new Job(81, 24, 3, 4));//6
+
+        //j.ActualiseTime;
+        j.deltaTimeSort();//Sortieren nach Zeit
+        j.jobTimeDownClearer();//sortieren der Jobs dessen Zeit abgelaufen ist
+
+        System.out.println("Jobs: " + jobs.size());
+        System.out.println(jobs.toString());
+        System.out.println("JobsTimeDown: " + jobsTimeDown.size());
+        System.out.println(jobsTimeDown.toString());
+
     }
 
 }
