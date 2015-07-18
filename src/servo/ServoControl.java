@@ -34,7 +34,7 @@ public class ServoControl implements MqttCallback
     private static final int PORT = 4223; // set Standardport 4223 when Brick is connected to USB-Port
     private static final String UID = "6xi9Hh"; // set Brick ID from thinkerforge
     private static final int minPulse = 1000, maxPulse = 2000; // min and max Pulse value
-    private static final int minDegree = -9000, maxDegree = 9000; // min and max Degree Value
+    private static final int minDegree = -6000, maxDegree = 6000; // min and max Degree Value
     private static final int Periode = 19500; // periodeTime value
     private static final int openAcceleration = 0x7777, closeAcceleration = 0xFFFF; // open and close acceleration value
     private static final int openVelocity = 0x8888, closeVelocity = 0xFFFF; // open and close Verlocity value
