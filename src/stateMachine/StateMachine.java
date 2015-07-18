@@ -68,9 +68,9 @@ public class StateMachine implements Runnable, MqttCallback
     public StateMachine()
     {
         startCoords = new Coord[3];
-        startCoords[0] = new Coord(3, 2, 90);
-        startCoords[1] = new Coord(3.5, 2, 90);
-        startCoords[2] = new Coord(4, 2, 90);
+        startCoords[0] = new Coord(4, 1.5, 315);
+        startCoords[1] = new Coord(2, 4.5, 135);
+        startCoords[2] = new Coord(3, 1, 90);
         connectMqtt();
         StartUp.exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
@@ -230,7 +230,6 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     subState = "Wait";
                 }
-                System.out.println("CheckInit");
                 break;
             case "InitCoords":
             {
@@ -245,7 +244,6 @@ public class StateMachine implements Runnable, MqttCallback
                     }
                     sent = true;
                 }
-                System.out.println("InitCoords");
             }
             break;
             case "DriveToField":
@@ -267,7 +265,6 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "WaitToField";
-                System.out.println("DriveToField");
                 break;
             case "WaitToField":
                 if (actual.getY() > 0)
@@ -281,7 +278,6 @@ public class StateMachine implements Runnable, MqttCallback
                     }
                     subState = "Wait";
                 }
-                System.out.println("WaitToField");
                 break;
             default:
                 System.out.println("Invalid subState: " + subState);

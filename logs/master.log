@@ -159808,3 +159808,24 @@
 2015-07-17 19:48:45,859 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
 2015-07-17 19:48:46,031 DEBUG [pool-2-thread-2] Found New Zone to Explore: 8 
 2015-07-17 19:48:46,031 DEBUG [pool-2-thread-2] zone removed and returned 
+2015-07-18 06:17:51,640 DEBUG [main] Found Job: 3 
+2015-07-18 06:17:51,641 DEBUG [main] Removed Job: 3 
+2015-07-18 06:17:51,641 DEBUG [main] Return Job and Continue 
+2015-07-18 06:23:37,554 DEBUG [main] Found Job: 3 
+2015-07-18 06:23:37,555 DEBUG [main] Removed Job: 3 
+2015-07-18 06:23:37,555 DEBUG [main] Return Job and Continue 
+2015-07-18 06:25:21,604 DEBUG [main] Found Job: 3 
+2015-07-18 06:25:21,605 DEBUG [main] Removed Job: 3 
+2015-07-18 06:25:21,605 DEBUG [main] Return Job and Continue 
+2015-07-18 06:26:12,263 DEBUG [main] Found Job: 3 
+2015-07-18 06:26:12,264 DEBUG [main] Removed Job: 3 
+2015-07-18 06:26:12,264 DEBUG [main] Return Job and Continue 
+2015-07-18 06:31:41,356 DEBUG [main] Found Job: 3 
+2015-07-18 06:31:41,357 DEBUG [main] Removed Job: 3 
+2015-07-18 06:31:41,357 DEBUG [main] Return Job and Continue 
+2015-07-18 06:31:41,358 DEBUG [main] Found Job: 0 
+2015-07-18 06:31:41,358 DEBUG [main] Removed Job: 0 
+2015-07-18 06:31:41,358 DEBUG [main] Return Job and Continue 
+2015-07-18 06:31:41,359 DEBUG [main] Found Job: 1 
+2015-07-18 06:31:41,359 DEBUG [main] Removed Job: 1 
+2015-07-18 06:31:41,359 DEBUG [main] Return Job and Continue 
