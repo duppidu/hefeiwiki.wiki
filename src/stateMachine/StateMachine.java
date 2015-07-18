@@ -66,6 +66,7 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public StateMachine()
     {
+
         connectMqtt();
         StartUp.exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
@@ -210,74 +211,74 @@ public class StateMachine implements Runnable, MqttCallback
     public void handleSetup()
     {
         /*switch (subState)
-        {
-            case "Wait":
-                if (state.equals("RUNNING"))
-                {
-                    subState = "CheckInit";
-                }
-                break;
-            case "CheckInit":
-                if (roboOnField == (roboNr - 1))
-                {
-                    subState = "InitCoords";
-                } else
-                {
-                    subState = "Wait";
-                }
-                break;
-            case "InitCoords":
-            {
-                if (sent == false)
-                {
-                    try
-                    {
-                        mqttLocal.sendString(PATHACTIONS, "initCoords");
-                    } catch (MqttException ex)
-                    {
-                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                    }
-                    sent = true;
-                }
-            }
-            break;
-            case "DriveToField":
-                Coord target = null;
-                target = startCoords[roboNr - 1];
+         {
+         case "Wait":
+         if (state.equals("RUNNING"))
+         {
+         subState = "CheckInit";
+         }
+         break;
+         case "CheckInit":
+         if (roboOnField == (roboNr - 1))
+         {
+         subState = "InitCoords";
+         } else
+         {
+         subState = "Wait";
+         }
+         break;
+         case "InitCoords":
+         {
+         if (sent == false)
+         {
+         try
+         {
+         mqttLocal.sendString(PATHACTIONS, "initCoords");
+         } catch (MqttException ex)
+         {
+         Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+         }
+         sent = true;
+         }
+         }
+         break;
+         case "DriveToField":
+         Coord target = null;
+         target = startCoords[roboNr - 1];
 
-                if (team.equals("Magenta"))
-                {
-                    target.setX(-target.getX());
-                }
-                try
-                {
-                    mqttLocal.send(PATHTARGET, target);
-                    Thread.sleep(100);
-                    mqttLocal.sendString(PATHACTIONS, "goToTarget");
+         if (team.equals("Magenta"))
+         {
+         target.setX(-target.getX());
+         }
+         try
+         {
+         mqttLocal.send(PATHTARGET, target);
+         Thread.sleep(100);
+         mqttLocal.sendString(PATHACTIONS, "goToTarget");
 
-                } catch (MqttException | InterruptedException ex)
-                {
-                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                }
-                subState = "WaitToField";
-                break;
-            case "WaitToField":
-                if (actual.getY() > 0)
-                {
-                    try
-                    {
-                        mqttGeneral.sendString(PATHONFIELD, "" + roboNr);
-                    } catch (MqttException ex)
-                    {
-                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                    }
-                    subState = "Wait";
-                }
-                break;
-            default:
-                System.out.println("Invalid subState: " + subState);
-                break;
-        }*/
+         } catch (MqttException | InterruptedException ex)
+         {
+         Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+         }
+         subState = "WaitToField";
+         break;
+         case "WaitToField":
+         if (actual.getY() > 0)
+         {
+         try
+         {
+         mqttGeneral.sendString(PATHONFIELD, "" + roboNr);
+         } catch (MqttException ex)
+         {
+         Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+         }
+         subState = "Wait";
+         }
+         break;
+         default:
+         System.out.println("Invalid subState: " + subState);
+         break;
+         }*/
     }
 
     /**
@@ -321,21 +322,36 @@ public class StateMachine implements Runnable, MqttCallback
             }
             break;
             case "DriveToField":
-            if (actual.getY() > 0)
-            {
-                try
+                Coord target = new Coord(actual.getX(), (actual.getY() + 1), actual.getPhi());
                 {
-                    mqttGeneral.sendString(PATHONFIELD, "" + roboNr);
-                    Thread.sleep(100);
-                    mqttLocal.sendString(PATHSTATEZONES, "start");
-                } catch (MqttException | InterruptedException ex)
-                {
-                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    try
+                    {
+                        mqttLocal.send(PATHTARGET, target);
+                        Thread.sleep(100);
+                        mqttLocal.sendString(PATHACTIONS, "goToTarget");
+                    } catch (MqttException | InterruptedException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
                 }
-                subState = "Explo";
-                System.out.println("DriveToField");
-            }
-            break;
+                subState = "StartExplo";
+                break;
+            case "StartExplo":
+                if (actual.getY() > 0)
+                {
+                    try
+                    {
+                        mqttGeneral.sendString(PATHONFIELD, "" + roboNr);
+                        Thread.sleep(100);
+                        mqttLocal.sendString(PATHSTATEZONES, "start");
+                    } catch (MqttException | InterruptedException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    subState = "Explo";
+                    System.out.println("DriveToField");
+                }
+                break;
             case "Explo":
                 break;
             case "field":
