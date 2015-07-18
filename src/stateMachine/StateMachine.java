@@ -49,8 +49,11 @@ public class StateMachine implements Runnable, MqttCallback
     private final String PATHREFZONES = "/robo/local/refbox/zones";
     private final String PATHSTATEZONES = "/robo/local/statemachine/zones";
     private final String PATHONFIELD = "/field/stateMachine/onField";
+    private final String PATHMACHINEPHASE = "/robo/local/statemachine/phase";
     private boolean sent = false;
+    private boolean changed=false;
     private final String team = StartUp.cfg.teamColor;
+    private String lastPhase="";
     private int roboOnField = 0;
     private final int TIMEGOFIELD = 5000;
     private String zones;
@@ -142,18 +145,53 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handle()
     {
+        if (!lastPhase.equals(phase))
+        {
+            changed=true;
+        }
         switch (phase)
         {
             case "PRE_GAME":
                 break;
             case "SETUP":
                 handleSetup();
+                if (changed)
+                {
+                    try
+                    {
+                        mqttLocal.sendString(PATHMACHINEPHASE, "SETUP");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    changed=false;
+                }
                 break;
             case "EXPLORATION":
                 handleExplo();
+                if (changed)
+                {
+                    try
+                    {
+                        mqttLocal.sendString(PATHMACHINEPHASE, "EXPLORATION");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                }
                 break;
             case "PRODUCTION":
                 handleProd();
+                if (changed)
+                {
+                    try
+                    {
+                        mqttLocal.sendString(PATHMACHINEPHASE, "PRODUCTION");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                }
                 break;
             default:
                 System.out.println("Invalid Phase: " + phase);
@@ -293,7 +331,7 @@ public class StateMachine implements Runnable, MqttCallback
                 System.out.println("mps");
                 break;
             case "HandleTag":
-                if (handleTag(id).equals("Input"))
+                if (handleTag(id).equals("Output"))
                 {
                     subState = "Approach";
                 } else
@@ -491,10 +529,10 @@ public class StateMachine implements Runnable, MqttCallback
         int id;
         id = Integer.parseInt(ids);
 
-        if (id == 1 || id == 17 || id == 33 || id == 177 || id == 65 || id == 81 || id == 97 || id == 113 || id == 129 || id == 145 || id == 161 || id == 49)
+        if (id == 1 || id == 17 || id == 33 || id == 177 || id == 65 || id == 97 || id == 113 || id == 129 || id == 145 || id == 161)
         {
             side = "Input";
-        } else if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50)
+        } else if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50 || id == 49 || id == 81)
         {
             side = "Output";
         }
