@@ -445,8 +445,8 @@ public class WayController implements MqttCallback, Runnable {
 
         try {
 
-            mqtt.send("/robo/local/pos/input", machinedirektCoord);
-            mqtt.send("/robo/local/pos/output", machineCounterPartCoord);
+            mqtt.send("/robo/local/pos/input", machineCounterPartCoord);
+            mqtt.send("/robo/local/pos/output", machinedirektCoord);
         } catch (MqttException ex) {
             Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
         }
