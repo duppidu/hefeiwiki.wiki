@@ -58,7 +58,6 @@ public class StateMachine implements Runnable, MqttCallback
     private int roboOnField = 0;
     private String id;
     private String tmpState = "";
-    private final Coord[] startCoords;
     // private ColorDetection cd;
 
     /**
@@ -67,10 +66,6 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public StateMachine()
     {
-        startCoords = new Coord[3];
-        startCoords[0] = new Coord(4, 1.5, 315);
-        startCoords[1] = new Coord(2, 4.5, 135);
-        startCoords[2] = new Coord(3, 1, 90);
         connectMqtt();
         StartUp.exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
