@@ -322,21 +322,30 @@ public class StateMachine implements Runnable, MqttCallback
             }
             break;
             case "DriveToField":
-                Coord target = new Coord(actual.getX(), (actual.getY() + 1), actual.getPhi());
+            {
+                try
                 {
-                    try
-                    {
-                        mqttLocal.send(PATHTARGET, target);
-                        Thread.sleep(100);
-                        mqttLocal.sendString(PATHACTIONS, "goToTarget");
-                    } catch (MqttException | InterruptedException ex)
-                    {
-                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
-                    }
+                    Thread.sleep(200);
+                } catch (InterruptedException ex)
+                {
+                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                subState = "StartExplo";
-                System.out.println("DriveToField");
-                break;
+            }
+            Coord target = new Coord(actual.getX(), (actual.getY() + 1), actual.getPhi());
+            {
+                try
+                {
+                    mqttLocal.send(PATHTARGET, target);
+                    Thread.sleep(100);
+                    mqttLocal.sendString(PATHACTIONS, "goToTarget");
+                } catch (MqttException | InterruptedException ex)
+                {
+                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+            subState = "StartExplo";
+            System.out.println("DriveToField");
+            break;
             case "StartExplo":
                 if (actual.getY() > 0)
                 {
