@@ -247,11 +247,11 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         hsv_max2 = new Scalar(255, 55, 255, 0);
 
         //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
-        startXMin = 280;
+        startXMin = 270;
         startXMax = 390;
         startYMin = 80;
         startYMax = 160;
-        endXMin = 280;
+        endXMin = 270;
         endXMax = 390;
         endYMin = 80;
         endYMax = 160;
@@ -301,11 +301,11 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         hsv_max2 = new Scalar(255, 55, 255, 0);
 
         //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
-        startXMin = 280;
+        startXMin = 270;
         startXMax = 390;
         startYMin = 200;
         startYMax = 300;
-        endXMin = 280;
+        endXMin = 270;
         endXMax = 390;
         endYMin = 200;
         endYMax = 300;
@@ -354,14 +354,14 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         hsv_max2 = new Scalar(255, 55, 255, 0);
 
         //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
-        startXMin = 280;
+        startXMin = 270;
         startXMax = 390;
-        startYMin = 340;
-        startYMax = 440;
-        endXMin = 280;
+        startYMin = 320;
+        startYMax = 420;
+        endXMin = 270;
         endXMax = 390;
-        endYMin = 340;
-        endYMax = 440;
+        endYMin = 320;
+        endYMax = 420;
 
         // suchen der Linien
         Mat lines = new Mat();
