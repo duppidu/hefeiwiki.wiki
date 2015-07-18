@@ -204,18 +204,31 @@ public class ExploControllMain implements MqttCallback, Runnable {
          * Überprüft
          */
         int hei = 0;
+        String tempZ5 = null;
+        String tempZ17 = null;
         if (main.StartUp.cfg.teamColor.equals("Magenta")) {
             /**
              * Mit einer For-Schlaufe, wird das Array nach der Zahl 16
              * durchsucht.
              */
             for (int k = 0; k < string.length; k++) {
+                
+                /**
+                 * Mit diesem if wird das array nach den Zohnen abgesucht, in welchen 
+                 * mit grosser warscheinlichkeit keine Maschinen stehen werden und 
+                 * diese Themporär gespeichert
+                 */
+                if(string[k].equals("17"))
+                {
+                    tempZ17 = string[k];
+                    string[k] = "0";
+                }
 
                 /**
                  * Ist die Zahl 16 gefunden, Wird die Zahl in der List
                  * hinzugefügt und der Arrayplatz mit 0 überschrieben.
                  */
-                if (string[k].equals("17")) {
+                if (string[k].equals("16")) {
                     exploJobs.add(string[k]);
                     string[k] = "0";
 
@@ -242,6 +255,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
                                     hei++;
                                 }
                             }
+                            exploJobs.add(tempZ17);
                         }
                     }
                 }
@@ -258,12 +272,23 @@ public class ExploControllMain implements MqttCallback, Runnable {
              * durchsucht.
              */
             for (int k = 0; k < string.length; k++) {
+                
+                /**
+                 * Mit diesem if wird das array nach den Zohnen abgesucht, in welchen 
+                 * mit grosser warscheinlichkeit keine Maschinen stehen werden und 
+                 * diese Themporär gespeichert
+                 */
+                if(string[k].equals("5"))
+                {
+                    tempZ5 = string[k];
+                    string[k] = "0";
+                }
 
                 /**
                  * Ist die Zahl 16 gefunden, Wird die Zahl in der List
                  * hinzugefügt und der Arrayplatz mit 0 überschrieben.
                  */
-                if (string[k].equals("9")) {
+                if (string[k].equals("4")) {
                     exploJobs.add(string[k]);
                     string[k] = "0";
 
@@ -273,7 +298,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
                      * List hinzugefügt und der Arrayplatz Überschrieben.
                      */
                     for (int i = 0; i < string.length; i++) {
-                        if (string[i].equals("4")) {
+                        if (string[i].equals("9")) {
                             exploJobs.add(string[i]);
                             string[i] = "0";
 
@@ -291,6 +316,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
 
                                 }
                             }
+                            exploJobs.add(tempZ5);
                         }
                     }
                 }

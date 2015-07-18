@@ -40,25 +40,60 @@ import rec.robotino.api2.DistanceSensor;
 public class WayAnalyzer implements Runnable, MqttCallback
 {
 
-    private int[] laserValues = new int[270];//Def Array für Laserwerte
-    private int valueTillAvoid, arrayposLeftside = 135, arrayposRightside = 45, criticalCounterLeft = 0, criticalCounterRight = 0, smallestLaserValueLeft = 40000, smallestLaserValueRight = 40000, avoidLeftCounter = 0, avoidRightCounter = 0, arrayPosObstLeft = 210, arrayPosObstRight = 30;//Def der Integer
-    private float maxSpeed = 0f;//Def float
-    private float frontInfraredSafetyDistance;
-    private float infraredSafetyDistance;
-    private float xSpeed;
-    private float xAvoidDecelParam;
-    private float yAvoidDecelParam;
-    private double wide, targetDistance, angleLeftRad, angleRightRad, smallestAngleLeft, smallestAngleRight, widthOfLane, fieldOffsetRight, fieldOffsetLeft, fieldOffsetTop, fieldOffsetBottom, distObstLeft, distObstRight;//Def double
-    private Speed tmpSpeed;
-    private boolean isAvoidingRight = false, isAvoidingLeft = false;
+    //Def Arrays
 
+    private int[] laserValues = new int[270];//Def Array für Laserwerte
+
+    //Def Integer
+    private int valueTillAvoid;//Def 
+    private int arrayposLeftside = 135;//Def 
+    private int arrayposRightside = 45;//Def 
+    private int criticalCounterLeft = 0;//Def 
+    private int criticalCounterRight = 0;//Def 
+    private int smallestLaserValueLeft = 65000;//Def 
+    private int smallestLaserValueRight = 65000;//Def 
+    private int avoidLeftCounter = 0;//Def 
+    private int avoidRightCounter = 0;//Def 
+    private int arrayPosObstLeft = 210;//Def 
+    private int arrayPosObstRight = 30;//Def 
+
+    //Def Doubles
+    private double wide;//Def grosse Distanz
+    private double targetDistance;//Def Zieldistanz
+    private double angleLeftRad;//Def linker Winkel
+    private double angleRightRad;//Def rechter Winkel
+    private double smallestAngleLeft;//Def kleinster linker Winkel
+    private double smallestAngleRight;//Def kleinster rechter Winkel
+    private double widthOfLane;//Def halbe Schneisenbreite
+    private double fieldOffsetRight;//Def Ausweiche Offset von rechts
+    private double fieldOffsetLeft;//Def Ausweiche Offset von links
+    private double fieldOffsetTop;//Def Ausweiche Offset von oben
+    private double fieldOffsetBottom;//Def Ausweiche Offset von unten
+    private double distObstLeft;//Def minimal Distanz zu Hindernis links
+    private double distObstRight;//Def minimal Distanz zu Hindernis rechts
+
+    //Def Floats
+    private float maxSpeed = 0f;//Def float
+    private float frontInfraredSafetyDistance;//Def 
+    private float infraredSafetyDistance;//Def 
+    private float xSpeed;//Def 
+    private float xAvoidDecelParam;//Def 
+    private float yAvoidDecelParam;//Def 
+
+    //Def Booleans
+    private boolean isAvoidingLeft = false;//Def 
+    private boolean isAvoidingRight = false;//Def 
+
+    //Def Klassen
     private MqttCom mqtt;   //Def Mosquito Broker
     private Properties prop;//Def Persistierung
-    private Speed speed;      //Def Speedklasse
-    private Speed actualSpeed;
-    private Coord actCoord;      // Def Koordinaten
+    private Speed speed;      //Def Speedklasse zum Senden
+    private Speed actualSpeed;//Def Speedklasse aktuele Geschwindigkeit
+    private Speed tmpSpeed;//Def temporäre Speicherklasse für Vergleich
+    private Coord actCoord;      // Def  aktuelle Koordinaten
     private Laserscanner ls;// Instanzierung der aktuellen Laserdaten Singelton
 
+    //Def Sensorklassen
     private final DistanceSensor sensor0; //Def Sensor0
     private final DistanceSensor sensor1; //Def Sensor1
     private final DistanceSensor sensor2; //Def Sensor2
@@ -425,8 +460,7 @@ public class WayAnalyzer implements Runnable, MqttCallback
         {
             //System.out.println(arrayPosObstLeft+" Distanz  links"+laserValues[arrayPosObstLeft]);
 
-            if (laserValues[arrayPosObstLeft] < (distObstLeft)/*(speed.getVy()  -3000)*/ && laserValues[arrayPosObstLeft] > 80)
-            {
+            if (laserValues[arrayPosObstLeft] < (distObstLeft)/*(speed.getVy()  -3000)*/ && laserValues[arrayPosObstLeft] > 80) {
                 // System.out.println("left" + speed.getVy() * -1000);
                 //   System.out.println(laserValues[arrayPosObstLeft]);
                 cnt++;
@@ -468,8 +502,7 @@ public class WayAnalyzer implements Runnable, MqttCallback
             }
             arrayPosObstRight++;
         }
-        if (cnt > valueTillAvoid)
-        {
+        if (cnt > valueTillAvoid) {
             //  speed.setSpeed(0f, 0f, 10f);
             ok = true;
         }
@@ -513,8 +546,7 @@ public class WayAnalyzer implements Runnable, MqttCallback
 
     }
 
-    public void infraredSensoring()
-    {
+    public void infraredSensoring() {
         if (sensor0.distance() < frontInfraredSafetyDistance
                 || sensor1.distance() < infraredSafetyDistance
                 || sensor8.distance() < infraredSafetyDistance)
@@ -542,8 +574,7 @@ public class WayAnalyzer implements Runnable, MqttCallback
     }
 
     @Override
-    public void connectionLost(Throwable thrwbl)
-    {
+    public void connectionLost(Throwable thrwbl) {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
@@ -563,15 +594,13 @@ public class WayAnalyzer implements Runnable, MqttCallback
             {
                 xSpeed = actualSpeed.getVx();
             }
-        } catch (IOException | ClassNotFoundException ex)
-        {
+        } catch (IOException | ClassNotFoundException ex) {
             System.out.println(ex);
         }
     }
 
     @Override
-    public void deliveryComplete(IMqttDeliveryToken imdt)
-    {
+    public void deliveryComplete(IMqttDeliveryToken imdt) {
     }
 
 }

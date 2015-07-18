@@ -75,7 +75,7 @@ public class ProductControllMain implements MqttCallback, Runnable
 
         mqttMaster.setCallback(this, NeedJob);
         ProductControllMain.pc = LogFact.getMaster();// Logger
-        StartUp.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
+        Main.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
     }
 
     /**
