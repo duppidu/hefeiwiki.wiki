@@ -123,6 +123,7 @@ public class WayController implements MqttCallback, Runnable {
          */
         if (cc.crash()) {
             memoryQuest = quest;    //Der Aktuelle Auftrag zyklisch gespeichert
+            System.out.println("Stop! Crash");
             quest = "stop";
         }
 
@@ -186,7 +187,6 @@ public class WayController implements MqttCallback, Runnable {
 
                 drive.stop();
                  {
-                    System.out.println("stop!");
                     try {
                         Thread.sleep(1000);
                     } catch (InterruptedException ex) {
@@ -201,7 +201,6 @@ public class WayController implements MqttCallback, Runnable {
             case "pause":
 
                 drive.stop();
-                System.out.println("stop!");
                 break;
 
             case "play":
@@ -508,6 +507,7 @@ public class WayController implements MqttCallback, Runnable {
          */
         if (topic.equals(pathActions)) {
             if (message.toString().equals("pause")) {
+                System.out.println("Pause");
                 memoryQuest = quest;
             }
             quest = message.toString();

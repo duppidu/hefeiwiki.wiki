@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import main.LogFact;
+import main.StartUp;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -45,10 +46,10 @@ public class ExploControllMain implements MqttCallback, Runnable {
     private final String PATHNEEDEXPLOJOB = "/field/explo/getjob";//Master PC
     private final String PATHZONE = "/field/refbox/zones";//Erhaltene Zonen von Refbox
 
-    private final String IpMaster = "tcp://172.26.0.2:1883";
-    private final String IpRobi1 = "tcp://172.26.1.1:1883";
-    private final String IpRobi2 = "tcp://172.26.1.2:1883";
-    private final String IpRobi3 = "tcp://172.26.1.3:1883";
+    private String ipMaster;
+    private String ipRobi1;
+    private String ipRobi2;
+    private String ipRobi3;
 
     static List<String> exploJobs = new ArrayList<>();//Speichern von allen ExploJobs
 
@@ -61,10 +62,17 @@ public class ExploControllMain implements MqttCallback, Runnable {
      */
     public ExploControllMain() throws MqttException {
 
-        mqttRobi1 = new MqttCom(IpRobi1, PATHMWTTUSER);
-        //mqttRobi2 = new MqttCom(IpRobi2, PathMqttUser);
-        //mqttRobi3 = new MqttCom(IpRobi3, PathMqttUser);
-        mqttMaster = new MqttCom(IpMaster, PATHMWTTUSER);
+        System.out.println("-----------------------------------------------------------Start ExploControlMain-----------------------------------------------------------");
+        
+        ipMaster = "tcp://"+ main.StartUp.cfg.ipMaster + ":1883";
+        ipRobi1 = "tcp://" + StartUp.cfg.ipRobi1 + ":1883";
+        ipRobi2 = "tcp://" + StartUp.cfg.ipRobi2 + ":1883";
+        ipRobi3 = "tcp://" + StartUp.cfg.ipRobi3 + ":1883";
+        
+        mqttRobi1 = new MqttCom(ipRobi1, PATHMWTTUSER);
+      // mqttRobi2 = new MqttCom(ipRobi2, PATHMWTTUSER);
+       // mqttRobi3 = new MqttCom(ipRobi3, PATHMWTTUSER);
+        mqttMaster = new MqttCom(ipMaster, PATHMWTTUSER);
         ExploControllMain.ecm = LogFact.getMaster();// Logger
 
         try {
@@ -85,7 +93,12 @@ public class ExploControllMain implements MqttCallback, Runnable {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
 
         switch (topic) {
-
+            
+            /**
+             * Entsprechend der Zahl(Robot Nr) die auf das Topic PATHNEWEXPLOJOB
+             * gesendet wird wird das die Boolean sendExploJobRobi 1||2||3 auf true gesetzt
+             * und somit das Senden eines neuen Feldes veranlasst
+             */
             case PATHNEEDEXPLOJOB:
                 if (message.toString().equals("1")) {
                     sendExploJobRobi1 = true;
@@ -102,7 +115,11 @@ public class ExploControllMain implements MqttCallback, Runnable {
 
                 }
                 break;
-
+                /**
+                 * Wird von der Refbox der String mit den Feldern, welche zu unserem Team
+                 * gehören gesendet, wird der String in ein Array aufgesplitted und dieses 
+                 * der prioritySort Methode übergeben. 
+                 */
             case PATHZONE:
                 actualRef = message.toString();
                 actParts = actualRef.split("-Z");
@@ -129,6 +146,10 @@ public class ExploControllMain implements MqttCallback, Runnable {
 
     @Override
     public void run() {
+        /**
+         * Wir die Boolean sendExploJobRobi1 auf true gesetzt, wird dem Robotino Nr 1 
+         * das nächste Feld zum entdecken gesendet und die Boolean wider auf false gesetzt.
+         */
         if (sendExploJobRobi1)//Senden an Robi 1
         {
             try {
@@ -138,7 +159,11 @@ public class ExploControllMain implements MqttCallback, Runnable {
                 ecm.error("Exception Send Job to Robi 1", ex);
             }
         }
-
+        
+        /**
+         * Wir die Boolean sendExploJobRobi2 auf true gesetzt, wird dem Robotino Nr 2 
+         * das nächste Feld zum entdecken gesendet und die Boolean wider auf false gesetzt.
+         */
         if (sendExploJobRobi2)//Senden an Robi 2
         {
             try {
@@ -148,7 +173,11 @@ public class ExploControllMain implements MqttCallback, Runnable {
                 ecm.error("Exception Send Job to Robi 2", ex);
             }
         }
-
+        
+        /**
+         * Wir die Boolean sendExploJobRobi3 auf true gesetzt, wird dem Robotino Nr 3 
+         * das nächste Feld zum entdecken gesendet und die Boolean wider auf false gesetzt.
+         */
         if (sendExploJobRobi3)//Senden an Robi 3
         {
             try {
@@ -231,7 +260,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
             for (int k = 0; k < string.length; k++) {
 
                 /**
-                 * Ist die Zahl 9 gefunden, Wird die Zahl in der List
+                 * Ist die Zahl 16 gefunden, Wird die Zahl in der List
                  * hinzugefügt und der Arrayplatz mit 0 überschrieben.
                  */
                 if (string[k].equals("9")) {
@@ -258,6 +287,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
                                 if (!string[j].equals("0") && !string[j].isEmpty()) {
                                     exploJobs.add(string[j]);
                                     string[j] = "0";
+                                    hei++;
 
                                 }
                             }
@@ -278,8 +308,8 @@ public class ExploControllMain implements MqttCallback, Runnable {
          * damit mit dem explorieren begonnen werden kann
          */
         mqttRobi1.sendString(PATHNEWEXPLOJOB, jobHandler());
-        mqttRobi2.sendString(PATHNEWEXPLOJOB, jobHandler());
-        mqttRobi3.sendString(PATHNEWEXPLOJOB, jobHandler());
+      //  mqttRobi2.sendString(PATHNEWEXPLOJOB, jobHandler());
+      //  mqttRobi3.sendString(PATHNEWEXPLOJOB, jobHandler());
     }
 
     /**
@@ -307,8 +337,8 @@ public class ExploControllMain implements MqttCallback, Runnable {
         ExploControllMain ex = new ExploControllMain();
 
         //System.out.println("Variabeltest: " + ex.sendExploJobRobi1);
-       // MqttCom mqttMaster = new MqttCom("tcp://172.26.0.2:1883", "ExploControllMainMain");
-        //MqttCom mqttcLocal = new MqttCom("tcp://172.26.1.1:1883", "ExploControllMainMain");
+       // MqttCom mqttMaster = new MqttCom("tcp://172.20.0.2:1883", "ExploControllMainMain");
+        //MqttCom mqttcLocal = new MqttCom("tcp://172.20.1.1:1883", "ExploControllMainMain");
         
         //mqttMaster.sendString("/field/refbox/zones", "-Z1-Z2-Z3-Z16-Z21-Z15-Z4");//Zonen von Refbox
         /**

@@ -72,7 +72,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
     private final String PATHMAPMACHINE = "/field/map/machine";
     private final String PATHNEWJOB = "/robo/local/explo/newjob";
     private final String PATHGETJOB = "/field/explo/getjob";
-    private final String PATHMQTTUSER = "ExploControll";
+    private final String PATHMQTTUSER = "ExploControll"+main.StartUp.cfg.roboNr;
 
     //Banötigte instanzen werden erstellt.
     Zones z = new Zones();
@@ -429,7 +429,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
          */
 
         //erhalten Zonen ab Brocker
-        MqttCom mqttc = new MqttCom("tcp://172.26.0.2:1883", "MainExplo");
+        MqttCom mqttc = new MqttCom("tcp://172.20.0.2:1883", "MainExplo");
         mqttc.sendString("/robo/local/cam/tag", "1");//sende von input Tag ID
         mqttc.send("/robo/local/pos/input", coordIn);//
         mqttc.send("/robo/local/pos/output", coordOut);//

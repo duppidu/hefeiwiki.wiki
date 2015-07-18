@@ -17,6 +17,7 @@ import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
+import static drive.Drive.actual;
 
 /**
  * Die StateMachine steuert die Abläufe der verschiedenen Spielphasen, sofern
@@ -26,14 +27,16 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  */
 public class StateMachine implements Runnable, MqttCallback
 {
+
     private String phase = "PRE_GAME", subState = "Wait";//Providurisch!!!!
-    private String state="INIT";
+    private String state = "INIT";
     private MqttCom mqttLocal;
     private MqttCom mqttGeneral;
     private MarkerDetection md;
     private final String BROKERLOCIP = "tcp://" + StartUp.cfg.robotIp + ":1883";
     private final String BROKERGENIP = "tcp://" + StartUp.cfg.mqttBrokerIp + ":1883";
-    private final String CLIENTID = "StateMachine";
+    private final int roboNr = StartUp.cfg.roboNr;
+    private final String CLIENTID = "StateMachine" + roboNr;
     private final String PATHACTIONS = "/robo/local/pos/actions";
     private final String PATHINPOS = "/robo/local/pos/inpos";
     private final String PATHTAG = "/robo/local/cam/tag";
@@ -46,14 +49,16 @@ public class StateMachine implements Runnable, MqttCallback
     private final String PATHREFZONES = "/robo/local/refbox/zones";
     private final String PATHSTATEZONES = "/robo/local/statemachine/zones";
     private final String PATHONFIELD = "/field/stateMachine/onField";
+    private final String PATHMACHINEPHASE = "/robo/local/statemachine/phase";
     private boolean sent = false;
+    private boolean changed=false;
     private final String team = StartUp.cfg.teamColor;
-    private final int roboNr = StartUp.cfg.roboNr;
+    private String lastPhase="";
     private int roboOnField = 0;
     private final int TIMEGOFIELD = 5000;
     private String zones;
     private String id;
-    private String tmpState="";
+    private String tmpState = "";
     private final Coord[] startCoords;
     // private ColorDetection cd;
 
@@ -111,7 +116,6 @@ public class StateMachine implements Runnable, MqttCallback
                 case "RUNNING":
                     try
                     {
-                        System.out.println("schmul");
                         mqttLocal.sendString(PATHACTIONS, "play");
                     } catch (MqttException ex)
                     {
@@ -128,9 +132,9 @@ public class StateMachine implements Runnable, MqttCallback
                     {
                         Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                     }
-                    System.out.println("haaaalt stop");
                     break;
                 default:
+                    System.out.println("Invalid State:" + phase);
                     break;
             }
         }
@@ -141,16 +145,53 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handle()
     {
+        if (!lastPhase.equals(phase))
+        {
+            changed=true;
+        }
         switch (phase)
         {
+            case "PRE_GAME":
+                break;
             case "SETUP":
                 handleSetup();
+                if (changed)
+                {
+                    try
+                    {
+                        mqttLocal.sendString(PATHMACHINEPHASE, "SETUP");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    changed=false;
+                }
                 break;
             case "EXPLORATION":
                 handleExplo();
+                if (changed)
+                {
+                    try
+                    {
+                        mqttLocal.sendString(PATHMACHINEPHASE, "EXPLORATION");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                }
                 break;
             case "PRODUCTION":
                 handleProd();
+                if (changed)
+                {
+                    try
+                    {
+                        mqttLocal.sendString(PATHMACHINEPHASE, "PRODUCTION");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                }
                 break;
             default:
                 System.out.println("Invalid Phase: " + phase);
@@ -168,11 +209,11 @@ public class StateMachine implements Runnable, MqttCallback
             case "Wait":
                 if (state.equals("RUNNING"))
                 {
-                    subState="CheckInit";
+                    subState = "CheckInit";
                 }
                 break;
             case "CheckInit":
-                if (roboOnField == roboNr - 1)
+                if (roboOnField == (roboNr - 1))
                 {
                     subState = "InitCoords";
                 } else
@@ -198,7 +239,6 @@ public class StateMachine implements Runnable, MqttCallback
             }
             break;
             case "DriveToField":
-            {
                 Coord target = null;
                 target = startCoords[roboNr - 1];
 
@@ -211,21 +251,30 @@ public class StateMachine implements Runnable, MqttCallback
                     mqttLocal.send(PATHTARGET, target);
                     Thread.sleep(100);
                     mqttLocal.sendString(PATHACTIONS, "goToTarget");
-                    Thread.sleep(TIMEGOFIELD);
-                    mqttGeneral.sendString(PATHONFIELD, "" + roboNr);
+
                 } catch (MqttException | InterruptedException ex)
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
-                subState = "Wait";
+                subState = "WaitToField";
                 System.out.println("DriveToField");
-            }
-            break;
-            case "Break":
-
+                break;
+            case "WaitToField":
+                if (actual.getY() < 0)
+                {
+                    try
+                    {
+                        mqttGeneral.sendString(PATHONFIELD, "" + roboNr);
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    subState = "Wait";
+                }
+                System.out.println("WaitToField");
                 break;
             default:
-                System.out.println("Invalid subState: "+subState);
+                System.out.println("Invalid subState: " + subState);
                 break;
         }
     }
@@ -241,8 +290,9 @@ public class StateMachine implements Runnable, MqttCallback
             case "Wait":
                 if (state.equals("RUNNING"))
                 {
-                    subState="StartExplo";
+                    subState = "StartExplo";
                 }
+                System.out.println("Wait");
                 break;
             case "StartExplo":
             {
@@ -337,12 +387,9 @@ public class StateMachine implements Runnable, MqttCallback
                 subState = "Explo";
                 System.out.println("Backwards");
                 break;
-            case "Break":
-
-                break;
             default:
                 System.out.println("Invalid substate: " + subState);
-                subState="Wait";
+                subState = "Wait";
                 break;
         }
     }
@@ -355,9 +402,6 @@ public class StateMachine implements Runnable, MqttCallback
         switch (subState)
         {
             case "Work":
-
-                break;
-            case "Break":
 
                 break;
             case "Error":
@@ -373,7 +417,7 @@ public class StateMachine implements Runnable, MqttCallback
      * Run Methode des Threads. Sie führt die handle Methode aus.
      */
     @Override
-     public void run()
+    public void run()
     {
         handle();
         handlePause();
@@ -476,7 +520,7 @@ public class StateMachine implements Runnable, MqttCallback
      * erkannt, wird die Maschine angefahren. Wird ein Output erkannt wird um
      * die Maschine herum gefahren.
      *
-     * @param ids MQTT Nachricht die vom Broker kam
+     * @param ids ID als String
      * @return String Input oder Output
      */
     public String handleTag(String ids)

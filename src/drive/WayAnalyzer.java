@@ -296,26 +296,8 @@ public class WayAnalyzer implements Runnable {
             }
         }
 
-        if (sensor0.distance() < frontInfraredSafetyDistance
-                || sensor1.distance() < infraredSafetyDistance
-                || sensor8.distance() < infraredSafetyDistance) {
-            speed.setSpeed(maxSpeed / -6, 0f, 10f);
-        }
-
-        if (sensor2.distance() < infraredSafetyDistance
-                || sensor3.distance() < infraredSafetyDistance) {
-            speed.setSpeed(0f, maxSpeed / -6, 10f);
-        }
-
-        if (sensor4.distance() < infraredSafetyDistance
-                || sensor5.distance() < infraredSafetyDistance) {
-            speed.setSpeed(maxSpeed / 6, 0f, 10f);
-        }
-
-        if (sensor6.distance() < infraredSafetyDistance
-                || sensor7.distance() < infraredSafetyDistance) {
-            speed.setSpeed(0f, maxSpeed / 6, 10f);
-        }
+        infraredSensoring();
+        
         /*
          Sobald sich dann entsprechend nach den Methoden die Robotergeschwindigkeit 
          oder Winkel geändert hat wird per Broker auf das Topic avoidingSpeed die 
@@ -476,5 +458,28 @@ public class WayAnalyzer implements Runnable {
         return routeIsBlocked;
 
     }
+    
+    public void infraredSensoring(){
+        if (sensor0.distance() < frontInfraredSafetyDistance
+                || sensor1.distance() < infraredSafetyDistance
+                || sensor8.distance() < infraredSafetyDistance) {
+            speed.setSpeed(maxSpeed / -6, 0f, 10f);
+        }
+
+        if (sensor2.distance() < infraredSafetyDistance
+                || sensor3.distance() < infraredSafetyDistance) {
+            speed.setSpeed(0f, maxSpeed / -6, 10f);
+        }
+
+        if (sensor4.distance() < infraredSafetyDistance
+                || sensor5.distance() < infraredSafetyDistance) {
+            speed.setSpeed(maxSpeed / 6, 0f, 10f);
+        }
+
+        if (sensor6.distance() < infraredSafetyDistance
+                || sensor7.distance() < infraredSafetyDistance) {
+            speed.setSpeed(0f, maxSpeed / 6, 10f);
+        }
+}
 
 }
