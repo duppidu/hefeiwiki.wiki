@@ -90,8 +90,8 @@ public class WayAnalyzer implements Runnable, MqttCallback
             maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));     //Schreiben der Roboter Höchstgeschwindigkeit
             infraredSafetyDistance = Float.valueOf(prop.getProperty("infraredSafetyDistance"));
             frontInfraredSafetyDistance = Float.valueOf(prop.getProperty("frontInfraredSafetyDistance"));
-            xAvoidDecelParam = Float.valueOf(prop.getProperty("frontInfraredSafetyDistance"));
-            yAvoidDecelParam = Float.valueOf(prop.getProperty("frontInfraredSafetyDistance"));
+            xAvoidDecelParam = Float.valueOf(prop.getProperty("xAvoidDecelParam"));
+            yAvoidDecelParam = Float.valueOf(prop.getProperty("yAvoidDecelParam"));
             FileInputStream gis = new FileInputStream("./config/staticDistanceParams.xml");//Instanzeirung des InputStreams auf Pfad "./config/staticDistanceParams.xml"
             prop.loadFromXML(gis);//Auslesen des XML Files
             /*
@@ -157,8 +157,9 @@ public class WayAnalyzer implements Runnable, MqttCallback
         // routeBlocked();//Aufruf der Methode der welche die direkte Bahn Analysiert
         smallestLaserValueLeft = 65000;//Hochsetzen des linken Laservergleichswertes, damit ie kleinste Messung korrekt wird
         smallestLaserValueRight = 65000;//Hochsetzen des rechten Laservergleichswertes, damit ie kleinste Messung korrekt wird
-        if (actCoord.getY() > 0)
+        if (Drive.actual.getY() > 0)
         {
+            System.out.println("HAALLLOOOO");
             avoidingDetector();//Aufruf des Detectors für die Ausweichrichtung
         }
     }

@@ -331,7 +331,7 @@ public class StateMachine implements Runnable, MqttCallback
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
             }
-            Coord target = new Coord(actual.getX(), (actual.getY() + 1), actual.getPhi());
+            Coord target = new Coord(actual.getX(), (actual.getY() + 1.5), actual.getPhi());
             {
                 try
                 {
@@ -347,7 +347,7 @@ public class StateMachine implements Runnable, MqttCallback
             System.out.println("DriveToField");
             break;
             case "StartExplo":
-                if (actual.getY() > 0)
+                if (actual.getY() > 0.5)
                 {
                     try
                     {
