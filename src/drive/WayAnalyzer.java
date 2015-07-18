@@ -45,6 +45,8 @@ public class WayAnalyzer implements Runnable, MqttCallback {
     private float frontInfraredSafetyDistance;
     private float infraredSafetyDistance;
     private float xSpeed;
+    private float xAvoidDecelParam;
+    private float yAvoidDecelParam;
     private double wide, targetDistance, angleLeftRad, angleRightRad, smallestAngleLeft, smallestAngleRight, widthOfLane, fieldOffsetRight, fieldOffsetLeft, fieldOffsetTop, fieldOffsetBottom, distObstLeft, distObstRight;//Def double
     private Speed tmpSpeed;
     private boolean isAvoidingRight = false, isAvoidingLeft = false;
@@ -85,6 +87,8 @@ public class WayAnalyzer implements Runnable, MqttCallback {
             maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));     //Schreiben der Roboter Höchstgeschwindigkeit
             infraredSafetyDistance = Float.valueOf(prop.getProperty("infraredSafetyDistance"));
             frontInfraredSafetyDistance = Float.valueOf(prop.getProperty("frontInfraredSafetyDistance"));
+            xAvoidDecelParam = Float.valueOf(prop.getProperty("frontInfraredSafetyDistance"));
+            yAvoidDecelParam = Float.valueOf(prop.getProperty("frontInfraredSafetyDistance"));
             FileInputStream gis = new FileInputStream("./config/staticDistanceParams.xml");//Instanzeirung des InputStreams auf Pfad "./config/staticDistanceParams.xml"
             prop.loadFromXML(gis);//Auslesen des XML Files
             /*
@@ -346,7 +350,7 @@ public class WayAnalyzer implements Runnable, MqttCallback {
         } else {
             float avoidSpeed = (float) (disObstacle / wide);
             avoidSpeed = 1 - avoidSpeed;
-            speed.setSpeed((float) ((disObstacle / wide - 0.4 - xSpeed) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * maxSpeed * 0.7), 10f);
+            speed.setSpeed((float) ((disObstacle / wide - xAvoidDecelParam - xSpeed) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * maxSpeed * yAvoidDecelParam), 10f);
             isAvoidingLeft = true;
         }
     }
@@ -373,7 +377,7 @@ public class WayAnalyzer implements Runnable, MqttCallback {
         } else {
             float avoidSpeed = (float) (disObstacle / wide);
             avoidSpeed = 1 - avoidSpeed;
-            speed.setSpeed((float) ((disObstacle / wide - 0.4 - xSpeed) * maxSpeed), (float) (avoidSpeed * Math.cos(angle) * -maxSpeed * 0.7), 10f);
+            speed.setSpeed((float) ((disObstacle / wide - xAvoidDecelParam - xSpeed) * maxSpeed), (float) (avoidSpeed * Math.cos(angle) * -maxSpeed * yAvoidDecelParam), 10f);
             isAvoidingRight = true;
         }
     }

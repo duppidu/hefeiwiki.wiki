@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
 <properties>
-    <entry key="wide">600</entry> 
-    <entry key="valueTillAvoid">5</entry>
-    <entry key="withOfLane">350</entry>
-    <entry key="fieldOffsetLeft">-5.5</entry>
-    <entry key="fieldOffsetRight">5.5</entry>
-    <entry key="fieldOffsetTop">5.5</entry>
-    <entry key="fieldOffsetBottom">0.5</entry>
-    <entry key="distObstLeft">500</entry>
-    <entry key="distObstRight">500</entry>
+    <entry key="wide">600</entry><!-- Optimaler Wert: 600,in mm --> 
+    <entry key="valueTillAvoid">5</entry><!-- Optimaler Wert: 5,in Ganze Zahl -->
+    <entry key="withOfLane">350</entry><!-- Optimaler Wert: 350,in mm -->
+    <entry key="fieldOffsetLeft">-5.7</entry><!-- Optimaler Wert: -5.7,in m -->
+    <entry key="fieldOffsetRight">5.7</entry><!-- Optimaler Wert: 5.7,in m -->
+    <entry key="fieldOffsetTop">5.6</entry><!-- Optimaler Wert: 5.6,in m -->
+    <entry key="fieldOffsetBottom">0.3</entry><!-- Optimaler Wert: 0.3,in m -->
+    <entry key="distObstLeft">500</entry><!-- Optimaler Wert: 500,in mm -->
+    <entry key="distObstRight">500</entry><!-- Optimaler Wert: 500,in mm -->
 </properties>
