@@ -335,6 +335,7 @@ public class StateMachine implements Runnable, MqttCallback
                     }
                 }
                 subState = "StartExplo";
+                System.out.println("DriveToField");
                 break;
             case "StartExplo":
                 if (actual.getY() > 0)
@@ -349,7 +350,7 @@ public class StateMachine implements Runnable, MqttCallback
                         Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                     }
                     subState = "Explo";
-                    System.out.println("DriveToField");
+                    System.out.println("StartExplo");
                 }
                 break;
             case "Explo":
