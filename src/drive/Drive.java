@@ -41,6 +41,7 @@ public class Drive implements MqttCallback
     public static Coord target; //Zielkoordinate
     public static Coord actual; //Aktuelle Koordinate wird durch Broker gesetzt
     public static Coord tmpCoord = new Coord();
+    private Coord[] startCoords = new Coord[3];
     private Coord cornerTR;
     private Coord cornerTL;
     private Coord cornerBL;
@@ -53,6 +54,7 @@ public class Drive implements MqttCallback
     private String topicActual = "/robo/local/pos/actual"; //Topic für aktuelle Position
     private String topicAvoidingSpeed = "/robo/local/pos/avoidingSpeed"; //Topic für Ausweichgeschwindigkeit.
     private String initState = "forward"; //String für Switch Case im initPos
+    private String team=StartUp.cfg.teamColor;
 
     private double toleranz; //Toleranz für X und Y im Meter
     private double rotationTol; //Toleranz für Phi in Grad
@@ -86,7 +88,7 @@ public class Drive implements MqttCallback
     private int laserShift; //Verschiebung des Lasers von der Mitte des Robotinos
     private double cntZykl = 0; //Zähler um Anzahl der Zyklen zu zählen
     private double targetSearchTime; //Zeit aus File, definiert wie lange versucht wird auf Ziel zu fahren
-    private double anzZykl; // Speichert den die Anzahl Zyklen welche aus der Zielsuchzeit errechnet werden
+    private final double anzZykl; // Speichert den die Anzahl Zyklen welche aus der Zielsuchzeit errechnet werden
 
     private MqttCom mqtt;
     private OmniDrive od;
@@ -116,6 +118,10 @@ public class Drive implements MqttCallback
         cornerTR = new Coord();
         cornerTL = new Coord();
         cornerBL = new Coord();
+        startCoords = new Coord[3];
+        startCoords[0] = new Coord(3, -0.28, 90);
+        startCoords[1] = new Coord(3.5, -0.28, 90);
+        startCoords[2] = new Coord(3.25, -0.83, 90);
 
         //Properties Datei wird eingelesen
         Properties prop = new Properties();
@@ -625,7 +631,7 @@ public class Drive implements MqttCallback
         boolean done = false;
 
         //Ablauf zum setzen der Position
-        switch (initState)
+        /*switch (initState)
         {
             //Vorwärtsfahren bis Wert erreicht
             case "forward":
@@ -699,7 +705,13 @@ public class Drive implements MqttCallback
             default:
                 initState = "forward";
                 break;
+        }*/
+        if (team.equals("Magenta"))
+        {
+            startCoords[StartUp.cfg.roboNr - 1].setX(-startCoords[StartUp.cfg.roboNr - 1].getX());
         }
+        pc.setPos(startCoords[StartUp.cfg.roboNr - 1]);
+        done = true;
         return done;
     }
 

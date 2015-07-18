@@ -53,7 +53,6 @@ public class ProductControllMain implements MqttCallback, Runnable
     private String ipRobi2;
     private String ipRobi3;
 
- //   static List<Integer> jobs = new ArrayList<>();//Speichern von allen Jobs
     private static org.apache.log4j.Logger pc;
 
     /**
@@ -63,7 +62,6 @@ public class ProductControllMain implements MqttCallback, Runnable
      */
     public ProductControllMain() throws MqttException
     {
-        //ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
 
         ipMaster = "tcp://" + main.StartUp.cfg.ipMaster + ":1883";
         ipRobi1 = "tcp://" + StartUp.cfg.ipRobi1 + ":1883";
@@ -71,8 +69,8 @@ public class ProductControllMain implements MqttCallback, Runnable
         ipRobi3 = "tcp://" + StartUp.cfg.ipRobi3 + ":1883";
 
         mqttRobi1 = new MqttCom(ipRobi1, PathMqttUser);
-        //mqttRobi2 = new MqttCom(ipRobi2, PathMqttUser);
-        //mqttRobi3 = new MqttCom(ipRobi3, PathMqttUser);
+        mqttRobi2 = new MqttCom(ipRobi2, PathMqttUser);
+        mqttRobi3 = new MqttCom(ipRobi3, PathMqttUser);
         mqttMaster = new MqttCom(ipMaster, PathMqttUser);
 
         mqttMaster.setCallback(this, NeedJob);
@@ -136,10 +134,10 @@ public class ProductControllMain implements MqttCallback, Runnable
                 pc.debug("Send New Job to Broker");
             } catch (MqttException ex)
             {
-                Logger.getLogger(ExploController.class.getName()).log(Level.SEVERE, null, ex);
+                pc.error("MQTT Exception ", ex);
             }
         }
-        /*
+        
          if (sendJobRobi2)//Auftrag für Robi2
          {
          try
@@ -149,7 +147,7 @@ public class ProductControllMain implements MqttCallback, Runnable
          sendJobRobi2 = false;//Reset von Sendebefehl
          } catch (MqttException ex)
          {
-         Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
+             pc.error("MQTT Exception ", ex);
          }
          }
          if (sendJobRobi3)//Auftrag ür Robi3
@@ -161,9 +159,9 @@ public class ProductControllMain implements MqttCallback, Runnable
          sendJobRobi3 = false;//Reset von Sendebefehl
          } catch (MqttException ex)
          {
-         Logger.getLogger(ExploControll.class.getName()).log(Level.SEVERE, null, ex);
+             pc.error("MQTT Exception ", ex);
          }
-         }*/
+         }
     }
 
     /**
@@ -189,7 +187,6 @@ public class ProductControllMain implements MqttCallback, Runnable
                 {
                     for (int i = 0; i <= jobs.size() - 1; i++)
                     {
-
                         if (jobs.get(i).getProduct() == 0)
                         {
                             pc.debug("Found Job: " + k);// Log Entry
@@ -201,12 +198,10 @@ public class ProductControllMain implements MqttCallback, Runnable
                             pc.debug("Return Job and Continue");// Log Entry
                         }
                     }
-
                 } else if (k == 1)//Suchen nach Job mit Produkt 1
                 {
                     for (int i = 0; i <= jobs.size() - 1; i++)
                     {
-
                         if (jobs.get(i).getProduct() == 1)
                         {
                             pc.debug("Found Job: " + k);// Log Entry

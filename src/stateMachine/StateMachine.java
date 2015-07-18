@@ -56,11 +56,8 @@ public class StateMachine implements Runnable, MqttCallback
     private final String team = StartUp.cfg.teamColor;
     private String lastPhase = "";
     private int roboOnField = 0;
-    private final int TIMEGOFIELD = 5000;
-    private String zones;
     private String id;
     private String tmpState = "";
-    private final Coord[] startCoords;
     // private ColorDetection cd;
 
     /**
@@ -69,10 +66,6 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public StateMachine()
     {
-        startCoords = new Coord[3];
-        startCoords[0] = new Coord(4, 1.5, 315);
-        startCoords[1] = new Coord(2, 4.5, 135);
-        startCoords[2] = new Coord(3, 1, 90);
         connectMqtt();
         StartUp.exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
@@ -216,7 +209,7 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handleSetup()
     {
-        switch (subState)
+        /*switch (subState)
         {
             case "Wait":
                 if (state.equals("RUNNING"))
@@ -284,7 +277,7 @@ public class StateMachine implements Runnable, MqttCallback
             default:
                 System.out.println("Invalid subState: " + subState);
                 break;
-        }
+        }*/
     }
 
     /**
@@ -298,21 +291,49 @@ public class StateMachine implements Runnable, MqttCallback
             case "Wait":
                 if (state.equals("RUNNING"))
                 {
-                    subState = "StartExplo";
+                    subState = "CheckInit";
                 }
-                System.out.println("Wait");
                 break;
-            case "StartExplo":
+            case "CheckInit":
+                if (roboOnField == (roboNr - 1))
+                {
+                    subState = "InitCoords";
+                } else
+                {
+                    subState = "Wait";
+                }
+                System.out.println("CheckInit");
+                break;
+            case "InitCoords":
+            {
+                if (sent == false)
+                {
+                    try
+                    {
+                        mqttLocal.sendString(PATHACTIONS, "initCoords");
+                    } catch (MqttException ex)
+                    {
+                        Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    sent = true;
+                }
+                System.out.println("InitCoords");
+            }
+            break;
+            case "DriveToField":
+            if (actual.getY() > 0)
             {
                 try
                 {
+                    mqttGeneral.sendString(PATHONFIELD, "" + roboNr);
+                    Thread.sleep(100);
                     mqttLocal.sendString(PATHSTATEZONES, "start");
-                } catch (MqttException ex)
+                } catch (MqttException | InterruptedException ex)
                 {
                     Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                 }
                 subState = "Explo";
-                System.out.println("StartExplo");
+                System.out.println("DriveToField");
             }
             break;
             case "Explo":
@@ -486,10 +507,6 @@ public class StateMachine implements Runnable, MqttCallback
                 {
                     System.out.println("Ungültige message von " + PATHINIT + "! " + message);
                 }
-                break;
-            //Empfängt die Zielzonen von der Refbox und speichtert sie zwischen.
-            case PATHREFZONES:
-                zones = message.toString();
                 break;
             //Empfängt die aktuelle Position des Robotinos.
             case PATHINPOS:
