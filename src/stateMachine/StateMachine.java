@@ -66,9 +66,9 @@ public class StateMachine implements Runnable, MqttCallback
     public StateMachine()
     {
         startCoords = new Coord[3];
-        startCoords[0] = new Coord(3, 1, 90);
+        startCoords[0] = new Coord(3, 2, 90);
         startCoords[1] = new Coord(3, 1.5, 90);
-        startCoords[2] = new Coord(3, 2, 90);
+        startCoords[2] = new Coord(3, 1, 90);
         connectMqtt();
         StartUp.exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
@@ -222,7 +222,7 @@ public class StateMachine implements Runnable, MqttCallback
                 System.out.println("DriveToField");
                 break;
             case "WaitToField":
-                if (actual.getY() < 0)
+                if (actual.getY() > 0)
                 {
                     try
                     {
