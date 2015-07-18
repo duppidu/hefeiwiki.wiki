@@ -70,8 +70,8 @@ public class ExploControllMain implements MqttCallback, Runnable {
         ipRobi3 = "tcp://" + StartUp.cfg.ipRobi3 + ":1883";
         
         mqttRobi1 = new MqttCom(ipRobi1, PATHMWTTUSER);
-      // mqttRobi2 = new MqttCom(ipRobi2, PATHMWTTUSER);
-       // mqttRobi3 = new MqttCom(ipRobi3, PATHMWTTUSER);
+        mqttRobi2 = new MqttCom(ipRobi2, PATHMWTTUSER);
+        mqttRobi3 = new MqttCom(ipRobi3, PATHMWTTUSER);
         mqttMaster = new MqttCom(ipMaster, PATHMWTTUSER);
         ExploControllMain.ecm = LogFact.getMaster();// Logger
 
@@ -308,8 +308,8 @@ public class ExploControllMain implements MqttCallback, Runnable {
          * damit mit dem explorieren begonnen werden kann
          */
         mqttRobi1.sendString(PATHNEWEXPLOJOB, jobHandler());
-      //  mqttRobi2.sendString(PATHNEWEXPLOJOB, jobHandler());
-      //  mqttRobi3.sendString(PATHNEWEXPLOJOB, jobHandler());
+        mqttRobi2.sendString(PATHNEWEXPLOJOB, jobHandler());
+        mqttRobi3.sendString(PATHNEWEXPLOJOB, jobHandler());
     }
 
     /**
