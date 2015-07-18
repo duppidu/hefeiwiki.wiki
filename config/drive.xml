@@ -1,29 +1,31 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
 <properties>
-    <entry key="toleranz">0.02</entry>
-    <entry key="beschleunigung">0.1</entry>
-    <entry key="maxSpeed">0.5</entry>
-    <entry key="breakDistance">0.5</entry>
-    <entry key="aproachSpeed">0.05</entry>
-    <entry key="drehtoleranz">1</entry>
-    <entry key="drehtolfaktor">20</entry>
-    <entry key="drehgesch">0.05</entry>
-    <entry key="bandDistX">3</entry>
-    <entry key="bandDistY">-1</entry>
-    <entry key="laserTol">5</entry>
-    <entry key="distToMachine">0.02</entry>
-    <entry key="infraredOffset">0.05</entry>
-    <entry key="OffsetMaschinIn">0.5</entry>
-    <entry key="InToOutLenghtFromFile">1.35</entry>
-    <entry key="pixelTolerance">2</entry>
-    <entry key="infraredSafetyDistance">0.05</entry>
-    <entry key="frontInfraredSafetyDistance">0.05</entry>
-    <entry key="mpsSafetyDis">0.25</entry>
-    <entry key="laserShift">103</entry>targetSearchTime
-    <entry key="targetSearchTime">20</entry>
-    <entry key="pos1Offset">0.1</entry>
-    <entry key="pos2Offset">0.2</entry>
-    <entry key="pos3Offset">0.3</entry>
-    <entry key="pos4Offset">0.4</entry>
+    <entry key="toleranz">0.02</entry><!-- Optimaler Wert: 0.02,in m -->
+    <entry key="beschleunigung">0.1</entry><!-- Optimaler Wert: 0.1,in m/s2-->
+    <entry key="maxSpeed">0.5</entry><!-- Optimaler Wert: 0.5,in m/s -->
+    <entry key="breakDistance">0.5</entry><!-- Optimaler Wert: 0.5,in m -->
+    <entry key="aproachSpeed">0.05</entry><!-- Optimaler Wert: 0.05,in m/s -->
+    <entry key="drehtoleranz">1</entry><!-- Optimaler Wert: 1,in Grad -->
+    <entry key="drehtolfaktor">20</entry><!-- Optimaler Wert: 20,in Faktor -->
+    <entry key="drehgesch">0.05</entry><!-- Optimaler Wert: 0.05,in m/s -->
+    <entry key="bandDistX">2.77</entry><!-- Optimaler Wert: 2.77,in m -->
+    <entry key="bandDistY">-1.17</entry><!-- Optimaler Wert: -1.17,in m -->
+    <entry key="laserTol">5</entry><!-- Optimaler Wert: 5,in mm -->
+    <entry key="distToMachine">0.02</entry><!-- Optimaler Wert: 0.02,in m -->
+    <entry key="infraredOffset">0.05</entry><!-- Optimaler Wert: 0.05,in m -->
+    <entry key="OffsetMaschinIn">0.5</entry><!-- Optimaler Wert: 0.5,in m -->
+    <entry key="InToOutLenghtFromFile">1.35</entry><!-- Optimaler Wert: 1.35,in m -->
+    <entry key="pixelTolerance">1</entry><!-- Optimaler Wert: 1,in Pixel -->
+    <entry key="infraredSafetyDistance">0.01</entry><!-- Optimaler Wert: 0.01,in m -->
+    <entry key="frontInfraredSafetyDistance">0.15</entry><!-- Optimaler Wert: 0.15,in m -->
+    <entry key="mpsSafetyDis">0.25</entry><!-- Optimaler Wert: 0.25,in -->
+    <entry key="laserShift">103</entry><!-- Optimaler Wert: 103,in Anzahl -->
+    <entry key="targetSearchTime">20</entry><!-- Optimaler Wert: 20,in s -->
+    <entry key="pos1Offset">0.1</entry><!-- Optimaler Wert: 0.1,in m -->
+    <entry key="pos2Offset">0.2</entry><!-- Optimaler Wert: 0.2,in m -->
+    <entry key="pos3Offset">0.3</entry><!-- Optimaler Wert: 0.3,in m -->
+    <entry key="pos4Offset">0.28</entry><!-- Optimaler Wert: 0.28,in m -->
+    <entry key="xAvoidDecelParam">0.2</entry><!-- Optimaler Wert: 0.2 ,in Offset -->
+    <entry key="yAvoidDecelParam">0.7</entry><!-- Optimaler Wert: 0.7 ,in Offset -->
 </properties>
