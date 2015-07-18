@@ -241,22 +241,25 @@ public class WayController implements MqttCallback, Runnable {
                 break;
 
             /*
-             Der Auftrag "approach" gibt der Driveklasse den Auftrag die MPS anzufahren und sich dabei auszurichten.
-             Es wird die Methode "approach" der Driveklasse aufgerufen. Sobald diese den Wert "true"
+             Der Auftrag "approach" gibt der Driveklasse den Auftrag die MPS anzufahren und sich dabei nach dem Tag
+             auszurichten.  Es wird die Methode "approach" der Driveklasse aufgerufen. Sobald diese den Wert "true"
              zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
              */
             case "approach":
 
                 switch (phase) {
-
+                    /*
+                     Während der Explorations-Phase werden die Koordinaten der optimalen Anfahrtsposition berechnet
+                     sobald drive.approach(0) "true" zurück gibt.
+                     */
                     case "EXPLORATION":
 
                         if (drive.approach(0)) {
 
                             try {
-                                
+
                                 calcInOutCoord();
-                                
+
                                 mqtt.sendString(pathInPos, "belt");
 
                             } catch (MqttException | IOException ex) {
@@ -265,11 +268,15 @@ public class WayController implements MqttCallback, Runnable {
                             quest = "awaiting";
                         }
                         break;
+                    /*
+                     Während der Produktions-Phase werden die Koordinaten des gepeicherten Punktes auf die Aktuelle Position
+                     umgerechnet sobald drive.approach(0) "true" zurück gibt. 
+                     */
                     case "PRODUCTION":
                         if (drive.approach(0)) {
-                            
+
                             calcActCoord();
-                            
+
                             try {
                                 mqtt.sendString(pathInPos, "belt");
 
@@ -280,9 +287,12 @@ public class WayController implements MqttCallback, Runnable {
                         }
 
                         break;
+                        /*
+                        Deafult-Fall wenn keine Phase bekannt ist
+                        */
                     default:
-                        System.out.println("Invalid Case in WayController, No Phase avaiable: " + phase);
                         phase = "empty";
+                        System.out.println("Invalid Case in WayController, No Phase avaiable: " + phase);
                         break;
                 }
                 break;
@@ -409,7 +419,7 @@ public class WayController implements MqttCallback, Runnable {
      * Roboterkoordinaten mit einer parametrierbaren Distanz den Punkt der Input
      * Seite der MPS. Anschliessend errechnet sie Anhand der Inputkoordinaten
      * den anzufahrenden Punkt der Output Seite der MPS. Nach den Kalkulationen
-     * werden die koordinaten per Broker an das entsprechende Topic gesendet.
+     * werden die Koordinaten per Broker an das entsprechende Topic gesendet.
      * Diese Methode wird für die Exploration benötigt. Damit die berechnungen
      * stimmen muss der Roboter rechtwinklig vor der Input Seite der MPS stehen
      *
@@ -420,7 +430,7 @@ public class WayController implements MqttCallback, Runnable {
         phiRad = Math.toRadians(drive.actual.getPhi());//umrechnen des Winkels nach Radiant
 
         /*
-         Berechnungen wenn Roboter zwischen 0 bis 90 Grad steht
+         Trigonometrische berechnungen für den Punkt auf der selben Maschinenseite auf welcher der Roboter steht
          */
         y = (Math.sin(phiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
         x = (Math.cos(phiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
@@ -428,30 +438,43 @@ public class WayController implements MqttCallback, Runnable {
         machinedirektCoord.setY((drive.actual.getY() - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
         machinedirektCoord.setPhi(drive.actual.getPhi());//Setzen von Phi
 
-        /*
-         Berechnungen von Input zu Output wenn Roboter zwischen 0 bis 90 Grad steht
+         /*
+         Trigonometrische berechnungen für den Punkt auf der gegenüberliegenden Maschinenseite
          */
         y = (Math.sin(phiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
         x = (Math.cos(phiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
         machineCounterPartCoord.setX((machinedirektCoord.getX() + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
         machineCounterPartCoord.setY((machinedirektCoord.getY() + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
 
+        /*
+        Bei der gegenüberliegenden Seite muss der Winkel "Phi" um 180° gedreht werden.
+        Wenn Phi kleiner als 180° werden 180° addiert.
+        Wenn Phi grösser als 180° werden 180° subtrahiert.
+        Dies weil der der Integer keine Winkel kennt.
+        */
         if (drive.actual.getPhi() <= 180) {
 
             machineCounterPartCoord.setPhi((drive.actual.getPhi() + 180));
         } else {
             machineCounterPartCoord.setPhi((drive.actual.getPhi() - 180));
         }
-
+        
+        /*
+        Senden der berechneten Koordinaten auf die Entsprechenden Topics
+        */
         try {
 
-            mqtt.send("/robo/local/pos/input", machineCounterPartCoord);
-            mqtt.send("/robo/local/pos/output", machinedirektCoord);
+            mqtt.send("/robo/local/pos/input", machineCounterPartCoord);// Gegenüberliegende Koordinaten zu "input"
+            mqtt.send("/robo/local/pos/output", machinedirektCoord);// Aniegende Koordinaten zu "Output"
         } catch (MqttException ex) {
             Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
 
+    /** Die Methode "calcActCoord()" berrechnet von den gespeicherten Koordinaten der Input und Output
+     * Seiten der MPS und der aktuellen Koordinaten der Drehgeber, die wirkliche Position.
+     * Dies um die Drehgeber Abweichungen zu korrigieren.
+     */
     public void calcActCoord() {
 
         phiRad = Math.toRadians(coordTarget.getPhi());//umrechnen des Winkels nach Radiant
@@ -507,12 +530,19 @@ public class WayController implements MqttCallback, Runnable {
          */
         if (topic.equals(pathActions)) {
             if (message.toString().equals("pause")) {
-                System.out.println("Pause");
+                /*
+                Wenn Pause empfangen wird, wird der aktuelle Auftrag gespeichert,
+                und das System in Pausiert.
+                Anschliessend wird Auftrg zugewiesen
+                */
                 memoryQuest = quest;
             }
             quest = message.toString();
         }
-
+        
+        /*
+        Überprüfen  auf aktuelle Phase
+        */
         if (topic.equals(pathPhase)) {
 
             phase = message.toString();
