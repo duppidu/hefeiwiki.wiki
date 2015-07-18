@@ -18,6 +18,7 @@ import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import static drive.Drive.actual;
+import static fieldcommander.Mps.getHmMachine;
 
 /**
  * Die StateMachine steuert die Abläufe der verschiedenen Spielphasen, sofern
@@ -28,7 +29,7 @@ import static drive.Drive.actual;
 public class StateMachine implements Runnable, MqttCallback
 {
 
-    private String phase = "PRE_GAME", subState = "Wait";//Providurisch!!!!
+    private String phase = "PRE_GAME", filteredPhase = "", subState = "Wait";//Providurisch!!!!
     private String state = "INIT";
     private MqttCom mqttLocal;
     private MqttCom mqttGeneral;
@@ -51,9 +52,9 @@ public class StateMachine implements Runnable, MqttCallback
     private final String PATHONFIELD = "/field/stateMachine/onField";
     private final String PATHMACHINEPHASE = "/robo/local/statemachine/phase";
     private boolean sent = false;
-    private boolean changed=false;
+    private boolean changed = false;
     private final String team = StartUp.cfg.teamColor;
-    private String lastPhase="";
+    private String lastPhase = "";
     private int roboOnField = 0;
     private final int TIMEGOFIELD = 5000;
     private String zones;
@@ -69,9 +70,9 @@ public class StateMachine implements Runnable, MqttCallback
     public StateMachine()
     {
         startCoords = new Coord[3];
-        startCoords[0] = new Coord(3, 1, 90);
+        startCoords[0] = new Coord(3, 2, 90);
         startCoords[1] = new Coord(3, 1.5, 90);
-        startCoords[2] = new Coord(3, 2, 90);
+        startCoords[2] = new Coord(3, 1, 90);
         connectMqtt();
         StartUp.exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
     }
@@ -134,7 +135,7 @@ public class StateMachine implements Runnable, MqttCallback
                     }
                     break;
                 default:
-                    System.out.println("Invalid State:" + phase);
+                    System.out.println("Invalid State:" + state);
                     break;
             }
         }
@@ -145,11 +146,22 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handle()
     {
-        if (!lastPhase.equals(phase))
+        if (getHmMachine().size() < 12 && phase.equals("PRODUCTION"))
         {
-            changed=true;
+            filteredPhase = "EXPLORATION";
+        } else
+        {
+            filteredPhase = phase;
         }
-        switch (phase)
+        if (!lastPhase.equals(filteredPhase))
+        {
+            changed = true;
+            lastPhase = filteredPhase;
+        } else
+        {
+            changed = false;
+        }
+        switch (filteredPhase)
         {
             case "PRE_GAME":
                 break;
@@ -164,7 +176,7 @@ public class StateMachine implements Runnable, MqttCallback
                     {
                         Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                     }
-                    changed=false;
+                    changed = false;
                 }
                 break;
             case "EXPLORATION":
@@ -260,7 +272,7 @@ public class StateMachine implements Runnable, MqttCallback
                 System.out.println("DriveToField");
                 break;
             case "WaitToField":
-                if (actual.getY() < 0)
+                if (actual.getY() > 0)
                 {
                     try
                     {

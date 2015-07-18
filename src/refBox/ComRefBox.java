@@ -787,9 +787,4 @@ public class ComRefBox implements MqttCallback, Runnable
     {
         mainLog.info("Broker ComRefBox: Run");
     }
-
-    public static void main(String[] args) throws AWTException
-    {
-        ComRefBox r1 = new ComRefBox();
-    }
 }

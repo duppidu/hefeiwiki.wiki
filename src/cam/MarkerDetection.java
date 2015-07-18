@@ -154,8 +154,14 @@ public class MarkerDetection implements Runnable
                 }
 
             }
-        }
+        } else
+        {
+            System.out.println("File not found");
 
+            proc.destroy(); //Shut down the C++ Programm
+            f.delete(); //Deletes the file with the ID (Safety-> see documentation)
+            startDetection();
+        }
     }
 
     /**

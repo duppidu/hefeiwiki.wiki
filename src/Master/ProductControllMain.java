@@ -3,6 +3,8 @@
  */
 package Master;
 
+import static Master.Job.jobs;
+import static Master.Job.jobsTimeDown;
 import comm.MqttCom;
 import drive.Coord;
 import fieldcommander.ExploController;
@@ -27,7 +29,8 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  *
  * @author Felix Bärtschi, Lukas Hofmann
  */
-public class ProductControllMain implements MqttCallback, Runnable {
+public class ProductControllMain implements MqttCallback, Runnable
+{
 
     private int res = 0;
     private String NewJob;
@@ -35,6 +38,8 @@ public class ProductControllMain implements MqttCallback, Runnable {
     private Boolean sendJobRobi2 = false;
     private Boolean sendJobRobi3 = false;
     Coord coord = null;
+
+    Job j = new Job();
 
     //MQTT Section
     MqttCom mqttRobi1, mqttRobi2, mqttRobi3, mqttMaster;
@@ -48,8 +53,7 @@ public class ProductControllMain implements MqttCallback, Runnable {
     private String ipRobi2;
     private String ipRobi3;
 
-    static List<Integer> jobs = new ArrayList<>();//Speichern von allen Jobs
-
+ //   static List<Integer> jobs = new ArrayList<>();//Speichern von allen Jobs
     private static org.apache.log4j.Logger pc;
 
     /**
@@ -57,10 +61,11 @@ public class ProductControllMain implements MqttCallback, Runnable {
      *
      * @throws MqttException
      */
-    public ProductControllMain() throws MqttException {
+    public ProductControllMain() throws MqttException
+    {
         //ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);
 
-        ipMaster = "tcp://"+ main.StartUp.cfg.ipMaster + ":1883";
+        ipMaster = "tcp://" + main.StartUp.cfg.ipMaster + ":1883";
         ipRobi1 = "tcp://" + StartUp.cfg.ipRobi1 + ":1883";
         ipRobi2 = "tcp://" + StartUp.cfg.ipRobi2 + ":1883";
         ipRobi3 = "tcp://" + StartUp.cfg.ipRobi3 + ":1883";
@@ -84,22 +89,27 @@ public class ProductControllMain implements MqttCallback, Runnable {
      * @throws Exception
      */
     @Override
-    public void messageArrived(String topic, MqttMessage message) throws Exception {
+    public void messageArrived(String topic, MqttMessage message) throws Exception
+    {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
 
         /**
          * Auswahl des Robis
          */
-        if (topic.equals(NeedJob)) {
-            if (message.toString().equals("1")) {
+        if (topic.equals(NeedJob))
+        {
+            if (message.toString().equals("1"))
+            {
                 sendJobRobi1 = true;
                 pc.debug("Message: Need Job From Robotino 1");
             }
-            if (message.toString().equals("2")) {
+            if (message.toString().equals("2"))
+            {
                 sendJobRobi2 = true;
                 pc.debug("Message: Need Job From Robotino 2");
             }
-            if (message.toString().equals("3")) {
+            if (message.toString().equals("3"))
+            {
                 sendJobRobi3 = true;
                 pc.debug("Message: Need Job From Robotino 3");
 
@@ -114,15 +124,18 @@ public class ProductControllMain implements MqttCallback, Runnable {
     }
 
     @Override
-    public void run() {
+    public void run()
+    {
 
         if (sendJobRobi1)//Auftrag für Robi1
         {
-            try {
+            try
+            {
                 mqttRobi1.sendString(PathNewJob, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
                 sendJobRobi1 = false;//Reset von Sendebefehl
                 pc.debug("Send New Job to Broker");
-            } catch (MqttException ex) {
+            } catch (MqttException ex)
+            {
                 Logger.getLogger(ExploController.class.getName()).log(Level.SEVERE, null, ex);
             }
         }
@@ -154,89 +167,186 @@ public class ProductControllMain implements MqttCallback, Runnable {
     }
 
     /**
-     * Sucht einen Job aus der Liste aus Bevorzugt einfachere Jobs
+     * Sucht einen Job aus der Liste aus Bevorzugt einfachere Jobs Berüksichtigt
+     * wird zuerst die Liste Jobs die alle Jobs enthält dessen Zeit noch nicht
+     * abgelaufen ist. Ist diese Liste leer, wird aus der Liste JobsTimeDown ein
+     * Produkt ermittelt (nach dem gleichen Algorythmuss)
      *
      * @return
      */
-    public Integer jobHandler() {
+    public Integer jobHandler()
+    {
         int NewJob = 0;
-        for (int k = 0; k <= 3; k++) {
-            if (k == 0)//Suchen nach Job mit Produkt 0
+        j.deltaTimeSort();//Sortieren nach Zeit
+        j.jobTimeDownClearer();//sortieren der Jobs dessen Zeit abgelaufen ist
+        if (jobs.size() > 0)//Suchen von Jobs in Liste Jobs....
+        {   
+           System.out.println("");
+
+            for (int k = 0; k <= 3; k++)
             {
-                for (int i = 0; i <= jobs.size() - 1; i++) {
+                if (k == 0)//Suchen nach Job mit Produkt 0
+                {
+                    for (int i = 0; i <= jobs.size() - 1; i++)
+                    {
 
-                    if (jobs.get(i) == 0) {
-                        pc.debug("Found Job: " + k);// Log Entry
-                        NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
-                        jobs.remove(i);//löschen des gefundenen Auftrages
-                        pc.debug("Removed Job: " + k);// Log Entry
-                        i = jobs.size();//beenden der Schleife
-                        k = 3;//beenden der Schleife
-                        pc.debug("Return Job and Continue");// Log Entry
+                        if (jobs.get(i).getProduct() == 0)
+                        {
+                            pc.debug("Found Job: " + k);// Log Entry
+                            NewJob = jobs.get(i).getProduct();//Speichern des gefundenen Auftrages
+                            jobs.remove(i);//löschen des gefundenen Auftrages
+                            pc.debug("Removed Job: " + k);// Log Entry
+                            i = jobs.size();//beenden der Schleife
+                            k = 3;//beenden der Schleife
+                            pc.debug("Return Job and Continue");// Log Entry
+                        }
                     }
-                }
 
-            } else if (k == 1)//Suchen nach Job mit Produkt 1
-            {
-                for (int i = 0; i <= jobs.size() - 1; i++) {
+                } else if (k == 1)//Suchen nach Job mit Produkt 1
+                {
+                    for (int i = 0; i <= jobs.size() - 1; i++)
+                    {
 
-                    if (jobs.get(i) == 1) {
-                        pc.debug("Found Job: " + k);// Log Entry
-                        NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
-                        jobs.remove(i);//löschen des gefundenen Auftrages
-                        pc.debug("Removed Job: " + k);// Log Entry
-                        i = jobs.size();//beenden der Schleife
-                        k = 3;//beenden der Schleife
-                        pc.debug("Return Job and Continue");// Log Entry
+                        if (jobs.get(i).getProduct() == 1)
+                        {
+                            pc.debug("Found Job: " + k);// Log Entry
+                            NewJob = jobs.get(i).getProduct();//Speichern des gefundenen Auftrages
+                            jobs.remove(i);//löschen des gefundenen Auftrages
+                            pc.debug("Removed Job: " + k);// Log Entry
+                            i = jobs.size();//beenden der Schleife
+                            k = 3;//beenden der Schleife
+                            pc.debug("Return Job and Continue");// Log Entry
+                        }
                     }
-                }
-            } else if (k == 2)//Suchen nach Job mit Produkt 2
-            {
-                for (int i = 0; i <= jobs.size() - 1; i++) {
+                } else if (k == 2)//Suchen nach Job mit Produkt 2
+                {
+                    for (int i = 0; i <= jobs.size() - 1; i++)
+                    {
 
-                    if (jobs.get(i) == 2) {
-                        pc.debug("Found Job: " + k);// Log Entry
-                        NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
-                        jobs.remove(i);//löschen des gefundenen Auftrages
-                        pc.debug("Removed Job: " + k);// Log Entry
-                        i = jobs.size();//beenden der Schleife
-                        k = 3;//beenden der Schleife
-                        pc.debug("Return Job and Continue");// Log Entry
+                        if (jobs.get(i).getProduct() == 2)
+                        {
+                            pc.debug("Found Job: " + k);// Log Entry
+                            NewJob = jobs.get(i).getProduct();//Speichern des gefundenen Auftrages
+                            jobs.remove(i);//löschen des gefundenen Auftrages
+                            pc.debug("Removed Job: " + k);// Log Entry
+                            i = jobs.size();//beenden der Schleife
+                            k = 3;//beenden der Schleife
+                            pc.debug("Return Job and Continue");// Log Entry
+                        }
                     }
-                }
-            } else if (k == 3)//Suchen nach Job mit Produkt 3
-            {
-                for (int i = 0; i <= jobs.size() - 1; i++) {
+                } else if (k == 3)//Suchen nach Job mit Produkt 3
+                {
+                    for (int i = 0; i <= jobs.size() - 1; i++)
+                    {
 
-                    if (jobs.get(i) == 3) {
-                        pc.debug("Found Job: " + k);// Log Entry
-                        NewJob = jobs.get(i);//Speichern des gefundenen Auftrages
-                        jobs.remove(i);//löschen des gefundenen Auftrages
-                        pc.debug("Removed Job: " + k);// Log Entry
-                        i = jobs.size();//beenden der Schleife
-                        k = 3;//beenden der Schleife
-                        pc.debug("Return Job and Continue");// Log Entry
+                        if (jobs.get(i).getProduct() == 3)
+                        {
+                            pc.debug("Found Job: " + k);// Log Entry
+                            NewJob = jobs.get(i).getProduct();//Speichern des gefundenen Auftrages
+                            jobs.remove(i);//löschen des gefundenen Auftrages
+                            pc.debug("Removed Job: " + k);// Log Entry
+                            i = jobs.size();//beenden der Schleife
+                            k = 3;//beenden der Schleife
+                            pc.debug("Return Job and Continue");// Log Entry
+                        }
                     }
-                }
 
+                }
             }
-        }
+        } else//Wen die Liste Jobs leer ist, wird ein Produkt aus der Liste mit der abgelaufenen Zeit genommen
+        {
+            System.out.println("Job Suche in JobsTimeDown Liste");
+            for (int k = 0; k <= 3; k++)
+            {
+                if (k == 0)//Suchen nach Job mit Produkt 0
+                {
+                    for (int i = 0; i <= jobsTimeDown.size() - 1; i++)
+                    {
 
+                        if (jobsTimeDown.get(i).getProduct() == 0)
+                        {
+                            pc.debug("Found Job: " + k);// Log Entry
+                            NewJob = jobsTimeDown.get(i).getProduct();//Speichern des gefundenen Auftrages
+                            jobsTimeDown.remove(i);//löschen des gefundenen Auftrages
+                            pc.debug("Removed Job: " + k);// Log Entry
+                            i = jobsTimeDown.size();//beenden der Schleife
+                            k = 3;//beenden der Schleife
+                            pc.debug("Return Job and Continue");// Log Entry
+                        }
+                    }
+
+                } else if (k == 1)//Suchen nach Job mit Produkt 1
+                {
+                    for (int i = 0; i <= jobsTimeDown.size() - 1; i++)
+                    {
+
+                        if (jobsTimeDown.get(i).getProduct() == 1)
+                        {
+                            pc.debug("Found Job: " + k);// Log Entry
+                            NewJob = jobsTimeDown.get(i).getProduct();//Speichern des gefundenen Auftrages
+                            jobsTimeDown.remove(i);//löschen des gefundenen Auftrages
+                            pc.debug("Removed Job: " + k);// Log Entry
+                            i = jobsTimeDown.size();//beenden der Schleife
+                            k = 3;//beenden der Schleife
+                            pc.debug("Return Job and Continue");// Log Entry
+                        }
+                    }
+                } else if (k == 2)//Suchen nach Job mit Produkt 2
+                {
+                    for (int i = 0; i <= jobsTimeDown.size() - 1; i++)
+                    {
+
+                        if (jobsTimeDown.get(i).getProduct() == 2)
+                        {
+                            pc.debug("Found Job: " + k);// Log Entry
+                            NewJob = jobsTimeDown.get(i).getProduct();//Speichern des gefundenen Auftrages
+                            jobsTimeDown.remove(i);//löschen des gefundenen Auftrages
+                            pc.debug("Removed Job: " + k);// Log Entry
+                            i = jobsTimeDown.size();//beenden der Schleife
+                            k = 3;//beenden der Schleife
+                            pc.debug("Return Job and Continue");// Log Entry
+                        }
+                    }
+                } else if (k == 3)//Suchen nach Job mit Produkt 3
+                {
+                    for (int i = 0; i <= jobsTimeDown.size() - 1; i++)
+                    {
+
+                        if (jobsTimeDown.get(i).getProduct() == 3)
+                        {
+                            pc.debug("Found Job: " + k);// Log Entry
+                            NewJob = jobsTimeDown.get(i).getProduct();//Speichern des gefundenen Auftrages
+                            jobsTimeDown.remove(i);//löschen des gefundenen Auftrages
+                            pc.debug("Removed Job: " + k);// Log Entry
+                            i = jobsTimeDown.size();//beenden der Schleife
+                            k = 3;//beenden der Schleife
+                            pc.debug("Return Job and Continue");// Log Entry
+                        }
+                    }
+
+                }
+            }
+
+        }
+        System.out.println("NewJob in JobHandler(): "+NewJob);
         return NewJob;
     }
 
     @Override
-    public String toString() {
+    public String toString()
+    {
         return "ProductControll{" + "NewJob=" + NewJob + '}';
     }
 
     @Override
-    public void connectionLost(Throwable thrwbl) {
+    public void connectionLost(Throwable thrwbl)
+    {
         //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
-    public void deliveryComplete(IMqttDeliveryToken imdt) {
+    public void deliveryComplete(IMqttDeliveryToken imdt)
+    {
         //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
 
     }
@@ -246,6 +356,7 @@ public class ProductControllMain implements MqttCallback, Runnable {
 
         //ProductControllMain pc = new ProductControllMain();
         Job j = new Job();
+        ProductControllMain pcm = new ProductControllMain();
         /*  pc.jobs.add(3);
          pc.jobs.add(0);
          pc.jobs.add(1);
@@ -256,39 +367,20 @@ public class ProductControllMain implements MqttCallback, Runnable {
          MqttCom mqtt = new MqttCom("tcp://172.20.0.2:1883", "test");
          mqtt.sendString("/field/job/getjob", "1");*/
 
-        j.saveJob(new Job(12, 2, 73, 41));//1 erste Zahl=aktuellezeit
-        j.saveJob(new Job(13, 232, 83, 24));//2 letze Zahl = Abgabezeit
-        j.saveJob(new Job(15, 32, 3, 84));//3
-        j.saveJob(new Job(51, 22, 30, 94));//4
-        j.saveJob(new Job(81, 24, 23, 4));//5
-        j.saveJob(new Job(81, 24, 23, 4));//6
+        j.saveJob(new Job(12, 2, 0, 401));//1
+        j.saveJob(new Job(13, 232, 1, 24));//2         2letze Zahl = ProduktNummer
+        j.saveJob(new Job(15, 32, 2, 84));//3           letzte zahl =DeltaTime 
+        j.saveJob(new Job(51, 199999, 3, 94));//4          zweite Zahl =EndProdukt abgabe
+        j.saveJob(new Job(81, 24, 3, 4));//5           erste Zahl = aktuelle System Zeit
+        j.saveJob(new Job(81, 24, 3, 4));//6
 
-        System.out.println("Start Time vor Sort: " + j.jobs.get(0).getStartTime());
-        j.deltaTimeSort();
+        pcm.jobHandler();
+        System.out.println(pcm.NewJob);
+        pcm.jobHandler();
+        System.out.println(pcm.NewJob);
+        pcm.jobHandler();
+        System.out.println(pcm.NewJob);
 
-        System.out.println("Start Time nach Sort: " + j.jobs.get(0).getStartTime());
-
-        System.out.println("Platz 0: " + j.jobs.get(0).getDeltaTime());//1
-        System.out.println("Platz 1: " + j.jobs.get(1).getDeltaTime());//2
-        System.out.println("Platz 2: " + j.jobs.get(2).getDeltaTime());//3
-        System.out.println("Platz 3: " + j.jobs.get(3).getDeltaTime());//4
-        System.out.println("Platz 4: " + j.jobs.get(4).getDeltaTime());//5
-        System.out.println("Platz 5: " + j.jobs.get(5).getDeltaTime());//6
-
-        /*System.out.println("Product: "+j.jobs.get(0).getProduct());
-         System.out.println("DeltaTime: "+j.jobs.get(0).getDeltaTime());
-         System.out.println("EndTime: "+j.jobs.get(0).getEndTime());
-         System.out.println("StartTime: "+j.jobs.get(0).getStartTime());
-         */
-        //testcommit
-        //Testcommit
-        /*
-         System.out.println("Size: " + pc.jobs.size());
-         System.out.println(pc.jobHandler());
-         System.out.println("New Size: " + pc.jobs.size());
-         System.out.println(pc.jobHandler());
-         System.out.println("New Size: " + pc.jobs.size());
-         */
     }
 
 }
