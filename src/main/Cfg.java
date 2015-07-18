@@ -10,7 +10,7 @@ package main;
 public class Cfg {
 
     public int roboNr = 1;                  //Nr from 1 to 3
-    public String teamColor = "Magenta";    //Magenta / Cyan
+    public String teamColor = "Cyan";    //Magenta / Cyan
     public String teamName = "Solidus";     //
     public String mqttBrokerIp = "localhost";
     public String robotIp = "localhost";

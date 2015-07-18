@@ -159722,3 +159722,89 @@
 2015-07-14 10:20:22,173 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
 2015-07-14 10:20:22,481 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 21 
 2015-07-14 10:20:22,481 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-17 12:07:03,715 DEBUG [MQTT Call: ExploControllMain] Sorted List With Fields to Explore 
+2015-07-17 12:07:03,716 DEBUG [MQTT Call: ExploControllMain] Zones Array Handled and Emptyed 
+2015-07-17 12:19:52,954 DEBUG [MQTT Call: ExploControllMain] Sorted List With Fields to Explore 
+2015-07-17 12:19:52,955 DEBUG [MQTT Call: ExploControllMain] Zones Array Handled and Emptyed 
+2015-07-17 12:28:16,829 DEBUG [MQTT Call: ExploControllMain] Sorted List With Fields to Explore 
+2015-07-17 12:28:16,830 DEBUG [MQTT Call: ExploControllMain] Zones Array Handled and Emptyed 
+2015-07-17 12:32:19,655 DEBUG [MQTT Call: ExploControllMain] Sorted List With Fields to Explore 
+2015-07-17 12:32:19,656 DEBUG [MQTT Call: ExploControllMain] Zones Array Handled and Emptyed 
+2015-07-17 12:38:25,189 DEBUG [MQTT Call: ExploControllMain] Sorted List With Fields to Explore 
+2015-07-17 12:38:25,190 DEBUG [MQTT Call: ExploControllMain] Zones Array Handled and Emptyed 
+2015-07-17 12:46:17,408 DEBUG [MQTT Call: ExploControllMain] Sorted List With Fields to Explore 
+2015-07-17 12:46:17,409 DEBUG [MQTT Call: ExploControllMain] 9| 
+2015-07-17 12:46:17,409 DEBUG [MQTT Call: ExploControllMain] 4| 
+2015-07-17 12:46:17,409 DEBUG [MQTT Call: ExploControllMain] 1| 
+2015-07-17 12:46:17,410 DEBUG [MQTT Call: ExploControllMain] 2| 
+2015-07-17 12:46:17,410 DEBUG [MQTT Call: ExploControllMain] 3| 
+2015-07-17 12:46:17,410 DEBUG [MQTT Call: ExploControllMain] 5| 
+2015-07-17 12:46:17,410 DEBUG [MQTT Call: ExploControllMain] 18| 
+2015-07-17 12:46:17,410 DEBUG [MQTT Call: ExploControllMain] 7| 
+2015-07-17 12:46:17,410 DEBUG [MQTT Call: ExploControllMain] 8| 
+2015-07-17 12:46:17,410 DEBUG [MQTT Call: ExploControllMain] 22| 
+2015-07-17 12:46:17,410 DEBUG [MQTT Call: ExploControllMain] 11| 
+2015-07-17 12:46:17,410 DEBUG [MQTT Call: ExploControllMain] 12| 
+2015-07-17 12:46:17,411 DEBUG [MQTT Call: ExploControllMain] Zones Array Handled and Emptyed 
+2015-07-17 12:46:17,411 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 9 
+2015-07-17 12:46:17,411 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-17 12:46:17,818 DEBUG [MQTT Call: ExploControllMain] ActualRef: -Z1-Z2-Z3-Z4-Z5-Z18-Z7-Z8-Z9-Z22-Z11-Z12 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] Sorted List With Fields to Explore 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] 9| 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] 4| 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] 1| 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] 2| 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] 3| 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] 5| 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] 18| 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] 7| 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] 8| 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] 22| 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] 11| 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] 12| 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] Zones Array Handled and Emptyed 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 9 
+2015-07-17 19:40:08,469 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-17 19:40:08,516 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 4 
+2015-07-17 19:40:08,516 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-17 19:40:08,531 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 1 
+2015-07-17 19:40:08,531 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-17 19:40:08,563 DEBUG [MQTT Call: ExploControllMain] ActualRef: -Z1-Z2-Z3-Z4-Z5-Z18-Z7-Z8-Z9-Z22-Z11-Z12 
+2015-07-17 19:41:19,314 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-17 19:41:19,439 DEBUG [pool-2-thread-5] Found New Zone to Explore: 2 
+2015-07-17 19:41:19,439 DEBUG [pool-2-thread-5] zone removed and returned 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] Sorted List With Fields to Explore 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 3| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 5| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 18| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 7| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 8| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 22| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 11| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 12| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 9| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 4| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 1| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 2| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 3| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 5| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 18| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 7| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 8| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 22| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 11| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] 12| 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] Zones Array Handled and Emptyed 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 3 
+2015-07-17 19:47:47,670 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-17 19:47:47,717 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 5 
+2015-07-17 19:47:47,717 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-17 19:47:47,733 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 18 
+2015-07-17 19:47:47,733 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-17 19:47:47,764 DEBUG [MQTT Call: ExploControllMain] ActualRef: -Z1-Z2-Z3-Z4-Z5-Z18-Z7-Z8-Z9-Z22-Z11-Z12 
+2015-07-17 19:48:19,687 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-17 19:48:19,827 DEBUG [pool-2-thread-2] Found New Zone to Explore: 7 
+2015-07-17 19:48:19,827 DEBUG [pool-2-thread-2] zone removed and returned 
+2015-07-17 19:48:45,859 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-17 19:48:46,031 DEBUG [pool-2-thread-2] Found New Zone to Explore: 8 
+2015-07-17 19:48:46,031 DEBUG [pool-2-thread-2] zone removed and returned 

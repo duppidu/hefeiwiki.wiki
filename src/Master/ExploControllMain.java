@@ -62,14 +62,16 @@ public class ExploControllMain implements MqttCallback, Runnable {
      */
     public ExploControllMain() throws MqttException {
 
+        System.out.println("-----------------------------------------------------------Start ExploControlMain-----------------------------------------------------------");
+        
         ipMaster = "tcp://"+ main.StartUp.cfg.ipMaster + ":1883";
         ipRobi1 = "tcp://" + StartUp.cfg.ipRobi1 + ":1883";
         ipRobi2 = "tcp://" + StartUp.cfg.ipRobi2 + ":1883";
         ipRobi3 = "tcp://" + StartUp.cfg.ipRobi3 + ":1883";
         
         mqttRobi1 = new MqttCom(ipRobi1, PATHMWTTUSER);
-        //mqttRobi2 = new MqttCom(ipRobi2, PathMqttUser);
-        //mqttRobi3 = new MqttCom(ipRobi3, PathMqttUser);
+        mqttRobi2 = new MqttCom(ipRobi2, PATHMWTTUSER);
+        mqttRobi3 = new MqttCom(ipRobi3, PATHMWTTUSER);
         mqttMaster = new MqttCom(ipMaster, PATHMWTTUSER);
         ExploControllMain.ecm = LogFact.getMaster();// Logger
 
@@ -258,7 +260,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
             for (int k = 0; k < string.length; k++) {
 
                 /**
-                 * Ist die Zahl 9 gefunden, Wird die Zahl in der List
+                 * Ist die Zahl 16 gefunden, Wird die Zahl in der List
                  * hinzugefügt und der Arrayplatz mit 0 überschrieben.
                  */
                 if (string[k].equals("9")) {
@@ -285,6 +287,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
                                 if (!string[j].equals("0") && !string[j].isEmpty()) {
                                     exploJobs.add(string[j]);
                                     string[j] = "0";
+                                    hei++;
 
                                 }
                             }
