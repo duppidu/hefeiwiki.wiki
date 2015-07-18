@@ -331,7 +331,7 @@ public class StateMachine implements Runnable, MqttCallback
                 System.out.println("mps");
                 break;
             case "HandleTag":
-                if (handleTag(id).equals("Input"))
+                if (handleTag(id).equals("Output"))
                 {
                     subState = "Approach";
                 } else
@@ -529,10 +529,10 @@ public class StateMachine implements Runnable, MqttCallback
         int id;
         id = Integer.parseInt(ids);
 
-        if (id == 1 || id == 17 || id == 33 || id == 177 || id == 65 || id == 81 || id == 97 || id == 113 || id == 129 || id == 145 || id == 161 || id == 49)
+        if (id == 1 || id == 17 || id == 33 || id == 177 || id == 65 || id == 97 || id == 113 || id == 129 || id == 145 || id == 161)
         {
             side = "Input";
-        } else if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50)
+        } else if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50 || id == 49 || id == 81)
         {
             side = "Output";
         }
