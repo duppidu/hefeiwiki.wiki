@@ -68,7 +68,7 @@ public class Job implements Serializable
     public void deltaTimeSort()
     {
         System.out.println("-------------------------------deltaTimeSort() Start!-------------------------------");
-        Job temp;
+        Job temp;//Temporaire Variabel zum speichern der zu sortierenden Jobs
         ActualiseTime();//Aktualisieren der Zeit in der Liste
         for (int i = jobs.size(); --i >= 0;)
         {
@@ -101,8 +101,8 @@ public class Job implements Serializable
     static public Integer timeAct()
     {
         String Time;
-        DateFormat formatter = new SimpleDateFormat("HHmmss");
-        formatter.setTimeZone(TimeZone.getTimeZone("GMT+2:00"));
+        DateFormat formatter = new SimpleDateFormat("HHmmss");//Format der Zeit kann hir festgelegt werden HH:mm:ss 
+        formatter.setTimeZone(TimeZone.getTimeZone("GMT+2:00"));//Einstellen der Zeitzone
         Time = (formatter.format(new Date()));//Abspeichern von der Zeit in der Variabel Time
         return Integer.parseInt(Time);// Rückgabewert und umwandeln von String nach int.
 
@@ -111,6 +111,7 @@ public class Job implements Serializable
     /**
      * Erneuert die Actuelle Zeit in der Liste jobs. Danach kann die Liste mit
      * deltaTimeSort() Sortiert werden.
+     * Die Deltazeit ist die noch vorhandene Zeit bis zur Abgabe
      */
     public void ActualiseTime()
     {
@@ -123,7 +124,7 @@ public class Job implements Serializable
             int et = jobs.get(i).endTime;//EndTime
             int dt = et - ta;//Delta Time
             int pr = jobs.get(i).product;//Produkt Nummer
-            jobs.set(i, new Job(ta, et, pr, dt));
+            jobs.set(i, new Job(ta, et, pr, dt));//Erneuern der Liste mit aktueller Systemzeit und DeltaZeit
 
         }
     }
@@ -131,8 +132,8 @@ public class Job implements Serializable
     public void jobTimeDownClearer()
     {
         System.out.println("-------------------------------jobTimeDownClearer() Start-------------------------------");
-        int prodNr = 10;
-        int sizeRepear=0;
+        int prodNr;
+        
 
         for (int i = 0; i <= (jobs.size() - 1); i++)
         {
@@ -141,38 +142,37 @@ public class Job implements Serializable
             switch (prodNr)
             {
 
-                case 0://Produkt 1
+                case 0://Produkt 0
                     if ((jobs.get(i).deltaTime - timeDownP1) <= 0)
                     {
-                        jobsTimeDown.add(jobs.get(i));
-                        jobs.remove(i);
-                        sizeRepear++;
-                        i--;
+                        jobsTimeDown.add(jobs.get(i));//Hinzufügen des Jobs in schwächer Priorisierter Liste
+                        jobs.remove(i);//Löschen des Jobs in Priorisierter Liste 1
+                        i--;//Verlängern der Schlaufe um 1, da durch das removen die aktuelle Schlaufe um 1 gekürzt wird.
 
                     }
                     break;
-                case 1://Produkt 2
+                case 1://Produkt 1
                     if ((jobs.get(i).deltaTime - timeDownP2) <= 0)
                     {
-                        jobsTimeDown.add(jobs.get(i));
-                        jobs.remove(i);
+                        jobsTimeDown.add(jobs.get(i));//Hinzufügen des Jobs in schwächer Priorisierter Liste
+                        jobs.remove(i);//Löschen des Jobs in Priorisierter Liste 1
                         i--;
                     }
                     break;
-                case 2://Produkt 3
+                case 2://Produkt 2
                     if ((jobs.get(i).deltaTime - timeDownP3) <= 0)
                     {
-                        jobsTimeDown.add(jobs.get(i));
-                        jobs.remove(i);
+                        jobsTimeDown.add(jobs.get(i));//Hinzufügen des Jobs in schwächer Priorisierter Liste
+                        jobs.remove(i);//Löschen des Jobs in Priorisierter Liste 1
                         i--;
 
                     }
                     break;
-                case 3://Produkt 4
+                case 3://Produkt 3
                     if ((jobs.get(i).deltaTime - timeDownP4) <= 0)
                     {
-                        jobsTimeDown.add(jobs.get(i));
-                        jobs.remove(i);
+                        jobsTimeDown.add(jobs.get(i));//Hinzufügen des Jobs in schwächer Priorisierter Liste
+                        jobs.remove(i);//Löschen des Jobs in Priorisierter Liste 1
                         i--;
 
                     }
