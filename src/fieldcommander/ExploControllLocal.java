@@ -366,8 +366,8 @@ public class ExploControllLocal implements MqttCallback, Runnable {
         
         if (oldId != idNr)//ueberprueft ob es wirklich eine neue Maschine ist
         {
-            Mps machineIn = new Mps(coordIn, lamps, idNr);
-            Mps machineOut = new Mps(coordOut, new Lamps(false, false, false, false, false, false), idNr + 1);
+            Mps machineOut = new Mps(coordOut, lamps, idNr);
+            Mps machineIn = new Mps(coordIn, new Lamps(false, false, false, false, false, false), idNr - 1);
             // Machine machineOut = m.machineSecondSideGenerator(idNr, coordOut);
 
             if (("Cyan".equals(StartUp.cfg.teamColor)) && (m.ifCyan(idNr)))//Testet ob erhaltene ID zu unserer Farbe gehört(Cyan)
