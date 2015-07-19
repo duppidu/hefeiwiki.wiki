@@ -3180,6 +3180,904 @@ public final class OrderInfoProtos {
     // @@protoc_insertion_point(class_scope:llsf_msgs.SetOrderDelivered)
   }
 
+  public interface SetOrderDeliveredByColorOrBuilder extends
+      // @@protoc_insertion_point(interface_extends:llsf_msgs.SetOrderDeliveredByColor)
+      com.google.protobuf.MessageOrBuilder {
+
+    /**
+     * <code>required .llsf_msgs.Team team_color = 1;</code>
+     */
+    boolean hasTeamColor();
+    /**
+     * <code>required .llsf_msgs.Team team_color = 1;</code>
+     */
+    org.robocup_logistics.llsf_msgs.TeamProtos.Team getTeamColor();
+
+    /**
+     * <code>required .llsf_msgs.BaseColor base_color = 3;</code>
+     *
+     * <pre>
+     ** Colors of delivered product. Zero,
+     * or more rings orderd from bottom to top 
+     * </pre>
+     */
+    boolean hasBaseColor();
+    /**
+     * <code>required .llsf_msgs.BaseColor base_color = 3;</code>
+     *
+     * <pre>
+     ** Colors of delivered product. Zero,
+     * or more rings orderd from bottom to top 
+     * </pre>
+     */
+    org.robocup_logistics.llsf_msgs.ProductColorProtos.BaseColor getBaseColor();
+
+    /**
+     * <code>repeated .llsf_msgs.RingColor ring_colors = 4;</code>
+     */
+    java.util.List<org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor> getRingColorsList();
+    /**
+     * <code>repeated .llsf_msgs.RingColor ring_colors = 4;</code>
+     */
+    int getRingColorsCount();
+    /**
+     * <code>repeated .llsf_msgs.RingColor ring_colors = 4;</code>
+     */
+    org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor getRingColors(int index);
+
+    /**
+     * <code>required .llsf_msgs.CapColor cap_color = 5;</code>
+     */
+    boolean hasCapColor();
+    /**
+     * <code>required .llsf_msgs.CapColor cap_color = 5;</code>
+     */
+    org.robocup_logistics.llsf_msgs.ProductColorProtos.CapColor getCapColor();
+  }
+  /**
+   * Protobuf type {@code llsf_msgs.SetOrderDeliveredByColor}
+   */
+  public static final class SetOrderDeliveredByColor extends
+      com.google.protobuf.GeneratedMessage implements
+      // @@protoc_insertion_point(message_implements:llsf_msgs.SetOrderDeliveredByColor)
+      SetOrderDeliveredByColorOrBuilder {
+    // Use SetOrderDeliveredByColor.newBuilder() to construct.
+    private SetOrderDeliveredByColor(com.google.protobuf.GeneratedMessage.Builder<?> builder) {
+      super(builder);
+      this.unknownFields = builder.getUnknownFields();
+    }
+    private SetOrderDeliveredByColor(boolean noInit) { this.unknownFields = com.google.protobuf.UnknownFieldSet.getDefaultInstance(); }
+
+    private static final SetOrderDeliveredByColor defaultInstance;
+    public static SetOrderDeliveredByColor getDefaultInstance() {
+      return defaultInstance;
+    }
+
+    public SetOrderDeliveredByColor getDefaultInstanceForType() {
+      return defaultInstance;
+    }
+
+    private final com.google.protobuf.UnknownFieldSet unknownFields;
+    @java.lang.Override
+    public final com.google.protobuf.UnknownFieldSet
+        getUnknownFields() {
+      return this.unknownFields;
+    }
+    private SetOrderDeliveredByColor(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      initFields();
+      int mutable_bitField0_ = 0;
+      com.google.protobuf.UnknownFieldSet.Builder unknownFields =
+          com.google.protobuf.UnknownFieldSet.newBuilder();
+      try {
+        boolean done = false;
+        while (!done) {
+          int tag = input.readTag();
+          switch (tag) {
+            case 0:
+              done = true;
+              break;
+            default: {
+              if (!parseUnknownField(input, unknownFields,
+                                     extensionRegistry, tag)) {
+                done = true;
+              }
+              break;
+            }
+            case 8: {
+              int rawValue = input.readEnum();
+              org.robocup_logistics.llsf_msgs.TeamProtos.Team value = org.robocup_logistics.llsf_msgs.TeamProtos.Team.valueOf(rawValue);
+              if (value == null) {
+                unknownFields.mergeVarintField(1, rawValue);
+              } else {
+                bitField0_ |= 0x00000001;
+                teamColor_ = value;
+              }
+              break;
+            }
+            case 24: {
+              int rawValue = input.readEnum();
+              org.robocup_logistics.llsf_msgs.ProductColorProtos.BaseColor value = org.robocup_logistics.llsf_msgs.ProductColorProtos.BaseColor.valueOf(rawValue);
+              if (value == null) {
+                unknownFields.mergeVarintField(3, rawValue);
+              } else {
+                bitField0_ |= 0x00000002;
+                baseColor_ = value;
+              }
+              break;
+            }
+            case 32: {
+              int rawValue = input.readEnum();
+              org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor value = org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor.valueOf(rawValue);
+              if (value == null) {
+                unknownFields.mergeVarintField(4, rawValue);
+                } else {
+                if (!((mutable_bitField0_ & 0x00000004) == 0x00000004)) {
+                  ringColors_ = new java.util.ArrayList<org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor>();
+                  mutable_bitField0_ |= 0x00000004;
+                }
+                ringColors_.add(value);
+              }
+              break;
+            }
+            case 34: {
+              int length = input.readRawVarint32();
+              int oldLimit = input.pushLimit(length);
+              while(input.getBytesUntilLimit() > 0) {
+                int rawValue = input.readEnum();
+                org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor value = org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor.valueOf(rawValue);
+                if (value == null) {
+                  unknownFields.mergeVarintField(4, rawValue);
+                  } else {
+                  if (!((mutable_bitField0_ & 0x00000004) == 0x00000004)) {
+                    ringColors_ = new java.util.ArrayList<org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor>();
+                    mutable_bitField0_ |= 0x00000004;
+                  }
+                  ringColors_.add(value);
+                }
+              }
+              input.popLimit(oldLimit);
+              break;
+            }
+            case 40: {
+              int rawValue = input.readEnum();
+              org.robocup_logistics.llsf_msgs.ProductColorProtos.CapColor value = org.robocup_logistics.llsf_msgs.ProductColorProtos.CapColor.valueOf(rawValue);
+              if (value == null) {
+                unknownFields.mergeVarintField(5, rawValue);
+              } else {
+                bitField0_ |= 0x00000004;
+                capColor_ = value;
+              }
+              break;
+            }
+          }
+        }
+      } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+        throw e.setUnfinishedMessage(this);
+      } catch (java.io.IOException e) {
+        throw new com.google.protobuf.InvalidProtocolBufferException(
+            e.getMessage()).setUnfinishedMessage(this);
+      } finally {
+        if (((mutable_bitField0_ & 0x00000004) == 0x00000004)) {
+          ringColors_ = java.util.Collections.unmodifiableList(ringColors_);
+        }
+        this.unknownFields = unknownFields.build();
+        makeExtensionsImmutable();
+      }
+    }
+    public static final com.google.protobuf.Descriptors.Descriptor
+        getDescriptor() {
+      return org.robocup_logistics.llsf_msgs.OrderInfoProtos.internal_static_llsf_msgs_SetOrderDeliveredByColor_descriptor;
+    }
+
+    protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
+        internalGetFieldAccessorTable() {
+      return org.robocup_logistics.llsf_msgs.OrderInfoProtos.internal_static_llsf_msgs_SetOrderDeliveredByColor_fieldAccessorTable
+          .ensureFieldAccessorsInitialized(
+              org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor.class, org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor.Builder.class);
+    }
+
+    public static com.google.protobuf.Parser<SetOrderDeliveredByColor> PARSER =
+        new com.google.protobuf.AbstractParser<SetOrderDeliveredByColor>() {
+      public SetOrderDeliveredByColor parsePartialFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+        return new SetOrderDeliveredByColor(input, extensionRegistry);
+      }
+    };
+
+    @java.lang.Override
+    public com.google.protobuf.Parser<SetOrderDeliveredByColor> getParserForType() {
+      return PARSER;
+    }
+
+    /**
+     * Protobuf enum {@code llsf_msgs.SetOrderDeliveredByColor.CompType}
+     */
+    public enum CompType
+        implements com.google.protobuf.ProtocolMessageEnum {
+      /**
+       * <code>COMP_ID = 2000;</code>
+       */
+      COMP_ID(0, 2000),
+      /**
+       * <code>MSG_TYPE = 44;</code>
+       */
+      MSG_TYPE(1, 44),
+      ;
+
+      /**
+       * <code>COMP_ID = 2000;</code>
+       */
+      public static final int COMP_ID_VALUE = 2000;
+      /**
+       * <code>MSG_TYPE = 44;</code>
+       */
+      public static final int MSG_TYPE_VALUE = 44;
+
+
+      public final int getNumber() { return value; }
+
+      public static CompType valueOf(int value) {
+        switch (value) {
+          case 2000: return COMP_ID;
+          case 44: return MSG_TYPE;
+          default: return null;
+        }
+      }
+
+      public static com.google.protobuf.Internal.EnumLiteMap<CompType>
+          internalGetValueMap() {
+        return internalValueMap;
+      }
+      private static com.google.protobuf.Internal.EnumLiteMap<CompType>
+          internalValueMap =
+            new com.google.protobuf.Internal.EnumLiteMap<CompType>() {
+              public CompType findValueByNumber(int number) {
+                return CompType.valueOf(number);
+              }
+            };
+
+      public final com.google.protobuf.Descriptors.EnumValueDescriptor
+          getValueDescriptor() {
+        return getDescriptor().getValues().get(index);
+      }
+      public final com.google.protobuf.Descriptors.EnumDescriptor
+          getDescriptorForType() {
+        return getDescriptor();
+      }
+      public static final com.google.protobuf.Descriptors.EnumDescriptor
+          getDescriptor() {
+        return org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor.getDescriptor().getEnumTypes().get(0);
+      }
+
+      private static final CompType[] VALUES = values();
+
+      public static CompType valueOf(
+          com.google.protobuf.Descriptors.EnumValueDescriptor desc) {
+        if (desc.getType() != getDescriptor()) {
+          throw new java.lang.IllegalArgumentException(
+            "EnumValueDescriptor is not for this type.");
+        }
+        return VALUES[desc.getIndex()];
+      }
+
+      private final int index;
+      private final int value;
+
+      private CompType(int index, int value) {
+        this.index = index;
+        this.value = value;
+      }
+
+      // @@protoc_insertion_point(enum_scope:llsf_msgs.SetOrderDeliveredByColor.CompType)
+    }
+
+    private int bitField0_;
+    public static final int TEAM_COLOR_FIELD_NUMBER = 1;
+    private org.robocup_logistics.llsf_msgs.TeamProtos.Team teamColor_;
+    /**
+     * <code>required .llsf_msgs.Team team_color = 1;</code>
+     */
+    public boolean hasTeamColor() {
+      return ((bitField0_ & 0x00000001) == 0x00000001);
+    }
+    /**
+     * <code>required .llsf_msgs.Team team_color = 1;</code>
+     */
+    public org.robocup_logistics.llsf_msgs.TeamProtos.Team getTeamColor() {
+      return teamColor_;
+    }
+
+    public static final int BASE_COLOR_FIELD_NUMBER = 3;
+    private org.robocup_logistics.llsf_msgs.ProductColorProtos.BaseColor baseColor_;
+    /**
+     * <code>required .llsf_msgs.BaseColor base_color = 3;</code>
+     *
+     * <pre>
+     ** Colors of delivered product. Zero,
+     * or more rings orderd from bottom to top 
+     * </pre>
+     */
+    public boolean hasBaseColor() {
+      return ((bitField0_ & 0x00000002) == 0x00000002);
+    }
+    /**
+     * <code>required .llsf_msgs.BaseColor base_color = 3;</code>
+     *
+     * <pre>
+     ** Colors of delivered product. Zero,
+     * or more rings orderd from bottom to top 
+     * </pre>
+     */
+    public org.robocup_logistics.llsf_msgs.ProductColorProtos.BaseColor getBaseColor() {
+      return baseColor_;
+    }
+
+    public static final int RING_COLORS_FIELD_NUMBER = 4;
+    private java.util.List<org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor> ringColors_;
+    /**
+     * <code>repeated .llsf_msgs.RingColor ring_colors = 4;</code>
+     */
+    public java.util.List<org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor> getRingColorsList() {
+      return ringColors_;
+    }
+    /**
+     * <code>repeated .llsf_msgs.RingColor ring_colors = 4;</code>
+     */
+    public int getRingColorsCount() {
+      return ringColors_.size();
+    }
+    /**
+     * <code>repeated .llsf_msgs.RingColor ring_colors = 4;</code>
+     */
+    public org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor getRingColors(int index) {
+      return ringColors_.get(index);
+    }
+
+    public static final int CAP_COLOR_FIELD_NUMBER = 5;
+    private org.robocup_logistics.llsf_msgs.ProductColorProtos.CapColor capColor_;
+    /**
+     * <code>required .llsf_msgs.CapColor cap_color = 5;</code>
+     */
+    public boolean hasCapColor() {
+      return ((bitField0_ & 0x00000004) == 0x00000004);
+    }
+    /**
+     * <code>required .llsf_msgs.CapColor cap_color = 5;</code>
+     */
+    public org.robocup_logistics.llsf_msgs.ProductColorProtos.CapColor getCapColor() {
+      return capColor_;
+    }
+
+    private void initFields() {
+      teamColor_ = org.robocup_logistics.llsf_msgs.TeamProtos.Team.CYAN;
+      baseColor_ = org.robocup_logistics.llsf_msgs.ProductColorProtos.BaseColor.BASE_RED;
+      ringColors_ = java.util.Collections.emptyList();
+      capColor_ = org.robocup_logistics.llsf_msgs.ProductColorProtos.CapColor.CAP_BLACK;
+    }
+    private byte memoizedIsInitialized = -1;
+    public final boolean isInitialized() {
+      byte isInitialized = memoizedIsInitialized;
+      if (isInitialized == 1) return true;
+      if (isInitialized == 0) return false;
+
+      if (!hasTeamColor()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      if (!hasBaseColor()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      if (!hasCapColor()) {
+        memoizedIsInitialized = 0;
+        return false;
+      }
+      memoizedIsInitialized = 1;
+      return true;
+    }
+
+    public void writeTo(com.google.protobuf.CodedOutputStream output)
+                        throws java.io.IOException {
+      getSerializedSize();
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        output.writeEnum(1, teamColor_.getNumber());
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        output.writeEnum(3, baseColor_.getNumber());
+      }
+      for (int i = 0; i < ringColors_.size(); i++) {
+        output.writeEnum(4, ringColors_.get(i).getNumber());
+      }
+      if (((bitField0_ & 0x00000004) == 0x00000004)) {
+        output.writeEnum(5, capColor_.getNumber());
+      }
+      getUnknownFields().writeTo(output);
+    }
+
+    private int memoizedSerializedSize = -1;
+    public int getSerializedSize() {
+      int size = memoizedSerializedSize;
+      if (size != -1) return size;
+
+      size = 0;
+      if (((bitField0_ & 0x00000001) == 0x00000001)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeEnumSize(1, teamColor_.getNumber());
+      }
+      if (((bitField0_ & 0x00000002) == 0x00000002)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeEnumSize(3, baseColor_.getNumber());
+      }
+      {
+        int dataSize = 0;
+        for (int i = 0; i < ringColors_.size(); i++) {
+          dataSize += com.google.protobuf.CodedOutputStream
+            .computeEnumSizeNoTag(ringColors_.get(i).getNumber());
+        }
+        size += dataSize;
+        size += 1 * ringColors_.size();
+      }
+      if (((bitField0_ & 0x00000004) == 0x00000004)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeEnumSize(5, capColor_.getNumber());
+      }
+      size += getUnknownFields().getSerializedSize();
+      memoizedSerializedSize = size;
+      return size;
+    }
+
+    private static final long serialVersionUID = 0L;
+    @java.lang.Override
+    protected java.lang.Object writeReplace()
+        throws java.io.ObjectStreamException {
+      return super.writeReplace();
+    }
+
+    public static org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor parseFrom(
+        com.google.protobuf.ByteString data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor parseFrom(
+        com.google.protobuf.ByteString data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor parseFrom(byte[] data)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data);
+    }
+    public static org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor parseFrom(
+        byte[] data,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws com.google.protobuf.InvalidProtocolBufferException {
+      return PARSER.parseFrom(data, extensionRegistry);
+    }
+    public static org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor parseFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input);
+    }
+    public static org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor parseFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input, extensionRegistry);
+    }
+    public static org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor parseDelimitedFrom(java.io.InputStream input)
+        throws java.io.IOException {
+      return PARSER.parseDelimitedFrom(input);
+    }
+    public static org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor parseDelimitedFrom(
+        java.io.InputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseDelimitedFrom(input, extensionRegistry);
+    }
+    public static org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor parseFrom(
+        com.google.protobuf.CodedInputStream input)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input);
+    }
+    public static org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor parseFrom(
+        com.google.protobuf.CodedInputStream input,
+        com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+        throws java.io.IOException {
+      return PARSER.parseFrom(input, extensionRegistry);
+    }
+
+    public static Builder newBuilder() { return Builder.create(); }
+    public Builder newBuilderForType() { return newBuilder(); }
+    public static Builder newBuilder(org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor prototype) {
+      return newBuilder().mergeFrom(prototype);
+    }
+    public Builder toBuilder() { return newBuilder(this); }
+
+    @java.lang.Override
+    protected Builder newBuilderForType(
+        com.google.protobuf.GeneratedMessage.BuilderParent parent) {
+      Builder builder = new Builder(parent);
+      return builder;
+    }
+    /**
+     * Protobuf type {@code llsf_msgs.SetOrderDeliveredByColor}
+     */
+    public static final class Builder extends
+        com.google.protobuf.GeneratedMessage.Builder<Builder> implements
+        // @@protoc_insertion_point(builder_implements:llsf_msgs.SetOrderDeliveredByColor)
+        org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColorOrBuilder {
+      public static final com.google.protobuf.Descriptors.Descriptor
+          getDescriptor() {
+        return org.robocup_logistics.llsf_msgs.OrderInfoProtos.internal_static_llsf_msgs_SetOrderDeliveredByColor_descriptor;
+      }
+
+      protected com.google.protobuf.GeneratedMessage.FieldAccessorTable
+          internalGetFieldAccessorTable() {
+        return org.robocup_logistics.llsf_msgs.OrderInfoProtos.internal_static_llsf_msgs_SetOrderDeliveredByColor_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(
+                org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor.class, org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor.Builder.class);
+      }
+
+      // Construct using org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor.newBuilder()
+      private Builder() {
+        maybeForceBuilderInitialization();
+      }
+
+      private Builder(
+          com.google.protobuf.GeneratedMessage.BuilderParent parent) {
+        super(parent);
+        maybeForceBuilderInitialization();
+      }
+      private void maybeForceBuilderInitialization() {
+        if (com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders) {
+        }
+      }
+      private static Builder create() {
+        return new Builder();
+      }
+
+      public Builder clear() {
+        super.clear();
+        teamColor_ = org.robocup_logistics.llsf_msgs.TeamProtos.Team.CYAN;
+        bitField0_ = (bitField0_ & ~0x00000001);
+        baseColor_ = org.robocup_logistics.llsf_msgs.ProductColorProtos.BaseColor.BASE_RED;
+        bitField0_ = (bitField0_ & ~0x00000002);
+        ringColors_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000004);
+        capColor_ = org.robocup_logistics.llsf_msgs.ProductColorProtos.CapColor.CAP_BLACK;
+        bitField0_ = (bitField0_ & ~0x00000008);
+        return this;
+      }
+
+      public Builder clone() {
+        return create().mergeFrom(buildPartial());
+      }
+
+      public com.google.protobuf.Descriptors.Descriptor
+          getDescriptorForType() {
+        return org.robocup_logistics.llsf_msgs.OrderInfoProtos.internal_static_llsf_msgs_SetOrderDeliveredByColor_descriptor;
+      }
+
+      public org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor getDefaultInstanceForType() {
+        return org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor.getDefaultInstance();
+      }
+
+      public org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor build() {
+        org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor result = buildPartial();
+        if (!result.isInitialized()) {
+          throw newUninitializedMessageException(result);
+        }
+        return result;
+      }
+
+      public org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor buildPartial() {
+        org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor result = new org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor(this);
+        int from_bitField0_ = bitField0_;
+        int to_bitField0_ = 0;
+        if (((from_bitField0_ & 0x00000001) == 0x00000001)) {
+          to_bitField0_ |= 0x00000001;
+        }
+        result.teamColor_ = teamColor_;
+        if (((from_bitField0_ & 0x00000002) == 0x00000002)) {
+          to_bitField0_ |= 0x00000002;
+        }
+        result.baseColor_ = baseColor_;
+        if (((bitField0_ & 0x00000004) == 0x00000004)) {
+          ringColors_ = java.util.Collections.unmodifiableList(ringColors_);
+          bitField0_ = (bitField0_ & ~0x00000004);
+        }
+        result.ringColors_ = ringColors_;
+        if (((from_bitField0_ & 0x00000008) == 0x00000008)) {
+          to_bitField0_ |= 0x00000004;
+        }
+        result.capColor_ = capColor_;
+        result.bitField0_ = to_bitField0_;
+        onBuilt();
+        return result;
+      }
+
+      public Builder mergeFrom(com.google.protobuf.Message other) {
+        if (other instanceof org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor) {
+          return mergeFrom((org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor)other);
+        } else {
+          super.mergeFrom(other);
+          return this;
+        }
+      }
+
+      public Builder mergeFrom(org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor other) {
+        if (other == org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor.getDefaultInstance()) return this;
+        if (other.hasTeamColor()) {
+          setTeamColor(other.getTeamColor());
+        }
+        if (other.hasBaseColor()) {
+          setBaseColor(other.getBaseColor());
+        }
+        if (!other.ringColors_.isEmpty()) {
+          if (ringColors_.isEmpty()) {
+            ringColors_ = other.ringColors_;
+            bitField0_ = (bitField0_ & ~0x00000004);
+          } else {
+            ensureRingColorsIsMutable();
+            ringColors_.addAll(other.ringColors_);
+          }
+          onChanged();
+        }
+        if (other.hasCapColor()) {
+          setCapColor(other.getCapColor());
+        }
+        this.mergeUnknownFields(other.getUnknownFields());
+        return this;
+      }
+
+      public final boolean isInitialized() {
+        if (!hasTeamColor()) {
+          
+          return false;
+        }
+        if (!hasBaseColor()) {
+          
+          return false;
+        }
+        if (!hasCapColor()) {
+          
+          return false;
+        }
+        return true;
+      }
+
+      public Builder mergeFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws java.io.IOException {
+        org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor parsedMessage = null;
+        try {
+          parsedMessage = PARSER.parsePartialFrom(input, extensionRegistry);
+        } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+          parsedMessage = (org.robocup_logistics.llsf_msgs.OrderInfoProtos.SetOrderDeliveredByColor) e.getUnfinishedMessage();
+          throw e;
+        } finally {
+          if (parsedMessage != null) {
+            mergeFrom(parsedMessage);
+          }
+        }
+        return this;
+      }
+      private int bitField0_;
+
+      private org.robocup_logistics.llsf_msgs.TeamProtos.Team teamColor_ = org.robocup_logistics.llsf_msgs.TeamProtos.Team.CYAN;
+      /**
+       * <code>required .llsf_msgs.Team team_color = 1;</code>
+       */
+      public boolean hasTeamColor() {
+        return ((bitField0_ & 0x00000001) == 0x00000001);
+      }
+      /**
+       * <code>required .llsf_msgs.Team team_color = 1;</code>
+       */
+      public org.robocup_logistics.llsf_msgs.TeamProtos.Team getTeamColor() {
+        return teamColor_;
+      }
+      /**
+       * <code>required .llsf_msgs.Team team_color = 1;</code>
+       */
+      public Builder setTeamColor(org.robocup_logistics.llsf_msgs.TeamProtos.Team value) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        bitField0_ |= 0x00000001;
+        teamColor_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required .llsf_msgs.Team team_color = 1;</code>
+       */
+      public Builder clearTeamColor() {
+        bitField0_ = (bitField0_ & ~0x00000001);
+        teamColor_ = org.robocup_logistics.llsf_msgs.TeamProtos.Team.CYAN;
+        onChanged();
+        return this;
+      }
+
+      private org.robocup_logistics.llsf_msgs.ProductColorProtos.BaseColor baseColor_ = org.robocup_logistics.llsf_msgs.ProductColorProtos.BaseColor.BASE_RED;
+      /**
+       * <code>required .llsf_msgs.BaseColor base_color = 3;</code>
+       *
+       * <pre>
+       ** Colors of delivered product. Zero,
+       * or more rings orderd from bottom to top 
+       * </pre>
+       */
+      public boolean hasBaseColor() {
+        return ((bitField0_ & 0x00000002) == 0x00000002);
+      }
+      /**
+       * <code>required .llsf_msgs.BaseColor base_color = 3;</code>
+       *
+       * <pre>
+       ** Colors of delivered product. Zero,
+       * or more rings orderd from bottom to top 
+       * </pre>
+       */
+      public org.robocup_logistics.llsf_msgs.ProductColorProtos.BaseColor getBaseColor() {
+        return baseColor_;
+      }
+      /**
+       * <code>required .llsf_msgs.BaseColor base_color = 3;</code>
+       *
+       * <pre>
+       ** Colors of delivered product. Zero,
+       * or more rings orderd from bottom to top 
+       * </pre>
+       */
+      public Builder setBaseColor(org.robocup_logistics.llsf_msgs.ProductColorProtos.BaseColor value) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        bitField0_ |= 0x00000002;
+        baseColor_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required .llsf_msgs.BaseColor base_color = 3;</code>
+       *
+       * <pre>
+       ** Colors of delivered product. Zero,
+       * or more rings orderd from bottom to top 
+       * </pre>
+       */
+      public Builder clearBaseColor() {
+        bitField0_ = (bitField0_ & ~0x00000002);
+        baseColor_ = org.robocup_logistics.llsf_msgs.ProductColorProtos.BaseColor.BASE_RED;
+        onChanged();
+        return this;
+      }
+
+      private java.util.List<org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor> ringColors_ =
+        java.util.Collections.emptyList();
+      private void ensureRingColorsIsMutable() {
+        if (!((bitField0_ & 0x00000004) == 0x00000004)) {
+          ringColors_ = new java.util.ArrayList<org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor>(ringColors_);
+          bitField0_ |= 0x00000004;
+        }
+      }
+      /**
+       * <code>repeated .llsf_msgs.RingColor ring_colors = 4;</code>
+       */
+      public java.util.List<org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor> getRingColorsList() {
+        return java.util.Collections.unmodifiableList(ringColors_);
+      }
+      /**
+       * <code>repeated .llsf_msgs.RingColor ring_colors = 4;</code>
+       */
+      public int getRingColorsCount() {
+        return ringColors_.size();
+      }
+      /**
+       * <code>repeated .llsf_msgs.RingColor ring_colors = 4;</code>
+       */
+      public org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor getRingColors(int index) {
+        return ringColors_.get(index);
+      }
+      /**
+       * <code>repeated .llsf_msgs.RingColor ring_colors = 4;</code>
+       */
+      public Builder setRingColors(
+          int index, org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor value) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        ensureRingColorsIsMutable();
+        ringColors_.set(index, value);
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated .llsf_msgs.RingColor ring_colors = 4;</code>
+       */
+      public Builder addRingColors(org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor value) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        ensureRingColorsIsMutable();
+        ringColors_.add(value);
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated .llsf_msgs.RingColor ring_colors = 4;</code>
+       */
+      public Builder addAllRingColors(
+          java.lang.Iterable<? extends org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor> values) {
+        ensureRingColorsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, ringColors_);
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated .llsf_msgs.RingColor ring_colors = 4;</code>
+       */
+      public Builder clearRingColors() {
+        ringColors_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00000004);
+        onChanged();
+        return this;
+      }
+
+      private org.robocup_logistics.llsf_msgs.ProductColorProtos.CapColor capColor_ = org.robocup_logistics.llsf_msgs.ProductColorProtos.CapColor.CAP_BLACK;
+      /**
+       * <code>required .llsf_msgs.CapColor cap_color = 5;</code>
+       */
+      public boolean hasCapColor() {
+        return ((bitField0_ & 0x00000008) == 0x00000008);
+      }
+      /**
+       * <code>required .llsf_msgs.CapColor cap_color = 5;</code>
+       */
+      public org.robocup_logistics.llsf_msgs.ProductColorProtos.CapColor getCapColor() {
+        return capColor_;
+      }
+      /**
+       * <code>required .llsf_msgs.CapColor cap_color = 5;</code>
+       */
+      public Builder setCapColor(org.robocup_logistics.llsf_msgs.ProductColorProtos.CapColor value) {
+        if (value == null) {
+          throw new NullPointerException();
+        }
+        bitField0_ |= 0x00000008;
+        capColor_ = value;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>required .llsf_msgs.CapColor cap_color = 5;</code>
+       */
+      public Builder clearCapColor() {
+        bitField0_ = (bitField0_ & ~0x00000008);
+        capColor_ = org.robocup_logistics.llsf_msgs.ProductColorProtos.CapColor.CAP_BLACK;
+        onChanged();
+        return this;
+      }
+
+      // @@protoc_insertion_point(builder_scope:llsf_msgs.SetOrderDeliveredByColor)
+    }
+
+    static {
+      defaultInstance = new SetOrderDeliveredByColor(true);
+      defaultInstance.initFields();
+    }
+
+    // @@protoc_insertion_point(class_scope:llsf_msgs.SetOrderDeliveredByColor)
+  }
+
   private static final com.google.protobuf.Descriptors.Descriptor
     internal_static_llsf_msgs_Order_descriptor;
   private static
@@ -3195,6 +4093,11 @@ public final class OrderInfoProtos {
   private static
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_llsf_msgs_SetOrderDelivered_fieldAccessorTable;
+  private static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_llsf_msgs_SetOrderDeliveredByColor_descriptor;
+  private static
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_llsf_msgs_SetOrderDeliveredByColor_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -3222,8 +4125,14 @@ public final class OrderInfoProtos {
       "SG_TYPE\020)\"r\n\021SetOrderDelivered\022#\n\nteam_c" +
       "olor\030\001 \002(\0162\017.llsf_msgs.Team\022\020\n\010order_id\030" +
       "\002 \002(\r\"&\n\010CompType\022\014\n\007COMP_ID\020\320\017\022\014\n\010MSG_T" +
-      "YPE\020+B2\n\037org.robocup_logistics.llsf_msgs" +
-      "B\017OrderInfoProtos"
+      "YPE\020+\"\344\001\n\030SetOrderDeliveredByColor\022#\n\nte" +
+      "am_color\030\001 \002(\0162\017.llsf_msgs.Team\022(\n\nbase_",
+      "color\030\003 \002(\0162\024.llsf_msgs.BaseColor\022)\n\013rin" +
+      "g_colors\030\004 \003(\0162\024.llsf_msgs.RingColor\022&\n\t" +
+      "cap_color\030\005 \002(\0162\023.llsf_msgs.CapColor\"&\n\010" +
+      "CompType\022\014\n\007COMP_ID\020\320\017\022\014\n\010MSG_TYPE\020,B2\n\037" +
+      "org.robocup_logistics.llsf_msgsB\017OrderIn" +
+      "foProtos"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
         new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {
@@ -3257,6 +4166,12 @@ public final class OrderInfoProtos {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_llsf_msgs_SetOrderDelivered_descriptor,
         new java.lang.String[] { "TeamColor", "OrderId", });
+    internal_static_llsf_msgs_SetOrderDeliveredByColor_descriptor =
+      getDescriptor().getMessageTypes().get(3);
+    internal_static_llsf_msgs_SetOrderDeliveredByColor_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_llsf_msgs_SetOrderDeliveredByColor_descriptor,
+        new java.lang.String[] { "TeamColor", "BaseColor", "RingColors", "CapColor", });
     org.robocup_logistics.llsf_msgs.TeamProtos.getDescriptor();
     org.robocup_logistics.llsf_msgs.ProductColorProtos.getDescriptor();
   }
