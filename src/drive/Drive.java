@@ -217,7 +217,6 @@ public class Drive implements MqttCallback
     {
         boolean done = false;
         double dis = ds.distance();
-        System.out.println(ds.distance());
         //Wert grösser als Soll => Robotino fährt vorwärts
         if (dis > mpsSafetyDis + infraredOffset)
         {
@@ -405,6 +404,10 @@ public class Drive implements MqttCallback
                         {
                             cntCam++;
                         }
+                    }
+                    else
+                    {
+                        od.setVelocity(-aproachSpeed, 0f, 0f);
                     }
                     if (x < 320 + pixelTol && x > 320 - pixelTol && cntCam > 5)
                     {
