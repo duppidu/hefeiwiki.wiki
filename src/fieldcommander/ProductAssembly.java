@@ -16,6 +16,7 @@ public class ProductAssembly {
 
     static List[] product = new ArrayList[4];
 
+    static int countBase=1;
     int products;
 
     /**
@@ -28,6 +29,10 @@ public class ProductAssembly {
             product[i] = new ArrayList();
         }
 
+        if(countBase>=3)
+        {
+        countBase=1;
+        }
         /**
          * Verwaltung von 4 verschiedenen Producten im Case
          */
@@ -36,8 +41,12 @@ public class ProductAssembly {
              * Product "C0"
              */
             case 0:
-                product[0].add("BSIn");
+                product[0].add("CS2In"+countBase);
+                countBase++;
                 product[0].add("CS2In");//inc Cap holen
+                product[0].add("CS2Out");
+                product[0].add("CS2In");
+                product[0].add("CS2Out");
                 product[0].add("DSIn");
 
                 break;
