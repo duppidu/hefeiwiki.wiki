@@ -881,15 +881,6 @@ public final class MachineInfoProtos {
     org.robocup_logistics.llsf_msgs.TeamProtos.Team getTeamColor();
 
     /**
-     * <code>optional bool prepared = 15;</code>
-     */
-    boolean hasPrepared();
-    /**
-     * <code>optional bool prepared = 15;</code>
-     */
-    boolean getPrepared();
-
-    /**
      * <code>repeated .llsf_msgs.LightSpec lights = 7;</code>
      *
      * <pre>
@@ -1028,8 +1019,7 @@ public final class MachineInfoProtos {
      * <code>optional .llsf_msgs.PrepareInstructionBS instruction_bs = 16;</code>
      *
      * <pre>
-     * Instruction information
-     * only available to clients, not peers
+     * Instruction information (only clients)
      * </pre>
      */
     boolean hasInstructionBs();
@@ -1037,8 +1027,7 @@ public final class MachineInfoProtos {
      * <code>optional .llsf_msgs.PrepareInstructionBS instruction_bs = 16;</code>
      *
      * <pre>
-     * Instruction information
-     * only available to clients, not peers
+     * Instruction information (only clients)
      * </pre>
      */
     org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionBS getInstructionBs();
@@ -1046,8 +1035,7 @@ public final class MachineInfoProtos {
      * <code>optional .llsf_msgs.PrepareInstructionBS instruction_bs = 16;</code>
      *
      * <pre>
-     * Instruction information
-     * only available to clients, not peers
+     * Instruction information (only clients)
      * </pre>
      */
     org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionBSOrBuilder getInstructionBsOrBuilder();
@@ -1162,16 +1150,16 @@ public final class MachineInfoProtos {
               break;
             }
             case 58: {
-              if (!((mutable_bitField0_ & 0x00000020) == 0x00000020)) {
+              if (!((mutable_bitField0_ & 0x00000010) == 0x00000010)) {
                 lights_ = new java.util.ArrayList<org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec>();
-                mutable_bitField0_ |= 0x00000020;
+                mutable_bitField0_ |= 0x00000010;
               }
               lights_.add(input.readMessage(org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.PARSER, extensionRegistry));
               break;
             }
             case 66: {
               org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.Builder subBuilder = null;
-              if (((bitField0_ & 0x00000020) == 0x00000020)) {
+              if (((bitField0_ & 0x00000010) == 0x00000010)) {
                 subBuilder = pose_.toBuilder();
               }
               pose_ = input.readMessage(org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.PARSER, extensionRegistry);
@@ -1179,11 +1167,11 @@ public final class MachineInfoProtos {
                 subBuilder.mergeFrom(pose_);
                 pose_ = subBuilder.buildPartial();
               }
-              bitField0_ |= 0x00000020;
+              bitField0_ |= 0x00000010;
               break;
             }
             case 72: {
-              bitField0_ |= 0x00000080;
+              bitField0_ |= 0x00000040;
               correctlyReported_ = input.readBool();
               break;
             }
@@ -1204,13 +1192,13 @@ public final class MachineInfoProtos {
               if (value == null) {
                 unknownFields.mergeVarintField(11, rawValue);
               } else {
-                bitField0_ |= 0x00000040;
+                bitField0_ |= 0x00000020;
                 zone_ = value;
               }
               break;
             }
             case 104: {
-              bitField0_ |= 0x00000100;
+              bitField0_ |= 0x00000080;
               loadedWith_ = input.readUInt32();
               break;
             }
@@ -1220,9 +1208,9 @@ public final class MachineInfoProtos {
               if (value == null) {
                 unknownFields.mergeVarintField(14, rawValue);
                 } else {
-                if (!((mutable_bitField0_ & 0x00000400) == 0x00000400)) {
+                if (!((mutable_bitField0_ & 0x00000200) == 0x00000200)) {
                   ringColors_ = new java.util.ArrayList<org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor>();
-                  mutable_bitField0_ |= 0x00000400;
+                  mutable_bitField0_ |= 0x00000200;
                 }
                 ringColors_.add(value);
               }
@@ -1237,9 +1225,9 @@ public final class MachineInfoProtos {
                 if (value == null) {
                   unknownFields.mergeVarintField(14, rawValue);
                   } else {
-                  if (!((mutable_bitField0_ & 0x00000400) == 0x00000400)) {
+                  if (!((mutable_bitField0_ & 0x00000200) == 0x00000200)) {
                     ringColors_ = new java.util.ArrayList<org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor>();
-                    mutable_bitField0_ |= 0x00000400;
+                    mutable_bitField0_ |= 0x00000200;
                   }
                   ringColors_.add(value);
                 }
@@ -1247,14 +1235,9 @@ public final class MachineInfoProtos {
               input.popLimit(oldLimit);
               break;
             }
-            case 120: {
-              bitField0_ |= 0x00000010;
-              prepared_ = input.readBool();
-              break;
-            }
             case 130: {
               org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionBS.Builder subBuilder = null;
-              if (((bitField0_ & 0x00000200) == 0x00000200)) {
+              if (((bitField0_ & 0x00000100) == 0x00000100)) {
                 subBuilder = instructionBs_.toBuilder();
               }
               instructionBs_ = input.readMessage(org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionBS.PARSER, extensionRegistry);
@@ -1262,12 +1245,12 @@ public final class MachineInfoProtos {
                 subBuilder.mergeFrom(instructionBs_);
                 instructionBs_ = subBuilder.buildPartial();
               }
-              bitField0_ |= 0x00000200;
+              bitField0_ |= 0x00000100;
               break;
             }
             case 138: {
               org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionDS.Builder subBuilder = null;
-              if (((bitField0_ & 0x00000400) == 0x00000400)) {
+              if (((bitField0_ & 0x00000200) == 0x00000200)) {
                 subBuilder = instructionDs_.toBuilder();
               }
               instructionDs_ = input.readMessage(org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionDS.PARSER, extensionRegistry);
@@ -1275,12 +1258,12 @@ public final class MachineInfoProtos {
                 subBuilder.mergeFrom(instructionDs_);
                 instructionDs_ = subBuilder.buildPartial();
               }
-              bitField0_ |= 0x00000400;
+              bitField0_ |= 0x00000200;
               break;
             }
             case 146: {
               org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionRS.Builder subBuilder = null;
-              if (((bitField0_ & 0x00000800) == 0x00000800)) {
+              if (((bitField0_ & 0x00000400) == 0x00000400)) {
                 subBuilder = instructionRs_.toBuilder();
               }
               instructionRs_ = input.readMessage(org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionRS.PARSER, extensionRegistry);
@@ -1288,12 +1271,12 @@ public final class MachineInfoProtos {
                 subBuilder.mergeFrom(instructionRs_);
                 instructionRs_ = subBuilder.buildPartial();
               }
-              bitField0_ |= 0x00000800;
+              bitField0_ |= 0x00000400;
               break;
             }
             case 154: {
               org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionCS.Builder subBuilder = null;
-              if (((bitField0_ & 0x00001000) == 0x00001000)) {
+              if (((bitField0_ & 0x00000800) == 0x00000800)) {
                 subBuilder = instructionCs_.toBuilder();
               }
               instructionCs_ = input.readMessage(org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionCS.PARSER, extensionRegistry);
@@ -1301,7 +1284,7 @@ public final class MachineInfoProtos {
                 subBuilder.mergeFrom(instructionCs_);
                 instructionCs_ = subBuilder.buildPartial();
               }
-              bitField0_ |= 0x00001000;
+              bitField0_ |= 0x00000800;
               break;
             }
           }
@@ -1312,10 +1295,10 @@ public final class MachineInfoProtos {
         throw new com.google.protobuf.InvalidProtocolBufferException(
             e.getMessage()).setUnfinishedMessage(this);
       } finally {
-        if (((mutable_bitField0_ & 0x00000020) == 0x00000020)) {
+        if (((mutable_bitField0_ & 0x00000010) == 0x00000010)) {
           lights_ = java.util.Collections.unmodifiableList(lights_);
         }
-        if (((mutable_bitField0_ & 0x00000400) == 0x00000400)) {
+        if (((mutable_bitField0_ & 0x00000200) == 0x00000200)) {
           ringColors_ = java.util.Collections.unmodifiableList(ringColors_);
         }
         this.unknownFields = unknownFields.build();
@@ -1585,21 +1568,6 @@ public final class MachineInfoProtos {
       return teamColor_;
     }
 
-    public static final int PREPARED_FIELD_NUMBER = 15;
-    private boolean prepared_;
-    /**
-     * <code>optional bool prepared = 15;</code>
-     */
-    public boolean hasPrepared() {
-      return ((bitField0_ & 0x00000010) == 0x00000010);
-    }
-    /**
-     * <code>optional bool prepared = 15;</code>
-     */
-    public boolean getPrepared() {
-      return prepared_;
-    }
-
     public static final int LIGHTS_FIELD_NUMBER = 7;
     private java.util.List<org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec> lights_;
     /**
@@ -1665,7 +1633,7 @@ public final class MachineInfoProtos {
      * </pre>
      */
     public boolean hasPose() {
-      return ((bitField0_ & 0x00000020) == 0x00000020);
+      return ((bitField0_ & 0x00000010) == 0x00000010);
     }
     /**
      * <code>optional .llsf_msgs.Pose2D pose = 8;</code>
@@ -1698,7 +1666,7 @@ public final class MachineInfoProtos {
      * </pre>
      */
     public boolean hasZone() {
-      return ((bitField0_ & 0x00000040) == 0x00000040);
+      return ((bitField0_ & 0x00000020) == 0x00000020);
     }
     /**
      * <code>optional .llsf_msgs.Zone zone = 11;</code>
@@ -1722,7 +1690,7 @@ public final class MachineInfoProtos {
      * </pre>
      */
     public boolean hasCorrectlyReported() {
-      return ((bitField0_ & 0x00000080) == 0x00000080);
+      return ((bitField0_ & 0x00000040) == 0x00000040);
     }
     /**
      * <code>optional bool correctly_reported = 9;</code>
@@ -1746,7 +1714,7 @@ public final class MachineInfoProtos {
      * </pre>
      */
     public boolean hasLoadedWith() {
-      return ((bitField0_ & 0x00000100) == 0x00000100);
+      return ((bitField0_ & 0x00000080) == 0x00000080);
     }
     /**
      * <code>optional uint32 loaded_with = 13 [default = 0];</code>
@@ -1786,19 +1754,17 @@ public final class MachineInfoProtos {
      * <code>optional .llsf_msgs.PrepareInstructionBS instruction_bs = 16;</code>
      *
      * <pre>
-     * Instruction information
-     * only available to clients, not peers
+     * Instruction information (only clients)
      * </pre>
      */
     public boolean hasInstructionBs() {
-      return ((bitField0_ & 0x00000200) == 0x00000200);
+      return ((bitField0_ & 0x00000100) == 0x00000100);
     }
     /**
      * <code>optional .llsf_msgs.PrepareInstructionBS instruction_bs = 16;</code>
      *
      * <pre>
-     * Instruction information
-     * only available to clients, not peers
+     * Instruction information (only clients)
      * </pre>
      */
     public org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionBS getInstructionBs() {
@@ -1808,8 +1774,7 @@ public final class MachineInfoProtos {
      * <code>optional .llsf_msgs.PrepareInstructionBS instruction_bs = 16;</code>
      *
      * <pre>
-     * Instruction information
-     * only available to clients, not peers
+     * Instruction information (only clients)
      * </pre>
      */
     public org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionBSOrBuilder getInstructionBsOrBuilder() {
@@ -1822,7 +1787,7 @@ public final class MachineInfoProtos {
      * <code>optional .llsf_msgs.PrepareInstructionDS instruction_ds = 17;</code>
      */
     public boolean hasInstructionDs() {
-      return ((bitField0_ & 0x00000400) == 0x00000400);
+      return ((bitField0_ & 0x00000200) == 0x00000200);
     }
     /**
      * <code>optional .llsf_msgs.PrepareInstructionDS instruction_ds = 17;</code>
@@ -1843,7 +1808,7 @@ public final class MachineInfoProtos {
      * <code>optional .llsf_msgs.PrepareInstructionRS instruction_rs = 18;</code>
      */
     public boolean hasInstructionRs() {
-      return ((bitField0_ & 0x00000800) == 0x00000800);
+      return ((bitField0_ & 0x00000400) == 0x00000400);
     }
     /**
      * <code>optional .llsf_msgs.PrepareInstructionRS instruction_rs = 18;</code>
@@ -1864,7 +1829,7 @@ public final class MachineInfoProtos {
      * <code>optional .llsf_msgs.PrepareInstructionCS instruction_cs = 19;</code>
      */
     public boolean hasInstructionCs() {
-      return ((bitField0_ & 0x00001000) == 0x00001000);
+      return ((bitField0_ & 0x00000800) == 0x00000800);
     }
     /**
      * <code>optional .llsf_msgs.PrepareInstructionCS instruction_cs = 19;</code>
@@ -1884,7 +1849,6 @@ public final class MachineInfoProtos {
       type_ = "";
       state_ = "";
       teamColor_ = org.robocup_logistics.llsf_msgs.TeamProtos.Team.CYAN;
-      prepared_ = false;
       lights_ = java.util.Collections.emptyList();
       pose_ = org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.getDefaultInstance();
       zone_ = org.robocup_logistics.llsf_msgs.ZoneProtos.Zone.Z1;
@@ -1961,37 +1925,34 @@ public final class MachineInfoProtos {
       for (int i = 0; i < lights_.size(); i++) {
         output.writeMessage(7, lights_.get(i));
       }
-      if (((bitField0_ & 0x00000020) == 0x00000020)) {
+      if (((bitField0_ & 0x00000010) == 0x00000010)) {
         output.writeMessage(8, pose_);
       }
-      if (((bitField0_ & 0x00000080) == 0x00000080)) {
+      if (((bitField0_ & 0x00000040) == 0x00000040)) {
         output.writeBool(9, correctlyReported_);
       }
       if (((bitField0_ & 0x00000008) == 0x00000008)) {
         output.writeEnum(10, teamColor_.getNumber());
       }
-      if (((bitField0_ & 0x00000040) == 0x00000040)) {
+      if (((bitField0_ & 0x00000020) == 0x00000020)) {
         output.writeEnum(11, zone_.getNumber());
       }
-      if (((bitField0_ & 0x00000100) == 0x00000100)) {
+      if (((bitField0_ & 0x00000080) == 0x00000080)) {
         output.writeUInt32(13, loadedWith_);
       }
       for (int i = 0; i < ringColors_.size(); i++) {
         output.writeEnum(14, ringColors_.get(i).getNumber());
       }
-      if (((bitField0_ & 0x00000010) == 0x00000010)) {
-        output.writeBool(15, prepared_);
-      }
-      if (((bitField0_ & 0x00000200) == 0x00000200)) {
+      if (((bitField0_ & 0x00000100) == 0x00000100)) {
         output.writeMessage(16, instructionBs_);
       }
-      if (((bitField0_ & 0x00000400) == 0x00000400)) {
+      if (((bitField0_ & 0x00000200) == 0x00000200)) {
         output.writeMessage(17, instructionDs_);
       }
-      if (((bitField0_ & 0x00000800) == 0x00000800)) {
+      if (((bitField0_ & 0x00000400) == 0x00000400)) {
         output.writeMessage(18, instructionRs_);
       }
-      if (((bitField0_ & 0x00001000) == 0x00001000)) {
+      if (((bitField0_ & 0x00000800) == 0x00000800)) {
         output.writeMessage(19, instructionCs_);
       }
       getUnknownFields().writeTo(output);
@@ -2019,11 +1980,11 @@ public final class MachineInfoProtos {
         size += com.google.protobuf.CodedOutputStream
           .computeMessageSize(7, lights_.get(i));
       }
-      if (((bitField0_ & 0x00000020) == 0x00000020)) {
+      if (((bitField0_ & 0x00000010) == 0x00000010)) {
         size += com.google.protobuf.CodedOutputStream
           .computeMessageSize(8, pose_);
       }
-      if (((bitField0_ & 0x00000080) == 0x00000080)) {
+      if (((bitField0_ & 0x00000040) == 0x00000040)) {
         size += com.google.protobuf.CodedOutputStream
           .computeBoolSize(9, correctlyReported_);
       }
@@ -2031,11 +1992,11 @@ public final class MachineInfoProtos {
         size += com.google.protobuf.CodedOutputStream
           .computeEnumSize(10, teamColor_.getNumber());
       }
-      if (((bitField0_ & 0x00000040) == 0x00000040)) {
+      if (((bitField0_ & 0x00000020) == 0x00000020)) {
         size += com.google.protobuf.CodedOutputStream
           .computeEnumSize(11, zone_.getNumber());
       }
-      if (((bitField0_ & 0x00000100) == 0x00000100)) {
+      if (((bitField0_ & 0x00000080) == 0x00000080)) {
         size += com.google.protobuf.CodedOutputStream
           .computeUInt32Size(13, loadedWith_);
       }
@@ -2048,23 +2009,19 @@ public final class MachineInfoProtos {
         size += dataSize;
         size += 1 * ringColors_.size();
       }
-      if (((bitField0_ & 0x00000010) == 0x00000010)) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeBoolSize(15, prepared_);
-      }
-      if (((bitField0_ & 0x00000200) == 0x00000200)) {
+      if (((bitField0_ & 0x00000100) == 0x00000100)) {
         size += com.google.protobuf.CodedOutputStream
           .computeMessageSize(16, instructionBs_);
       }
-      if (((bitField0_ & 0x00000400) == 0x00000400)) {
+      if (((bitField0_ & 0x00000200) == 0x00000200)) {
         size += com.google.protobuf.CodedOutputStream
           .computeMessageSize(17, instructionDs_);
       }
-      if (((bitField0_ & 0x00000800) == 0x00000800)) {
+      if (((bitField0_ & 0x00000400) == 0x00000400)) {
         size += com.google.protobuf.CodedOutputStream
           .computeMessageSize(18, instructionRs_);
       }
-      if (((bitField0_ & 0x00001000) == 0x00001000)) {
+      if (((bitField0_ & 0x00000800) == 0x00000800)) {
         size += com.google.protobuf.CodedOutputStream
           .computeMessageSize(19, instructionCs_);
       }
@@ -2199,11 +2156,9 @@ public final class MachineInfoProtos {
         bitField0_ = (bitField0_ & ~0x00000004);
         teamColor_ = org.robocup_logistics.llsf_msgs.TeamProtos.Team.CYAN;
         bitField0_ = (bitField0_ & ~0x00000008);
-        prepared_ = false;
-        bitField0_ = (bitField0_ & ~0x00000010);
         if (lightsBuilder_ == null) {
           lights_ = java.util.Collections.emptyList();
-          bitField0_ = (bitField0_ & ~0x00000020);
+          bitField0_ = (bitField0_ & ~0x00000010);
         } else {
           lightsBuilder_.clear();
         }
@@ -2212,39 +2167,39 @@ public final class MachineInfoProtos {
         } else {
           poseBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00000040);
+        bitField0_ = (bitField0_ & ~0x00000020);
         zone_ = org.robocup_logistics.llsf_msgs.ZoneProtos.Zone.Z1;
-        bitField0_ = (bitField0_ & ~0x00000080);
+        bitField0_ = (bitField0_ & ~0x00000040);
         correctlyReported_ = false;
-        bitField0_ = (bitField0_ & ~0x00000100);
+        bitField0_ = (bitField0_ & ~0x00000080);
         loadedWith_ = 0;
-        bitField0_ = (bitField0_ & ~0x00000200);
+        bitField0_ = (bitField0_ & ~0x00000100);
         ringColors_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000400);
+        bitField0_ = (bitField0_ & ~0x00000200);
         if (instructionBsBuilder_ == null) {
           instructionBs_ = org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionBS.getDefaultInstance();
         } else {
           instructionBsBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00000800);
+        bitField0_ = (bitField0_ & ~0x00000400);
         if (instructionDsBuilder_ == null) {
           instructionDs_ = org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionDS.getDefaultInstance();
         } else {
           instructionDsBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00001000);
+        bitField0_ = (bitField0_ & ~0x00000800);
         if (instructionRsBuilder_ == null) {
           instructionRs_ = org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionRS.getDefaultInstance();
         } else {
           instructionRsBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00002000);
+        bitField0_ = (bitField0_ & ~0x00001000);
         if (instructionCsBuilder_ == null) {
           instructionCs_ = org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionCS.getDefaultInstance();
         } else {
           instructionCsBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00004000);
+        bitField0_ = (bitField0_ & ~0x00002000);
         return this;
       }
 
@@ -2289,70 +2244,66 @@ public final class MachineInfoProtos {
           to_bitField0_ |= 0x00000008;
         }
         result.teamColor_ = teamColor_;
-        if (((from_bitField0_ & 0x00000010) == 0x00000010)) {
-          to_bitField0_ |= 0x00000010;
-        }
-        result.prepared_ = prepared_;
         if (lightsBuilder_ == null) {
-          if (((bitField0_ & 0x00000020) == 0x00000020)) {
+          if (((bitField0_ & 0x00000010) == 0x00000010)) {
             lights_ = java.util.Collections.unmodifiableList(lights_);
-            bitField0_ = (bitField0_ & ~0x00000020);
+            bitField0_ = (bitField0_ & ~0x00000010);
           }
           result.lights_ = lights_;
         } else {
           result.lights_ = lightsBuilder_.build();
         }
-        if (((from_bitField0_ & 0x00000040) == 0x00000040)) {
-          to_bitField0_ |= 0x00000020;
+        if (((from_bitField0_ & 0x00000020) == 0x00000020)) {
+          to_bitField0_ |= 0x00000010;
         }
         if (poseBuilder_ == null) {
           result.pose_ = pose_;
         } else {
           result.pose_ = poseBuilder_.build();
         }
+        if (((from_bitField0_ & 0x00000040) == 0x00000040)) {
+          to_bitField0_ |= 0x00000020;
+        }
+        result.zone_ = zone_;
         if (((from_bitField0_ & 0x00000080) == 0x00000080)) {
           to_bitField0_ |= 0x00000040;
         }
-        result.zone_ = zone_;
+        result.correctlyReported_ = correctlyReported_;
         if (((from_bitField0_ & 0x00000100) == 0x00000100)) {
           to_bitField0_ |= 0x00000080;
         }
-        result.correctlyReported_ = correctlyReported_;
-        if (((from_bitField0_ & 0x00000200) == 0x00000200)) {
-          to_bitField0_ |= 0x00000100;
-        }
         result.loadedWith_ = loadedWith_;
-        if (((bitField0_ & 0x00000400) == 0x00000400)) {
+        if (((bitField0_ & 0x00000200) == 0x00000200)) {
           ringColors_ = java.util.Collections.unmodifiableList(ringColors_);
-          bitField0_ = (bitField0_ & ~0x00000400);
+          bitField0_ = (bitField0_ & ~0x00000200);
         }
         result.ringColors_ = ringColors_;
-        if (((from_bitField0_ & 0x00000800) == 0x00000800)) {
-          to_bitField0_ |= 0x00000200;
+        if (((from_bitField0_ & 0x00000400) == 0x00000400)) {
+          to_bitField0_ |= 0x00000100;
         }
         if (instructionBsBuilder_ == null) {
           result.instructionBs_ = instructionBs_;
         } else {
           result.instructionBs_ = instructionBsBuilder_.build();
         }
-        if (((from_bitField0_ & 0x00001000) == 0x00001000)) {
-          to_bitField0_ |= 0x00000400;
+        if (((from_bitField0_ & 0x00000800) == 0x00000800)) {
+          to_bitField0_ |= 0x00000200;
         }
         if (instructionDsBuilder_ == null) {
           result.instructionDs_ = instructionDs_;
         } else {
           result.instructionDs_ = instructionDsBuilder_.build();
         }
-        if (((from_bitField0_ & 0x00002000) == 0x00002000)) {
-          to_bitField0_ |= 0x00000800;
+        if (((from_bitField0_ & 0x00001000) == 0x00001000)) {
+          to_bitField0_ |= 0x00000400;
         }
         if (instructionRsBuilder_ == null) {
           result.instructionRs_ = instructionRs_;
         } else {
           result.instructionRs_ = instructionRsBuilder_.build();
         }
-        if (((from_bitField0_ & 0x00004000) == 0x00004000)) {
-          to_bitField0_ |= 0x00001000;
+        if (((from_bitField0_ & 0x00002000) == 0x00002000)) {
+          to_bitField0_ |= 0x00000800;
         }
         if (instructionCsBuilder_ == null) {
           result.instructionCs_ = instructionCs_;
@@ -2393,14 +2344,11 @@ public final class MachineInfoProtos {
         if (other.hasTeamColor()) {
           setTeamColor(other.getTeamColor());
         }
-        if (other.hasPrepared()) {
-          setPrepared(other.getPrepared());
-        }
         if (lightsBuilder_ == null) {
           if (!other.lights_.isEmpty()) {
             if (lights_.isEmpty()) {
               lights_ = other.lights_;
-              bitField0_ = (bitField0_ & ~0x00000020);
+              bitField0_ = (bitField0_ & ~0x00000010);
             } else {
               ensureLightsIsMutable();
               lights_.addAll(other.lights_);
@@ -2413,7 +2361,7 @@ public final class MachineInfoProtos {
               lightsBuilder_.dispose();
               lightsBuilder_ = null;
               lights_ = other.lights_;
-              bitField0_ = (bitField0_ & ~0x00000020);
+              bitField0_ = (bitField0_ & ~0x00000010);
               lightsBuilder_ = 
                 com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                    getLightsFieldBuilder() : null;
@@ -2437,7 +2385,7 @@ public final class MachineInfoProtos {
         if (!other.ringColors_.isEmpty()) {
           if (ringColors_.isEmpty()) {
             ringColors_ = other.ringColors_;
-            bitField0_ = (bitField0_ & ~0x00000400);
+            bitField0_ = (bitField0_ & ~0x00000200);
           } else {
             ensureRingColorsIsMutable();
             ringColors_.addAll(other.ringColors_);
@@ -2810,44 +2758,12 @@ public final class MachineInfoProtos {
         return this;
       }
 
-      private boolean prepared_ ;
-      /**
-       * <code>optional bool prepared = 15;</code>
-       */
-      public boolean hasPrepared() {
-        return ((bitField0_ & 0x00000010) == 0x00000010);
-      }
-      /**
-       * <code>optional bool prepared = 15;</code>
-       */
-      public boolean getPrepared() {
-        return prepared_;
-      }
-      /**
-       * <code>optional bool prepared = 15;</code>
-       */
-      public Builder setPrepared(boolean value) {
-        bitField0_ |= 0x00000010;
-        prepared_ = value;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>optional bool prepared = 15;</code>
-       */
-      public Builder clearPrepared() {
-        bitField0_ = (bitField0_ & ~0x00000010);
-        prepared_ = false;
-        onChanged();
-        return this;
-      }
-
       private java.util.List<org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec> lights_ =
         java.util.Collections.emptyList();
       private void ensureLightsIsMutable() {
-        if (!((bitField0_ & 0x00000020) == 0x00000020)) {
+        if (!((bitField0_ & 0x00000010) == 0x00000010)) {
           lights_ = new java.util.ArrayList<org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec>(lights_);
-          bitField0_ |= 0x00000020;
+          bitField0_ |= 0x00000010;
          }
       }
 
@@ -3041,7 +2957,7 @@ public final class MachineInfoProtos {
       public Builder clearLights() {
         if (lightsBuilder_ == null) {
           lights_ = java.util.Collections.emptyList();
-          bitField0_ = (bitField0_ & ~0x00000020);
+          bitField0_ = (bitField0_ & ~0x00000010);
           onChanged();
         } else {
           lightsBuilder_.clear();
@@ -3146,7 +3062,7 @@ public final class MachineInfoProtos {
           lightsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
               org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpec.Builder, org.robocup_logistics.llsf_msgs.MachineInfoProtos.LightSpecOrBuilder>(
                   lights_,
-                  ((bitField0_ & 0x00000020) == 0x00000020),
+                  ((bitField0_ & 0x00000010) == 0x00000010),
                   getParentForChildren(),
                   isClean());
           lights_ = null;
@@ -3165,7 +3081,7 @@ public final class MachineInfoProtos {
        * </pre>
        */
       public boolean hasPose() {
-        return ((bitField0_ & 0x00000040) == 0x00000040);
+        return ((bitField0_ & 0x00000020) == 0x00000020);
       }
       /**
        * <code>optional .llsf_msgs.Pose2D pose = 8;</code>
@@ -3198,7 +3114,7 @@ public final class MachineInfoProtos {
         } else {
           poseBuilder_.setMessage(value);
         }
-        bitField0_ |= 0x00000040;
+        bitField0_ |= 0x00000020;
         return this;
       }
       /**
@@ -3216,7 +3132,7 @@ public final class MachineInfoProtos {
         } else {
           poseBuilder_.setMessage(builderForValue.build());
         }
-        bitField0_ |= 0x00000040;
+        bitField0_ |= 0x00000020;
         return this;
       }
       /**
@@ -3228,7 +3144,7 @@ public final class MachineInfoProtos {
        */
       public Builder mergePose(org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D value) {
         if (poseBuilder_ == null) {
-          if (((bitField0_ & 0x00000040) == 0x00000040) &&
+          if (((bitField0_ & 0x00000020) == 0x00000020) &&
               pose_ != org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.getDefaultInstance()) {
             pose_ =
               org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.newBuilder(pose_).mergeFrom(value).buildPartial();
@@ -3239,7 +3155,7 @@ public final class MachineInfoProtos {
         } else {
           poseBuilder_.mergeFrom(value);
         }
-        bitField0_ |= 0x00000040;
+        bitField0_ |= 0x00000020;
         return this;
       }
       /**
@@ -3256,7 +3172,7 @@ public final class MachineInfoProtos {
         } else {
           poseBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00000040);
+        bitField0_ = (bitField0_ & ~0x00000020);
         return this;
       }
       /**
@@ -3267,7 +3183,7 @@ public final class MachineInfoProtos {
        * </pre>
        */
       public org.robocup_logistics.llsf_msgs.Pose2DProtos.Pose2D.Builder getPoseBuilder() {
-        bitField0_ |= 0x00000040;
+        bitField0_ |= 0x00000020;
         onChanged();
         return getPoseFieldBuilder().getBuilder();
       }
@@ -3315,7 +3231,7 @@ public final class MachineInfoProtos {
        * </pre>
        */
       public boolean hasZone() {
-        return ((bitField0_ & 0x00000080) == 0x00000080);
+        return ((bitField0_ & 0x00000040) == 0x00000040);
       }
       /**
        * <code>optional .llsf_msgs.Zone zone = 11;</code>
@@ -3338,7 +3254,7 @@ public final class MachineInfoProtos {
         if (value == null) {
           throw new NullPointerException();
         }
-        bitField0_ |= 0x00000080;
+        bitField0_ |= 0x00000040;
         zone_ = value;
         onChanged();
         return this;
@@ -3351,7 +3267,7 @@ public final class MachineInfoProtos {
        * </pre>
        */
       public Builder clearZone() {
-        bitField0_ = (bitField0_ & ~0x00000080);
+        bitField0_ = (bitField0_ & ~0x00000040);
         zone_ = org.robocup_logistics.llsf_msgs.ZoneProtos.Zone.Z1;
         onChanged();
         return this;
@@ -3367,7 +3283,7 @@ public final class MachineInfoProtos {
        * </pre>
        */
       public boolean hasCorrectlyReported() {
-        return ((bitField0_ & 0x00000100) == 0x00000100);
+        return ((bitField0_ & 0x00000080) == 0x00000080);
       }
       /**
        * <code>optional bool correctly_reported = 9;</code>
@@ -3389,7 +3305,7 @@ public final class MachineInfoProtos {
        * </pre>
        */
       public Builder setCorrectlyReported(boolean value) {
-        bitField0_ |= 0x00000100;
+        bitField0_ |= 0x00000080;
         correctlyReported_ = value;
         onChanged();
         return this;
@@ -3403,7 +3319,7 @@ public final class MachineInfoProtos {
        * </pre>
        */
       public Builder clearCorrectlyReported() {
-        bitField0_ = (bitField0_ & ~0x00000100);
+        bitField0_ = (bitField0_ & ~0x00000080);
         correctlyReported_ = false;
         onChanged();
         return this;
@@ -3418,7 +3334,7 @@ public final class MachineInfoProtos {
        * </pre>
        */
       public boolean hasLoadedWith() {
-        return ((bitField0_ & 0x00000200) == 0x00000200);
+        return ((bitField0_ & 0x00000100) == 0x00000100);
       }
       /**
        * <code>optional uint32 loaded_with = 13 [default = 0];</code>
@@ -3438,7 +3354,7 @@ public final class MachineInfoProtos {
        * </pre>
        */
       public Builder setLoadedWith(int value) {
-        bitField0_ |= 0x00000200;
+        bitField0_ |= 0x00000100;
         loadedWith_ = value;
         onChanged();
         return this;
@@ -3451,7 +3367,7 @@ public final class MachineInfoProtos {
        * </pre>
        */
       public Builder clearLoadedWith() {
-        bitField0_ = (bitField0_ & ~0x00000200);
+        bitField0_ = (bitField0_ & ~0x00000100);
         loadedWith_ = 0;
         onChanged();
         return this;
@@ -3460,9 +3376,9 @@ public final class MachineInfoProtos {
       private java.util.List<org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor> ringColors_ =
         java.util.Collections.emptyList();
       private void ensureRingColorsIsMutable() {
-        if (!((bitField0_ & 0x00000400) == 0x00000400)) {
+        if (!((bitField0_ & 0x00000200) == 0x00000200)) {
           ringColors_ = new java.util.ArrayList<org.robocup_logistics.llsf_msgs.ProductColorProtos.RingColor>(ringColors_);
-          bitField0_ |= 0x00000400;
+          bitField0_ |= 0x00000200;
         }
       }
       /**
@@ -3524,7 +3440,7 @@ public final class MachineInfoProtos {
        */
       public Builder clearRingColors() {
         ringColors_ = java.util.Collections.emptyList();
-        bitField0_ = (bitField0_ & ~0x00000400);
+        bitField0_ = (bitField0_ & ~0x00000200);
         onChanged();
         return this;
       }
@@ -3536,19 +3452,17 @@ public final class MachineInfoProtos {
        * <code>optional .llsf_msgs.PrepareInstructionBS instruction_bs = 16;</code>
        *
        * <pre>
-       * Instruction information
-       * only available to clients, not peers
+       * Instruction information (only clients)
        * </pre>
        */
       public boolean hasInstructionBs() {
-        return ((bitField0_ & 0x00000800) == 0x00000800);
+        return ((bitField0_ & 0x00000400) == 0x00000400);
       }
       /**
        * <code>optional .llsf_msgs.PrepareInstructionBS instruction_bs = 16;</code>
        *
        * <pre>
-       * Instruction information
-       * only available to clients, not peers
+       * Instruction information (only clients)
        * </pre>
        */
       public org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionBS getInstructionBs() {
@@ -3562,8 +3476,7 @@ public final class MachineInfoProtos {
        * <code>optional .llsf_msgs.PrepareInstructionBS instruction_bs = 16;</code>
        *
        * <pre>
-       * Instruction information
-       * only available to clients, not peers
+       * Instruction information (only clients)
        * </pre>
        */
       public Builder setInstructionBs(org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionBS value) {
@@ -3576,15 +3489,14 @@ public final class MachineInfoProtos {
         } else {
           instructionBsBuilder_.setMessage(value);
         }
-        bitField0_ |= 0x00000800;
+        bitField0_ |= 0x00000400;
         return this;
       }
       /**
        * <code>optional .llsf_msgs.PrepareInstructionBS instruction_bs = 16;</code>
        *
        * <pre>
-       * Instruction information
-       * only available to clients, not peers
+       * Instruction information (only clients)
        * </pre>
        */
       public Builder setInstructionBs(
@@ -3595,20 +3507,19 @@ public final class MachineInfoProtos {
         } else {
           instructionBsBuilder_.setMessage(builderForValue.build());
         }
-        bitField0_ |= 0x00000800;
+        bitField0_ |= 0x00000400;
         return this;
       }
       /**
        * <code>optional .llsf_msgs.PrepareInstructionBS instruction_bs = 16;</code>
        *
        * <pre>
-       * Instruction information
-       * only available to clients, not peers
+       * Instruction information (only clients)
        * </pre>
        */
       public Builder mergeInstructionBs(org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionBS value) {
         if (instructionBsBuilder_ == null) {
-          if (((bitField0_ & 0x00000800) == 0x00000800) &&
+          if (((bitField0_ & 0x00000400) == 0x00000400) &&
               instructionBs_ != org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionBS.getDefaultInstance()) {
             instructionBs_ =
               org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionBS.newBuilder(instructionBs_).mergeFrom(value).buildPartial();
@@ -3619,15 +3530,14 @@ public final class MachineInfoProtos {
         } else {
           instructionBsBuilder_.mergeFrom(value);
         }
-        bitField0_ |= 0x00000800;
+        bitField0_ |= 0x00000400;
         return this;
       }
       /**
        * <code>optional .llsf_msgs.PrepareInstructionBS instruction_bs = 16;</code>
        *
        * <pre>
-       * Instruction information
-       * only available to clients, not peers
+       * Instruction information (only clients)
        * </pre>
        */
       public Builder clearInstructionBs() {
@@ -3637,19 +3547,18 @@ public final class MachineInfoProtos {
         } else {
           instructionBsBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00000800);
+        bitField0_ = (bitField0_ & ~0x00000400);
         return this;
       }
       /**
        * <code>optional .llsf_msgs.PrepareInstructionBS instruction_bs = 16;</code>
        *
        * <pre>
-       * Instruction information
-       * only available to clients, not peers
+       * Instruction information (only clients)
        * </pre>
        */
       public org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionBS.Builder getInstructionBsBuilder() {
-        bitField0_ |= 0x00000800;
+        bitField0_ |= 0x00000400;
         onChanged();
         return getInstructionBsFieldBuilder().getBuilder();
       }
@@ -3657,8 +3566,7 @@ public final class MachineInfoProtos {
        * <code>optional .llsf_msgs.PrepareInstructionBS instruction_bs = 16;</code>
        *
        * <pre>
-       * Instruction information
-       * only available to clients, not peers
+       * Instruction information (only clients)
        * </pre>
        */
       public org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionBSOrBuilder getInstructionBsOrBuilder() {
@@ -3672,8 +3580,7 @@ public final class MachineInfoProtos {
        * <code>optional .llsf_msgs.PrepareInstructionBS instruction_bs = 16;</code>
        *
        * <pre>
-       * Instruction information
-       * only available to clients, not peers
+       * Instruction information (only clients)
        * </pre>
        */
       private com.google.protobuf.SingleFieldBuilder<
@@ -3697,7 +3604,7 @@ public final class MachineInfoProtos {
        * <code>optional .llsf_msgs.PrepareInstructionDS instruction_ds = 17;</code>
        */
       public boolean hasInstructionDs() {
-        return ((bitField0_ & 0x00001000) == 0x00001000);
+        return ((bitField0_ & 0x00000800) == 0x00000800);
       }
       /**
        * <code>optional .llsf_msgs.PrepareInstructionDS instruction_ds = 17;</code>
@@ -3722,7 +3629,7 @@ public final class MachineInfoProtos {
         } else {
           instructionDsBuilder_.setMessage(value);
         }
-        bitField0_ |= 0x00001000;
+        bitField0_ |= 0x00000800;
         return this;
       }
       /**
@@ -3736,7 +3643,7 @@ public final class MachineInfoProtos {
         } else {
           instructionDsBuilder_.setMessage(builderForValue.build());
         }
-        bitField0_ |= 0x00001000;
+        bitField0_ |= 0x00000800;
         return this;
       }
       /**
@@ -3744,7 +3651,7 @@ public final class MachineInfoProtos {
        */
       public Builder mergeInstructionDs(org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionDS value) {
         if (instructionDsBuilder_ == null) {
-          if (((bitField0_ & 0x00001000) == 0x00001000) &&
+          if (((bitField0_ & 0x00000800) == 0x00000800) &&
               instructionDs_ != org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionDS.getDefaultInstance()) {
             instructionDs_ =
               org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionDS.newBuilder(instructionDs_).mergeFrom(value).buildPartial();
@@ -3755,7 +3662,7 @@ public final class MachineInfoProtos {
         } else {
           instructionDsBuilder_.mergeFrom(value);
         }
-        bitField0_ |= 0x00001000;
+        bitField0_ |= 0x00000800;
         return this;
       }
       /**
@@ -3768,14 +3675,14 @@ public final class MachineInfoProtos {
         } else {
           instructionDsBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00001000);
+        bitField0_ = (bitField0_ & ~0x00000800);
         return this;
       }
       /**
        * <code>optional .llsf_msgs.PrepareInstructionDS instruction_ds = 17;</code>
        */
       public org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionDS.Builder getInstructionDsBuilder() {
-        bitField0_ |= 0x00001000;
+        bitField0_ |= 0x00000800;
         onChanged();
         return getInstructionDsFieldBuilder().getBuilder();
       }
@@ -3813,7 +3720,7 @@ public final class MachineInfoProtos {
        * <code>optional .llsf_msgs.PrepareInstructionRS instruction_rs = 18;</code>
        */
       public boolean hasInstructionRs() {
-        return ((bitField0_ & 0x00002000) == 0x00002000);
+        return ((bitField0_ & 0x00001000) == 0x00001000);
       }
       /**
        * <code>optional .llsf_msgs.PrepareInstructionRS instruction_rs = 18;</code>
@@ -3838,7 +3745,7 @@ public final class MachineInfoProtos {
         } else {
           instructionRsBuilder_.setMessage(value);
         }
-        bitField0_ |= 0x00002000;
+        bitField0_ |= 0x00001000;
         return this;
       }
       /**
@@ -3852,7 +3759,7 @@ public final class MachineInfoProtos {
         } else {
           instructionRsBuilder_.setMessage(builderForValue.build());
         }
-        bitField0_ |= 0x00002000;
+        bitField0_ |= 0x00001000;
         return this;
       }
       /**
@@ -3860,7 +3767,7 @@ public final class MachineInfoProtos {
        */
       public Builder mergeInstructionRs(org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionRS value) {
         if (instructionRsBuilder_ == null) {
-          if (((bitField0_ & 0x00002000) == 0x00002000) &&
+          if (((bitField0_ & 0x00001000) == 0x00001000) &&
               instructionRs_ != org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionRS.getDefaultInstance()) {
             instructionRs_ =
               org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionRS.newBuilder(instructionRs_).mergeFrom(value).buildPartial();
@@ -3871,7 +3778,7 @@ public final class MachineInfoProtos {
         } else {
           instructionRsBuilder_.mergeFrom(value);
         }
-        bitField0_ |= 0x00002000;
+        bitField0_ |= 0x00001000;
         return this;
       }
       /**
@@ -3884,14 +3791,14 @@ public final class MachineInfoProtos {
         } else {
           instructionRsBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00002000);
+        bitField0_ = (bitField0_ & ~0x00001000);
         return this;
       }
       /**
        * <code>optional .llsf_msgs.PrepareInstructionRS instruction_rs = 18;</code>
        */
       public org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionRS.Builder getInstructionRsBuilder() {
-        bitField0_ |= 0x00002000;
+        bitField0_ |= 0x00001000;
         onChanged();
         return getInstructionRsFieldBuilder().getBuilder();
       }
@@ -3929,7 +3836,7 @@ public final class MachineInfoProtos {
        * <code>optional .llsf_msgs.PrepareInstructionCS instruction_cs = 19;</code>
        */
       public boolean hasInstructionCs() {
-        return ((bitField0_ & 0x00004000) == 0x00004000);
+        return ((bitField0_ & 0x00002000) == 0x00002000);
       }
       /**
        * <code>optional .llsf_msgs.PrepareInstructionCS instruction_cs = 19;</code>
@@ -3954,7 +3861,7 @@ public final class MachineInfoProtos {
         } else {
           instructionCsBuilder_.setMessage(value);
         }
-        bitField0_ |= 0x00004000;
+        bitField0_ |= 0x00002000;
         return this;
       }
       /**
@@ -3968,7 +3875,7 @@ public final class MachineInfoProtos {
         } else {
           instructionCsBuilder_.setMessage(builderForValue.build());
         }
-        bitField0_ |= 0x00004000;
+        bitField0_ |= 0x00002000;
         return this;
       }
       /**
@@ -3976,7 +3883,7 @@ public final class MachineInfoProtos {
        */
       public Builder mergeInstructionCs(org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionCS value) {
         if (instructionCsBuilder_ == null) {
-          if (((bitField0_ & 0x00004000) == 0x00004000) &&
+          if (((bitField0_ & 0x00002000) == 0x00002000) &&
               instructionCs_ != org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionCS.getDefaultInstance()) {
             instructionCs_ =
               org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionCS.newBuilder(instructionCs_).mergeFrom(value).buildPartial();
@@ -3987,7 +3894,7 @@ public final class MachineInfoProtos {
         } else {
           instructionCsBuilder_.mergeFrom(value);
         }
-        bitField0_ |= 0x00004000;
+        bitField0_ |= 0x00002000;
         return this;
       }
       /**
@@ -4000,14 +3907,14 @@ public final class MachineInfoProtos {
         } else {
           instructionCsBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00004000);
+        bitField0_ = (bitField0_ & ~0x00002000);
         return this;
       }
       /**
        * <code>optional .llsf_msgs.PrepareInstructionCS instruction_cs = 19;</code>
        */
       public org.robocup_logistics.llsf_msgs.MachineInstructionProtos.PrepareInstructionCS.Builder getInstructionCsBuilder() {
-        bitField0_ |= 0x00004000;
+        bitField0_ |= 0x00002000;
         onChanged();
         return getInstructionCsFieldBuilder().getBuilder();
       }
@@ -4101,8 +4008,7 @@ public final class MachineInfoProtos {
      * <code>optional .llsf_msgs.Team team_color = 2;</code>
      *
      * <pre>
-     * Team name if all machines belong
-     * only to a single team (broadcast)
+     * Team color (only broadcast)
      * </pre>
      */
     boolean hasTeamColor();
@@ -4110,8 +4016,7 @@ public final class MachineInfoProtos {
      * <code>optional .llsf_msgs.Team team_color = 2;</code>
      *
      * <pre>
-     * Team name if all machines belong
-     * only to a single team (broadcast)
+     * Team color (only broadcast)
      * </pre>
      */
     org.robocup_logistics.llsf_msgs.TeamProtos.Team getTeamColor();
@@ -4373,8 +4278,7 @@ public final class MachineInfoProtos {
      * <code>optional .llsf_msgs.Team team_color = 2;</code>
      *
      * <pre>
-     * Team name if all machines belong
-     * only to a single team (broadcast)
+     * Team color (only broadcast)
      * </pre>
      */
     public boolean hasTeamColor() {
@@ -4384,8 +4288,7 @@ public final class MachineInfoProtos {
      * <code>optional .llsf_msgs.Team team_color = 2;</code>
      *
      * <pre>
-     * Team name if all machines belong
-     * only to a single team (broadcast)
+     * Team color (only broadcast)
      * </pre>
      */
     public org.robocup_logistics.llsf_msgs.TeamProtos.Team getTeamColor() {
@@ -5000,8 +4903,7 @@ public final class MachineInfoProtos {
        * <code>optional .llsf_msgs.Team team_color = 2;</code>
        *
        * <pre>
-       * Team name if all machines belong
-       * only to a single team (broadcast)
+       * Team color (only broadcast)
        * </pre>
        */
       public boolean hasTeamColor() {
@@ -5011,8 +4913,7 @@ public final class MachineInfoProtos {
        * <code>optional .llsf_msgs.Team team_color = 2;</code>
        *
        * <pre>
-       * Team name if all machines belong
-       * only to a single team (broadcast)
+       * Team color (only broadcast)
        * </pre>
        */
       public org.robocup_logistics.llsf_msgs.TeamProtos.Team getTeamColor() {
@@ -5022,8 +4923,7 @@ public final class MachineInfoProtos {
        * <code>optional .llsf_msgs.Team team_color = 2;</code>
        *
        * <pre>
-       * Team name if all machines belong
-       * only to a single team (broadcast)
+       * Team color (only broadcast)
        * </pre>
        */
       public Builder setTeamColor(org.robocup_logistics.llsf_msgs.TeamProtos.Team value) {
@@ -5039,8 +4939,7 @@ public final class MachineInfoProtos {
        * <code>optional .llsf_msgs.Team team_color = 2;</code>
        *
        * <pre>
-       * Team name if all machines belong
-       * only to a single team (broadcast)
+       * Team color (only broadcast)
        * </pre>
        */
       public Builder clearTeamColor() {
@@ -5091,28 +4990,27 @@ public final class MachineInfoProtos {
       "ightSpec\022$\n\005color\030\001 \002(\0162\025.llsf_msgs.Ligh" +
       "tColor\022$\n\005state\030\002 \002(\0162\025.llsf_msgs.LightS" +
       "tate\"&\n\010CompType\022\014\n\007COMP_ID\020\320\017\022\014\n\010MSG_TY" +
-      "PE\020\n\"\274\004\n\007Machine\022\014\n\004name\030\001 \002(\t\022\014\n\004type\030\002" +
+      "PE\020\n\"\252\004\n\007Machine\022\014\n\004name\030\001 \002(\t\022\014\n\004type\030\002" +
       " \001(\t\022\r\n\005state\030\003 \001(\t\022#\n\nteam_color\030\n \001(\0162" +
-      "\017.llsf_msgs.Team\022\020\n\010prepared\030\017 \001(\010\022$\n\006li" +
-      "ghts\030\007 \003(\0132\024.llsf_msgs.LightSpec\022\037\n\004pose",
-      "\030\010 \001(\0132\021.llsf_msgs.Pose2D\022\035\n\004zone\030\013 \001(\0162" +
-      "\017.llsf_msgs.Zone\022\032\n\022correctly_reported\030\t" +
-      " \001(\010\022\026\n\013loaded_with\030\r \001(\r:\0010\022)\n\013ring_col" +
-      "ors\030\016 \003(\0162\024.llsf_msgs.RingColor\0227\n\016instr" +
-      "uction_bs\030\020 \001(\0132\037.llsf_msgs.PrepareInstr" +
-      "uctionBS\0227\n\016instruction_ds\030\021 \001(\0132\037.llsf_" +
-      "msgs.PrepareInstructionDS\0227\n\016instruction" +
-      "_rs\030\022 \001(\0132\037.llsf_msgs.PrepareInstruction" +
-      "RS\0227\n\016instruction_cs\030\023 \001(\0132\037.llsf_msgs.P" +
-      "repareInstructionCS\"&\n\010CompType\022\014\n\007COMP_",
-      "ID\020\320\017\022\014\n\010MSG_TYPE\020\014\"\200\001\n\013MachineInfo\022$\n\010m" +
-      "achines\030\001 \003(\0132\022.llsf_msgs.Machine\022#\n\ntea" +
-      "m_color\030\002 \001(\0162\017.llsf_msgs.Team\"&\n\010CompTy" +
-      "pe\022\014\n\007COMP_ID\020\320\017\022\014\n\010MSG_TYPE\020\r*,\n\nLightC" +
-      "olor\022\007\n\003RED\020\000\022\n\n\006YELLOW\020\001\022\t\n\005GREEN\020\002*(\n\n" +
-      "LightState\022\007\n\003OFF\020\000\022\006\n\002ON\020\001\022\t\n\005BLINK\020\002B4" +
-      "\n\037org.robocup_logistics.llsf_msgsB\021Machi" +
-      "neInfoProtos"
+      "\017.llsf_msgs.Team\022$\n\006lights\030\007 \003(\0132\024.llsf_" +
+      "msgs.LightSpec\022\037\n\004pose\030\010 \001(\0132\021.llsf_msgs",
+      ".Pose2D\022\035\n\004zone\030\013 \001(\0162\017.llsf_msgs.Zone\022\032" +
+      "\n\022correctly_reported\030\t \001(\010\022\026\n\013loaded_wit" +
+      "h\030\r \001(\r:\0010\022)\n\013ring_colors\030\016 \003(\0162\024.llsf_m" +
+      "sgs.RingColor\0227\n\016instruction_bs\030\020 \001(\0132\037." +
+      "llsf_msgs.PrepareInstructionBS\0227\n\016instru" +
+      "ction_ds\030\021 \001(\0132\037.llsf_msgs.PrepareInstru" +
+      "ctionDS\0227\n\016instruction_rs\030\022 \001(\0132\037.llsf_m" +
+      "sgs.PrepareInstructionRS\0227\n\016instruction_" +
+      "cs\030\023 \001(\0132\037.llsf_msgs.PrepareInstructionC" +
+      "S\"&\n\010CompType\022\014\n\007COMP_ID\020\320\017\022\014\n\010MSG_TYPE\020",
+      "\014\"\200\001\n\013MachineInfo\022$\n\010machines\030\001 \003(\0132\022.ll" +
+      "sf_msgs.Machine\022#\n\nteam_color\030\002 \001(\0162\017.ll" +
+      "sf_msgs.Team\"&\n\010CompType\022\014\n\007COMP_ID\020\320\017\022\014" +
+      "\n\010MSG_TYPE\020\r*,\n\nLightColor\022\007\n\003RED\020\000\022\n\n\006Y" +
+      "ELLOW\020\001\022\t\n\005GREEN\020\002*(\n\nLightState\022\007\n\003OFF\020" +
+      "\000\022\006\n\002ON\020\001\022\t\n\005BLINK\020\002B4\n\037org.robocup_logi" +
+      "stics.llsf_msgsB\021MachineInfoProtos"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
         new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {
@@ -5142,7 +5040,7 @@ public final class MachineInfoProtos {
     internal_static_llsf_msgs_Machine_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_llsf_msgs_Machine_descriptor,
-        new java.lang.String[] { "Name", "Type", "State", "TeamColor", "Prepared", "Lights", "Pose", "Zone", "CorrectlyReported", "LoadedWith", "RingColors", "InstructionBs", "InstructionDs", "InstructionRs", "InstructionCs", });
+        new java.lang.String[] { "Name", "Type", "State", "TeamColor", "Lights", "Pose", "Zone", "CorrectlyReported", "LoadedWith", "RingColors", "InstructionBs", "InstructionDs", "InstructionRs", "InstructionCs", });
     internal_static_llsf_msgs_MachineInfo_descriptor =
       getDescriptor().getMessageTypes().get(2);
     internal_static_llsf_msgs_MachineInfo_fieldAccessorTable = new

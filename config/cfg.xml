@@ -4,7 +4,7 @@
     <teamName>Solidus</teamName>
     <mqttBrokerIp>172.20.0.2</mqttBrokerIp>
     <robotIp>127.0.0.1</robotIp>
-    <refBoxIp>172.20.255.255</refBoxIp>
+    <refBoxIp>172.26.1.1</refBoxIp>
     <encKey>randomkey</encKey>
     <laserIp>192.168.137.2</laserIp>
     <ipMaster>172.20.0.2</ipMaster>

@@ -133,8 +133,8 @@ public class StartUp
                         break;
                     case "initRef":
                         System.out.println("Initialize Refbox...");
-//                        re = new ComRefBox();
-                            cse = "gripper";
+                        re = new ComRefBox();
+//                            cse = "gripper";
 
                         if (re != null)
                         {
