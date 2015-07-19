@@ -54,7 +54,7 @@ public class Drive implements MqttCallback
     private String topicActual = "/robo/local/pos/actual"; //Topic für aktuelle Position
     private String topicAvoidingSpeed = "/robo/local/pos/avoidingSpeed"; //Topic für Ausweichgeschwindigkeit.
     private String initState = "forward"; //String für Switch Case im initPos
-    private String team=StartUp.cfg.teamColor;
+    private String team = StartUp.cfg.teamColor;
 
     private double toleranz; //Toleranz für X und Y im Meter
     private double rotationTol; //Toleranz für Phi in Grad
@@ -83,6 +83,7 @@ public class Drive implements MqttCallback
     private int explore = 0; //Wird in Switch Case benötigt um zu entscheiden in welche Ecke der Robotino gehen muss.
     private int pixelTol; //Toleranz für das ausrichten mittels Kamera.
     private int cntInit = 0; //Zähler für die Zyklen, welche für den Durchschnitt der Laserwerte gebraucht werden
+    private int cntCam = 0;
     private double tmpLaserY; //Temporärer Durchschnitt der Laserwerte in Y
     private double tmpLaserX; //Temporärer Durchschnitt der Laserwerte in Y
     private int laserShift; //Verschiebung des Lasers von der Mitte des Robotinos
@@ -391,15 +392,23 @@ public class Drive implements MqttCallback
                     laserAlign(ls.getDistances(), 10);
                     //Der Robotino wird am Tag zentriert
                     double x = mc.coordinatesDetection();
-                    if (x > 320)
+                    if (x > 0)
                     {
-                        ySpeed = -aproachSpeed / 4;
-                    } else
-                    {
-                        ySpeed = aproachSpeed / 4;
+                        if (x > 320 + pixelTol)
+                        {
+                            ySpeed = -aproachSpeed / 4;
+                        } else if (x < 320 - pixelTol)
+                        {
+                            ySpeed = aproachSpeed / 4;
+                        }
+                        if (x < 320 + pixelTol && x > 320 - pixelTol)
+                        {
+                            cntCam++;
+                        }
                     }
-                    if (x < 320 + pixelTol && x > 320 - pixelTol)
+                    if (x < 320 + pixelTol && x > 320 - pixelTol && cntCam > 5)
                     {
+                        cntCam = 0;
                         ySpeed = 0f;
                         mc.terminateCoordinateDetection();
                         switch (position)
@@ -636,80 +645,80 @@ public class Drive implements MqttCallback
 
         //Ablauf zum setzen der Position
         /*switch (initState)
-        {
-            //Vorwärtsfahren bis Wert erreicht
-            case "forward":
-                if (laserDist[134] > 440)
-                {
-                    od.setVelocity(aproachSpeed * 4, 0, 0);
-                } else
-                {
-                    initState = "align";
-                }
-                break;
-            //Ausrichten mithilfe der LaserAlign Methode
-            case "align":
-                if (laserDist[134] > 440)
-                {
-                    initState = "forward";
-                }
-                if (laserAlign(laserDist, laserTol))
-                {
-                    cntInit = 0;
-                    initState = "measure";
-                }
-                break;
-            //Messen der Durchschnittswerte des Lasers
-            case "measure":
-                tmpLaserY = (laserDist[134] + tmpLaserY) / 2;
-                switch (StartUp.cfg.teamColor)
-                {
-                    case "Cyan":
-                        tmpLaserX = (laserDist[224] + tmpLaserX) / 2;
-                        break;
-                    case "Magenta":
-                        tmpLaserX = (laserDist[44] + tmpLaserX) / 2;
-                        break;
-                    default:
-                        System.out.println("Invalid Teamcolor!!!");
-                        break;
-                }
-                cntInit++;
-                if (cntInit == 10)
-                {
-                    initState = "write";
-                    cntInit = 0;
-                }
-                break;
-            //Schreiben der Durchschnittswerte als neue Position
-            case "write":
-                switch (StartUp.cfg.teamColor)
-                {
-                    case "Cyan":
-                        double x = ((tmpLaserY + laserShift) / 1000) + bandDistX;
-                        double y = (tmpLaserX / 1000) + bandDistY;
-                        System.out.println("Position set: " + x + " " + y + " 180");
-                        pc.setPos(new Coord(x, y, 180));     //Setzen der aktuell errechneten Werte.
-                        done = true;
-                        //System.out.println("Position setted with X="+(bandDistX + ((tmpLaserY + laserShift) / 1000))+" Y="+ (bandDistY + (tmpLaserX / 1000))+" Phi=180");
-                        break;
-                    case "Magenta":
-                        double xx = -((tmpLaserY + laserShift) / 1000) - bandDistX;
-                        double yy = (tmpLaserX / 1000) + bandDistY;
-                        System.out.println("Position set: " + xx + " " + yy + " 0");
-                        pc.setPos(new Coord(xx, yy, 0));     //Setzen der aktuell errechneten Werte.
-                        done = true;
-                        //System.out.println("Position setted with X="+(-bandDistX - ((tmpLaserY - laserShift) / 1000))+" Y="+ (bandDistY + (tmpLaserX / 1000))+" Phi=0");
-                        break;
-                    default:
-                        System.out.println("Invalid Teamcolor!!!");
-                        break;
-                }
-                break;
-            default:
-                initState = "forward";
-                break;
-        }*/
+         {
+         //Vorwärtsfahren bis Wert erreicht
+         case "forward":
+         if (laserDist[134] > 440)
+         {
+         od.setVelocity(aproachSpeed * 4, 0, 0);
+         } else
+         {
+         initState = "align";
+         }
+         break;
+         //Ausrichten mithilfe der LaserAlign Methode
+         case "align":
+         if (laserDist[134] > 440)
+         {
+         initState = "forward";
+         }
+         if (laserAlign(laserDist, laserTol))
+         {
+         cntInit = 0;
+         initState = "measure";
+         }
+         break;
+         //Messen der Durchschnittswerte des Lasers
+         case "measure":
+         tmpLaserY = (laserDist[134] + tmpLaserY) / 2;
+         switch (StartUp.cfg.teamColor)
+         {
+         case "Cyan":
+         tmpLaserX = (laserDist[224] + tmpLaserX) / 2;
+         break;
+         case "Magenta":
+         tmpLaserX = (laserDist[44] + tmpLaserX) / 2;
+         break;
+         default:
+         System.out.println("Invalid Teamcolor!!!");
+         break;
+         }
+         cntInit++;
+         if (cntInit == 10)
+         {
+         initState = "write";
+         cntInit = 0;
+         }
+         break;
+         //Schreiben der Durchschnittswerte als neue Position
+         case "write":
+         switch (StartUp.cfg.teamColor)
+         {
+         case "Cyan":
+         double x = ((tmpLaserY + laserShift) / 1000) + bandDistX;
+         double y = (tmpLaserX / 1000) + bandDistY;
+         System.out.println("Position set: " + x + " " + y + " 180");
+         pc.setPos(new Coord(x, y, 180));     //Setzen der aktuell errechneten Werte.
+         done = true;
+         //System.out.println("Position setted with X="+(bandDistX + ((tmpLaserY + laserShift) / 1000))+" Y="+ (bandDistY + (tmpLaserX / 1000))+" Phi=180");
+         break;
+         case "Magenta":
+         double xx = -((tmpLaserY + laserShift) / 1000) - bandDistX;
+         double yy = (tmpLaserX / 1000) + bandDistY;
+         System.out.println("Position set: " + xx + " " + yy + " 0");
+         pc.setPos(new Coord(xx, yy, 0));     //Setzen der aktuell errechneten Werte.
+         done = true;
+         //System.out.println("Position setted with X="+(-bandDistX - ((tmpLaserY - laserShift) / 1000))+" Y="+ (bandDistY + (tmpLaserX / 1000))+" Phi=0");
+         break;
+         default:
+         System.out.println("Invalid Teamcolor!!!");
+         break;
+         }
+         break;
+         default:
+         initState = "forward";
+         break;
+         }*/
         if (team.equals("Magenta"))
         {
             startCoords[StartUp.cfg.roboNr - 1].setX(-startCoords[StartUp.cfg.roboNr - 1].getX());
