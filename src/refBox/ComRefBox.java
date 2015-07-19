@@ -374,7 +374,7 @@ public class ComRefBox implements MqttCallback, Runnable
                 lastGameState = gameState;
             }
 
-            mainLog.debug("Gamestate Name : " + gamePhase + " Gamestate State: " + gameState);
+//            mainLog.debug("Gamestate Name : " + gamePhase + " Gamestate State: " + gameState);
 
             // Waiting for the first game state message, in which are the colors / temnames defined
             if (!cryptoInitFlag)// first time flag
@@ -515,18 +515,18 @@ public class ComRefBox implements MqttCallback, Runnable
                     mainLog.error("Error while send the zones to Broker: " + ex.getMessage());
                 }
             }
-            mainLog.debug("-Z" + zarray[0]
-                          + "-Z" + zarray[1]
-                          + "-Z" + zarray[2]
-                          + "-Z" + zarray[3]
-                          + "-Z" + zarray[4]
-                          + "-Z" + zarray[5]
-                          + "-Z" + zarray[6]
-                          + "-Z" + zarray[7]
-                          + "-Z" + zarray[8]
-                          + "-Z" + zarray[9]
-                          + "-Z" + zarray[10]
-                          + "-Z" + zarray[11]);
+//            mainLog.debug("-Z" + zarray[0]
+//                          + "-Z" + zarray[1]
+//                          + "-Z" + zarray[2]
+//                          + "-Z" + zarray[3]
+//                          + "-Z" + zarray[4]
+//                          + "-Z" + zarray[5]
+//                          + "-Z" + zarray[6]
+//                          + "-Z" + zarray[7]
+//                          + "-Z" + zarray[8]
+//                          + "-Z" + zarray[9]
+//                          + "-Z" + zarray[10]
+//                          + "-Z" + zarray[11]);
 
             signalList = info.getSignalsList();
 
@@ -538,7 +538,7 @@ public class ComRefBox implements MqttCallback, Runnable
                                             + m0.getLights(2).getState().getNumber();
                 lightPatternMap.put(lightPatternString, m0.getType());
             }
-            mainLog.debug("Lichtmuster: " + lightPatternMap.toString());
+//            mainLog.debug("Lichtmuster: " + lightPatternMap.toString());
         }
         catch (InvalidProtocolBufferException ex)
         {
