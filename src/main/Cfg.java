@@ -17,9 +17,9 @@ public class Cfg {
     public String refBoxIp = "172.20.255.255";
     public String encKey = "randomkey";
     public String laserIp = "192.168.137.2";
-    public String ipMaster = "172.20.0.2";
-    public String ipRobi1 = "172.20.1.1";
-    public String ipRobi2 = "172.20.1.2";
-    public String ipRobi3 = "172.20.1.2";
+    public String ipMaster = "172.26.1.150";
+    public String ipRobi1 = "172.26.1.151";
+    public String ipRobi2 = "172.26.1.152";
+    public String ipRobi3 = "172.26.1.153";
 
 }
