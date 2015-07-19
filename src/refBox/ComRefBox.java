@@ -40,7 +40,7 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.robocup_logistics.llsf_msgs.ExplorationInfoProtos.ExplorationSignal;
 import org.robocup_logistics.llsf_msgs.MachineInfoProtos;
-import org.robocup_logistics.llsf_msgs.MachineReportProtos.MachineReportEntry;
+import org.robocup_logistics.llsf_msgs.MachineReportProtos;
 import org.robocup_logistics.llsf_msgs.ZoneProtos.Zone;
 
 /**
@@ -733,7 +733,7 @@ public class ComRefBox implements MqttCallback, Runnable
         String typeString = lightPatternMap.get(lamps);
         mainLog.debug(""+typeString);                                           //Templog
         
-        MachineReportEntry mi = MachineReportEntry
+        MachineReportProtos.MachineReportEntry mi = MachineReportProtos.MachineReportEntry
                 .newBuilder()
                 .setName(machineName)
                 .setType(typeString)
