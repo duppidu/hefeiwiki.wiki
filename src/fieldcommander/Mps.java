@@ -1,9 +1,9 @@
 /**
- * Zuständig für das Speichern und Verwaltet neuer Maschinen.
- * Weist den erkannten ID`s den richtigen Maschinen Name zu.
- * Sind alle Daten gesammelt und im ExploControll gesichert,  werden die Daten
- * in der entschprechenden Map hinterlegt.
-
+ * Zuständig für das Speichern und Verwaltet neuer Maschinen. Weist den
+ * erkannten ID`s den richtigen Maschinen Name zu. Sind alle Daten gesammelt und
+ * im ExploControll gesichert, werden die Daten in der entschprechenden Map
+ * hinterlegt.
+ *
  */
 package fieldcommander;
 
@@ -39,8 +39,8 @@ public class Mps implements Serializable
     /**
      * Konstruktor mit Übergabewerten zum Speichern einer Maschine. Je Tag einer
      * MPS, wird eine Maschnine erstellt und mit den entsprecchenden Werten
-     * gespeichert. INPUT: Coordinaten , Lampen je nach leuchten auf true und die
-     * Id des Tags OUTPUT: Coordinaten, Lampen alle auf false und die Id des
+     * gespeichert. INPUT: Coordinaten , Lampen je nach leuchten auf true und
+     * die Id des Tags OUTPUT: Coordinaten, Lampen alle auf false und die Id des
      * Tags
      *
      * @param coord -Coordinaten der Maschine (In oder Out)
@@ -68,7 +68,8 @@ public class Mps implements Serializable
     /**
      * getLamps
      *
-     * @return lamps -gibt die erkannte Lampensignatur des Maschinenteils zurück.
+     * @return lamps -gibt die erkannte Lampensignatur des Maschinenteils
+     * zurück.
      */
     public Lamps getLamps()
     {
@@ -162,9 +163,60 @@ public class Mps implements Serializable
         return IdToName;
     }
 
+    public static String idToNameRefbox(int idToName)
+    {
+        String IdToName;
+        switch (idToName)
+        {
+
+            case 1:
+            case 97:
+            case 2:
+            case 98:
+                IdToName = "CS1";
+                break;
+            case 17:
+            case 113:
+            case 18:
+            case 114:
+                IdToName = "CS2";
+                break;
+            case 33:
+            case 129:
+            case 34:
+            case 130:
+                IdToName = "RS1";
+                break;
+            case 177:
+            case 145:
+            case 178:
+            case 146:
+                IdToName = "RS2";
+                break;
+            case 65:
+            case 161:
+            case 66:
+            case 162:
+                IdToName = "BS";
+                break;
+            case 81:
+            case 49:
+            case 82:
+            case 50:
+                IdToName = "DS";
+                break;
+            default:
+                IdToName = null;
+                break;
+        }
+        return IdToName;
+    }
+
     /**
-     * Füllen der Map mit den erkannten Maschinen Coord/Lampe/ID Key=MaschineName.
-     * Beim Speichern einer bereits vorhandenen Maschine wird die alte Maschine überschriben.
+     * Füllen der Map mit den erkannten Maschinen Coord/Lampe/ID
+     * Key=MaschineName. Beim Speichern einer bereits vorhandenen Maschine wird
+     * die alte Maschine überschriben.
+     *
      * @param machine -Speichert eine Maschine in der Hash Map
      */
     public void fill(Mps machine)
@@ -175,7 +227,6 @@ public class Mps implements Serializable
         {
             hmMachine.put(Name, (machine));//neue Maschine erstellen
             System.out.println("Fill: " + Name + " " + machine);
-            
 
         } else
         {
@@ -192,73 +243,72 @@ public class Mps implements Serializable
      * @return otherMachine -Gibt eine Maschine mit allen Lampen auf false
      * zurück
      */
-/*    public Machine machineSecondSideGenerator(int id, Coord secondCoord)
-    {
-        Machine otherMachine;
-        int secondId;
-        Lamps defauldLamps = new Lamps(false, false, false, false, false, false);
-        switch (id)
-        {
-            case 1:
-                secondId = 2;
-                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-                break;
-            case 17:
-                secondId = 18;
-                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-                break;
-            case 33:
-                secondId = 34;
-                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-                break;
-            case 177:
-                secondId = 178;
-                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-                break;
-            case 65:
-                secondId = 66;
-                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-                break;
-            case 81:
-                secondId = 82;
-                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-                break;
-            case 97:
-                secondId = 98;
-                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-                break;
-            case 113:
-                secondId = 114;
-                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-                break;
-            case 129:
-                secondId = 130;
-                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-                break;
-            case 145:
-                secondId = 146;
-                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-                break;
-            case 161:
-                secondId = 162;
-                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-                break;
-            case 49:
-                secondId = 50;
-                otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-                break;
-            default:
-                otherMachine = null;
-                break;
-        }
-        return otherMachine;
-    }*/
-
+    /*    public Machine machineSecondSideGenerator(int id, Coord secondCoord)
+     {
+     Machine otherMachine;
+     int secondId;
+     Lamps defauldLamps = new Lamps(false, false, false, false, false, false);
+     switch (id)
+     {
+     case 1:
+     secondId = 2;
+     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+     break;
+     case 17:
+     secondId = 18;
+     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+     break;
+     case 33:
+     secondId = 34;
+     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+     break;
+     case 177:
+     secondId = 178;
+     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+     break;
+     case 65:
+     secondId = 66;
+     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+     break;
+     case 81:
+     secondId = 82;
+     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+     break;
+     case 97:
+     secondId = 98;
+     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+     break;
+     case 113:
+     secondId = 114;
+     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+     break;
+     case 129:
+     secondId = 130;
+     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+     break;
+     case 145:
+     secondId = 146;
+     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+     break;
+     case 161:
+     secondId = 162;
+     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+     break;
+     case 49:
+     secondId = 50;
+     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
+     break;
+     default:
+     otherMachine = null;
+     break;
+     }
+     return otherMachine;
+     }*/
     /**
      *
-     * Testet ob die ID zu der Seite von Cyan gehört.
-     * Wen JA, dann true.
-     * Wen NEIN, dann false.
+     * Testet ob die ID zu der Seite von Cyan gehört. Wen JA, dann true. Wen
+     * NEIN, dann false.
+     *
      * @param id
      * @return
      */
