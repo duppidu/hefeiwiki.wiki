@@ -405,6 +405,10 @@ public class Drive implements MqttCallback
                             cntCam++;
                         }
                     }
+                    else
+                    {
+                        od.setVelocity(-aproachSpeed, 0f, 0f);
+                    }
                     if (x < 320 + pixelTol && x > 320 - pixelTol && cntCam > 5)
                     {
                         cntCam = 0;
