@@ -64,7 +64,7 @@ public class ProductAssembly {
                 product[1].add("RS1Out");
                 product[1].add("CS1In");//Ablegen
                 product[1].add("CS1In"+countBaseCS2);
-                countBaseCS2++;
+                countBaseCS1++;
                 product[1].add("CS1In");
                 product[1].add("CS1Out");
                 product[1].add("DSIn");
