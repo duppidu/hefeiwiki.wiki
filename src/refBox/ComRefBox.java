@@ -96,6 +96,7 @@ public class ComRefBox implements MqttCallback, Runnable
     private static final boolean local = false; //Bei einem false wird für das Senden und Empfangen der gleiche Port gesetzt.
     private static Team TEAM_COLOR; //Kommt von der Refbox in der GameState Nachricht.
     private static boolean cryptoInitFlag = false; //Flag für das Öffnen des privaten Kanals, sobald die Teamfarbe von der Refbox gesendet wird.
+    private boolean sendBeacon = false;
 
     // Listen von den Nachrichteninhalten
     private List<ExplorationZone> zoneList; //Liste mit den zwölf, dem Team zugeteilten, Zonen.
@@ -114,6 +115,7 @@ public class ComRefBox implements MqttCallback, Runnable
     private Mps discovMachine; //Das Objekt MPS vom Broker.
     private boolean sendMachine = false;
     Map<String, String> lightPatternMap = new HashMap<>(); //Map mit dem Lichtmuster jeder Maschine.
+    MachineReportProtos.MachineReportEntry mi;
 
     /**
      * Im Konstruktor wird der Logger gesetzt, die Verbindung zum Broker
@@ -127,8 +129,9 @@ public class ComRefBox implements MqttCallback, Runnable
         // Verbindung zum Broker herstellen.
         comBroker();
         // Den öffentlichen Kanal aufbauen.
-        setPeerPublic();
-//        StartUp.exSrv.scheduleAtFixedRate(this, 0, 1000, TimeUnit.MILLISECONDS);
+
+        StartUp.exSrv.scheduleAtFixedRate(this, 0, 2000, TimeUnit.MILLISECONDS);
+
     }
 
     /**
@@ -428,10 +431,14 @@ public class ComRefBox implements MqttCallback, Runnable
                     Handler handler = new Handler();
                     peerPrivate.register_handler(handler);
 
+                    sendBeacon = true;
+
                     // Private Peer created, so start the beaconThread
-                    SendBeacon beaconThread = new SendBeacon();
-                    beaconThread.setName("ComRefBox_Beacon_Thread");
-                    beaconThread.start();               
+
+//                    SendBeacon beaconThread = new SendBeacon();
+//                    beaconThread.setName("ComRefBox_Beacon_Thread");
+//                    beaconThread.start();
+
                 }
             }
         } catch (InvalidProtocolBufferException | MqttException e)
@@ -725,26 +732,16 @@ public class ComRefBox implements MqttCallback, Runnable
         String lamps = ("" + lampRed + lampOrange + lampGreen);
         String typeString = lightPatternMap.get(lamps);
         mainLog.debug("" + typeString);                                           //Templog
-//
-//        MachineReportProtos.MachineReportEntry mi = MachineReportProtos.MachineReportEntry
-//                .newBuilder()
-//                .setName(machineName)
-//                .setType(typeString)
-//                .setZone(machineZone)
-//                .build();
-
+        
         MachineReportProtos.MachineReportEntry mi = MachineReportProtos.MachineReportEntry
                 .newBuilder()
-                .setName("DS")
-                .setType("IHJBSLIHU")
+                .setName(machineName)
+                .setType(typeString)
                 .setZone(machineZone)
                 .build();
         machineLog.debug("Send machine to refbox. Name: " + machineName + "Type: " + typeString + "Zone: " + machineZone);
 
-        MachineReport mr = MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build(); //alle bereits erkannte senden(additiv)
-        ProtobufMessage machineReport = new ProtobufMessage(2000, 61, mr);
-        peerPrivate.enqueue(machineReport);
-        machineLog.debug("Machine is sended to Refbox");
+        
     }
 
     /**
@@ -779,7 +776,8 @@ public class ComRefBox implements MqttCallback, Runnable
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
             discovMachine = (Mps) d;
-            sendMachine = true;
+            sendMachines(discovMachine);
+            sendMachine=true;
             mainLog.debug("Method sendMachine is called");
         }
     }
@@ -803,14 +801,47 @@ public class ComRefBox implements MqttCallback, Runnable
     @Override
     public void run()
     {
+        if (sendBeacon)
+        {
+            NanoSecondsTimestampProvider nstp = new NanoSecondsTimestampProvider();
+
+            long ms = System.currentTimeMillis();
+            long ns = nstp.currentNanoSecondsTimestamp();
+
+            int sec = (int) (ms / 1000);
+            long nsec = ns - (ms * 1000000L);
+
+            Time t = Time.newBuilder().setSec(sec).setNsec(nsec).build();
+
+            Pose2D pos = Pose2D.newBuilder().setX(0).setY(0).setOri(0).setTimestamp(t).build();
+
+            BeaconSignal beaconSignal = BeaconSignal.newBuilder().
+                    setTime(t).
+                    setSeq(1).
+                    setNumber(JERSEY_NR).
+                    setPeerName(ROBOT_NAME).
+                    setTeamName(TEAM_NAME).
+                    setTeamColor(TEAM_COLOR).
+                    setPose(pos).
+                    build();
+//                mainLog.debug("BeaconSignal from " + ROBOT_NAME + " is sended");
+//                mainLog.debug("Ich bin Nr: " + beaconSignal.getNumber()
+//                              + " Team: " + beaconSignal.getTeamName()
+//                              + " Peer: " + beaconSignal.getPeerName()
+//                              + " Live-Time: " + t.getSec()
+//                              + "s. PosX: " + beaconSignal.getPose().getX()
+//                              + " PosY: " + beaconSignal.getPose().getY()
+//                              + " PosAngle:" + beaconSignal.getPose().getOri());
+
+            ProtobufMessage msg = new ProtobufMessage(2000, 1, beaconSignal);
+//                peerPublic.enqueue(msg); //zum Test falls privatePeer noch nicht existiert
+            peerPrivate.enqueue(msg);
+        }
         if (sendMachine)
         {
-            if (StartUp.cfg.roboNr == 1)
-            {
-                sendMachines(discovMachine);
-            }
-            mainLog.info("Try to Send to Refbox");
-            sendMachine = false;
+        MachineReport mr = MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build(); //alle bereits erkannte senden(additiv)
+        ProtobufMessage machineReport = new ProtobufMessage(2000, 61, mr);
+        peerPrivate.enqueue(machineReport);
         }
     }
 
