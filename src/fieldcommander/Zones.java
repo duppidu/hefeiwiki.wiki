@@ -177,9 +177,10 @@ public class Zones
 
     public static void main(String[] args)
     {
-        String job;
-        job = "1";
-        System.out.println(!(job.isEmpty()));
+        Zones z=new Zones();
+        System.out.println(z.zoneDetector(new Coord(32,32,32)));
+        z.zoneDetector(new Coord(32,32,32));
+        
     }
 
 }
