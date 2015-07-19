@@ -16,7 +16,8 @@ public class ProductAssembly {
 
     static List[] product = new ArrayList[4];
 
-    static int countBase=1;
+    static int countBaseCS1=1;
+    static int countBaseCS2=1;
     int products;
 
     /**
@@ -29,9 +30,13 @@ public class ProductAssembly {
             product[i] = new ArrayList();
         }
 
-        if(countBase>=3)
+        if(countBaseCS1>=4)//Reset von BaseStation Reihenfolge
         {
-        countBase=1;
+        countBaseCS1=1;
+        }
+        if(countBaseCS2>=4)//Reset von BaseStation Reihenfolge
+        {
+        countBaseCS2=1;
         }
         /**
          * Verwaltung von 4 verschiedenen Producten im Case
@@ -41,8 +46,8 @@ public class ProductAssembly {
              * Product "C0"
              */
             case 0:
-                product[0].add("CS2In"+countBase);
-                countBase++;
+                product[0].add("CS2In"+countBaseCS2);
+                countBaseCS2++;
                 product[0].add("CS2In");//inc Cap holen
                 product[0].add("CS2Out");
                 product[0].add("CS2In");
@@ -56,7 +61,12 @@ public class ProductAssembly {
             case 1:
                 product[1].add("BSIn");
                 product[1].add("RS1In");
-                product[1].add("CS1In");//inc Cap holen
+                product[1].add("RS1Out");
+                product[1].add("CS1In");//Ablegen
+                product[1].add("CS1In"+countBaseCS2);
+                countBaseCS2++;
+                product[1].add("CS1In");
+                product[1].add("CS1Out");
                 product[1].add("DSIn");
 
                 break;
