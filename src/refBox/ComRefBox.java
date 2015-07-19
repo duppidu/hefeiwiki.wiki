@@ -137,9 +137,12 @@ public class ComRefBox implements MqttCallback, Runnable
      */
     private void comBroker()
     {
-        brokerLocal = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", BROKERUSER); //Verbindung zum lokalen Broker.
+        brokerLocal = new MqttCom("tcp://"+Main.cfg.robotIp+":1883", BROKERUSER); //Verbindung zum lokalen Broker.
+//        brokerLocal1 = new MqttCom("tcp://172.20.1.1:1883", BROKERUSER); //Verbindung zum lokalen Broker.
+//        brokerLocal2 = new MqttCom("tcp://172.20.1.2:1883", BROKERUSER); //Verbindung zum lokalen Broker.
+//        brokerLocal3  = new MqttCom("tcp://172.20.1.3:1883", BROKERUSER); //Verbindung zum lokalen Broker.
         brokerCentral = new MqttCom("tcp://" + Main.cfg.mqttBrokerIp + ":1883", BROKERUSER); //Verbindung zum zentralen Broker.
-
+        
         try
         {
             brokerCentral.setCallback(this, BROKERMACHINE);
@@ -187,7 +190,7 @@ public class ComRefBox implements MqttCallback, Runnable
         @Override
         public void handle_message(ByteBuffer in_msg, GeneratedMessage msg)
         {
-            mainLog.info(msg.getDescriptorForType().getFullName()); // Schreibt die Namen der ankommenden Nachrichten in das Logfile.
+//            mainLog.info(msg.getDescriptorForType().getFullName()); // Schreibt die Namen der ankommenden Nachrichten in das Logfile.
             // Falls die Nachricht ein BeaconSignal ist, 
             // wird die Methode recvBeacon aufgerufen und der Nachrichtenbuffer mitgegeben.
             if (msg instanceof BeaconSignal)
@@ -357,6 +360,12 @@ public class ComRefBox implements MqttCallback, Runnable
             {
                 brokerLocal.sendString(BROKERGAMEPHASE, gamePhase);
                 brokerLocal.sendString(BROKERGAMESTATE, gameState);
+//                brokerLocal1.sendString(BROKERGAMEPHASE, gamePhase);
+//                brokerLocal1.sendString(BROKERGAMESTATE, gameState);
+//                brokerLocal2.sendString(BROKERGAMEPHASE, gamePhase);
+//                brokerLocal2.sendString(BROKERGAMESTATE, gameState);
+//                brokerLocal3.sendString(BROKERGAMEPHASE, gamePhase);
+//                brokerLocal3.sendString(BROKERGAMESTATE, gameState);
                 lastGamePhase = gamePhase;
                 lastGameState = gameState;
             }
@@ -549,7 +558,6 @@ public class ComRefBox implements MqttCallback, Runnable
             MachineInfo mInfo;
             mInfo = MachineInfoProtos.MachineInfo.parseFrom(array);
             machineList = mInfo.getMachinesList();
-
             machineLog.debug("MACHINE INFOS recived!");
             for (Machine machine : machineList)
             {
@@ -624,11 +632,13 @@ public class ComRefBox implements MqttCallback, Runnable
         // Da die Methode idToName statisch ist muss sie direkt aus der Klasse aufgerufen werden.
         // Die ID kommt aus dem vom Broker gesendeten Objekt.
         String machineName = Mps.idToName(discovMachine.getId());
+        mainLog.debug(machineName);                                             // Templog
 
         // Das Objekt Maschine über den Broker enthält die Koordinaten
         // Mit der Methode fieldcommander.Zones.zoneDetector() kann die Zone herausgefunden werden. 
         Zones z = new Zones();
         String zoneString = z.zoneDetector(discovMachine.getCoord());
+        mainLog.debug(zoneString);                                              //Templog
         Zone machineZone;
         switch (zoneString)
         {
@@ -716,7 +726,8 @@ public class ComRefBox implements MqttCallback, Runnable
         int lampGreen = (discovMachine.getLamps().isGreenOn() ? 1 : 0);
         String lamps = "" + lampRed + lampOrange + lampGreen;
         String typeString = lightPatternMap.get(lamps);
-
+        mainLog.debug(typeString);                                              //Templog
+        
         MachineReportEntry mi = MachineReportEntry
                 .newBuilder()
                 .setName(machineName)
@@ -759,10 +770,12 @@ public class ComRefBox implements MqttCallback, Runnable
 
         if (topic.equals(BROKERMACHINE))
         {
+            mainLog.debug("Message Machine is arrived!");
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
             discovMachine = (Mps) d;
             sendMachines(discovMachine);
+            mainLog.debug("Method sendMachine is called");
         }
     }
 
@@ -786,5 +799,10 @@ public class ComRefBox implements MqttCallback, Runnable
     public void run()
     {
         mainLog.info("Broker ComRefBox: Run");
+    }
+
+    public static void main(String[] args) throws AWTException
+    {
+        ComRefBox r1 = new ComRefBox();
     }
 }
