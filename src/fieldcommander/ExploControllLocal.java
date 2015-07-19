@@ -172,6 +172,17 @@ public class ExploControllLocal implements MqttCallback, Runnable {
          */
         if (sendMap && (m.hmMachine.size() >= 12)) {
             try {
+                /**
+                 * Sobald die alle Maschinen gefunden wurden, wird die theoretische Position für die zusätzlichen Base Stationen gespeichert
+                 */
+                Mps.hmMachine.put("CS11", Mps.hmMachine.get("CS1"));
+                Mps.hmMachine.put("CS12", Mps.hmMachine.get("CS1"));
+                Mps.hmMachine.put("CS13", Mps.hmMachine.get("CS1"));
+                
+                Mps.hmMachine.put("CS21", Mps.hmMachine.get("CS2"));
+                Mps.hmMachine.put("CS22", Mps.hmMachine.get("CS2"));
+                Mps.hmMachine.put("CS23", Mps.hmMachine.get("CS2"));
+                
                 mq.send(PATHMAPMACHINE, (Serializable) m.hmMachine, 1, true);
                 ExLocLog.debug("Senden von hmMachine zum Speichern an Main Broker");
                 System.out.println(m.hmMachine.toString());
