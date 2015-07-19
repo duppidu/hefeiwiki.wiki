@@ -101,10 +101,13 @@ public class MarkerCoordinates
                     System.out.println(tagCoordinatesXDouble);
                     foundMarker = true;//Set trigger
                   }
-              } catch (FileNotFoundException ex)
+              } 
+            catch (FileNotFoundException ex)
               {
-                Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
-              } finally
+                  System.out.println("Tag found but no file generatet");
+                tagCoordinatesXDouble = 0;
+              }
+            finally
               {
                 try
                   {
