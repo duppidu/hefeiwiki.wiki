@@ -220,8 +220,10 @@ public class ExploControllMain implements MqttCallback, Runnable {
                  */
                 if(string[k].equals("17"))
                 {
-                    tempZ17 = string[k];
-                    string[k] = "0";
+                    
+                    tempZ17 = "17";
+                    string[k] = null;
+                    
                 }
 
                 /**
@@ -280,8 +282,8 @@ public class ExploControllMain implements MqttCallback, Runnable {
                  */
                 if(string[k].equals("5"))
                 {
-                    tempZ5 = string[k];
-                    string[k] = "0";
+                    tempZ5 = "5";
+                    string[k] = null;
                 }
 
                 /**
@@ -312,7 +314,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
                                 if (!string[j].equals("0") && !string[j].isEmpty()) {
                                     exploJobs.add(string[j]);
                                     string[j] = "0";
-                                    hei++;
+                                    
 
                                 }
                             }
