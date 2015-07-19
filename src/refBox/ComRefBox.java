@@ -75,8 +75,8 @@ public class ComRefBox implements MqttCallback, Runnable
     private static final String BROKERZONES = "/robo/local/refbox/zones";
     private static final String BROKERCENTRALZONES = "/field/refbox/zones";
     private static final String BROKERMACHINE = "/field/complete/machine";
-    private final int roboNr = StartUp.cfg.roboNr;
-    private final String BROKERUSER = "ComRefBox"+roboNr;
+//    private final int roboNr = StartUp.cfg.roboNr;
+    private final String BROKERUSER = "ComRefBox"+JERSEY_NR;
     private boolean firstSendFlag = false; // Initflag, dass die Zonen nur einmal auf den Broker geschickt werden.
 
     // Verbindungen zur Refbox
@@ -291,7 +291,7 @@ public class ComRefBox implements MqttCallback, Runnable
                         setTeamColor(TEAM_COLOR).
                         setPose(pos).
                         build();
-                mainLog.debug("BeaconSignal from " + ROBOT_NAME + " is sended");
+//                mainLog.debug("BeaconSignal from " + ROBOT_NAME + " is sended");
 //                mainLog.debug("Ich bin Nr: " + beaconSignal.getNumber()
 //                              + " Team: " + beaconSignal.getTeamName()
 //                              + " Peer: " + beaconSignal.getPeerName()
@@ -460,7 +460,7 @@ public class ComRefBox implements MqttCallback, Runnable
         in_msg.get(array);
         ExplorationInfo info;
 
-        mainLog.debug("Exploration info received:");
+//        mainLog.debug("Exploration info received:");
 
         try
         {
@@ -509,6 +509,7 @@ public class ComRefBox implements MqttCallback, Runnable
                                                                  + "-Z" + zarray[9]
                                                                  + "-Z" + zarray[10]
                                                                  + "-Z" + zarray[11]);
+                    mainLog.debug("Zone sended to Broker");
                 }
                 catch (MqttException ex)
                 {
@@ -744,6 +745,7 @@ public class ComRefBox implements MqttCallback, Runnable
         MachineReport mr = MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build(); //alle bereits erkannte senden(additiv)
         ProtobufMessage machineReport = new ProtobufMessage(2000, 61, mr);
         peerPrivate.enqueue(machineReport);
+        machineLog.debug("Machine is sended to Refbox");
     }
 
     /**
