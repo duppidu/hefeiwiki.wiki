@@ -192,6 +192,10 @@ public class Drive implements MqttCallback
          * /Temporär
          */
         cornerBL.setPos(target.getX() - 1.7, target.getY(), 45);
+        if (xSpeed > 0f) //Wenn während dem Fahren ein neues Ziel gesetzt wird.
+        {
+            xSpeed = aproachSpeed;
+        }
         goToTargetCase = "targetAlign";
     }
 
