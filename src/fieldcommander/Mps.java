@@ -163,7 +163,7 @@ public class Mps implements Serializable
         return IdToName;
     }
 
-    public static String idToNameRefbox(int idToName)
+    public String idToNameRefbox(int idToName)
     {
         String IdToName;
         switch (idToName)
