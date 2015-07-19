@@ -347,18 +347,26 @@ public class StateMachine implements Runnable, MqttCallback
             System.out.println("DriveToField");
             break;
             case "StartExplo":
-                if (actual.getY() > 0.5)
+                if (actual.getY() > 0)
                 {
                     try
                     {
-                        mqttGeneral.sendString(PATHONFIELD, "" + roboNr);
-                        Thread.sleep(100);
                         mqttLocal.sendString(PATHSTATEZONES, "start");
-                    } catch (MqttException | InterruptedException ex)
+                    } catch (MqttException ex)
                     {
                         Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                     }
-                    subState = "Explo";
+                    if ((actual.getX()<2 || actual.getX()>4) && (actual.getY()>1.5))
+                    {
+                        try
+                        {
+                            mqttGeneral.sendString(PATHONFIELD, "" + roboNr);
+                        } catch (MqttException ex)
+                        {
+                            Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                        }
+                        subState = "Explo";
+                    }
                     System.out.println("StartExplo");
                 }
                 break;
