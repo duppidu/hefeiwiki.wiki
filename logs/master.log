@@ -160001,3 +160001,237 @@
 2015-07-18 13:49:11,935 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 1 
 2015-07-18 13:49:11,935 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
 2015-07-18 13:49:12,082 DEBUG [MQTT Call: ExploControllMain] ActualRef: -Z1-Z2-Z3-Z4-Z17-Z6-Z7-Z8-Z9-Z10-Z23-Z12 
+2015-07-19 02:14:30,621 DEBUG [main] Beginning Startup 
+2015-07-19 02:14:30,623 DEBUG [main] Initialize Explocontrol Main... 
+2015-07-19 02:14:35,138 DEBUG [main] Explocontrol Main initialized! 
+2015-07-19 02:14:35,139 DEBUG [main] Initialize Productcontrol Main 
+2015-07-19 02:14:39,203 DEBUG [main] Productcontrol Main Initialized! 
+2015-07-19 02:18:53,253 DEBUG [MQTT Call: ExploControllMain] Sorted List With Fields to Explore 
+2015-07-19 02:18:53,253 DEBUG [MQTT Call: ExploControllMain] 4| 
+2015-07-19 02:18:53,254 DEBUG [MQTT Call: ExploControllMain] 9| 
+2015-07-19 02:18:53,254 DEBUG [MQTT Call: ExploControllMain] 1| 
+2015-07-19 02:18:53,254 DEBUG [MQTT Call: ExploControllMain] 14| 
+2015-07-19 02:18:53,254 DEBUG [MQTT Call: ExploControllMain] 3| 
+2015-07-19 02:18:53,254 DEBUG [MQTT Call: ExploControllMain] 5| 
+2015-07-19 02:18:53,254 DEBUG [MQTT Call: ExploControllMain] 6| 
+2015-07-19 02:18:53,254 DEBUG [MQTT Call: ExploControllMain] 19| 
+2015-07-19 02:18:53,254 DEBUG [MQTT Call: ExploControllMain] 8| 
+2015-07-19 02:18:53,254 DEBUG [MQTT Call: ExploControllMain] 10| 
+2015-07-19 02:18:53,254 DEBUG [MQTT Call: ExploControllMain] 11| 
+2015-07-19 02:18:53,254 DEBUG [MQTT Call: ExploControllMain] 12| 
+2015-07-19 02:18:53,254 DEBUG [MQTT Call: ExploControllMain] null| 
+2015-07-19 02:18:53,254 DEBUG [MQTT Call: ExploControllMain] Zones Array Handled and Emptyed 
+2015-07-19 02:18:53,254 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 4 
+2015-07-19 02:18:53,254 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-19 02:18:53,618 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 9 
+2015-07-19 02:18:53,619 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-19 02:18:53,668 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 1 
+2015-07-19 02:18:53,668 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-19 02:18:53,720 DEBUG [MQTT Call: ExploControllMain] ActualRef: -Z1-Z14-Z3-Z4-Z5-Z6-Z19-Z8-Z9-Z10-Z11-Z12 
+2015-07-19 02:20:08,901 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:20:08,938 DEBUG [pool-1-thread-1] Found New Zone to Explore: 14 
+2015-07-19 02:20:08,938 DEBUG [pool-1-thread-1] zone removed and returned 
+2015-07-19 02:20:10,757 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:20:10,939 DEBUG [pool-1-thread-3] Found New Zone to Explore: 3 
+2015-07-19 02:20:10,939 DEBUG [pool-1-thread-3] zone removed and returned 
+2015-07-19 02:20:31,557 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:20:31,739 DEBUG [pool-1-thread-4] Found New Zone to Explore: 5 
+2015-07-19 02:20:31,739 DEBUG [pool-1-thread-4] zone removed and returned 
+2015-07-19 02:20:32,024 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:20:32,138 DEBUG [pool-1-thread-1] Found New Zone to Explore: 6 
+2015-07-19 02:20:32,138 DEBUG [pool-1-thread-1] zone removed and returned 
+2015-07-19 02:20:58,354 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:20:58,539 DEBUG [pool-1-thread-3] Found New Zone to Explore: 19 
+2015-07-19 02:20:58,539 DEBUG [pool-1-thread-3] zone removed and returned 
+2015-07-19 02:21:29,023 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:21:29,138 DEBUG [pool-1-thread-1] Found New Zone to Explore: 8 
+2015-07-19 02:21:29,138 DEBUG [pool-1-thread-1] zone removed and returned 
+2015-07-19 02:21:39,555 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:21:39,738 DEBUG [pool-1-thread-5] Found New Zone to Explore: 10 
+2015-07-19 02:21:39,738 DEBUG [pool-1-thread-5] zone removed and returned 
+2015-07-19 02:21:44,295 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:21:44,338 DEBUG [pool-1-thread-3] Found New Zone to Explore: 11 
+2015-07-19 02:21:44,338 DEBUG [pool-1-thread-3] zone removed and returned 
+2015-07-19 02:22:14,293 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:22:14,338 DEBUG [pool-1-thread-4] Found New Zone to Explore: 12 
+2015-07-19 02:22:14,338 DEBUG [pool-1-thread-4] zone removed and returned 
+2015-07-19 02:22:28,553 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:28,738 DEBUG [pool-1-thread-4] Found New Zone to Explore: null 
+2015-07-19 02:22:28,738 DEBUG [pool-1-thread-4] zone removed and returned 
+2015-07-19 02:22:29,552 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:30,554 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:31,554 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:32,552 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:33,553 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:34,554 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:35,552 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:36,552 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:37,552 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:38,552 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:39,551 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:40,553 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:41,553 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:42,551 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:43,752 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:44,754 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:45,751 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:46,622 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:22:46,753 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:47,752 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:48,751 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:49,755 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:50,754 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:51,751 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:52,751 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:53,752 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:54,752 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:55,094 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:22:55,751 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:56,091 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:22:56,753 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:57,094 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:22:57,753 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:58,093 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:22:58,751 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:22:59,091 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:22:59,754 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:23:00,092 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:23:00,753 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:31:53,765 DEBUG [MQTT Call: ExploControllMain] Sorted List With Fields to Explore 
+2015-07-19 02:31:53,767 DEBUG [MQTT Call: ExploControllMain] 4| 
+2015-07-19 02:31:53,767 DEBUG [MQTT Call: ExploControllMain] 9| 
+2015-07-19 02:31:53,767 DEBUG [MQTT Call: ExploControllMain] 1| 
+2015-07-19 02:31:53,767 DEBUG [MQTT Call: ExploControllMain] 14| 
+2015-07-19 02:31:53,767 DEBUG [MQTT Call: ExploControllMain] 3| 
+2015-07-19 02:31:53,767 DEBUG [MQTT Call: ExploControllMain] 5| 
+2015-07-19 02:31:53,767 DEBUG [MQTT Call: ExploControllMain] 6| 
+2015-07-19 02:31:53,767 DEBUG [MQTT Call: ExploControllMain] 19| 
+2015-07-19 02:31:53,767 DEBUG [MQTT Call: ExploControllMain] 8| 
+2015-07-19 02:31:53,768 DEBUG [MQTT Call: ExploControllMain] 10| 
+2015-07-19 02:31:53,768 DEBUG [MQTT Call: ExploControllMain] 11| 
+2015-07-19 02:31:53,768 DEBUG [MQTT Call: ExploControllMain] 12| 
+2015-07-19 02:31:53,768 DEBUG [MQTT Call: ExploControllMain] null| 
+2015-07-19 02:31:53,768 DEBUG [MQTT Call: ExploControllMain] Zones Array Handled and Emptyed 
+2015-07-19 02:31:53,768 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 4 
+2015-07-19 02:31:53,768 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-19 02:31:53,914 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 9 
+2015-07-19 02:31:53,915 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-19 02:31:54,042 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 1 
+2015-07-19 02:31:54,042 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-19 02:31:54,186 DEBUG [MQTT Call: ExploControllMain] ActualRef: -Z1-Z14-Z3-Z4-Z5-Z6-Z19-Z8-Z9-Z10-Z11-Z12 
+2015-07-19 02:32:26,621 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:32:26,783 DEBUG [pool-2-thread-3] Found New Zone to Explore: 14 
+2015-07-19 02:32:26,784 DEBUG [pool-2-thread-3] zone removed and returned 
+2015-07-19 02:32:30,159 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:32:30,183 DEBUG [pool-2-thread-3] Found New Zone to Explore: 3 
+2015-07-19 02:32:30,185 DEBUG [pool-2-thread-3] zone removed and returned 
+2015-07-19 02:33:06,772 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:33:06,783 DEBUG [pool-2-thread-3] Found New Zone to Explore: 5 
+2015-07-19 02:33:06,783 DEBUG [pool-2-thread-3] zone removed and returned 
+2015-07-19 02:33:13,221 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:33:13,264 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:33:13,383 DEBUG [pool-2-thread-3] Found New Zone to Explore: 6 
+2015-07-19 02:33:13,383 DEBUG [pool-2-thread-3] zone removed and returned 
+2015-07-19 02:33:13,524 DEBUG [pool-2-thread-3] Found New Zone to Explore: 19 
+2015-07-19 02:33:13,524 DEBUG [pool-2-thread-3] zone removed and returned 
+2015-07-19 02:33:44,513 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:33:44,583 DEBUG [pool-2-thread-1] Found New Zone to Explore: 8 
+2015-07-19 02:33:44,583 DEBUG [pool-2-thread-1] zone removed and returned 
+2015-07-19 02:33:57,508 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:33:57,583 DEBUG [pool-2-thread-1] Found New Zone to Explore: 10 
+2015-07-19 02:33:57,583 DEBUG [pool-2-thread-1] zone removed and returned 
+2015-07-19 02:34:00,003 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:34:00,183 DEBUG [pool-2-thread-1] Found New Zone to Explore: 11 
+2015-07-19 02:34:00,183 DEBUG [pool-2-thread-1] zone removed and returned 
+2015-07-19 02:34:06,361 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:34:06,383 DEBUG [pool-2-thread-1] Found New Zone to Explore: 12 
+2015-07-19 02:34:06,383 DEBUG [pool-2-thread-1] zone removed and returned 
+2015-07-19 02:34:22,828 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:34:22,983 DEBUG [pool-2-thread-3] Found New Zone to Explore: null 
+2015-07-19 02:34:22,983 DEBUG [pool-2-thread-3] zone removed and returned 
+2015-07-19 02:34:23,807 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:34:24,806 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:34:25,819 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:34:32,924 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:33,861 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:34,863 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:35,885 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:36,917 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:37,903 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:38,911 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:39,917 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:40,912 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:41,890 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:42,903 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:43,903 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:44,921 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:45,910 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:46,902 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:47,914 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:48,926 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:49,906 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:50,903 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:52,120 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:53,116 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:54,119 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:55,106 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:56,101 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:57,061 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:57,955 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:34:58,065 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 3 
+2015-07-19 02:34:58,944 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:34:59,947 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:00,954 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:01,945 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:02,951 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:03,944 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:04,954 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:05,394 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:05,952 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:06,557 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:06,944 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:07,556 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:07,954 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:08,556 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:08,943 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:09,605 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:09,957 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:10,606 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:10,946 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:11,602 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:11,946 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:12,610 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:12,899 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:13,899 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:14,900 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:15,922 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:16,942 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:18,101 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:19,099 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:20,148 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:21,145 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:22,147 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 1 
+2015-07-19 02:35:32,796 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:33,810 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:34,802 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:35,813 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:36,814 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:37,811 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:38,801 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:39,801 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:40,805 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:41,820 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:42,804 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:43,797 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:44,809 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:45,811 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:46,800 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:47,756 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:48,757 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:49,753 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:50,785 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:51,813 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:52,957 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:53,956 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:55,003 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:35:56,001 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
