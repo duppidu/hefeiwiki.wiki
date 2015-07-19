@@ -135,7 +135,7 @@ public class MarkerDetection implements Runnable
             }
 
             /**
-             * As soon as the triggervariable has been triggered, the ID will bi
+             * As soon as the triggervariable has been triggered and the ID is right, the ID will bi
              * sent to the MQTT Broker
              */
             if (foundMarker == true && (machineIDInt == 1 ||machineIDInt == 2 ||machineIDInt == 17 ||machineIDInt == 18 ||machineIDInt == 33 ||machineIDInt == 34 ||
