@@ -45,19 +45,20 @@ import org.robocup_logistics.llsf_msgs.ZoneProtos.Zone;
 
 /**
  * Die Klasse ComRefBox handelt die Kommunikation zur Schiedsrichterbox
- * (Refbox).
- * Die Nachrichten von der Refbox werden empfangen und verarbeitet.
- * Das BeaconSignal, die entdeckten Maschinen in der Explorationsphase
- * und die erledigten Bestellungen werden an die Refbox geschickt.
- * Der Spielzustand, die Explorationsinfo, die Maschineninfo
- * und die Bestellungen werden an den Broker gesendet.
+ * (Refbox). Die Nachrichten von der Refbox werden empfangen und verarbeitet.
+ * Das BeaconSignal, die entdeckten Maschinen in der Explorationsphase und die
+ * erledigten Bestellungen werden an die Refbox geschickt. Der Spielzustand, die
+ * Explorationsinfo, die Maschineninfo und die Bestellungen werden an den Broker
+ * gesendet.
  *
  * @author Florian Gehrig
  * @version 1.0
  */
 public class ComRefBox implements MqttCallback, Runnable
 {
+
     // Logger deklarieren
+
     private static org.apache.log4j.Logger machineLog, mainLog;
 
     // Daten aus dem Config-File werden in Variablen gespeichert.
@@ -76,7 +77,7 @@ public class ComRefBox implements MqttCallback, Runnable
     private static final String BROKERCENTRALZONES = "/field/refbox/zones";
     private static final String BROKERMACHINE = "/field/complete/machine";
 //    private final int roboNr = StartUp.cfg.roboNr;
-    private final String BROKERUSER = "ComRefBox"+JERSEY_NR;
+    private final String BROKERUSER = "ComRefBox" + JERSEY_NR;
     private boolean firstSendFlag = false; // Initflag, dass die Zonen nur einmal auf den Broker geschickt werden.
 
     // Verbindungen zur Refbox
@@ -116,8 +117,7 @@ public class ComRefBox implements MqttCallback, Runnable
 
     /**
      * Im Konstruktor wird der Logger gesetzt, die Verbindung zum Broker
-     * hergestellt
-     * und die Verbindung zum öffentliche Kanal wird aufgebaut.
+     * hergestellt und die Verbindung zum öffentliche Kanal wird aufgebaut.
      */
     public ComRefBox()
     {
@@ -128,39 +128,37 @@ public class ComRefBox implements MqttCallback, Runnable
         comBroker();
         // Den öffentlichen Kanal aufbauen.
         setPeerPublic();
-         StartUp.exSrv.scheduleAtFixedRate(this, 0, 1000, TimeUnit.MILLISECONDS);
+        StartUp.exSrv.scheduleAtFixedRate(this, 0, 1000, TimeUnit.MILLISECONDS);
     }
 
     /**
-     * Stellt die Verbindung zum Broker her.
-     * Über das setCallback() wird ein Topic als Feed abonniert.
-     * Bei jeder Änderung auf dem entsprechenden Topic,
-     * wird die Methode messageArrived() aufgerufen.
+     * Stellt die Verbindung zum Broker her. Über das setCallback() wird ein
+     * Topic als Feed abonniert. Bei jeder Änderung auf dem entsprechenden
+     * Topic, wird die Methode messageArrived() aufgerufen.
      *
      * @see messageArrived()
      */
     private void comBroker()
     {
-        brokerLocal = new MqttCom("tcp://"+Main.cfg.robotIp+":1883", BROKERUSER); //Verbindung zum lokalen Broker.
+        brokerLocal = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", BROKERUSER); //Verbindung zum lokalen Broker.
 //        brokerLocal1 = new MqttCom("tcp://172.20.1.1:1883", BROKERUSER); //Verbindung zum lokalen Broker.
 //        brokerLocal2 = new MqttCom("tcp://172.20.1.2:1883", BROKERUSER); //Verbindung zum lokalen Broker.
 //        brokerLocal3  = new MqttCom("tcp://172.20.1.3:1883", BROKERUSER); //Verbindung zum lokalen Broker.
         brokerCentral = new MqttCom("tcp://" + Main.cfg.mqttBrokerIp + ":1883", BROKERUSER); //Verbindung zum zentralen Broker.
-        
+
         try
         {
             brokerCentral.setCallback(this, BROKERMACHINE);
-        }
-        catch (MqttException ex)
+        } catch (MqttException ex)
         {
             mainLog.fatal("Error while set the Callback to Broker. Message: " + ex);
         }
     }
 
     /**
-     * Baut den öffentlichen Kanal zur Refbox auf.
-     * Der Kanal wird einem Handler übergeben.
-     * Der Handler entscheidet dann, um welche Nachricht es sich handelt.
+     * Baut den öffentlichen Kanal zur Refbox auf. Der Kanal wird einem Handler
+     * übergeben. Der Handler entscheidet dann, um welche Nachricht es sich
+     * handelt.
      */
     private void setPeerPublic()
     {
@@ -168,8 +166,7 @@ public class ComRefBox implements MqttCallback, Runnable
         try
         {
             peerPublic.start();
-        }
-        catch (IOException e)
+        } catch (IOException e)
         {
             mainLog.fatal("Error while starting public peer. Message: " + e.getMessage());
         }
@@ -184,13 +181,14 @@ public class ComRefBox implements MqttCallback, Runnable
     }
 
     /**
-     * Handelt die, von der Refbox, ankommenden Nachrichten.
-     * Für jede Nachricht steht eine eigene Methode zur Verfügung.
-     * Zuerst wird entschieden, um welche Nachricht es sich handelt,
-     * danach wird die entsprechende Methode aufgerufen.
+     * Handelt die, von der Refbox, ankommenden Nachrichten. Für jede Nachricht
+     * steht eine eigene Methode zur Verfügung. Zuerst wird entschieden, um
+     * welche Nachricht es sich handelt, danach wird die entsprechende Methode
+     * aufgerufen.
      */
     public class Handler implements ProtobufMessageHandler
     {
+
         @Override
         public void handle_message(ByteBuffer in_msg, GeneratedMessage msg)
         {
@@ -200,30 +198,22 @@ public class ComRefBox implements MqttCallback, Runnable
             if (msg instanceof BeaconSignal)
             {
                 recvBeacon(in_msg);
-            }
-
-            // ORDER INFO
+            } // ORDER INFO
             else if (msg instanceof OrderInfo)
             {
                 mainLog.debug("Order empfangen, juhee");
                 recvOrder(in_msg);
-            }
-
-            // GAME STATE
+            } // GAME STATE
             // Gibt die Aktuelle Spielphase, Spielstatus, Spielzeit, die Punkte und ob noch Zeit vorhanden ist.
             else if (msg instanceof GameState)
             {
                 gameState(in_msg);
-            }
-
-            // EXPLORATION INFO
+            } // EXPLORATION INFO
             // Wird nur in der Exploraitonsphase versendet. Jede Sekunde.
             else if (msg instanceof ExplorationInfo)
             {
                 infoExploration(in_msg);
-            }
-
-            // MACHINE INFO
+            } // MACHINE INFO
             // Wird an die Roboter nur in der Produktionsphase versendet.
             else if (msg instanceof MachineInfo)
             {
@@ -245,16 +235,16 @@ public class ComRefBox implements MqttCallback, Runnable
     }
 
     /**
-     * Der Roboter sendet alle 2 Sekunden ein Lebenszeichen an die Refbox.
-     * Wenn das Signal bei der Refbox ankommt, erscheint Rechts auf der Seite
-     * bei der Shell der Robotername mit der IP.
-     * Der Thread wird gestartet, sobald die Teamfarbe in der GameState
-     * Nachricht gesetzt wurde.
+     * Der Roboter sendet alle 2 Sekunden ein Lebenszeichen an die Refbox. Wenn
+     * das Signal bei der Refbox ankommt, erscheint Rechts auf der Seite bei der
+     * Shell der Robotername mit der IP. Der Thread wird gestartet, sobald die
+     * Teamfarbe in der GameState Nachricht gesetzt wurde.
      *
      * @see gameState(ByteBuffer in_msg)
      */
     public class SendBeacon extends Thread
     {
+
         @Override
         public void run()
         {
@@ -264,8 +254,7 @@ public class ComRefBox implements MqttCallback, Runnable
                 try
                 {
                     Thread.sleep(2000);
-                }
-                catch (InterruptedException e)
+                } catch (InterruptedException e)
                 {
                     mainLog.fatal("Error in BeaconThread while thread sleep.");
                 }
@@ -308,11 +297,9 @@ public class ComRefBox implements MqttCallback, Runnable
     }
 
     /**
-     * Empfängt das Lebenszeichen der Refbox.
-     * Aus der Nachricht kann die aktuelle Zeit, die Sequenznummer, die
-     * Roboternummer,
-     * der Teamname, der Robotername, die Teamfarbe oder die aktuelle Position
-     * aufgerufen werden.
+     * Empfängt das Lebenszeichen der Refbox. Aus der Nachricht kann die
+     * aktuelle Zeit, die Sequenznummer, die Roboternummer, der Teamname, der
+     * Robotername, die Teamfarbe oder die aktuelle Position aufgerufen werden.
      *
      * @param in_msg
      */
@@ -329,8 +316,7 @@ public class ComRefBox implements MqttCallback, Runnable
             t = beaconSignal.getTime();
 
             mainLog.debug("Beaconsignal erhalten");
-        }
-        catch (InvalidProtocolBufferException e)
+        } catch (InvalidProtocolBufferException e)
         {
             mainLog.fatal("Fault while parsing BeaconSignal. Message: " + e.getMessage());
         }
@@ -338,13 +324,11 @@ public class ComRefBox implements MqttCallback, Runnable
 
     /**
      * Gibt die aktuelle Spielphase und den aktuellen Spielstatus als String
-     * aus.
-     * Bei einer Änderung, wird die Phase und der Zustand auf den Broker
-     * gesendet.
-     * Bei der ersten Nachricht wird die Teamfarbe gesetzt
-     * und der verschlüsselte private Kanal wird aufgebaut.
-     * Der Kanal wird einem Handler übergeben.
-     * Der Handler entscheidet dann, um welche Nachricht es sich handelt.
+     * aus. Bei einer Änderung, wird die Phase und der Zustand auf den Broker
+     * gesendet. Bei der ersten Nachricht wird die Teamfarbe gesetzt und der
+     * verschlüsselte private Kanal wird aufgebaut. Der Kanal wird einem Handler
+     * übergeben. Der Handler entscheidet dann, um welche Nachricht es sich
+     * handelt.
      *
      * @param in_msg
      */
@@ -375,7 +359,6 @@ public class ComRefBox implements MqttCallback, Runnable
             }
 
 //            mainLog.debug("Gamestate Name : " + gamePhase + " Gamestate State: " + gameState);
-
             // Waiting for the first game state message, in which are the colors / temnames defined
             if (!cryptoInitFlag)// first time flag
             {
@@ -384,12 +367,10 @@ public class ComRefBox implements MqttCallback, Runnable
                 if (TEAM_NAME.equals(game.getTeamCyan()))
                 {
                     TEAM_COLOR = Team.CYAN;
-                }
-                else if (TEAM_NAME.equals(game.getTeamMagenta()))
+                } else if (TEAM_NAME.equals(game.getTeamMagenta()))
                 {
                     TEAM_COLOR = Team.MAGENTA;
-                }
-                else
+                } else
                 {
                     mainLog.debug("No equal teamname in gamestate message. Name in cyan message:" + game.getTeamCyan() + "Name in mangenta message: " + game.getTeamMagenta());
                     cryptoInitFlag = false; // reset flag
@@ -411,8 +392,7 @@ public class ComRefBox implements MqttCallback, Runnable
                     try
                     {
                         peerPrivate.start();
-                    }
-                    catch (IOException e)
+                    } catch (IOException e)
                     {
                         mainLog.fatal("Exception while start private peer. Message: " + e.getMessage());
                     }
@@ -432,22 +412,19 @@ public class ComRefBox implements MqttCallback, Runnable
                     beaconThread.start();
                 }
             }
-        }
-        catch (InvalidProtocolBufferException | MqttException e)
+        } catch (InvalidProtocolBufferException | MqttException e)
         {
             mainLog.fatal("Error while parsing game state or not send to the Broker. Message: " + e.getMessage());
         }
     }
 
     /**
-     * Handelt die Zonen und das Lichtsignalmuster in der Explophase.
-     * Die Zonen des eigenen Teams werden aus der Liste in ein Array gelesen.
-     * Das Array wird zu einem String geparst
-     * und über den Broker an den ExploController gesendet.
-     * Das Lichtsignalmuster wird in einer HashMap gespeichert.
-     * Das Muster ist dabei der Schlüssel und der TypeString der Wert.
-     * Mit dem erkannten Lichtmuster kann der entsprechende Typ aus der HashMap
-     * gelesen
+     * Handelt die Zonen und das Lichtsignalmuster in der Explophase. Die Zonen
+     * des eigenen Teams werden aus der Liste in ein Array gelesen. Das Array
+     * wird zu einem String geparst und über den Broker an den ExploController
+     * gesendet. Das Lichtsignalmuster wird in einer HashMap gespeichert. Das
+     * Muster ist dabei der Schlüssel und der TypeString der Wert. Mit dem
+     * erkannten Lichtmuster kann der entsprechende Typ aus der HashMap gelesen
      * und an die Refbox gesendet werden.
      *
      * @see sendMachines(Mps discovMachine)
@@ -461,7 +438,6 @@ public class ComRefBox implements MqttCallback, Runnable
         ExplorationInfo info;
 
 //        mainLog.debug("Exploration info received:");
-
         try
         {
             info = ExplorationInfo.parseFrom(array);
@@ -498,20 +474,19 @@ public class ComRefBox implements MqttCallback, Runnable
                 {
                     firstSendFlag = true;
                     brokerCentral.sendString(BROKERCENTRALZONES, "-Z" + zarray[0]
-                                                                 + "-Z" + zarray[1]
-                                                                 + "-Z" + zarray[2]
-                                                                 + "-Z" + zarray[3]
-                                                                 + "-Z" + zarray[4]
-                                                                 + "-Z" + zarray[5]
-                                                                 + "-Z" + zarray[6]
-                                                                 + "-Z" + zarray[7]
-                                                                 + "-Z" + zarray[8]
-                                                                 + "-Z" + zarray[9]
-                                                                 + "-Z" + zarray[10]
-                                                                 + "-Z" + zarray[11]);
+                            + "-Z" + zarray[1]
+                            + "-Z" + zarray[2]
+                            + "-Z" + zarray[3]
+                            + "-Z" + zarray[4]
+                            + "-Z" + zarray[5]
+                            + "-Z" + zarray[6]
+                            + "-Z" + zarray[7]
+                            + "-Z" + zarray[8]
+                            + "-Z" + zarray[9]
+                            + "-Z" + zarray[10]
+                            + "-Z" + zarray[11]);
                     mainLog.debug("Zone sended to Broker");
-                }
-                catch (MqttException ex)
+                } catch (MqttException ex)
                 {
                     mainLog.error("Error while send the zones to Broker: " + ex.getMessage());
                 }
@@ -535,13 +510,12 @@ public class ComRefBox implements MqttCallback, Runnable
             {
                 ExplorationSignal m0 = signalList.get(i);
                 String lightPatternString = "" + m0.getLights(0).getState().getNumber()
-                                            + m0.getLights(1).getState().getNumber()
-                                            + m0.getLights(2).getState().getNumber();
+                        + m0.getLights(1).getState().getNumber()
+                        + m0.getLights(2).getState().getNumber();
                 lightPatternMap.put(lightPatternString, m0.getType());
             }
 //            mainLog.debug("Lichtmuster: " + lightPatternMap.toString());
-        }
-        catch (InvalidProtocolBufferException ex)
+        } catch (InvalidProtocolBufferException ex)
         {
             mainLog.fatal("Error while parsing explo signal. Message: " + ex);
         }
@@ -568,8 +542,7 @@ public class ComRefBox implements MqttCallback, Runnable
             {
                 machineLog.debug("Name: " + machine.getName() + "-> Type: " + machine.getType() + "-> Status:" + machine.getState() + "-> Zone:" + machine.getZone());
             }
-        }
-        catch (InvalidProtocolBufferException ex)
+        } catch (InvalidProtocolBufferException ex)
         {
             mainLog.fatal("Error while parsing machine info. Message: " + ex);
         }
@@ -600,8 +573,7 @@ public class ComRefBox implements MqttCallback, Runnable
                 ++i;
             }
 
-        }
-        catch (InvalidProtocolBufferException ex)
+        } catch (InvalidProtocolBufferException ex)
         {
             mainLog.error("Error while parsing order info. Message: " + ex);
         }
@@ -618,13 +590,12 @@ public class ComRefBox implements MqttCallback, Runnable
 
     /**
      * Die in der Explophase entdeckten Maschinen werden der Refbox gemeldet.
-     * Vom Objekt Mps kommen die ID, die Koordinaten und das Lampenmuster.
-     * Mit der Methode fieldcommander.Mps.idToName() wird die ID in einen Namen
-     * umgewandelt.
-     * Mit der Methode fieldcommander.Mps.zoneDetector()
-     * werden die Koordinaten in die entsprechende Zone umgewandelt.
-     * Mit der Methode fieldcommander.Mps.getLamps wird das Lampenmuster
-     * als Boolean geholt und in ein String mit der Form "000" umgewandelt.
+     * Vom Objekt Mps kommen die ID, die Koordinaten und das Lampenmuster. Mit
+     * der Methode fieldcommander.Mps.idToName() wird die ID in einen Namen
+     * umgewandelt. Mit der Methode fieldcommander.Mps.zoneDetector() werden die
+     * Koordinaten in die entsprechende Zone umgewandelt. Mit der Methode
+     * fieldcommander.Mps.getLamps wird das Lampenmuster als Boolean geholt und
+     * in ein String mit der Form "000" umgewandelt.
      *
      * @see fieldcommander.Mps.idToName()
      * @see fieldcommander.Zones.zoneDetector()
@@ -637,7 +608,7 @@ public class ComRefBox implements MqttCallback, Runnable
         // Da die Methode idToName statisch ist muss sie direkt aus der Klasse aufgerufen werden.
         // Die ID kommt aus dem vom Broker gesendeten Objekt.
         String machineName = discovMachine.idToNameRefbox(discovMachine.getId());
-        mainLog.debug(""+machineName);                                          // Templog
+        mainLog.debug("" + machineName);                                          // Templog
 
         // Das Objekt Maschine über den Broker enthält die Koordinaten
         // Mit der Methode fieldcommander.Zones.zoneDetector() kann die Zone herausgefunden werden. 
@@ -729,10 +700,10 @@ public class ComRefBox implements MqttCallback, Runnable
         int lampRed = (discovMachine.getLamps().isRedOn() ? 1 : 0);
         int lampOrange = (discovMachine.getLamps().isOrangeOn() ? 1 : 0);
         int lampGreen = (discovMachine.getLamps().isGreenOn() ? 1 : 0);
-        String lamps =("" + lampRed + lampOrange + lampGreen);
+        String lamps = ("" + lampRed + lampOrange + lampGreen);
         String typeString = lightPatternMap.get(lamps);
-        mainLog.debug(""+typeString);                                           //Templog
-        
+        mainLog.debug("" + typeString);                                           //Templog
+
         MachineReportProtos.MachineReportEntry mi = MachineReportProtos.MachineReportEntry
                 .newBuilder()
                 .setName(machineName)
@@ -749,8 +720,8 @@ public class ComRefBox implements MqttCallback, Runnable
     }
 
     /**
-     * Erzwungene Methode von org.eclipse.paho.client.mqttv3.MqttCallback.
-     * Es wird eine Meldung ins Log-File geschrieben.
+     * Erzwungene Methode von org.eclipse.paho.client.mqttv3.MqttCallback. Es
+     * wird eine Meldung ins Log-File geschrieben.
      *
      * @param thrwbl
      */
@@ -761,9 +732,9 @@ public class ComRefBox implements MqttCallback, Runnable
     }
 
     /**
-     * Ankommende Nachrichten vom Broker werden ausgewertet.
-     * Erzwungene Methode von org.eclipse.paho.client.mqttv3.MqttCallback.
-     * In der Nachricht wird der Topic und die Message geschickt.
+     * Ankommende Nachrichten vom Broker werden ausgewertet. Erzwungene Methode
+     * von org.eclipse.paho.client.mqttv3.MqttCallback. In der Nachricht wird
+     * der Topic und die Message geschickt.
      *
      * @param topic
      * @param message
@@ -786,8 +757,8 @@ public class ComRefBox implements MqttCallback, Runnable
     }
 
     /**
-     * Erzwungene Methode von org.eclipse.paho.client.mqttv3.MqttCallback.
-     * Es wird eine Meldung ins Log-File geschrieben.
+     * Erzwungene Methode von org.eclipse.paho.client.mqttv3.MqttCallback. Es
+     * wird eine Meldung ins Log-File geschrieben.
      *
      * @param imdt
      */
@@ -798,15 +769,19 @@ public class ComRefBox implements MqttCallback, Runnable
     }
 
     /**
-     * Erzwungene Methode von Runnable.
-     * Es wird eine Meldung ins Log-File geschrieben.
+     * Erzwungene Methode von Runnable. Es wird eine Meldung ins Log-File
+     * geschrieben.
      */
     @Override
     public void run()
     {
         if (sendMachine)
         {
-            sendMachines(discovMachine);
+            if (StartUp.cfg.roboNr == 1)
+            {
+                sendMachines(discovMachine);
+            }
+            mainLog.info("Try to Send to Refbox");
             sendMachine = false;
         }
     }
