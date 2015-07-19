@@ -15,6 +15,7 @@ import java.nio.ByteBuffer;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import org.robocup_logistics.llsf_comm.ProtobufBroadcastPeer;
 import org.robocup_logistics.llsf_comm.ProtobufMessage;
 import org.robocup_logistics.llsf_comm.ProtobufMessageHandler;
@@ -110,6 +111,7 @@ public class ComRefBox implements MqttCallback, Runnable
 
     // Maschinen melden in der Explophase.
     private Mps discovMachine; //Das Objekt MPS vom Broker.
+    private boolean sendMachine = false;
     Map<String, String> lightPatternMap = new HashMap<>(); //Map mit dem Lichtmuster jeder Maschine.
 
     /**
@@ -126,6 +128,7 @@ public class ComRefBox implements MqttCallback, Runnable
         comBroker();
         // Den öffentlichen Kanal aufbauen.
         setPeerPublic();
+         StartUp.exSrv.scheduleAtFixedRate(this, 0, 1000, TimeUnit.MILLISECONDS);
     }
 
     /**
@@ -632,8 +635,8 @@ public class ComRefBox implements MqttCallback, Runnable
     {
         // Da die Methode idToName statisch ist muss sie direkt aus der Klasse aufgerufen werden.
         // Die ID kommt aus dem vom Broker gesendeten Objekt.
-        String machineName = Mps.idToName(discovMachine.getId());
-        mainLog.debug(machineName);                                             // Templog
+        String machineName = discovMachine.idToNameRefbox(discovMachine.getId());
+        mainLog.debug(""+machineName);                                          // Templog
 
         // Das Objekt Maschine über den Broker enthält die Koordinaten
         // Mit der Methode fieldcommander.Zones.zoneDetector() kann die Zone herausgefunden werden. 
@@ -725,9 +728,9 @@ public class ComRefBox implements MqttCallback, Runnable
         int lampRed = (discovMachine.getLamps().isRedOn() ? 1 : 0);
         int lampOrange = (discovMachine.getLamps().isOrangeOn() ? 1 : 0);
         int lampGreen = (discovMachine.getLamps().isGreenOn() ? 1 : 0);
-        String lamps = "" + lampRed + lampOrange + lampGreen;
+        String lamps =("" + lampRed + lampOrange + lampGreen);
         String typeString = lightPatternMap.get(lamps);
-        mainLog.debug(typeString);                                              //Templog
+        mainLog.debug(""+typeString);                                           //Templog
         
         MachineReportEntry mi = MachineReportEntry
                 .newBuilder()
@@ -775,7 +778,7 @@ public class ComRefBox implements MqttCallback, Runnable
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
             discovMachine = (Mps) d;
-            sendMachines(discovMachine);
+            sendMachine = true;
             mainLog.debug("Method sendMachine is called");
         }
     }
@@ -799,7 +802,11 @@ public class ComRefBox implements MqttCallback, Runnable
     @Override
     public void run()
     {
-        mainLog.info("Broker ComRefBox: Run");
+        if (sendMachine)
+        {
+            sendMachines(discovMachine);
+            sendMachine = false;
+        }
     }
 
     public static void main(String[] args) throws AWTException
