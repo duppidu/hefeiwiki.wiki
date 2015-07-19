@@ -177,7 +177,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
                  */
                 Mps.hmMachine.put("CS1In1", Mps.hmMachine.get("CS1In"));
                 Mps.hmMachine.put("CS1In2", Mps.hmMachine.get("CS1In"));
-                Mps.hmMachine.put("CS1In3", Mps.hmMachine.get("CS1"));
+                Mps.hmMachine.put("CS1In3", Mps.hmMachine.get("CS1In"));
                 
                 Mps.hmMachine.put("CS2In1", Mps.hmMachine.get("CS2In"));
                 Mps.hmMachine.put("CS2In2", Mps.hmMachine.get("CS2In"));
