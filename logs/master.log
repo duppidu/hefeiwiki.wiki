@@ -160235,3 +160235,25 @@
 2015-07-19 02:35:53,956 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
 2015-07-19 02:35:55,003 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
 2015-07-19 02:35:56,001 DEBUG [MQTT Call: ExploControllMain] Message: Need ExploJob From Robotino 2 
+2015-07-19 02:49:09,633 DEBUG [MQTT Call: ExploControllMain] Sorted List With Fields to Explore 
+2015-07-19 02:49:09,635 DEBUG [MQTT Call: ExploControllMain] 4| 
+2015-07-19 02:49:09,635 DEBUG [MQTT Call: ExploControllMain] 9| 
+2015-07-19 02:49:09,636 DEBUG [MQTT Call: ExploControllMain] 1| 
+2015-07-19 02:49:09,636 DEBUG [MQTT Call: ExploControllMain] 14| 
+2015-07-19 02:49:09,636 DEBUG [MQTT Call: ExploControllMain] 3| 
+2015-07-19 02:49:09,636 DEBUG [MQTT Call: ExploControllMain] 5| 
+2015-07-19 02:49:09,636 DEBUG [MQTT Call: ExploControllMain] 6| 
+2015-07-19 02:49:09,636 DEBUG [MQTT Call: ExploControllMain] 19| 
+2015-07-19 02:49:09,637 DEBUG [MQTT Call: ExploControllMain] 8| 
+2015-07-19 02:49:09,637 DEBUG [MQTT Call: ExploControllMain] 10| 
+2015-07-19 02:49:09,637 DEBUG [MQTT Call: ExploControllMain] 11| 
+2015-07-19 02:49:09,637 DEBUG [MQTT Call: ExploControllMain] 12| 
+2015-07-19 02:49:09,637 DEBUG [MQTT Call: ExploControllMain] null| 
+2015-07-19 02:49:09,638 DEBUG [MQTT Call: ExploControllMain] Zones Array Handled and Emptyed 
+2015-07-19 02:49:09,638 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 4 
+2015-07-19 02:49:09,638 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-19 02:49:09,784 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 9 
+2015-07-19 02:49:09,785 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-19 02:49:09,916 DEBUG [MQTT Call: ExploControllMain] Found New Zone to Explore: 1 
+2015-07-19 02:49:09,916 DEBUG [MQTT Call: ExploControllMain] zone removed and returned 
+2015-07-19 02:49:10,033 DEBUG [MQTT Call: ExploControllMain] ActualRef: -Z1-Z14-Z3-Z4-Z5-Z6-Z19-Z8-Z9-Z10-Z11-Z12 
