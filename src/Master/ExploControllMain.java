@@ -18,12 +18,12 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
 /**
- *Die Klasse ExploControllMain dient dazu, den Robotinos
- * bei anfrage auf einem Bestimmten MQTT Topic eine neue Nummer
- * eines zu entdeckenden Feldes zuzusenden. 
- * die Felder werden der Klasse der Refbox auf einem MQTT Topic Übermittelt
- * 
- * 
+ * Die Klasse ExploControllMain dient dazu, den Robotinos bei anfrage auf einem
+ * Bestimmten MQTT Topic eine neue Nummer eines zu entdeckenden Feldes
+ * zuzusenden. die Felder werden der Klasse der Refbox auf einem MQTT Topic
+ * Übermittelt
+ *
+ *
  * @author Lukas Hofmann, Felix Bärtschi
  */
 public class ExploControllMain implements MqttCallback, Runnable {
@@ -31,6 +31,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
     private Boolean sendExploJobRobi1 = false;
     private Boolean sendExploJobRobi2 = false;
     private Boolean sendExploJobRobi3 = false;
+    private Boolean recievedZones = false;
     private String Zone;//Sendet die Anzufahrende Zone dem Robi (neuer Job)
     private String actualRef;
     private String[] actParts;
@@ -63,12 +64,12 @@ public class ExploControllMain implements MqttCallback, Runnable {
     public ExploControllMain() throws MqttException {
 
         System.out.println("-----------------------------------------------------------Start ExploControlMain-----------------------------------------------------------");
-        
-        ipMaster = "tcp://"+ main.StartUp.cfg.ipMaster + ":1883";
+
+        ipMaster = "tcp://" + main.StartUp.cfg.ipMaster + ":1883";
         ipRobi1 = "tcp://" + StartUp.cfg.ipRobi1 + ":1883";
         ipRobi2 = "tcp://" + StartUp.cfg.ipRobi2 + ":1883";
         ipRobi3 = "tcp://" + StartUp.cfg.ipRobi3 + ":1883";
-        
+
         mqttRobi1 = new MqttCom(ipRobi1, PATHMWTTUSER);
         mqttRobi2 = new MqttCom(ipRobi2, PATHMWTTUSER);
         mqttRobi3 = new MqttCom(ipRobi3, PATHMWTTUSER);
@@ -93,11 +94,11 @@ public class ExploControllMain implements MqttCallback, Runnable {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
 
         switch (topic) {
-            
+
             /**
              * Entsprechend der Zahl(Robot Nr) die auf das Topic PATHNEWEXPLOJOB
-             * gesendet wird wird das die Boolean sendExploJobRobi 1||2||3 auf true gesetzt
-             * und somit das Senden eines neuen Feldes veranlasst
+             * gesendet wird wird das die Boolean sendExploJobRobi 1||2||3 auf
+             * true gesetzt und somit das Senden eines neuen Feldes veranlasst
              */
             case PATHNEEDEXPLOJOB:
                 if (message.toString().equals("1")) {
@@ -115,16 +116,21 @@ public class ExploControllMain implements MqttCallback, Runnable {
 
                 }
                 break;
-                /**
-                 * Wird von der Refbox der String mit den Feldern, welche zu unserem Team
-                 * gehören gesendet, wird der String in ein Array aufgesplitted und dieses 
-                 * der prioritySort Methode übergeben. 
-                 */
+            /**
+             * Wird von der Refbox der String mit den Feldern, welche zu unserem
+             * Team gehören gesendet, wird der String in ein Array aufgesplitted
+             * und dieses der prioritySort Methode übergeben.
+             */
             case PATHZONE:
-                actualRef = message.toString();
-                actParts = actualRef.split("-Z");
-                prioritySort(actParts);
-                ecm.debug("ActualRef: " + actualRef);
+
+                if (!recievedZones) { 
+                    actualRef = message.toString();
+                    actParts = actualRef.split("-Z");
+                    prioritySort(actParts);
+                    recievedZones = true;
+                }
+
+                ecm.debug("MSG Refbx Zones: " + message.toString());
 
                 break;
 
@@ -147,8 +153,9 @@ public class ExploControllMain implements MqttCallback, Runnable {
     @Override
     public void run() {
         /**
-         * Wir die Boolean sendExploJobRobi1 auf true gesetzt, wird dem Robotino Nr 1 
-         * das nächste Feld zum entdecken gesendet und die Boolean wider auf false gesetzt.
+         * Wir die Boolean sendExploJobRobi1 auf true gesetzt, wird dem Robotino
+         * Nr 1 das nächste Feld zum entdecken gesendet und die Boolean wider
+         * auf false gesetzt.
          */
         if (sendExploJobRobi1)//Senden an Robi 1
         {
@@ -159,10 +166,11 @@ public class ExploControllMain implements MqttCallback, Runnable {
                 ecm.error("Exception Send Job to Robi 1", ex);
             }
         }
-        
+
         /**
-         * Wir die Boolean sendExploJobRobi2 auf true gesetzt, wird dem Robotino Nr 2 
-         * das nächste Feld zum entdecken gesendet und die Boolean wider auf false gesetzt.
+         * Wir die Boolean sendExploJobRobi2 auf true gesetzt, wird dem Robotino
+         * Nr 2 das nächste Feld zum entdecken gesendet und die Boolean wider
+         * auf false gesetzt.
          */
         if (sendExploJobRobi2)//Senden an Robi 2
         {
@@ -173,10 +181,11 @@ public class ExploControllMain implements MqttCallback, Runnable {
                 ecm.error("Exception Send Job to Robi 2", ex);
             }
         }
-        
+
         /**
-         * Wir die Boolean sendExploJobRobi3 auf true gesetzt, wird dem Robotino Nr 3 
-         * das nächste Feld zum entdecken gesendet und die Boolean wider auf false gesetzt.
+         * Wir die Boolean sendExploJobRobi3 auf true gesetzt, wird dem Robotino
+         * Nr 3 das nächste Feld zum entdecken gesendet und die Boolean wider
+         * auf false gesetzt.
          */
         if (sendExploJobRobi3)//Senden an Robi 3
         {
@@ -212,18 +221,17 @@ public class ExploControllMain implements MqttCallback, Runnable {
              * durchsucht.
              */
             for (int k = 0; k < string.length; k++) {
-                
+
                 /**
-                 * Mit diesem if wird das array nach den Zohnen abgesucht, in welchen 
-                 * mit grosser warscheinlichkeit keine Maschinen stehen werden und 
-                 * diese Themporär gespeichert
+                 * Mit diesem if wird das array nach den Zohnen abgesucht, in
+                 * welchen mit grosser warscheinlichkeit keine Maschinen stehen
+                 * werden und diese Themporär gespeichert
                  */
-                if(string[k].equals("17"))
-                {
-                    
+                if (string[k].equals("17")) {
+
                     tempZ17 = "17";
-                    string[k] = null;
-                    
+                    string[k] = "0";
+
                 }
 
                 /**
@@ -262,7 +270,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
                     }
                 }
             }
-            System.out.println("hei"+hei);
+            System.out.println("hei" + hei);
         }
         /**
          * Mit einer For-Schlaufe, wird das Array nach der Zahl 16 durchsucht.
@@ -274,16 +282,15 @@ public class ExploControllMain implements MqttCallback, Runnable {
              * durchsucht.
              */
             for (int k = 0; k < string.length; k++) {
-                
+
                 /**
-                 * Mit diesem if wird das array nach den Zohnen abgesucht, in welchen 
-                 * mit grosser warscheinlichkeit keine Maschinen stehen werden und 
-                 * diese Themporär gespeichert
+                 * Mit diesem if wird das array nach den Zohnen abgesucht, in
+                 * welchen mit grosser warscheinlichkeit keine Maschinen stehen
+                 * werden und diese Themporär gespeichert
                  */
-                if(string[k].equals("5"))
-                {
+                if (string[k].equals("5")) {
                     tempZ5 = "5";
-                    string[k] = null;
+                    string[k] = "0";
                 }
 
                 /**
@@ -314,7 +321,6 @@ public class ExploControllMain implements MqttCallback, Runnable {
                                 if (!string[j].equals("0") && !string[j].isEmpty()) {
                                     exploJobs.add(string[j]);
                                     string[j] = "0";
-                                    
 
                                 }
                             }
@@ -330,14 +336,15 @@ public class ExploControllMain implements MqttCallback, Runnable {
             ecm.debug(st + "|");
         }
         ecm.debug("Zones Array Handled and Emptyed");
-        
+
         /**
-         * Senden der ersten Jobs auf die Robotinos
-         * damit mit dem explorieren begonnen werden kann
+         * Senden der ersten Jobs auf die Robotinos damit mit dem explorieren
+         * begonnen werden kann
          */
         mqttRobi1.sendString(PATHNEWEXPLOJOB, jobHandler());
         mqttRobi2.sendString(PATHNEWEXPLOJOB, jobHandler());
         mqttRobi3.sendString(PATHNEWEXPLOJOB, jobHandler());
+        
     }
 
     /**
@@ -365,22 +372,21 @@ public class ExploControllMain implements MqttCallback, Runnable {
         ExploControllMain ex = new ExploControllMain();
 
         //System.out.println("Variabeltest: " + ex.sendExploJobRobi1);
-       // MqttCom mqttMaster = new MqttCom("tcp://172.20.0.2:1883", "ExploControllMainMain");
+        // MqttCom mqttMaster = new MqttCom("tcp://172.20.0.2:1883", "ExploControllMainMain");
         //MqttCom mqttcLocal = new MqttCom("tcp://172.20.1.1:1883", "ExploControllMainMain");
-        
         //mqttMaster.sendString("/field/refbox/zones", "-Z1-Z2-Z3-Z16-Z21-Z15-Z4");//Zonen von Refbox
         /**
-        Thread.sleep(2000);
-
-        mqttMaster.sendString("/field/explo/getjob", "1");
-
-        Thread.sleep(2000);
-
-        mqttMaster.sendString("/field/explo/getjob", "1");
-
-        Thread.sleep(2000);
-
-        mqttMaster.sendString("/field/explo/getjob", "1");  **/
-
+         * Thread.sleep(2000);
+         *
+         * mqttMaster.sendString("/field/explo/getjob", "1");
+         *
+         * Thread.sleep(2000);
+         *
+         * mqttMaster.sendString("/field/explo/getjob", "1");
+         *
+         * Thread.sleep(2000);
+         *
+         * mqttMaster.sendString("/field/explo/getjob", "1");  *
+         */
     }
 }
