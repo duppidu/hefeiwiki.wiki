@@ -409,7 +409,7 @@ public class ComRefBox implements MqttCallback, Runnable
                     // Private Peer created, so start the beaconThread
                     SendBeacon beaconThread = new SendBeacon();
                     beaconThread.setName("ComRefBox_Beacon_Thread");
-                    beaconThread.start();
+                    beaconThread.start();               
                 }
             }
         } catch (InvalidProtocolBufferException | MqttException e)
