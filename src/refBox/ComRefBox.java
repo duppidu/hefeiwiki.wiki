@@ -632,7 +632,7 @@ public class ComRefBox implements MqttCallback, Runnable
         // Da die Methode idToName statisch ist muss sie direkt aus der Klasse aufgerufen werden.
         // Die ID kommt aus dem vom Broker gesendeten Objekt.
         String machineName = Mps.idToName(discovMachine.getId());
-        mainLog.debug(machineName);                                             // Templog
+        mainLog.debug(""+machineName);                                          // Templog
 
         // Das Objekt Maschine über den Broker enthält die Koordinaten
         // Mit der Methode fieldcommander.Zones.zoneDetector() kann die Zone herausgefunden werden. 
@@ -726,7 +726,7 @@ public class ComRefBox implements MqttCallback, Runnable
         int lampGreen = (discovMachine.getLamps().isGreenOn() ? 1 : 0);
         String lamps = "" + lampRed + lampOrange + lampGreen;
         String typeString = lightPatternMap.get(lamps);
-        mainLog.debug(typeString);                                              //Templog
+        mainLog.debug(""+typeString);                                           //Templog
         
         MachineReportEntry mi = MachineReportEntry
                 .newBuilder()
