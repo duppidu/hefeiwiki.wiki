@@ -356,16 +356,32 @@ public class StateMachine implements Runnable, MqttCallback
                     {
                         Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                     }
-                    if ((actual.getX()<2 || actual.getX()>4) && (actual.getY()>1.5))
+                    if (StartUp.cfg.teamColor.equals("Magenta"))
                     {
-                        try
+                        if ((actual.getX() > -2 || actual.getX() < -4) && (actual.getY() > 1.5))
                         {
-                            mqttGeneral.sendString(PATHONFIELD, "" + roboNr);
-                        } catch (MqttException ex)
-                        {
-                            Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                            try
+                            {
+                                mqttGeneral.sendString(PATHONFIELD, "" + roboNr);
+                            } catch (MqttException ex)
+                            {
+                                Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                            }
+                            subState = "Explo";
                         }
-                        subState = "Explo";
+                    } else
+                    {
+                        if ((actual.getX() < 2 || actual.getX() > 4) && (actual.getY() > 1.5))
+                        {
+                            try
+                            {
+                                mqttGeneral.sendString(PATHONFIELD, "" + roboNr);
+                            } catch (MqttException ex)
+                            {
+                                Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                            }
+                            subState = "Explo";
+                        }
                     }
                     System.out.println("StartExplo");
                 }
