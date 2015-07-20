@@ -10,9 +10,7 @@ import comm.MqttCom;
 import drive.Coord;
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-import main.StartUp;
+ import main.StartUp;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -341,7 +339,7 @@ public class StateMachine implements Runnable, MqttCallback
                     smLog.error("no sleep", ex);
                 }
             }
-            Coord target = new Coord(actual.getX(), (actual.getY() + 1.5), actual.getPhi());
+            Coord target = new Coord(actual.getX(), (actual.getY() + 2.5), actual.getPhi());
             {
                 try
                 {
@@ -358,7 +356,7 @@ public class StateMachine implements Runnable, MqttCallback
             subState = "StartExplo";
             break;
             case "StartExplo":
-                if (actual.getY() > 0.5)
+                if (!z.zoneDetector(actual).equals("Z5") && !z.zoneDetector(actual).equals("Z17"))
                 {
                     try
                     {

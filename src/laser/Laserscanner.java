@@ -103,7 +103,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             prop.loadFromXML(fis1);
             laserShift = Integer.valueOf(prop.getProperty("laserShift"));
             mqttLocal = new MqttCom(BROKERLOCIP, CLIENTID);
-            
+
             mqttLocal.setCallback(this, PATHACTZONE);
         } catch (IOException | InterruptedException | MqttException ex)
         {
@@ -221,7 +221,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                         line.getStartReflection().getPoint().y = line.getStartReflection().getPoint().y + laserShift;
 
                         //Berechnet die Länge der Linien mithilfe von Phytagoras
-                        x = line.getEndReflection(). getPoint().x - line.getStartReflection().getPoint().x;
+                        x = line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x;
                         y = line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y;
                         x = (int) Math.pow(x, 2);
                         y = (int) Math.pow(y, 2);
@@ -323,25 +323,25 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         int tmpx, tmpy, x, y, tmp;
         boolean outOfZone;
         /*String actZone = null;
-        String[] actZones = actParts;
+         String[] actZones = actParts;
         
-        //Übernimmt je nach Robotinonummer ein anderes Feld
-        switch (StartUp.cfg.roboNr)
-        {
-            case 1:
-                actZone = actZones[0 + cntMachine];
-                break;
-            case 2:
-                actZone = actZones[4 + cntMachine];
-                break;
-            case 3:
-                actZone = actZones[8 + cntMachine];
-                break;
-            default:
-                System.out.println("Fail! I am no Robi like 1-3!");
-                break;
-        }
-        actZone = "Z" + actZone;*/
+         //Übernimmt je nach Robotinonummer ein anderes Feld
+         switch (StartUp.cfg.roboNr)
+         {
+         case 1:
+         actZone = actZones[0 + cntMachine];
+         break;
+         case 2:
+         actZone = actZones[4 + cntMachine];
+         break;
+         case 3:
+         actZone = actZones[8 + cntMachine];
+         break;
+         default:
+         System.out.println("Fail! I am no Robi like 1-3!");
+         break;
+         }
+         actZone = "Z" + actZone;*/
         System.out.println("Zielzone: " + actZone);
         //Berechnung des Mittelpunktes von der Maschine
         tmpx = (line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x) / 2;
@@ -369,9 +369,9 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         /*Rechnet den berechneten Punkt auf das absolute Koordinatenfeld um und
          überprüft mit dem zoneDetector ob der Punkt im richtigen Feld liegt.
          */
-        Coord test=calcPointField(targetPoint, middlePoint, actual);
-        System.out.println("Berechnete Zone: "+zo.zoneDetector(test));
-        if (actZone.equals(zo.zoneDetector(test)))
+        Coord pointOnField = calcPointField(targetPoint, middlePoint, actual, true);
+        System.out.println("Berechnete Zone: " + zo.zoneDetector(pointOnField));
+        if (actZone.equals(zo.zoneDetector(pointOnField)))
         {
             outOfZone = false;
         } else
@@ -392,7 +392,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
      * @param actualPos
      * @return die berechnete Koordinate auf dem Spielfeld
      */
-    public Coord calcPointField(Point targetPoint, Point middlePoint, Coord actualPos)
+    public Coord calcPointField(Point targetPoint, Point middlePoint, Coord actualPos, boolean middle)
     {
         double actX, actY, actPhi, tX, tY, mX, mY, phi = 0, tmpT, tmpM;
         actX = actualPos.getX();
@@ -440,8 +440,13 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         {
             phi = 360 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
         }
-        return new Coord(tX, tY, phi);
-
+        if (middle)
+        {
+            return new Coord(mX, tX, phi);
+        } else
+        {
+            return new Coord(tX, tY, phi);
+        }
     }
 
     /**
@@ -543,18 +548,18 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     @Override
     public void connectionLost(Throwable thrwbl)
     {
-        
+
     }
 
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception
     {
-        actZone="Z"+message.toString();
+        actZone = "Z" + message.toString();
     }
 
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
     {
-        
+
     }
 }
