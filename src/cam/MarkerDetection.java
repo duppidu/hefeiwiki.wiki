@@ -32,7 +32,7 @@ public class MarkerDetection implements Runnable
     private String DataName = "/home/robotino/alvar-2.0.0-sdk-linux64-gcc44/bin/MachineID.txt"; //Path to the file which will be read out
     private String PathToProgram = "/home/robotino/alvar-2.0.0-sdk-linux64-gcc44/bin/"; //Path to the C++ program
     private String machineID; //Saved Machine ID as String
-    private String timeOutMessage = "MarkerDetection Timeout";
+    private String timeOutMessage = "Timeout";
     private int detectionCount = 0;
     private static final int TIMEOUTCOUNT = 15;
     private int machineIDInt; //Saved Machine ID as Int
