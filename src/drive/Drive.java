@@ -754,7 +754,7 @@ public class Drive implements MqttCallback
             done = "noLine";
         } else
         {
-            setTarget(ls.calcPointField(targetPoint, middlePoint, actual, false));
+            setTarget(ls.calcPointField(targetPoint, middlePoint, actual));
             done = "detected";
         }
         return done;

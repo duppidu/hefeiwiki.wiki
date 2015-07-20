@@ -809,6 +809,7 @@ public class ComRefBox implements MqttCallback, Runnable
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
             tempMachine = (Mps) d;
+                System.out.println("--------------------------------------------------------------------------------" + tempMachine.toString());
             int id = tempMachine.getId();
             if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50 || id == 49 || id == 81)
             {
@@ -872,7 +873,6 @@ public class ComRefBox implements MqttCallback, Runnable
         if (temp)
         {
             sendMachines(discovMachine);
-                System.out.println("--------------------------------------------------------------------------------" + discovMachine.toString());
             temp = false;
         }
         if (sendMachine && gamePhase.equals("EXPLORATION"))
