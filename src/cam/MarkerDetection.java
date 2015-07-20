@@ -34,7 +34,7 @@ public class MarkerDetection implements Runnable
     private String machineID; //Saved Machine ID as String
     private String timeOutMessage = "MarkerDetection Timeout";
     private int detectionCount = 0;
-    private static final int TIMEOUTCOUNT = 10;
+    private static final int TIMEOUTCOUNT = 15;
     private int machineIDInt; //Saved Machine ID as Int
     private boolean foundMarker = false; //triggerVariable
     private Process proc; //Process of the  C++ program
@@ -105,7 +105,8 @@ public class MarkerDetection implements Runnable
     {
 
         System.out.println("Looking for Marker...");
-
+        detectionCount++;
+        
         if (f.exists() == true) //Detects if the file of the C++ program exists 
         {
             BufferedReader br = null;
@@ -197,7 +198,7 @@ public class MarkerDetection implements Runnable
             if (proc.isAlive()) //checks if the process is still running
             {
                 detection();
-                detectionCount++;
+                
             } else
             {
                 System.out.println("Error: C++ program not started!");
