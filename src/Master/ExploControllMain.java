@@ -87,7 +87,6 @@ public class ExploControllMain implements MqttCallback, Runnable {
         }
         //Scheduler im allgemeinen Pool starten.
         Main.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
-        ecm.debug(main.StartUp.cfg.teamColor);
     }
 
     @Override
@@ -124,15 +123,14 @@ public class ExploControllMain implements MqttCallback, Runnable {
              */
             case PATHZONE:
 
-                if (!recievedZones) { 
+                if (!recievedZones) {
                     actualRef = message.toString();
                     actParts = actualRef.split("-Z");
                     prioritySort(actParts);
                     recievedZones = true;
-                    ecm.debug("MSG Refbx Zones: " + message.toString());
                 }
 
-
+                ecm.debug("MSG Refbx Zones: " + message.toString());
 
                 break;
 
@@ -144,7 +142,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
 
     @Override
     public void connectionLost(Throwable thrwbl) {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        //throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     @Override
@@ -215,7 +213,9 @@ public class ExploControllMain implements MqttCallback, Runnable {
          * Überprüft
          */
         int hei = 0;
+        String tempZ4 = null;
         String tempZ5 = null;
+        String tempZ16 = null;
         String tempZ17 = null;
         if (main.StartUp.cfg.teamColor.equals("Magenta")) {
             /**
@@ -232,7 +232,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
                 if (string[k].equals("17")) {
 
                     tempZ17 = "17";
-                    string[k] = "0";
+                    //string[k] = "0";
 
                 }
 
@@ -241,7 +241,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
                  * hinzugefügt und der Arrayplatz mit 0 überschrieben.
                  */
                 if (string[k].equals("16")) {
-                    exploJobs.add(string[k]);
+                    tempZ16 = "16";
                     string[k] = "0";
 
                     /**
@@ -267,18 +267,14 @@ public class ExploControllMain implements MqttCallback, Runnable {
                                     hei++;
                                 }
                             }
-                            exploJobs.add(tempZ17);
+                            //exploJobs.add(tempZ17);
+                            exploJobs.add(tempZ16);
                         }
                     }
                 }
             }
-            System.out.println("hei" + hei);
         }
-        /**
-         * Mit einer For-Schlaufe, wird das Array nach der Zahl 16 durchsucht.
-         */
         if (main.StartUp.cfg.teamColor.equals("Cyan")) {
-
             /**
              * Mit einer For-Schlaufe, wird das Array nach der Zahl 16
              * durchsucht.
@@ -291,8 +287,10 @@ public class ExploControllMain implements MqttCallback, Runnable {
                  * werden und diese Themporär gespeichert
                  */
                 if (string[k].equals("5")) {
+
                     tempZ5 = "5";
-                    string[k] = "0";
+                    //string[k] = "0";
+
                 }
 
                 /**
@@ -300,7 +298,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
                  * hinzugefügt und der Arrayplatz mit 0 überschrieben.
                  */
                 if (string[k].equals("4")) {
-                    exploJobs.add(string[k]);
+                    tempZ4 = "4";
                     string[k] = "0";
 
                     /**
@@ -323,19 +321,21 @@ public class ExploControllMain implements MqttCallback, Runnable {
                                 if (!string[j].equals("0") && !string[j].isEmpty()) {
                                     exploJobs.add(string[j]);
                                     string[j] = "0";
-
+                                    hei++;
                                 }
                             }
-                            exploJobs.add(tempZ5);
+                            //exploJobs.add("5");
+                            exploJobs.add(tempZ4);
                         }
                     }
                 }
             }
+            System.out.println("hei" + hei);
         }
         //Debug meldungen mit der Reihenfolge der Felder in der Liste
         ecm.debug("Sorted List With Fields to Explore");
         for (String st : exploJobs) {
-            ecm.debug(st + "|");
+            ecm.debug("Map: "+ st);
         }
         ecm.debug("Zones Array Handled and Emptyed");
 
@@ -346,7 +346,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
         mqttRobi1.sendString(PATHNEWEXPLOJOB, jobHandler());
         mqttRobi2.sendString(PATHNEWEXPLOJOB, jobHandler());
         mqttRobi3.sendString(PATHNEWEXPLOJOB, jobHandler());
-        
+
     }
 
     /**
@@ -388,7 +388,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
          *
          * Thread.sleep(2000);
          *
-         * mqttMaster.sendString("/field/explo/getjob", "1");  *
+         * mqttMaster.sendString("/field/explo/getjob", "1"); *
          */
     }
 }
