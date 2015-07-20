@@ -142,7 +142,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
             try {
                 
                 saveMachine();//Speichern der Maschine.
-                ExLocLog.debug("Saved A Machine into the Map  ID In: " + idNr + "|ID Out: " + (idNr + 1) + " |CoordIn: " + coordIn.toString() + " |CoordOut: " + coordOut.toString() + " |Lamps: " + lamps.toString());
+                ExLocLog.debug("Saved A Machine into the Map  ID In: " + idNr + "|ID Out: " + (idNr - 1) + " |CoordIn: " + coordIn.toString() + " |CoordOut: " + coordOut.toString() + " |Lamps: " + lamps.toString());
                 sendM = false;
             } catch (MqttException ex) {
                 ExLocLog.error("MQTT Exception SaveMachine ", ex);
