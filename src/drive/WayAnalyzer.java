@@ -192,6 +192,7 @@ public class WayAnalyzer implements Runnable, MqttCallback
         // routeBlocked();//Aufruf der Methode der welche die direkte Bahn Analysiert
         smallestLaserValueLeft = 65000;//Hochsetzen des linken Laservergleichswertes, damit ie kleinste Messung korrekt wird
         smallestLaserValueRight = 65000;//Hochsetzen des rechten Laservergleichswertes, damit ie kleinste Messung korrekt wird
+//        System.out.println("-------------------------------------------------------------------------"+sensor0.distance());
         if (Drive.actual.getY() > 0)
         {
             avoidingDetector();//Aufruf des Detectors für die Ausweichrichtung

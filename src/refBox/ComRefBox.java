@@ -738,9 +738,13 @@ public class ComRefBox implements MqttCallback, Runnable
         // Das Objekt Maschine über den Broker sendet das Lichtmuster der Maschine
         // Mit einer verkürzten Ifelse-Abfrage wird der Boolean in ein Int geparst.
         int lampRed = (discovMachine.getLamps().isRedOn() ? 1 : 0);
+        System.out.println(discovMachine.getLamps().isRedOn());
         int lampOrange = (discovMachine.getLamps().isOrangeOn() ? 1 : 0);
+        System.out.println(discovMachine.getLamps().isOrangeOn());
         int lampGreen = (discovMachine.getLamps().isGreenOn() ? 1 : 0);
-        String lamps = ("" + lampRed + lampOrange + lampGreen);
+        System.out.println(discovMachine.getLamps().isGreenOn());
+//        String lamps = ("" + lampRed + lampOrange + lampGreen);
+        String lamps = ("");
         String typeString = lightPatternMap.get(lamps);
         if(typeString==null)
         {
@@ -764,6 +768,8 @@ public class ComRefBox implements MqttCallback, Runnable
                 .setType(typeString)
                 .setZone(machineZone)
                 .build();
+        
+            sendMachine = true;
         }
         machineLog.debug("Send machine to refbox. Name: " + machineName + "Type: " + typeString + "Zone: " + machineZone);
 
@@ -803,7 +809,6 @@ public class ComRefBox implements MqttCallback, Runnable
             Serializable d = (Serializable) o.readObject();
             discovMachine = (Mps) d;
             temp = true;
-            sendMachine=true;
             mainLog.debug("Method sendMachine is called");
         }
     }
