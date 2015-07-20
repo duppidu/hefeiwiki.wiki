@@ -65,7 +65,14 @@ public class Zones
     
      
    
-
+/**
+ * Uebergabewert Coord
+ * Rückgabewert Zone als String
+ * Die Felder werden  mit Hilfe von den statisch einprogrammierten Zonen
+ * die in dem Array coord hiterlegt sind.
+ * @param coord
+ * @return 
+ */
      public String zoneDetector(Coord coord)
     {
         
