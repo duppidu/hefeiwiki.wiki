@@ -178,8 +178,8 @@ public class Zones
     public static void main(String[] args)
     {
         Zones z=new Zones();
-        System.out.println(z.zoneDetector(new Coord(32,32,32)));
-        z.zoneDetector(new Coord(32,32,32));
+        System.out.println(z.zoneDetector(new Coord(2,2,32)));
+       
         
     }
 

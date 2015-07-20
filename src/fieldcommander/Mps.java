@@ -150,11 +150,11 @@ public class Mps implements Serializable
                 break;
             case 81:
             case 49:
-                IdToName = "DSIn";
+                IdToName = "DSOut";
                 break;
             case 82:
             case 50:
-                IdToName = "DSOut";
+                IdToName = "DSIn";
                 break;
             default:
                 IdToName = null;
