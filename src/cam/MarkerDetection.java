@@ -32,9 +32,9 @@ public class MarkerDetection implements Runnable
     private String DataName = "/home/robotino/alvar-2.0.0-sdk-linux64-gcc44/bin/MachineID.txt"; //Path to the file which will be read out
     private String PathToProgram = "/home/robotino/alvar-2.0.0-sdk-linux64-gcc44/bin/"; //Path to the C++ program
     private String machineID; //Saved Machine ID as String
-    private String timeOutMessage = "MarkerDetection Timeout";
+    private String timeOutMessage = "Timeout";
     private int detectionCount = 0;
-    private static final int TIMEOUTCOUNT = 10;
+    private static final int TIMEOUTCOUNT = 15;
     private int machineIDInt; //Saved Machine ID as Int
     private boolean foundMarker = false; //triggerVariable
     private Process proc; //Process of the  C++ program
@@ -105,7 +105,8 @@ public class MarkerDetection implements Runnable
     {
 
         System.out.println("Looking for Marker...");
-
+        detectionCount++;
+        
         if (f.exists() == true) //Detects if the file of the C++ program exists 
         {
             BufferedReader br = null;
@@ -135,10 +136,13 @@ public class MarkerDetection implements Runnable
             }
 
             /**
-             * As soon as the triggervariable has been triggered, the ID will bi
+             * As soon as the triggervariable has been triggered and the ID is right, the ID will bi
              * sent to the MQTT Broker
              */
-            if (foundMarker == true)
+            if (foundMarker == true && (machineIDInt == 1 ||machineIDInt == 2 ||machineIDInt == 17 ||machineIDInt == 18 ||machineIDInt == 33 ||machineIDInt == 34 ||
+                    machineIDInt == 117 ||machineIDInt == 118 ||machineIDInt == 65 ||machineIDInt == 66 ||machineIDInt == 81 ||machineIDInt == 82 ||
+                    machineIDInt == 97 ||machineIDInt == 98 ||machineIDInt == 113 ||machineIDInt == 114 ||machineIDInt == 129 ||machineIDInt == 130 ||
+                    machineIDInt == 145 ||machineIDInt == 146 ||machineIDInt == 161 ||machineIDInt == 162 ||machineIDInt == 49 ||machineIDInt == 50 ))
             {
 
                 try
@@ -156,8 +160,8 @@ public class MarkerDetection implements Runnable
             }
         } else
         {
-            System.out.println("File not found");
-
+            System.out.println("File not found or wrong Marker");
+            System.out.println(machineID);
             proc.destroy(); //Shut down the C++ Programm
             f.delete(); //Deletes the file with the ID (Safety-> see documentation)
             startDetection();
@@ -194,7 +198,7 @@ public class MarkerDetection implements Runnable
             if (proc.isAlive()) //checks if the process is still running
             {
                 detection();
-                detectionCount++;
+                
             } else
             {
                 System.out.println("Error: C++ program not started!");

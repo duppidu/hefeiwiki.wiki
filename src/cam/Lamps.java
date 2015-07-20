@@ -9,7 +9,12 @@ import java.io.Serializable;
  */
 public class Lamps implements Serializable
 {
-    boolean redOn, redFlashing, orangeOn, orangeFlashing, greenOn, greenFlashing;
+    boolean redOn = false,
+            redFlashing = false,
+            orangeOn = false,
+            orangeFlashing = false,
+            greenOn = false,
+            greenFlashing = false;
     String status = "status unknown";
 
     /**
@@ -160,55 +165,45 @@ public class Lamps implements Serializable
     {
         return greenFlashing;
     }
-/**
- * Gibt den Status der Maschine zurück der über die Lampenerkennung ermittelt wurde
- * @return String mit dem Status der Maschine
- */
+
+    /**
+     * Gibt den Status der Maschine zurück der über die Lampenerkennung
+     * ermittelt wurde
+     *
+     * @return String mit dem Status der Maschine
+     */
     public String getStatus()
     {
-        
+
         //Die Maschine ist Hardware technisch offline und muss von einem Verantwortlichen resetet werden
-        
         if (redOn == false && redFlashing == false && orangeOn == false && orangeFlashing == false && greenOn == false && greenFlashing == false)
         {
             status = "offline";
-        }
-
-        //Die Maschine ist ausser Betrieb
+        } //Die Maschine ist ausser Betrieb
         else if (redOn == true)
         {
             status = "outOfOrder";
-        }
-        
-        //Die Maschine ist bereit und funktioniert
+        } //Die Maschine ist bereit und funktioniert
         else if (greenOn == true)
         {
             status = "ready";
-        }
-        
-        //Die Maschine hat einen Befehl erhalten und akzeptiert
+        } //Die Maschine hat einen Befehl erhalten und akzeptiert
         else if (greenFlashing == true)
         {
             status = "accepted";
-        }
-        
-        //Die Maschine ist beschäftigt
+        } //Die Maschine ist beschäftigt
         else if (orangeOn == true)
         {
             status = "busy";
-        }
-        
-        //Die Maschine ist defekt
+        } //Die Maschine ist defekt
         else if (redFlashing == true && orangeFlashing == true)
         {
             status = "broken";
-        }
-        
-        //Das erkannte Bild ist in der Produktion nicht möglich zu erhalten
+        } //Das erkannte Bild ist in der Produktion nicht möglich zu erhalten
         //Falls dies doch erkannt wird traf ein Fehler bei der Dedektierung ein.
         else
         {
-            status="notPosible";
+            status = "notPosible";
         }
         return status;
     }

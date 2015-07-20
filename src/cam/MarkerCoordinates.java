@@ -58,8 +58,12 @@ public class MarkerCoordinates
           } catch (InterruptedException ex)
           {
             System.out.println("Error start C++ program!");
+            proc.destroy(); //Shut down the C++ Programm
+                f.delete(); //Deletes the file with the ID (Safety-> see documentation)
+                startCoordinateDetection();
           }
       }
+    
 /**
  * Method to terminate everything of this program
  */
@@ -97,10 +101,13 @@ public class MarkerCoordinates
                     System.out.println(tagCoordinatesXDouble);
                     foundMarker = true;//Set trigger
                   }
-              } catch (FileNotFoundException ex)
+              } 
+            catch (FileNotFoundException ex)
               {
-                Logger.getLogger(MarkerDetection.class.getName()).log(Level.SEVERE, null, ex);
-              } finally
+                  System.out.println("Tag found but no file generatet");
+                tagCoordinatesXDouble = 0;
+              }
+            finally
               {
                 try
                   {
@@ -117,9 +124,9 @@ public class MarkerCoordinates
         {
             System.out.println("File not found");
             tagCoordinatesXDouble = 0;
-            proc.destroy(); //Shut down the C++ Programm
+         /*   proc.destroy(); //Shut down the C++ Programm
                 f.delete(); //Deletes the file with the ID (Safety-> see documentation)
-                startCoordinateDetection();
+                startCoordinateDetection();*/
         }
         return tagCoordinatesXDouble; //Returns the Coordinates for another class
       }

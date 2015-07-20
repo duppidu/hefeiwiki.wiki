@@ -194,7 +194,6 @@ public class WayAnalyzer implements Runnable, MqttCallback
         smallestLaserValueRight = 65000;//Hochsetzen des rechten Laservergleichswertes, damit ie kleinste Messung korrekt wird
         if (Drive.actual.getY() > 0)
         {
-            System.out.println("HAALLLOOOO");
             avoidingDetector();//Aufruf des Detectors für die Ausweichrichtung
         }
     }

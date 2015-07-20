@@ -156,15 +156,6 @@ public final class GameStateProtos {
      */
     com.google.protobuf.ByteString
         getTeamMagentaBytes();
-
-    /**
-     * <code>optional .llsf_msgs.GameState.RefBoxMode refbox_mode = 7 [default = STANDALONE];</code>
-     */
-    boolean hasRefboxMode();
-    /**
-     * <code>optional .llsf_msgs.GameState.RefBoxMode refbox_mode = 7 [default = STANDALONE];</code>
-     */
-    org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode getRefboxMode();
   }
   /**
    * Protobuf type {@code llsf_msgs.GameState}
@@ -262,17 +253,6 @@ public final class GameStateProtos {
               com.google.protobuf.ByteString bs = input.readBytes();
               bitField0_ |= 0x00000010;
               teamCyan_ = bs;
-              break;
-            }
-            case 56: {
-              int rawValue = input.readEnum();
-              org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode value = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode.valueOf(rawValue);
-              if (value == null) {
-                unknownFields.mergeVarintField(7, rawValue);
-              } else {
-                bitField0_ |= 0x00000080;
-                refboxMode_ = value;
-              }
               break;
             }
             case 64: {
@@ -532,18 +512,6 @@ public final class GameStateProtos {
        * <code>POST_GAME = 40;</code>
        */
       POST_GAME(4, 40),
-      /**
-       * <code>OPEN_CHALLENGE = 1000;</code>
-       */
-      OPEN_CHALLENGE(5, 1000),
-      /**
-       * <code>NAVIGATION_CHALLENGE = 1001;</code>
-       */
-      NAVIGATION_CHALLENGE(6, 1001),
-      /**
-       * <code>WHACK_A_MOLE_CHALLENGE = 1002;</code>
-       */
-      WHACK_A_MOLE_CHALLENGE(7, 1002),
       ;
 
       /**
@@ -566,18 +534,6 @@ public final class GameStateProtos {
        * <code>POST_GAME = 40;</code>
        */
       public static final int POST_GAME_VALUE = 40;
-      /**
-       * <code>OPEN_CHALLENGE = 1000;</code>
-       */
-      public static final int OPEN_CHALLENGE_VALUE = 1000;
-      /**
-       * <code>NAVIGATION_CHALLENGE = 1001;</code>
-       */
-      public static final int NAVIGATION_CHALLENGE_VALUE = 1001;
-      /**
-       * <code>WHACK_A_MOLE_CHALLENGE = 1002;</code>
-       */
-      public static final int WHACK_A_MOLE_CHALLENGE_VALUE = 1002;
 
 
       public final int getNumber() { return value; }
@@ -589,9 +545,6 @@ public final class GameStateProtos {
           case 20: return EXPLORATION;
           case 30: return PRODUCTION;
           case 40: return POST_GAME;
-          case 1000: return OPEN_CHALLENGE;
-          case 1001: return NAVIGATION_CHALLENGE;
-          case 1002: return WHACK_A_MOLE_CHALLENGE;
           default: return null;
         }
       }
@@ -641,97 +594,6 @@ public final class GameStateProtos {
       }
 
       // @@protoc_insertion_point(enum_scope:llsf_msgs.GameState.Phase)
-    }
-
-    /**
-     * Protobuf enum {@code llsf_msgs.GameState.RefBoxMode}
-     */
-    public enum RefBoxMode
-        implements com.google.protobuf.ProtocolMessageEnum {
-      /**
-       * <code>STANDALONE = 0;</code>
-       */
-      STANDALONE(0, 0),
-      /**
-       * <code>MASTER = 1;</code>
-       */
-      MASTER(1, 1),
-      /**
-       * <code>SLAVE = 2;</code>
-       */
-      SLAVE(2, 2),
-      ;
-
-      /**
-       * <code>STANDALONE = 0;</code>
-       */
-      public static final int STANDALONE_VALUE = 0;
-      /**
-       * <code>MASTER = 1;</code>
-       */
-      public static final int MASTER_VALUE = 1;
-      /**
-       * <code>SLAVE = 2;</code>
-       */
-      public static final int SLAVE_VALUE = 2;
-
-
-      public final int getNumber() { return value; }
-
-      public static RefBoxMode valueOf(int value) {
-        switch (value) {
-          case 0: return STANDALONE;
-          case 1: return MASTER;
-          case 2: return SLAVE;
-          default: return null;
-        }
-      }
-
-      public static com.google.protobuf.Internal.EnumLiteMap<RefBoxMode>
-          internalGetValueMap() {
-        return internalValueMap;
-      }
-      private static com.google.protobuf.Internal.EnumLiteMap<RefBoxMode>
-          internalValueMap =
-            new com.google.protobuf.Internal.EnumLiteMap<RefBoxMode>() {
-              public RefBoxMode findValueByNumber(int number) {
-                return RefBoxMode.valueOf(number);
-              }
-            };
-
-      public final com.google.protobuf.Descriptors.EnumValueDescriptor
-          getValueDescriptor() {
-        return getDescriptor().getValues().get(index);
-      }
-      public final com.google.protobuf.Descriptors.EnumDescriptor
-          getDescriptorForType() {
-        return getDescriptor();
-      }
-      public static final com.google.protobuf.Descriptors.EnumDescriptor
-          getDescriptor() {
-        return org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.getDescriptor().getEnumTypes().get(3);
-      }
-
-      private static final RefBoxMode[] VALUES = values();
-
-      public static RefBoxMode valueOf(
-          com.google.protobuf.Descriptors.EnumValueDescriptor desc) {
-        if (desc.getType() != getDescriptor()) {
-          throw new java.lang.IllegalArgumentException(
-            "EnumValueDescriptor is not for this type.");
-        }
-        return VALUES[desc.getIndex()];
-      }
-
-      private final int index;
-      private final int value;
-
-      private RefBoxMode(int index, int value) {
-        this.index = index;
-        this.value = value;
-      }
-
-      // @@protoc_insertion_point(enum_scope:llsf_msgs.GameState.RefBoxMode)
     }
 
     private int bitField0_;
@@ -968,21 +830,6 @@ public final class GameStateProtos {
       }
     }
 
-    public static final int REFBOX_MODE_FIELD_NUMBER = 7;
-    private org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode refboxMode_;
-    /**
-     * <code>optional .llsf_msgs.GameState.RefBoxMode refbox_mode = 7 [default = STANDALONE];</code>
-     */
-    public boolean hasRefboxMode() {
-      return ((bitField0_ & 0x00000080) == 0x00000080);
-    }
-    /**
-     * <code>optional .llsf_msgs.GameState.RefBoxMode refbox_mode = 7 [default = STANDALONE];</code>
-     */
-    public org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode getRefboxMode() {
-      return refboxMode_;
-    }
-
     private void initFields() {
       gameTime_ = org.robocup_logistics.llsf_msgs.TimeProtos.Time.getDefaultInstance();
       state_ = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.State.INIT;
@@ -991,7 +838,6 @@ public final class GameStateProtos {
       teamCyan_ = "";
       pointsMagenta_ = 0;
       teamMagenta_ = "";
-      refboxMode_ = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode.STANDALONE;
     }
     private byte memoizedIsInitialized = -1;
     public final boolean isInitialized() {
@@ -1037,9 +883,6 @@ public final class GameStateProtos {
       if (((bitField0_ & 0x00000010) == 0x00000010)) {
         output.writeBytes(6, getTeamCyanBytes());
       }
-      if (((bitField0_ & 0x00000080) == 0x00000080)) {
-        output.writeEnum(7, refboxMode_.getNumber());
-      }
       if (((bitField0_ & 0x00000020) == 0x00000020)) {
         output.writeUInt32(8, pointsMagenta_);
       }
@@ -1074,10 +917,6 @@ public final class GameStateProtos {
       if (((bitField0_ & 0x00000010) == 0x00000010)) {
         size += com.google.protobuf.CodedOutputStream
           .computeBytesSize(6, getTeamCyanBytes());
-      }
-      if (((bitField0_ & 0x00000080) == 0x00000080)) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeEnumSize(7, refboxMode_.getNumber());
       }
       if (((bitField0_ & 0x00000020) == 0x00000020)) {
         size += com.google.protobuf.CodedOutputStream
@@ -1223,8 +1062,6 @@ public final class GameStateProtos {
         bitField0_ = (bitField0_ & ~0x00000020);
         teamMagenta_ = "";
         bitField0_ = (bitField0_ & ~0x00000040);
-        refboxMode_ = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode.STANDALONE;
-        bitField0_ = (bitField0_ & ~0x00000080);
         return this;
       }
 
@@ -1285,10 +1122,6 @@ public final class GameStateProtos {
           to_bitField0_ |= 0x00000040;
         }
         result.teamMagenta_ = teamMagenta_;
-        if (((from_bitField0_ & 0x00000080) == 0x00000080)) {
-          to_bitField0_ |= 0x00000080;
-        }
-        result.refboxMode_ = refboxMode_;
         result.bitField0_ = to_bitField0_;
         onBuilt();
         return result;
@@ -1329,9 +1162,6 @@ public final class GameStateProtos {
           bitField0_ |= 0x00000040;
           teamMagenta_ = other.teamMagenta_;
           onChanged();
-        }
-        if (other.hasRefboxMode()) {
-          setRefboxMode(other.getRefboxMode());
         }
         this.mergeUnknownFields(other.getUnknownFields());
         return this;
@@ -1922,41 +1752,6 @@ public final class GameStateProtos {
   }
   bitField0_ |= 0x00000040;
         teamMagenta_ = value;
-        onChanged();
-        return this;
-      }
-
-      private org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode refboxMode_ = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode.STANDALONE;
-      /**
-       * <code>optional .llsf_msgs.GameState.RefBoxMode refbox_mode = 7 [default = STANDALONE];</code>
-       */
-      public boolean hasRefboxMode() {
-        return ((bitField0_ & 0x00000080) == 0x00000080);
-      }
-      /**
-       * <code>optional .llsf_msgs.GameState.RefBoxMode refbox_mode = 7 [default = STANDALONE];</code>
-       */
-      public org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode getRefboxMode() {
-        return refboxMode_;
-      }
-      /**
-       * <code>optional .llsf_msgs.GameState.RefBoxMode refbox_mode = 7 [default = STANDALONE];</code>
-       */
-      public Builder setRefboxMode(org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode value) {
-        if (value == null) {
-          throw new NullPointerException();
-        }
-        bitField0_ |= 0x00000080;
-        refboxMode_ = value;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>optional .llsf_msgs.GameState.RefBoxMode refbox_mode = 7 [default = STANDALONE];</code>
-       */
-      public Builder clearRefboxMode() {
-        bitField0_ = (bitField0_ & ~0x00000080);
-        refboxMode_ = org.robocup_logistics.llsf_msgs.GameStateProtos.GameState.RefBoxMode.STANDALONE;
         onChanged();
         return this;
       }
@@ -3069,28 +2864,23 @@ public final class GameStateProtos {
   static {
     java.lang.String[] descriptorData = {
       "\n\017GameState.proto\022\tllsf_msgs\032\nTime.proto" +
-      "\"\326\004\n\tGameState\022\"\n\tgame_time\030\001 \002(\0132\017.llsf" +
+      "\"\221\003\n\tGameState\022\"\n\tgame_time\030\001 \002(\0132\017.llsf" +
       "_msgs.Time\022)\n\005state\030\003 \002(\0162\032.llsf_msgs.Ga" +
       "meState.State\022)\n\005phase\030\004 \002(\0162\032.llsf_msgs" +
       ".GameState.Phase\022\023\n\013points_cyan\030\005 \001(\r\022\021\n" +
       "\tteam_cyan\030\006 \001(\t\022\026\n\016points_magenta\030\010 \001(\r" +
-      "\022\024\n\014team_magenta\030\t \001(\t\022@\n\013refbox_mode\030\007 " +
-      "\001(\0162\037.llsf_msgs.GameState.RefBoxMode:\nST" +
-      "ANDALONE\"&\n\010CompType\022\014\n\007COMP_ID\020\320\017\022\014\n\010MS" +
-      "G_TYPE\020\024\":\n\005State\022\010\n\004INIT\020\000\022\016\n\nWAIT_STAR",
-      "T\020\001\022\013\n\007RUNNING\020\002\022\n\n\006PAUSED\020\003\"\235\001\n\005Phase\022\014" +
-      "\n\010PRE_GAME\020\000\022\t\n\005SETUP\020\n\022\017\n\013EXPLORATION\020\024" +
-      "\022\016\n\nPRODUCTION\020\036\022\r\n\tPOST_GAME\020(\022\023\n\016OPEN_" +
-      "CHALLENGE\020\350\007\022\031\n\024NAVIGATION_CHALLENGE\020\351\007\022" +
-      "\033\n\026WHACK_A_MOLE_CHALLENGE\020\352\007\"3\n\nRefBoxMo" +
-      "de\022\016\n\nSTANDALONE\020\000\022\n\n\006MASTER\020\001\022\t\n\005SLAVE\020" +
-      "\002\"a\n\014SetGameState\022)\n\005state\030\001 \002(\0162\032.llsf_" +
-      "msgs.GameState.State\"&\n\010CompType\022\014\n\007COMP" +
-      "_ID\020\320\017\022\014\n\010MSG_TYPE\020\025\"a\n\014SetGamePhase\022)\n\005" +
-      "phase\030\001 \002(\0162\032.llsf_msgs.GameState.Phase\"",
-      "&\n\010CompType\022\014\n\007COMP_ID\020\320\017\022\014\n\010MSG_TYPE\020\026B" +
-      "2\n\037org.robocup_logistics.llsf_msgsB\017Game" +
-      "StateProtos"
+      "\022\024\n\014team_magenta\030\t \001(\t\"&\n\010CompType\022\014\n\007CO" +
+      "MP_ID\020\320\017\022\014\n\010MSG_TYPE\020\024\":\n\005State\022\010\n\004INIT\020" +
+      "\000\022\016\n\nWAIT_START\020\001\022\013\n\007RUNNING\020\002\022\n\n\006PAUSED" +
+      "\020\003\"P\n\005Phase\022\014\n\010PRE_GAME\020\000\022\t\n\005SETUP\020\n\022\017\n\013",
+      "EXPLORATION\020\024\022\016\n\nPRODUCTION\020\036\022\r\n\tPOST_GA" +
+      "ME\020(\"a\n\014SetGameState\022)\n\005state\030\001 \002(\0162\032.ll" +
+      "sf_msgs.GameState.State\"&\n\010CompType\022\014\n\007C" +
+      "OMP_ID\020\320\017\022\014\n\010MSG_TYPE\020\025\"a\n\014SetGamePhase\022" +
+      ")\n\005phase\030\001 \002(\0162\032.llsf_msgs.GameState.Pha" +
+      "se\"&\n\010CompType\022\014\n\007COMP_ID\020\320\017\022\014\n\010MSG_TYPE" +
+      "\020\026B2\n\037org.robocup_logistics.llsf_msgsB\017G" +
+      "ameStateProtos"
     };
     com.google.protobuf.Descriptors.FileDescriptor.InternalDescriptorAssigner assigner =
         new com.google.protobuf.Descriptors.FileDescriptor.    InternalDescriptorAssigner() {
@@ -3110,7 +2900,7 @@ public final class GameStateProtos {
     internal_static_llsf_msgs_GameState_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_llsf_msgs_GameState_descriptor,
-        new java.lang.String[] { "GameTime", "State", "Phase", "PointsCyan", "TeamCyan", "PointsMagenta", "TeamMagenta", "RefboxMode", });
+        new java.lang.String[] { "GameTime", "State", "Phase", "PointsCyan", "TeamCyan", "PointsMagenta", "TeamMagenta", });
     internal_static_llsf_msgs_SetGameState_descriptor =
       getDescriptor().getMessageTypes().get(1);
     internal_static_llsf_msgs_SetGameState_fieldAccessorTable = new
