@@ -87,6 +87,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
         }
         //Scheduler im allgemeinen Pool starten.
         Main.exSrv.scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
+        ecm.debug(main.StartUp.cfg.teamColor);
     }
 
     @Override
@@ -128,9 +129,10 @@ public class ExploControllMain implements MqttCallback, Runnable {
                     actParts = actualRef.split("-Z");
                     prioritySort(actParts);
                     recievedZones = true;
+                    ecm.debug("MSG Refbx Zones: " + message.toString());
                 }
 
-                ecm.debug("MSG Refbx Zones: " + message.toString());
+
 
                 break;
 
