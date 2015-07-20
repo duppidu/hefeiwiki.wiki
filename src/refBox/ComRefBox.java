@@ -642,13 +642,16 @@ public class ComRefBox implements MqttCallback, Runnable
         // Da die Methode idToName statisch ist muss sie direkt aus der Klasse aufgerufen werden.
         // Die ID kommt aus dem vom Broker gesendeten Objekt.
         String machineName = discovMachine.idToNameRefbox(discovMachine.getId());
-        mainLog.debug("" + machineName);                                          // Templog
+        if (machineName != null)
+        {
+            machineName="BS";
+        }
+        mainLog.debug(machineName);                                             // Templog
 
         // Das Objekt Maschine über den Broker enthält die Koordinaten
         // Mit der Methode fieldcommander.Zones.zoneDetector() kann die Zone herausgefunden werden. 
         Zones z = new Zones();
         String zoneString = z.zoneDetector(discovMachine.getCoord());
-        mainLog.debug(zoneString);                                              //Templog
         Zone machineZone;
         switch (zoneString)
         {
@@ -729,6 +732,7 @@ public class ComRefBox implements MqttCallback, Runnable
                 mainLog.debug("Error in the Zone Case, the default Case set the Zone to 1");
                 break;
         }
+        mainLog.debug(machineZone.toString());
 
         // Das Objekt Maschine über den Broker sendet das Lichtmuster der Maschine
         // Mit einer verkürzten Ifelse-Abfrage wird der Boolean in ein Int geparst.
@@ -737,7 +741,11 @@ public class ComRefBox implements MqttCallback, Runnable
         int lampGreen = (discovMachine.getLamps().isGreenOn() ? 1 : 0);
         String lamps = ("" + lampRed + lampOrange + lampGreen);
         String typeString = lightPatternMap.get(lamps);
-        mainLog.debug("" + typeString);                                           //Templog
+        if(typeString!=null)
+        {
+            typeString="crEGHvBb";
+        }
+        mainLog.debug(typeString);  
         
         mi = MachineReportProtos.MachineReportEntry
                 .newBuilder()
@@ -831,14 +839,6 @@ public class ComRefBox implements MqttCallback, Runnable
                     setTeamColor(TEAM_COLOR).
                     setPose(pos).
                     build();
-//                mainLog.debug("BeaconSignal from " + ROBOT_NAME + " is sended");
-//                mainLog.debug("Ich bin Nr: " + beaconSignal.getNumber()
-//                              + " Team: " + beaconSignal.getTeamName()
-//                              + " Peer: " + beaconSignal.getPeerName()
-//                              + " Live-Time: " + t.getSec()
-//                              + "s. PosX: " + beaconSignal.getPose().getX()
-//                              + " PosY: " + beaconSignal.getPose().getY()
-//                              + " PosAngle:" + beaconSignal.getPose().getOri());
 
             ProtobufMessage msg = new ProtobufMessage(2000, 1, beaconSignal);
 //                peerPublic.enqueue(msg); //zum Test falls privatePeer noch nicht existiert
@@ -853,11 +853,6 @@ public class ComRefBox implements MqttCallback, Runnable
         if (sendMachine)
         {
             try {
-                System.out.println("1");
-//                MachineReport mr = MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build(); //alle bereits erkannte senden(additiv)
-                System.out.println("2");
-//                ProtobufMessage machineReport = new ProtobufMessage(2000, 61, MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build());
-                System.out.println("3");
                 peerPrivate.enqueue(new ProtobufMessage(2000, 61, MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build()));
                 System.out.println("Machinereport send");
                 Thread.sleep(1000);
