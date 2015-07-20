@@ -16,6 +16,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.robocup_logistics.llsf_comm.ProtobufBroadcastPeer;
 import org.robocup_logistics.llsf_comm.ProtobufMessage;
 import org.robocup_logistics.llsf_comm.ProtobufMessageHandler;
@@ -110,6 +112,9 @@ public class ComRefBox implements MqttCallback, Runnable
     private static String gameState; //Aktueller Spielstatus (WAIT_START, RUNNING, PAUSED).
     private String lastGamePhase; //Vorherige Spielphase.
     private String lastGameState; //Vorheriger Spielstatus.
+    
+    private boolean temp = false;
+//    private final MachineReport mr = new MachineReport(true);
 
     // Maschinen melden in der Explophase.
     private Mps discovMachine; //Das Objekt MPS vom Broker.
@@ -129,7 +134,7 @@ public class ComRefBox implements MqttCallback, Runnable
         // Verbindung zum Broker herstellen.
         comBroker();
         // Den öffentlichen Kanal aufbauen.
-
+        setPeerPublic();
         StartUp.exSrv.scheduleAtFixedRate(this, 0, 2000, TimeUnit.MILLISECONDS);
 
     }
@@ -296,6 +301,7 @@ public class ComRefBox implements MqttCallback, Runnable
                 ProtobufMessage msg = new ProtobufMessage(2000, 1, beaconSignal);
 //                peerPublic.enqueue(msg); //zum Test falls privatePeer noch nicht existiert
                 peerPrivate.enqueue(msg);
+                System.out.println("Beacon send");
                 
                 MachineReportProtos.MachineReportEntry mi = MachineReportProtos.MachineReportEntry
                 .newBuilder()
@@ -397,11 +403,10 @@ public class ComRefBox implements MqttCallback, Runnable
                     TEAM_COLOR = Team.MAGENTA;
                 } else
                 {
-                    mainLog.debug("No equal teamname in gamestate message. Name in cyan message:" + game.getTeamCyan() + "Name in mangenta message: " + game.getTeamMagenta());
+                    mainLog.debug("No equal teamname in gamestate message. Name in cyan message:" + game.getTeamCyan() + "Name in Magenta message: " + game.getTeamMagenta());
                     cryptoInitFlag = false; // reset flag
                     return;
                 }
-
                 switch (TEAM_COLOR)
                 {
                     case CYAN:
@@ -430,7 +435,6 @@ public class ComRefBox implements MqttCallback, Runnable
 
                     Handler handler = new Handler();
                     peerPrivate.register_handler(handler);
-
                     sendBeacon = true;
 
                     // Private Peer created, so start the beaconThread
@@ -500,6 +504,7 @@ public class ComRefBox implements MqttCallback, Runnable
 //            }
                 try
                 {
+                    if(!firstSendFlag){
                     firstSendFlag = true;
                     brokerCentral.sendString(BROKERCENTRALZONES, "-Z" + zarray[0]
                             + "-Z" + zarray[1]
@@ -513,6 +518,7 @@ public class ComRefBox implements MqttCallback, Runnable
                             + "-Z" + zarray[9]
                             + "-Z" + zarray[10]
                             + "-Z" + zarray[11]);
+                    }
 //                    mainLog.debug("Zone sended to Broker");
                 } catch (MqttException ex)
                 {
@@ -733,7 +739,7 @@ public class ComRefBox implements MqttCallback, Runnable
         String typeString = lightPatternMap.get(lamps);
         mainLog.debug("" + typeString);                                           //Templog
         
-        MachineReportProtos.MachineReportEntry mi = MachineReportProtos.MachineReportEntry
+        mi = MachineReportProtos.MachineReportEntry
                 .newBuilder()
                 .setName(machineName)
                 .setType(typeString)
@@ -776,7 +782,7 @@ public class ComRefBox implements MqttCallback, Runnable
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
             discovMachine = (Mps) d;
-            sendMachines(discovMachine);
+            temp = true;
             sendMachine=true;
             mainLog.debug("Method sendMachine is called");
         }
@@ -801,6 +807,7 @@ public class ComRefBox implements MqttCallback, Runnable
     @Override
     public void run()
     {
+        System.out.println(sendMachine);
         if (sendBeacon)
         {
             NanoSecondsTimestampProvider nstp = new NanoSecondsTimestampProvider();
@@ -836,12 +843,27 @@ public class ComRefBox implements MqttCallback, Runnable
             ProtobufMessage msg = new ProtobufMessage(2000, 1, beaconSignal);
 //                peerPublic.enqueue(msg); //zum Test falls privatePeer noch nicht existiert
             peerPrivate.enqueue(msg);
+            System.out.println("Beacon send");
+        }
+        if (temp)
+        {
+            sendMachines(discovMachine);
+            temp =false;
         }
         if (sendMachine)
         {
-        MachineReport mr = MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build(); //alle bereits erkannte senden(additiv)
-        ProtobufMessage machineReport = new ProtobufMessage(2000, 61, mr);
-        peerPrivate.enqueue(machineReport);
+            try {
+                System.out.println("1");
+//                MachineReport mr = MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build(); //alle bereits erkannte senden(additiv)
+                System.out.println("2");
+//                ProtobufMessage machineReport = new ProtobufMessage(2000, 61, MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build());
+                System.out.println("3");
+                peerPrivate.enqueue(new ProtobufMessage(2000, 61, MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build()));
+                System.out.println("Machinereport send");
+                Thread.sleep(1000);
+            } catch (InterruptedException ex) {
+                Logger.getLogger(ComRefBox.class.getName()).log(Level.SEVERE, null, ex);
+            }
         }
     }
 
