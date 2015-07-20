@@ -52,7 +52,7 @@ public class ProductAssembly {
                 product[0].add("CS2Out");
                 product[0].add("CS2In");
                 product[0].add("CS2Out");
-                product[0].add("DSIn");
+                product[0].add("DSOut");
 
                 break;
             /**
@@ -67,7 +67,7 @@ public class ProductAssembly {
                 countBaseCS1++;//Count um alle 3 Ablagen nacheinander anzufahren.
                 product[1].add("CS1In");
                 product[1].add("CS1Out");
-                product[1].add("DSIn");
+                product[1].add("DSOut");
 
                 break;
             /**
@@ -79,7 +79,7 @@ public class ProductAssembly {
                 product[2].add("RS2In");
                 product[2].add("BSIn");//zusaetzliche BS
                 product[2].add("CS1In");//inc Cap holen
-                product[2].add("DSIn");
+                product[2].add("DSOut");
 
                 break;
             /**
@@ -96,7 +96,7 @@ public class ProductAssembly {
                 product[3].add("BSIn");//zusaetzliche BS
                 product[3].add("RS2In");
                 product[3].add("CS2In");//inc Cap holen
-                product[3].add("DSIn");
+                product[3].add("DSOut");
 
                 break;
 
