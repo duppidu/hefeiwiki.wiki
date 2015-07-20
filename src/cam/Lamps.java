@@ -9,12 +9,12 @@ import java.io.Serializable;
  */
 public class Lamps implements Serializable
 {
-    boolean redOn = false,
-            redFlashing = false,
-            orangeOn = false,
-            orangeFlashing = false,
-            greenOn = false,
-            greenFlashing = false;
+    boolean redOn = true,
+            redFlashing = true,
+            orangeOn = true,
+            orangeFlashing = true,
+            greenOn = true,
+            greenFlashing = true;
     String status = "status unknown";
 
     /**

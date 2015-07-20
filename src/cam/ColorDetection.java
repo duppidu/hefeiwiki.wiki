@@ -172,28 +172,27 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
      * hsv_max gesucht danach wird auf dem HSV Konvertierten Bild mit den Werten
      * hsv_min2 und hsv_max2 gesucht Wenn eine Farbe auf beiden Bidlern gefunden
      * wird wird sie durch das Programm dedektiert.
+     *
      * @throws java.lang.InterruptedException
      */
-    
     public void terminateDetection() throws InterruptedException
     {
-      
 
-                Thread.sleep(1000);
-                capture.release();
+        Thread.sleep(1000);
+        capture.release();
 
-                Thread.sleep(1000);
-                // Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
-                scheduler.shutdownNow();
-                //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
-                colorToTrack = "red";
-                trackCount = 1;
-                countRed = 0;
-                countOrange = 0;
-                countGreen = 0;
-                startDetection = false;
+        Thread.sleep(1000);
+        // Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
+        scheduler.shutdownNow();
+        //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
+        colorToTrack = "red";
+        trackCount = 1;
+        countRed = 0;
+        countOrange = 0;
+        countGreen = 0;
+        startDetection = false;
     }
-    
+
     private void trackColor()
     {
         // überprüfung ob auf das Cam-Bild zugegriffen werden kann
@@ -286,22 +285,24 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             startXMin = 450;
             startXMax = 560;
             startYMin = 80;
-            startYMax = 160;
+            startYMax = 170;
             endXMin = 450;
             endXMax = 560;
             endYMin = 80;
-            endYMax = 160;
+            endYMax = 170;
         } else
         {
-            startXMin = 270;
-            startXMax = 360;
-            startYMin = 80;
-            startYMax = 170;
-            endXMin = 270;
-            endXMax = 360;
-            endYMin = 80;
-            endYMax = 170;
+            startXMin = 260;
+            startXMax = 370;
+            startYMin = 65;
+            startYMax = 180;
+            endXMin = 260;
+            endXMax = 370;
+            endYMin = 65;
+            endYMax = 180;
         }
+
+        //suche nach Links verschieben
         if (searchLeft == true)
         {
             startXMin = startXMin - 40;
@@ -310,6 +311,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             endXMax = endXMax - 40;
         }
 
+        //suche nach Rechts verschiben
         if (searchRight == true)
         {
             startXMin = startXMin + 40;
@@ -384,6 +386,8 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             endYMin = 220;
             endYMax = 280;
         }
+        
+        //suche nach Links verschieben
         if (searchLeft == true)
         {
             startXMin = startXMin - 40;
@@ -391,7 +395,8 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             endXMin = endXMin - 40;
             endXMax = endXMax - 40;
         }
-
+        
+        //suche nach Rechts verschiben
         if (searchRight == true)
         {
             startXMin = startXMin + 40;
@@ -467,6 +472,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
         }
 
+        //suche nach Links verschieben
         if (searchLeft == true)
         {
             startXMin = startXMin - 40;
@@ -474,7 +480,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             endXMin = endXMin - 40;
             endXMax = endXMax - 40;
         }
-
+        //suche nach Rechts verschiben
         if (searchRight == true)
         {
             startXMin = startXMin + 40;
@@ -502,7 +508,6 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
         }
     }
-
 
     /**
      * In dieser Methode wird die Anzahl der zu überprüfenden Bilder gehandhabt
@@ -583,18 +588,16 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
                     searchMiddle = false;
                     searchLeft = false;
                     searchRight = true;
-                }
-                else
+                } else
                 {
-                    
-                   //sende das Lampen Objekt auf den Broker
-                mqttSend();
 
-                terminateDetection();
-                    
+                    //sende das Lampen Objekt auf den Broker
+                    mqttSend();
+                    //schliessen der verbindung
+                    terminateDetection();
+
                 }
-            } 
-            else
+            } else
             {
                 //sende das Lampen Objekt auf den Broker
                 mqttSend();
@@ -859,7 +862,6 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             {
                 System.out.println("Error MQTT Send!");
             }
-
         }
     }
 
@@ -880,11 +882,10 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         {
             try
             {
-
                 controll();
                 trackCount++;
                 trackColor();
-
+                
             } catch (IOException ex)
             {
                 System.out.println("error");
@@ -894,8 +895,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             }
         } //Pausiert 1 Sekunde
         else
-        {
-            /*try
+        {           /*try
              {
              Thread.sleep(1000);
              } catch (InterruptedException ex)
@@ -903,7 +903,6 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
              Logger.getLogger(ColorDetection.class.getName()).log(Level.SEVERE, null, ex);
              }*/
         }
-
     }
 
     public void start()
@@ -911,7 +910,6 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 //Startet die Licht Detektierung
         while (startDetection == true)
         {
-
             try
             {
 
@@ -919,7 +917,6 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
                 trackCount++;
                 trackColor();
                 Thread.sleep(50);
-
             } catch (IOException ex)
             {
                 System.out.println("error");
@@ -927,9 +924,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             {
 
             }
-
         }
-
     }
 
     /**
@@ -989,9 +984,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
     public static void main(String arg[]) throws MqttException, InterruptedException
     {
-
         ColorDetection s1 = new ColorDetection();
         //s1.startDetection = true;
     }
-
 }
