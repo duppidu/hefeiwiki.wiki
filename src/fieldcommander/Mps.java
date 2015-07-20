@@ -158,7 +158,8 @@ public class Mps implements Serializable
                 break;
             default:
                 IdToName = null;
-                break;        }
+                break;
+        }
         return IdToName;
     }
 
@@ -167,42 +168,54 @@ public class Mps implements Serializable
         String IdToName;
         switch (idToName)
         {
-
             case 1:
-            case 97:
             case 2:
-            case 98:
-                IdToName = "CS1";
+                IdToName = "C-CS1";
                 break;
             case 17:
-            case 113:
             case 18:
-            case 114:
-                IdToName = "CS2";
+                IdToName = "C-CS2";
                 break;
             case 33:
-            case 129:
             case 34:
-            case 130:
-                IdToName = "RS1";
+                IdToName = "C-RS1";
                 break;
             case 177:
-            case 145:
             case 178:
-            case 146:
-                IdToName = "RS2";
+                IdToName = "C-RS2";
                 break;
             case 65:
-            case 161:
             case 66:
-            case 162:
-                IdToName = "BS";
+                IdToName = "C-BS";
                 break;
             case 81:
-            case 49:
             case 82:
+                IdToName = "C-DS";
+                break;
+                
+            case 97:
+            case 98:
+                IdToName = "M-CS1";
+                break;
+            case 113:
+            case 114:
+                IdToName = "M-CS2";
+                break;
+            case 129:
+            case 130:
+                IdToName = "M-RS1";
+                break;
+            case 145:
+            case 146:
+                IdToName = "M-RS2";
+                break;
+            case 161:
+            case 162:
+                IdToName = "M-BS";
+                break;
+            case 49:
             case 50:
-                IdToName = "DS";
+                IdToName = "M-DS";
                 break;
             default:
                 IdToName = null;
