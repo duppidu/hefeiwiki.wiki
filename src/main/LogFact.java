@@ -23,6 +23,7 @@ public class LogFact
     public Logger FIELDCOMMANDER_LOGGER;
     public Logger ProdContrM_LOGGER;
     public Logger Master_LOGGER;
+    public Logger StateMachine_LOGGER;
     
     private LogFact()
     {
@@ -116,6 +117,20 @@ public class LogFact
             this.Master_LOGGER.error("Not possible to add fileappender to Master_LOGGER. Message: " + ex.getMessage());
         }
         //</editor-fold>
+        
+        //<editor-fold defaultstate="collapsed" desc="StateMachine">
+        this.StateMachine_LOGGER  = org.apache.log4j.Logger.getLogger("StateMachine_LOGGER");
+        this.StateMachine_LOGGER.addAppender(consoleAppender);
+        this.StateMachine_LOGGER.setLevel(org.apache.log4j.Level.ALL);
+        try
+        {
+            this.StateMachine_LOGGER.addAppender(new FileAppender(detailedLayout, "logs/statemachine.log"));
+        }
+        catch (IOException ex)
+        {
+            this.StateMachine_LOGGER.error("Not possible to add fileappender to StateMachine_LOGGER. Message: " + ex.getMessage());
+        }
+        //</editor-fold>
     }
     
     public static Logger getMain()
@@ -144,6 +159,11 @@ public class LogFact
     public static Logger getMaster()
     {
         return getInstance().Master_LOGGER;
+    }
+    
+    public static Logger getStateMachine()
+    {
+        return getInstance().StateMachine_LOGGER;
     }
     
     private static LogFact getInstance()
