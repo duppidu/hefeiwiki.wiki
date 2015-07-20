@@ -389,20 +389,30 @@ public class ExploControllLocal implements MqttCallback, Runnable {
 
             if (("Cyan".equals(StartUp.cfg.teamColor)) && (m.ifCyan(idNr)))//Testet ob erhaltene ID zu unserer Farbe gehört(Cyan)
             {
-                m.fill(machineIn);//Speichern von Maschine In in HM
-                m.fill(machineOut);//Speichern von Maschine Out in HM
-                mq.send(PATHMACHINE, machineIn);//Senden von Machine In an Main Broker
-                mq.send(PATHMACHINE, machineOut);//Senden von Maschine Out an Main Broker
-                oldId = idNr;//Aktuelle ID in alte ID schreiben
-                ExLocLog.debug("Cyan > Machine Input Side: " + machineIn.toString() + " Machine Output Side: " + machineOut.toString());
+                try {
+                    m.fill(machineIn);//Speichern von Maschine In in HM
+                    m.fill(machineOut);//Speichern von Maschine Out in HM
+                    mq.send(PATHMACHINE, machineOut);//Senden von Machine Out an Main Broker
+                    Thread.sleep(500);
+                    mq.send(PATHMACHINE, machineIn);//Senden von Maschine In an Main Broker
+                    oldId = idNr;//Aktuelle ID in alte ID schreiben
+                    ExLocLog.debug("Cyan > Machine Input Side: " + machineIn.toString() + " Machine Output Side: " + machineOut.toString());
+                } catch (InterruptedException ex) {
+                    Logger.getLogger(ExploControllLocal.class.getName()).log(Level.SEVERE, null, ex);
+                }
             } else if (("Magenta".equals(StartUp.cfg.teamColor)) && !(m.ifCyan(idNr)))//Testet ob erhaltene ID zu unserer Farbe gehört(Magenta)
             {
-                m.fill(machineIn);//Speichern von Maschine In in HM
-                m.fill(machineOut);//Speichern von MAschine Out in HM
-                mq.send(PATHMACHINE, machineIn);//Senden von Machine In an Main Broker
-                mq.send(PATHMACHINE, machineOut);//Senden von Machine Out an Main Broker
-                oldId = idNr;//Aktuelle ID in alte ID schreiben
-                ExLocLog.debug("Magenta > Machine Input Side: " + machineIn.toString() + " Machine Output Side: " + machineOut.toString());
+                try {
+                    m.fill(machineIn);//Speichern von Maschine In in HM
+                    m.fill(machineOut);//Speichern von MAschine Out in HM
+                    mq.send(PATHMACHINE, machineOut);//Senden von Machine Out an Main Broker
+                    Thread.sleep(500);
+                    mq.send(PATHMACHINE, machineIn);//Senden von Machine In an Main Broker
+                    oldId = idNr;//Aktuelle ID in alte ID schreiben
+                    ExLocLog.debug("Magenta > Machine Input Side: " + machineIn.toString() + " Machine Output Side: " + machineOut.toString());
+                } catch (InterruptedException ex) {
+                    Logger.getLogger(ExploControllLocal.class.getName()).log(Level.SEVERE, null, ex);
+                }
                 
             } else {
                 ExLocLog.debug("Enemy Machine Detected");

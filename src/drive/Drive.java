@@ -896,7 +896,7 @@ public class Drive implements MqttCallback
     @Override
     public void connectionLost(Throwable thrwbl)
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        throw new UnsupportedOperationException("Drive Class lost the connetion to the local Broker."); //To change body of generated methods, choose Tools | Templates.
     }
 
     /**
@@ -971,8 +971,4 @@ public class Drive implements MqttCallback
     {
     }
 
-    /*public void temp() // solange wir keie Banden haben brauchen wir diese Methode.
-     {
-     pc.setPos(new Coord(0, 0, 90));
-     }*/
 }

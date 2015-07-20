@@ -373,6 +373,23 @@ public class WayController implements MqttCallback, Runnable {
                 }
 
                 break;
+                
+             /*
+             Der Auftrag "backward" gibt der Driveklasse den Auftrag rüchwärts zu fahren.
+             Es wird die Methode "backwards" der Driveklasse aufgerufen. Sobald diese den Wert "true"
+             zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
+             */
+            case "tagNotFound":
+                if (drive.backwards()) {
+                    try {
+                        mqtt.sendString(pathInPos, "backwards2");
+                    } catch (MqttException ex) {
+                        Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+                    }
+                    quest = "mps";
+                }
+
+                break;
 
             /*
              Der Auftrag "initCoords" gibt der Driveklasse den Auftrag sich in der Einfahrschneise zu positionieren.
