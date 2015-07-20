@@ -53,7 +53,6 @@ public class StateMachine implements Runnable, MqttCallback
     private final String PATHMACHINEPHASE = "/robo/local/statemachine/phase";
     private boolean sent = false;
     private boolean changed = false;
-    private final String team = StartUp.cfg.teamColor;
     private String lastPhase = "";
     private int roboOnField = 0;
     private String id;
@@ -198,6 +197,8 @@ public class StateMachine implements Runnable, MqttCallback
                         Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
                     }
                 }
+                break;
+            case "POST_GAME":
                 break;
             default:
                 System.out.println("Invalid Phase: " + phase);
@@ -385,6 +386,16 @@ public class StateMachine implements Runnable, MqttCallback
                 }
                 System.out.println("mps");
                 break;
+            case "TimeOut":
+                try
+                {
+                    mqttLocal.sendString(PATHTAG, "tagNotFound");
+                } catch (MqttException ex)
+                {
+                    Logger.getLogger(StateMachine.class.getName()).log(Level.SEVERE, null, ex);
+                }
+                subState="Explo"; 
+            break;
             case "HandleTag":
                 if (handleTag(id).equals("Output"))
                 {
@@ -546,8 +557,14 @@ public class StateMachine implements Runnable, MqttCallback
                 break;
             //Empfängt das erkannte Tag von der Kamera.
             case PATHTAG:
-                id = message.toString();
-                subState = "HandleTag";
+                if (message.toString().equals("Timeout"))
+                {
+                    subState = "TimeOut";
+                } else
+                {
+                    id = message.toString();
+                    subState = "HandleTag";
+                }
                 break;
             //Empfängt die Meldung, wenn die Farben erkannt wurden.
             case PATHCOLOR:

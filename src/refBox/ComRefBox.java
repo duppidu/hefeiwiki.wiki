@@ -639,13 +639,13 @@ public class ComRefBox implements MqttCallback, Runnable
      */
     public void sendMachines(Mps discovMachine)
     {
+        boolean machineZoneNull=false;
+        boolean machineNameNull=false;
+        boolean machineTypeNull=false;
         // Da die Methode idToName statisch ist muss sie direkt aus der Klasse aufgerufen werden.
         // Die ID kommt aus dem vom Broker gesendeten Objekt.
         String machineName = discovMachine.idToNameRefbox(discovMachine.getId());
-        if (machineName != null)
-        {
-            machineName="BS";
-        }
+        
         mainLog.debug(machineName);                                             // Templog
 
         // Das Objekt Maschine über den Broker enthält die Koordinaten
@@ -728,11 +728,12 @@ public class ComRefBox implements MqttCallback, Runnable
                 machineZone = Zone.Z24;
                 break;
             default:
-                machineZone = Zone.Z1;
+                machineZoneNull=true;
+                machineZone=null;
                 mainLog.debug("Error in the Zone Case, the default Case set the Zone to 1");
                 break;
         }
-        mainLog.debug(machineZone.toString());
+//        mainLog.debug(machineZone.toString());
 
         // Das Objekt Maschine über den Broker sendet das Lichtmuster der Maschine
         // Mit einer verkürzten Ifelse-Abfrage wird der Boolean in ein Int geparst.
@@ -741,18 +742,29 @@ public class ComRefBox implements MqttCallback, Runnable
         int lampGreen = (discovMachine.getLamps().isGreenOn() ? 1 : 0);
         String lamps = ("" + lampRed + lampOrange + lampGreen);
         String typeString = lightPatternMap.get(lamps);
-        if(typeString!=null)
+        if(typeString==null)
         {
-            typeString="crEGHvBb";
+            machineTypeNull=true; 
+        }
+        if (machineName == null)
+        {
+            machineNameNull=true;
+        }
+        if(machineZone==null)
+        {
+            machineZoneNull=true;
         }
         mainLog.debug(typeString);  
         
+        if(!machineTypeNull && !machineNameNull && !machineZoneNull)
+        {
         mi = MachineReportProtos.MachineReportEntry
                 .newBuilder()
                 .setName(machineName)
                 .setType(typeString)
                 .setZone(machineZone)
                 .build();
+        }
         machineLog.debug("Send machine to refbox. Name: " + machineName + "Type: " + typeString + "Zone: " + machineZone);
 
         
@@ -850,7 +862,7 @@ public class ComRefBox implements MqttCallback, Runnable
             sendMachines(discovMachine);
             temp =false;
         }
-        if (sendMachine)
+        if (sendMachine && gamePhase.equals("EXPLORATION"))
         {
             try {
                 peerPrivate.enqueue(new ProtobufMessage(2000, 61, MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build()));
