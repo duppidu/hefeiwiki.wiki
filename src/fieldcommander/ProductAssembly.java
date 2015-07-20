@@ -63,7 +63,7 @@ public class ProductAssembly {
                 product[1].add("RS1In");
                 product[1].add("RS1Out");
                 product[1].add("CS1In");//Ablegen
-                product[1].add("CS1In"+countBaseCS2);//Zusätzliche Base auf ablage.
+                product[1].add("CS1In"+countBaseCS1);//Zusätzliche Base auf ablage.
                 countBaseCS1++;//Count um alle 3 Ablagen nacheinander anzufahren.
                 product[1].add("CS1In");
                 product[1].add("CS1Out");
