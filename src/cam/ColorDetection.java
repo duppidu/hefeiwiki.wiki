@@ -49,10 +49,9 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
     //Brokerpfad
     private final String pathMqtt = "/robo/local/cam/color";
 //Tag Pfad
-    
+
     private final String pathTag = "/robo/local/cam/tag";
-    
-    
+
     //Broker IP
     private final String ipMqttLocal = "tcp://" + StartUp.cfg.robotIp + ":1883";
 
@@ -60,7 +59,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
     private final String mqttUser = "ColorDetection";
 
     //Kamerabild nehmen
-   VideoCapture capture;
+    VideoCapture capture;
 
     //Matrixen der verschiedenen Bilder
     Mat webcam_image, hsv_image, thresholded, thresholded2;
@@ -97,9 +96,14 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
     //startet die Lampen detektierung
     boolean startDetection = true;
-    
+
     //DS 
-    boolean onDS=false;
+    boolean onDS = false;
+
+    //Richtung der dedektierung
+    boolean searchMiddle = true,
+            searchLeft = false,
+            searchRight = false;
 
     /**
      * Konstruktor der das Programm automatisch beim instanzieren startet
@@ -128,9 +132,9 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         //Einschreiben auf das Broker-Topic "/robo/local/cam/color" um Meldungen auf diesem zu erhalten
         System.out.println("subscribe");
         mqttClient.subscribe(pathMqtt);
-        
+
         // Tag Path
-         mqttClient.subscribe(pathTag);
+        mqttClient.subscribe(pathTag);
 
         //die Rückmeldung soll in dieser Klasse erhalten werden
         mqttClient.setCallback(this);
@@ -150,8 +154,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         //nehem des Video Streams 
         System.out.println("take Video Capture");
         capture = new VideoCapture(1);
-        
-      
+
         //Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
         scheduler = Executors.newScheduledThreadPool(1);
         scheduler.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
@@ -169,7 +172,28 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
      * hsv_max gesucht danach wird auf dem HSV Konvertierten Bild mit den Werten
      * hsv_min2 und hsv_max2 gesucht Wenn eine Farbe auf beiden Bidlern gefunden
      * wird wird sie durch das Programm dedektiert.
+     * @throws java.lang.InterruptedException
      */
+    
+    public void terminateDetection() throws InterruptedException
+    {
+      
+
+                Thread.sleep(1000);
+                capture.release();
+
+                Thread.sleep(1000);
+                // Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
+                scheduler.shutdownNow();
+                //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
+                colorToTrack = "red";
+                trackCount = 1;
+                countRed = 0;
+                countOrange = 0;
+                countGreen = 0;
+                startDetection = false;
+    }
+    
     private void trackColor()
     {
         // überprüfung ob auf das Cam-Bild zugegriffen werden kann
@@ -211,7 +235,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
                         searchOrange();
                         break;
                     case "green":
-                       searchGreen();
+                        searchGreen();
                         break;
 
                     default:
@@ -257,29 +281,42 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         hsv_max2 = new Scalar(255, 55, 255, 0);
 
         //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
-        
-          if(onDS==true)
+        if (onDS == true)
         {
-        startXMin = 450;
-        startXMax = 560;
-        startYMin = 80;
-        startYMax = 160;
-        endXMin = 450;
-        endXMax = 560;
-        endYMin = 80;
-        endYMax = 160; 
+            startXMin = 450;
+            startXMax = 560;
+            startYMin = 80;
+            startYMax = 160;
+            endXMin = 450;
+            endXMax = 560;
+            endYMin = 80;
+            endYMax = 160;
+        } else
+        {
+            startXMin = 270;
+            startXMax = 360;
+            startYMin = 80;
+            startYMax = 170;
+            endXMin = 270;
+            endXMax = 360;
+            endYMin = 80;
+            endYMax = 170;
         }
-          else
-          {
-        startXMin = 330;
-        startXMax = 420;
-        startYMin = 80;
-        startYMax = 160;
-        endXMin = 330;
-        endXMax = 420;
-        endYMin = 80;
-        endYMax = 160;
-          }
+        if (searchLeft == true)
+        {
+            startXMin = startXMin - 40;
+            startXMax = startXMax - 40;
+            endXMin = endXMin - 40;
+            endXMax = endXMax - 40;
+        }
+
+        if (searchRight == true)
+        {
+            startXMin = startXMin + 40;
+            startXMax = startXMax + 40;
+            endXMin = endXMin + 40;
+            endXMax = endXMax + 40;
+        }
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -326,26 +363,42 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         hsv_max2 = new Scalar(255, 55, 255, 0);
 
         //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
-        
-          if(onDS==true)
+        if (onDS == true)
         {
-        startXMin = 450;
-        startXMax = 560; 
-        startYMin = 200;
-        startYMax = 300;
-        endXMin = 450;
-        endXMax = 560;
-        endYMin = 200;
-        endYMax = 300;
+            startXMin = 450;
+            startXMax = 560;
+            startYMin = 200;
+            startYMax = 300;
+            endXMin = 450;
+            endXMax = 560;
+            endYMin = 200;
+            endYMax = 300;
+        } else
+        {
+            startXMin = 270;
+            startXMax = 360;
+            startYMin = 220;
+            startYMax = 280;
+            endXMin = 270;
+            endXMax = 360;
+            endYMin = 220;
+            endYMax = 280;
         }
-        startXMin = 330;
-        startXMax = 420;
-        startYMin = 200;
-        startYMax = 300;
-        endXMin = 330;
-        endXMax = 420;
-        endYMin = 200;
-        endYMax = 300;
+        if (searchLeft == true)
+        {
+            startXMin = startXMin - 40;
+            startXMax = startXMax - 40;
+            endXMin = endXMin - 40;
+            endXMax = endXMax - 40;
+        }
+
+        if (searchRight == true)
+        {
+            startXMin = startXMin + 40;
+            startXMax = startXMax + 40;
+            endXMin = endXMin + 40;
+            endXMax = endXMax + 40;
+        }
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -390,30 +443,45 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         hsv_min2 = new Scalar(0, 0, 160, 0);
         hsv_max2 = new Scalar(255, 55, 255, 0);
 
-        if(onDS==true)
+        if (onDS == true)
         {
-             startXMin = 450;
-        startXMax = 560; 
-        startYMin = 320;
-        startYMax = 420;
-        endXMin = 450;
-        endXMax = 560;
-        endYMin = 320;
-        endYMax = 420;
+            startXMin = 450;
+            startXMax = 560;
+            startYMin = 320;
+            startYMax = 420;
+            endXMin = 450;
+            endXMax = 560;
+            endYMin = 320;
+            endYMax = 420;
+        } else
+        {
+            //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
+            startXMin = 270;
+            startXMax = 360;
+            startYMin = 320;
+            startYMax = 420;
+            endXMin = 270;
+            endXMax = 360;
+            endYMin = 320;
+            endYMax = 420;
+
         }
-        
-        else{
-        //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
-        startXMin = 330;
-        startXMax = 420;
-        startYMin = 320;
-        startYMax = 420;
-        endXMin = 330;
-        endXMax = 420;
-        endYMin = 320;
-        endYMax = 420;
-                
-                }
+
+        if (searchLeft == true)
+        {
+            startXMin = startXMin - 40;
+            startXMax = startXMax - 40;
+            endXMin = endXMin - 40;
+            endXMax = endXMax - 40;
+        }
+
+        if (searchRight == true)
+        {
+            startXMin = startXMin + 40;
+            startXMax = startXMax + 40;
+            endXMin = endXMin + 40;
+            endXMax = endXMax + 40;
+        }
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -434,6 +502,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
         }
     }
+
 
     /**
      * In dieser Methode wird die Anzahl der zu überprüfenden Bilder gehandhabt
@@ -495,22 +564,43 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             //auswerten von Licht
             lightAnalyze();
 
-            //sende das Lampen Objekt auf den Broker
-            mqttSend();
+            if (l1.greenOn == false && l1.orangeOn == false && l1.redOn == false)
+            {
+                colorToTrack = "red";
+                trackCount = 1;
+                countRed = 0;
+                countOrange = 0;
+                countGreen = 0;
 
-            Thread.sleep(1000);
-            capture.release();
+                if (searchMiddle == true)
+                {
+                    searchMiddle = false;
+                    searchLeft = true;
+                    searchRight = false;
+                }
+                if (searchLeft == true)
+                {
+                    searchMiddle = false;
+                    searchLeft = false;
+                    searchRight = true;
+                }
+                else
+                {
+                    
+                   //sende das Lampen Objekt auf den Broker
+                mqttSend();
 
-            Thread.sleep(1000);
-            // Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
-            scheduler.shutdownNow();
-            //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
-            colorToTrack = "red";
-            trackCount = 1;
-            countRed = 0;
-            countOrange = 0;
-            countGreen = 0;
-            startDetection = false;
+                terminateDetection();
+                    
+                }
+            } 
+            else
+            {
+                //sende das Lampen Objekt auf den Broker
+                mqttSend();
+
+                terminateDetection();
+            }
 
         }
 
@@ -523,73 +613,73 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
      */
     public void lightAnalyze()
     {/*
-        System.out.println("start analyze");
-        //===Rot überprüfung===
+         System.out.println("start analyze");
+         //===Rot überprüfung===
 
-        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
-        if (countRed >= ANZCOUNTS / 2 + COUNTTOLLERANZ)
-        {
-            l1.setRedOn(true);
-            l1.setRedFlashing(false);
+         //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
+         if (countRed >= ANZCOUNTS / 2 + COUNTTOLLERANZ)
+         {
+         l1.setRedOn(true);
+         l1.setRedFlashing(false);
 
-            // Bereich in dem die Lampe Blinkt
-        } else if (countRed >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countRed < ANZCOUNTS / 2 + COUNTTOLLERANZ)
-        {
-            l1.setRedOn(false);
-            l1.setRedFlashing(true);
+         // Bereich in dem die Lampe Blinkt
+         } else if (countRed >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countRed < ANZCOUNTS / 2 + COUNTTOLLERANZ)
+         {
+         l1.setRedOn(false);
+         l1.setRedFlashing(true);
 
-            //Bereich wo die Lampe leuchtet 
-        } else if (countRed < ANZCOUNTS / 2 - COUNTTOLLERANZ)
-        {
-            l1.setRedOn(false);
-            l1.setRedFlashing(false);
-        }
+         //Bereich wo die Lampe leuchtet 
+         } else if (countRed < ANZCOUNTS / 2 - COUNTTOLLERANZ)
+         {
+         l1.setRedOn(false);
+         l1.setRedFlashing(false);
+         }
 
-        //===Orange überprüfung==
-        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
-        if (countOrange >= ANZCOUNTS / 2 + COUNTTOLLERANZ)
-        {
-            l1.setOrangeOn(true);
-            l1.setOrangeFlashing(false);
+         //===Orange überprüfung==
+         //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
+         if (countOrange >= ANZCOUNTS / 2 + COUNTTOLLERANZ)
+         {
+         l1.setOrangeOn(true);
+         l1.setOrangeFlashing(false);
 
-            // Bereich in dem die Lampe Blinkt
-        } else if (countOrange >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countOrange < ANZCOUNTS / 2 + COUNTTOLLERANZ)
-        {
-            l1.setOrangeOn(false);
-            l1.setOrangeFlashing(true);
+         // Bereich in dem die Lampe Blinkt
+         } else if (countOrange >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countOrange < ANZCOUNTS / 2 + COUNTTOLLERANZ)
+         {
+         l1.setOrangeOn(false);
+         l1.setOrangeFlashing(true);
 
-            //Bereich wo die Lampe leuchtet 
-        } else if (countOrange < ANZCOUNTS / 2 - COUNTTOLLERANZ)
-        {
-            l1.setOrangeOn(false);
-            l1.setOrangeFlashing(false);
-        }
+         //Bereich wo die Lampe leuchtet 
+         } else if (countOrange < ANZCOUNTS / 2 - COUNTTOLLERANZ)
+         {
+         l1.setOrangeOn(false);
+         l1.setOrangeFlashing(false);
+         }
 
-        //===Grün überprüfung==
-        //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
-        if (countGreen >= ANZCOUNTS / 2 + COUNTTOLLERANZ)
-        {
-            l1.setGreenOn(true);
-            l1.setGreenFlashing(false);
+         //===Grün überprüfung==
+         //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
+         if (countGreen >= ANZCOUNTS / 2 + COUNTTOLLERANZ)
+         {
+         l1.setGreenOn(true);
+         l1.setGreenFlashing(false);
 
-            // Bereich in dem die Lampe Blinkt
-        } else if (countGreen >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countGreen < ANZCOUNTS / 2 + COUNTTOLLERANZ)
-        {
-            l1.setGreenOn(false);
-            l1.setGreenFlashing(true);
+         // Bereich in dem die Lampe Blinkt
+         } else if (countGreen >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countGreen < ANZCOUNTS / 2 + COUNTTOLLERANZ)
+         {
+         l1.setGreenOn(false);
+         l1.setGreenFlashing(true);
 
-            //Bereich wo die Lampe leuchtet 
-        } else if (countGreen < ANZCOUNTS / 2 - COUNTTOLLERANZ)
-        {
-            l1.setGreenOn(false);
-            l1.setGreenFlashing(false);
-        }
+         //Bereich wo die Lampe leuchtet 
+         } else if (countGreen < ANZCOUNTS / 2 - COUNTTOLLERANZ)
+         {
+         l1.setGreenOn(false);
+         l1.setGreenFlashing(false);
+         }
 
-        //Ausgabe der Resultate in Konsole
-        System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
-        System.out.println(l1.toString());
-*/
-        
+         //Ausgabe der Resultate in Konsole
+         System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
+         System.out.println(l1.toString());
+         */
+
         System.out.println("start analyze");
         //===Rot überprüfung===
 
@@ -601,13 +691,12 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
             // Bereich in dem die Lampe Blinkt
         } /*else if (countRed >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countRed < ANZCOUNTS / 2 + COUNTTOLLERANZ)
-        {
-            l1.setRedOn(false);
-            l1.setRedFlashing(true);
+         {
+         l1.setRedOn(false);
+         l1.setRedFlashing(true);
 
-            //Bereich wo die Lampe leuchtet 
-        } */
-        else if (countRed < ANZCOUNTS  - COUNTTOLLERANZ)
+         //Bereich wo die Lampe leuchtet 
+         } */ else if (countRed < ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setRedOn(false);
             l1.setRedFlashing(false);
@@ -615,19 +704,19 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
         //===Orange überprüfung==
         //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
-        if (countOrange >= ANZCOUNTS  - COUNTTOLLERANZ)
+        if (countOrange >= ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setOrangeOn(true);
             l1.setOrangeFlashing(false);
 
             // Bereich in dem die Lampe Blinkt
         }/* else if (countOrange >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countOrange < ANZCOUNTS / 2 + COUNTTOLLERANZ)
-        {
-            l1.setOrangeOn(false);
-            l1.setOrangeFlashing(true);
+         {
+         l1.setOrangeOn(false);
+         l1.setOrangeFlashing(true);
 
-            //Bereich wo die Lampe leuchtet 
-        }*/ else if (countOrange < ANZCOUNTS  - COUNTTOLLERANZ)
+         //Bereich wo die Lampe leuchtet 
+         }*/ else if (countOrange < ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setOrangeOn(false);
             l1.setOrangeFlashing(false);
@@ -635,19 +724,19 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
         //===Grün überprüfung==
         //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
-        if (countGreen >= ANZCOUNTS  - COUNTTOLLERANZ)
+        if (countGreen >= ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setGreenOn(true);
             l1.setGreenFlashing(false);
 
             // Bereich in dem die Lampe Blinkt
         } /*else if (countGreen >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countGreen < ANZCOUNTS / 2 + COUNTTOLLERANZ)
-        {
-            l1.setGreenOn(false);
-            l1.setGreenFlashing(true);
+         {
+         l1.setGreenOn(false);
+         l1.setGreenFlashing(true);
 
-            //Bereich wo die Lampe leuchtet 
-        }*/ else if (countGreen < ANZCOUNTS  - COUNTTOLLERANZ)
+         //Bereich wo die Lampe leuchtet 
+         }*/ else if (countGreen < ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setGreenOn(false);
             l1.setGreenFlashing(false);
@@ -876,10 +965,10 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
                 System.out.println("Start Detection");
             }
         }
-        
-         if (topic.equals(pathTag))
+
+        if (topic.equals(pathTag))
         {
-            if (message.toString().equals("81") || message.toString().equals("82")  || message.toString().equals("49") || message.toString().equals("50"))
+            if (message.toString().equals("81") || message.toString().equals("82") || message.toString().equals("49") || message.toString().equals("50"))
             {
                 onDS = true;
                 System.out.println("Start Detection");
