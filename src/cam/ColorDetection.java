@@ -172,7 +172,28 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
      * hsv_max gesucht danach wird auf dem HSV Konvertierten Bild mit den Werten
      * hsv_min2 und hsv_max2 gesucht Wenn eine Farbe auf beiden Bidlern gefunden
      * wird wird sie durch das Programm dedektiert.
+     * @throws java.lang.InterruptedException
      */
+    
+    public void terminateDetection() throws InterruptedException
+    {
+      
+
+                Thread.sleep(1000);
+                capture.release();
+
+                Thread.sleep(1000);
+                // Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
+                scheduler.shutdownNow();
+                //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
+                colorToTrack = "red";
+                trackCount = 1;
+                countRed = 0;
+                countOrange = 0;
+                countGreen = 0;
+                startDetection = false;
+    }
+    
     private void trackColor()
     {
         // überprüfung ob auf das Cam-Bild zugegriffen werden kann
@@ -563,25 +584,22 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
                     searchLeft = false;
                     searchRight = true;
                 }
+                else
+                {
+                    
+                   //sende das Lampen Objekt auf den Broker
+                mqttSend();
+
+                terminateDetection();
+                    
+                }
             } 
             else
             {
                 //sende das Lampen Objekt auf den Broker
                 mqttSend();
 
-                Thread.sleep(1000);
-                capture.release();
-
-                Thread.sleep(1000);
-                // Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
-                scheduler.shutdownNow();
-                //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
-                colorToTrack = "red";
-                trackCount = 1;
-                countRed = 0;
-                countOrange = 0;
-                countGreen = 0;
-                startDetection = false;
+                terminateDetection();
             }
 
         }
