@@ -5,7 +5,7 @@
     <mqttBrokerIp>172.26.1.154</mqttBrokerIp>
     <robotIp>127.0.0.1</robotIp>
     <refBoxIp>172.26.1.1</refBoxIp>
-    <encKey>randomkey</encKey>
+    <encKey>23SL58</encKey>
     <laserIp>192.168.137.2</laserIp>
     <ipMaster>172.26.1.154</ipMaster>
     <ipRobi1>172.26.1.151</ipRobi1>

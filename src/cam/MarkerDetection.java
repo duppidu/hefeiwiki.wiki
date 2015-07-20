@@ -34,7 +34,7 @@ public class MarkerDetection implements Runnable
     private String machineID; //Saved Machine ID as String
     private String timeOutMessage = "Timeout";
     private int detectionCount = 0;
-    private static final int TIMEOUTCOUNT = 15;
+    private static final int TIMEOUTCOUNT = 55;
     private int machineIDInt; //Saved Machine ID as Int
     private boolean foundMarker = false; //triggerVariable
     private Process proc; //Process of the  C++ program

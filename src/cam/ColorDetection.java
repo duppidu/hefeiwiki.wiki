@@ -271,14 +271,14 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         }
           else
           {
-        startXMin = 330;
-        startXMax = 420;
+        startXMin = 270;
+        startXMax = 360;
         startYMin = 80;
-        startYMax = 160;
-        endXMin = 330;
-        endXMax = 420;
+        startYMax = 170;
+        endXMin = 270;
+        endXMax = 360;
         endYMin = 80;
-        endYMax = 160;
+        endYMax = 170;
           }
 
         // suchen der Linien
@@ -338,14 +338,14 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         endYMin = 200;
         endYMax = 300;
         }
-        startXMin = 330;
-        startXMax = 420;
-        startYMin = 200;
-        startYMax = 300;
-        endXMin = 330;
-        endXMax = 420;
-        endYMin = 200;
-        endYMax = 300;
+       startXMin = 270;
+       startXMax = 360; 
+       startYMin = 220;
+       startYMax = 280;
+       endXMin = 270;
+       endXMax = 360;
+       endYMin = 220;
+       endYMax = 280;
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -392,7 +392,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
         if(onDS==true)
         {
-             startXMin = 450;
+        startXMin = 450;
         startXMax = 560; 
         startYMin = 320;
         startYMax = 420;
@@ -404,12 +404,12 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         
         else{
         //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
-        startXMin = 330;
-        startXMax = 420;
+        startXMin = 270;
+        startXMax = 360;
         startYMin = 320;
         startYMax = 420;
-        endXMin = 330;
-        endXMax = 420;
+        endXMin = 270;
+        endXMax = 360;
         endYMin = 320;
         endYMax = 420;
                 
