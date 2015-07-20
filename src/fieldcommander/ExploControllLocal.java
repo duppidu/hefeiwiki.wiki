@@ -159,6 +159,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
             try {
                 mqtt.send(PATHNEWTARGET, nextTarget);
                 mqtt.sendString(PATHACTIONS, "goToField");
+                ExLocLog.debug("Sende neues Target und go to Field");
                 sendRefb = false;
             } catch (MqttException ex) {
                 ExLocLog.error("MQTT Exception Neues Feld Senden", ex);
@@ -205,8 +206,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
             } catch (MqttException ex) {
                 ExLocLog.debug("MQTT get Job Excetption", ex);
             }
-        }
-        
+        }     
     }
 
     /**
@@ -233,10 +233,13 @@ public class ExploControllLocal implements MqttCallback, Runnable {
                 if (message.toString().equals("backwards")) {
                     
                     getNext = true;
+                    ExLocLog.debug("Message get next coord from InPos Topic");
                 }
                 if (message.toString().equals("next")) {
                     
                     getNext = true;
+                    ExLocLog.debug("Message get Next Coord from InPos Topic");
+                    
                 }
                 break;
             
@@ -248,7 +251,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
                  */
                 if (message.toString().equals("backwards"))//Message: wartet auf neuer Befehl
                 {
-                    
+                    ExLocLog.debug("Message Backwards from Actions Topic ");
                     sendM = true;
                 }
                 break;
@@ -321,10 +324,11 @@ public class ExploControllLocal implements MqttCallback, Runnable {
                 saveMachine((Mps) d);//Speichert die empfangene Maschine in HM
                 ExLocLog.debug("Machine From Broker Recieved: " + ((Mps) d).toString());
                 break;
-            
-            case PATHNEWJOB:
                 
+            case PATHNEWJOB:
+                ExLocLog.debug("New Job Recieved: ");
                 nextTarget = z.getCoord(Integer.parseInt(message.toString()));
+                ExLocLog.debug("New Job Converted to Coords: "+nextTarget);
                 sendRefb = true;
                 break;
                 
@@ -332,6 +336,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
                 if (message.toString().equals("start"))
                 {
                     statemInit = true;
+                    ExLocLog.debug("Start Command from Statemachine Recieved");
                 }
                 
                 break;
