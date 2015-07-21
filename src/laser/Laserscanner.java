@@ -369,7 +369,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         /*Rechnet den berechneten Punkt auf das absolute Koordinatenfeld um und
          überprüft mit dem zoneDetector ob der Punkt im richtigen Feld liegt.
          */
-        Coord test=calcPointField(targetPoint, middlePoint, actual);
+        Coord test=calcPointField(targetPoint, middlePoint, actual, true);
         System.out.println("Berechnete Zone: "+zo.zoneDetector(test));
         if (actZone.equals(zo.zoneDetector(test)))
         {
@@ -390,9 +390,10 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
      * @param targetPoint
      * @param middlePoint
      * @param actualPos
+     * @param middle
      * @return die berechnete Koordinate auf dem Spielfeld
      */
-    public Coord calcPointField(Point targetPoint, Point middlePoint, Coord actualPos)
+    public Coord calcPointField(Point targetPoint, Point middlePoint, Coord actualPos, boolean middle)
     {
         double actX, actY, actPhi, tX, tY, mX, mY, phi = 0, tmpT, tmpM;
         actX = actualPos.getX();
@@ -440,8 +441,13 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         {
             phi = 360 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
         }
-        return new Coord(tX, tY, phi);
-
+        if (middle)
+        {
+            return new Coord(mX, mY, phi);
+        } else
+        {
+            return new Coord(tX, tY, phi);
+        }
     }
 
     /**
