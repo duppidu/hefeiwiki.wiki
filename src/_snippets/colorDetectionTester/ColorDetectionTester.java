@@ -144,6 +144,17 @@ public class ColorDetectionTester implements Observer, Runnable
     int COUNTTOLLERANZ = 8;
     //Zähler wie oft eine Farbe nicht gefunden wird
     int countRed, countOrange, countGreen;
+    
+    //startet die Lampen detektierung
+    boolean startDetection = true;
+
+    //DS 
+    boolean onDS = false;
+
+    //Richtung der dedektierung
+    boolean searchMiddle = true,
+            searchLeft = false,
+            searchRight = false;
 
     public ColorDetectionTester()
     {
@@ -259,13 +270,13 @@ public class ColorDetectionTester implements Observer, Runnable
                 switch (colorToTrack)
                 {
                     case "red":
-                        surchRed();
+                        searchRed();
                         break;
                     case "orange":
-                        surchOrange();
+                        searchOrange();
                         break;
                     case "green":
-                        surchGreen();
+                        searchGreen();
                         break;
 
                     default:
@@ -293,31 +304,69 @@ public class ColorDetectionTester implements Observer, Runnable
         }
     }
 
-    /**
+       /**
      * Verändert die hsv Variablen so das sie auf die Rotefabe zutreffen grenzt
-     * mit X und Y den suchbereich auf dem Bild ein
+     * mit X und Y den suchbereich auf dem Bild ein Die Farb Scalars sind auf
+     * ein leuchtenden Weiss eingestellt so dass das leuchten der Lampe
+     * detektiert werden kann. Die suche wird nur durch die Position
+     * eingeschränkt.
      */
-    public void surchRed()
-    {/*
+    public void searchRed()
+    {
+        //Werte für Rot nicht leuchtend
+        /*
          hsv_min = new Scalar(0, 80, 62, 0);
          hsv_max = new Scalar(2, 255, 255, 0);
          hsv_min2 = new Scalar(175, 180, 14, 0);
          hsv_max2 = new Scalar(179, 255, 235, 0);
          */
 
+        //Werte für Licht
         hsv_min = new Scalar(0, 0, 160, 0);
         hsv_max = new Scalar(255, 55, 255, 0);
         hsv_min2 = new Scalar(0, 0, 160, 0);
         hsv_max2 = new Scalar(255, 55, 255, 0);
 
-        startXMin = 280;
-        startXMax = 390;
-        startYMin = 80;
-        startYMax = 160;
-        endXMin = 280;
-        endXMax = 390;
-        endYMin = 80;
-        endYMax = 160;
+        //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
+        if (onDS == true)
+        {
+            startXMin = 450;
+            startXMax = 560;
+            startYMin = 80;
+            startYMax = 170;
+            endXMin = 450;
+            endXMax = 560;
+            endYMin = 80;
+            endYMax = 170;
+        } else
+        {
+            startXMin = 260;
+            startXMax = 380;
+            startYMin = 60;
+            startYMax = 180;
+            endXMin = 260;
+            endXMax = 380;
+            endYMin = 60;
+            endYMax = 180;
+        }
+
+        //suche nach Links verschieben
+        if (searchLeft == true)
+        {
+            startXMin = startXMin - 40;
+            startXMax = startXMax - 40;
+            endXMin = endXMin - 40;
+            endXMax = endXMax - 40;
+        }
+
+        //suche nach Rechts verschiben
+        if (searchRight == true)
+        {
+            startXMin = startXMin + 40;
+            startXMax = startXMax + 40;
+            endXMin = endXMin + 40;
+            endXMax = endXMax + 40;
+        }
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -342,10 +391,14 @@ public class ColorDetectionTester implements Observer, Runnable
 
     /**
      * Verändert die hsv Variablen so das sie auf die Orangefabe zutreffen
-     * grenzt mit X und Y den suchbereich auf dem Bild ein
+     * grenzt mit X und Y den suchbereich auf dem Bild ein Die Farb Scalars sind
+     * auf ein leuchtenden Weiss eingestellt so dass das leuchten der Lampe
+     * detektiert werden kann. Die suche wird nur durch die Position
+     * eingeschränkt.
      */
-    public void surchOrange()
+    public void searchOrange()
     {
+        //Werte für Orange nicht leuchtend
         /*
          hsv_min = new Scalar(3, 140, 100, 0);
          hsv_max = new Scalar(20, 255, 255, 0);
@@ -353,19 +406,52 @@ public class ColorDetectionTester implements Observer, Runnable
          hsv_max2 = new Scalar(33, 255, 255, 0);
          */
 
+        //Werte für Licht
         hsv_min = new Scalar(0, 0, 160, 0);
         hsv_max = new Scalar(255, 55, 255, 0);
         hsv_min2 = new Scalar(0, 0, 160, 0);
         hsv_max2 = new Scalar(255, 55, 255, 0);
 
-        startXMin = 280;
-        startXMax = 390;
-        startYMin = 200;
-        startYMax = 300;
-        endXMin = 280;
-        endXMax = 390;
-        endYMin = 200;
-        endYMax = 300;
+        //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
+        if (onDS == true)
+        {
+            startXMin = 450;
+            startXMax = 560;
+            startYMin = 200;
+            startYMax = 300;
+            endXMin = 450;
+            endXMax = 560;
+            endYMin = 200;
+            endYMax = 300;
+        } else
+        {
+            startXMin = 270;
+            startXMax = 360;
+            startYMin = 220;
+            startYMax = 280;
+            endXMin = 270;
+            endXMax = 360;
+            endYMin = 220;
+            endYMax = 280;
+        }
+        
+        //suche nach Links verschieben
+        if (searchLeft == true)
+        {
+            startXMin = startXMin - 40;
+            startXMax = startXMax - 40;
+            endXMin = endXMin - 40;
+            endXMax = endXMax - 40;
+        }
+        
+        //suche nach Rechts verschiben
+        if (searchRight == true)
+        {
+            startXMin = startXMin + 40;
+            startXMax = startXMax + 40;
+            endXMin = endXMin + 40;
+            endXMax = endXMax + 40;
+        }
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -389,9 +475,87 @@ public class ColorDetectionTester implements Observer, Runnable
 
     /**
      * Verändert die hsv Variablen so das sie auf die Grünefabe zutreffen grenzt
-     * mit X und Y den suchbereich auf dem Bild ein
+     * mit X und Y den suchbereich auf dem Bild ein Die Farb Scalars sind auf
+     * ein leuchtenden Weiss eingestellt so dass das leuchten der Lampe
+     * detektiert werden kann. Die suche wird nur durch die Position
+     * eingeschränkt.
      */
-    public void surchGreen()
+    public void searchGreen()
+    {
+        //Werte für Grün nicht Leuchtnend
+        /*
+         hsv_min = new Scalar(52, 62, 43, 0);
+         hsv_max = new Scalar(95, 146, 174, 0);
+         hsv_min2 = new Scalar(38, 11, 0, 0);
+         hsv_max2 = new Scalar(79, 255, 103, 0);
+         */
+
+        //Werte für Licht
+        hsv_min = new Scalar(0, 0, 160, 0);
+        hsv_max = new Scalar(255, 55, 255, 0);
+        hsv_min2 = new Scalar(0, 0, 160, 0);
+        hsv_max2 = new Scalar(255, 55, 255, 0);
+
+        if (onDS == true)
+        {
+            startXMin = 450;
+            startXMax = 560;
+            startYMin = 320;
+            startYMax = 420;
+            endXMin = 450;
+            endXMax = 560;
+            endYMin = 320;
+            endYMax = 420;
+        } else
+        {
+            //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
+            startXMin = 270;
+            startXMax = 360;
+            startYMin = 320;
+            startYMax = 420;
+            endXMin = 270;
+            endXMax = 360;
+            endYMin = 320;
+            endYMax = 420;
+
+        }
+
+        //suche nach Links verschieben
+        if (searchLeft == true)
+        {
+            startXMin = startXMin - 40;
+            startXMax = startXMax - 40;
+            endXMin = endXMin - 40;
+            endXMax = endXMax - 40;
+        }
+        //suche nach Rechts verschiben
+        if (searchRight == true)
+        {
+            startXMin = startXMin + 40;
+            startXMax = startXMax + 40;
+            endXMin = endXMin + 40;
+            endXMax = endXMax + 40;
+        }
+
+        // suchen der Linien
+        Mat lines = new Mat();
+        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 30);
+        greenDetected = false;
+        //zeichne Linien auf das Bild
+        for (int i = 0; i < lines.cols(); i++)
+        {
+            double[] val = lines.get(0, i);
+
+            //eingrenzung der Lampen Position
+            if (val[0] > startXMin && val[0] < startXMax && val[1] > startYMin && val[1] < startYMax && val[2] > endXMin && val[2] < endXMax && val[3] > endYMin && val[3] < endYMax)
+
+            {
+                greenDetected = true;
+
+            }
+
+        }
+    }
     {   /*
          hsv_min = new Scalar(52, 62, 43, 0);
          hsv_max = new Scalar(95, 146, 174, 0);
@@ -474,27 +638,69 @@ public class ColorDetectionTester implements Observer, Runnable
 
         } else if (trackCount >= 3 * ANZCOUNTS + 1)
         {
-            //auswertung der erfassten Resultate
+           
+            //auswertung der erfassten Farbresultate
+            //colorAnalyze();
+            //auswerten von Licht
             lightAnalyze();
-            Thread.sleep(1000);
-            //mqttSend();
-            //schliessen des Threads
-            capture.release();
-            if(capture.isOpened()==false)
-            {
-            System.out.println("Captuere released");
-            }
-            Thread.sleep(1000);
-            scheduler.shutdownNow();
-            
-            if(scheduler.isShutdown()==true)
-            {  
-                System.out.println("Scheduler Terminated");
-            }Thread.sleep(1000);
-        }
 
+            if (l1.greenOn == false && l1.orangeOn == false && l1.redOn == false)
+            {
+                colorToTrack = "red";
+                trackCount = 1;
+                countRed = 0;
+                countOrange = 0;
+                countGreen = 0;
+
+                if (searchMiddle == true)
+                {
+                    searchMiddle = false;
+                    searchLeft = true;
+                    searchRight = false;
+                }
+                if (searchLeft == true)
+                {
+                    searchMiddle = false;
+                    searchLeft = false;
+                    searchRight = true;
+                } else
+                {
+
+                    //sende das Lampen Objekt auf den Broker
+                    mqttSend();
+                    //schliessen der verbindung
+                    terminateDetection();
+
+                }
+            } else
+            {
+                //sende das Lampen Objekt auf den Broker
+                mqttSend();
+
+                terminateDetection();
+            }
+        }
+    
     }
 
+     public void terminateDetection() throws InterruptedException
+    {
+
+        Thread.sleep(1000);
+        capture.release();
+
+        Thread.sleep(1000);
+        // Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
+        scheduler.shutdownNow();
+        //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
+        colorToTrack = "red";
+        trackCount = 1;
+        countRed = 0;
+        countOrange = 0;
+        countGreen = 0;
+        startDetection = false;
+    }
+    
     /**
      * Hilfslinien zum einfachern ermitteln der genauen Position der zu
      * ermittelnden Farbe

@@ -293,12 +293,12 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         } else
         {
             startXMin = 260;
-            startXMax = 370;
-            startYMin = 65;
+            startXMax = 380;
+            startYMin = 60;
             startYMax = 180;
             endXMin = 260;
-            endXMax = 370;
-            endYMin = 65;
+            endXMax = 380;
+            endYMin = 60;
             endYMax = 180;
         }
 
