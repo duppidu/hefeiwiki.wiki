@@ -18,6 +18,7 @@ public class ProductAssembly {
 
     static int countBaseCS1=1;
     static int countBaseCS2=1;
+    static Boolean extraBase=false;
     int products;
 
     /**
@@ -46,8 +47,8 @@ public class ProductAssembly {
              * Product "C0"
              */
             case 0:
+                
                 product[0].add("CS2In"+countBaseCS2);//Zusätzliche Ablage.
-                countBaseCS2++;//Count um alle 3 Ablagen nacheinander anzufahren.
                 product[0].add("CS2In");//inc Cap holen
                 product[0].add("CS2Out");
                 product[0].add("CS2In");
@@ -64,7 +65,6 @@ public class ProductAssembly {
                 product[1].add("RS1Out");
                 product[1].add("CS1In");//Ablegen
                 product[1].add("CS1In"+countBaseCS1);//Zusätzliche Base auf ablage.
-                countBaseCS1++;//Count um alle 3 Ablagen nacheinander anzufahren.
                 product[1].add("CS1In");
                 product[1].add("CS1Out");
                 product[1].add("DSOut");
