@@ -356,7 +356,7 @@ public class StateMachine implements Runnable, MqttCallback
             subState = "StartExplo";
             break;
             case "StartExplo":
-                if (actual.getY()>0.5)
+                if (actual.getY()>0.6)
                 {
                     try
                     {
