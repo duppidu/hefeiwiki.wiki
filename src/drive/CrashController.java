@@ -107,6 +107,9 @@ public class CrashController
      * "infraredSensoring()" auf und wertet diese dann aus. Wenn eine der beiden
      * aufgerufenen Methoden "true" zurückgibt, gibt "crash()" ebenfalls "true"
      * zurück.
+     * 
+     * Wird Aufrgrund der Modifikation des Ausweichens mit Hilfe der Infrarotsensoren nicht mehr Verwendet.
+     * Akualiserte Überwachung der Infraritsensoren sind in der Klasse WayAnalyzer zu finden.
      *
      * @return "true" wenn wenn Bumper = "true" oder Infrarot = "true"
      */
@@ -187,76 +190,7 @@ public class CrashController
                 || sensor7.distance() < infraredSafetyDistance
                 || sensor8.distance() < infraredSafetyDistance;
 
-        /*
-         if (sensor0.distance() < frontInfraredSafetyDistance) {
-
-         stopFromSensors = true;
-
-         }
-
-       
-
-         if (sensor1.distance() < infraredSafetyDistance) {
-
-         stopFromSensors = true;
-
-         }
-
-  
-
-         if (sensor2.distance() < infraredSafetyDistance) {
-
-         stopFromSensors = true;
-
-         }
-
-      
-
-         if (sensor3.distance() < infraredSafetyDistance) {
-
-         stopFromSensors = true;
-
-         }
-
-       
-
-         if (sensor4.distance() < infraredSafetyDistance) {
-
-         stopFromSensors = true;
-
-         }
-
-      
-
-         if (sensor5.distance() < infraredSafetyDistance) {
-
-         stopFromSensors = true;
-
-         }
-
-       
-
-         if (sensor6.distance() < infraredSafetyDistance) {
-
-         stopFromSensors = true;
-
-         }
-
         
-
-         if (sensor7.distance() < infraredSafetyDistance) {
-
-         stopFromSensors = true;
-
-         }
-
-       
-
-         if (sensor8.distance() < infraredSafetyDistance) {
-
-         stopFromSensors = true;
-
-         }*/
         return stopFromSensors;
 
     }
