@@ -78,7 +78,7 @@ public class ComRefBox implements MqttCallback, Runnable
     private static final String BROKERGAMESTATE = "/robo/local/refbox/state";
     private static final String BROKERZONES = "/robo/local/refbox/zones";
     private static final String BROKERCENTRALZONES = "/field/refbox/zones";
-    private static final String BROKERMACHINE = "/field/complete/machine";
+    private static final String BROKERMACHINE = "/robo/local/refbox/machines";
 //    private final int roboNr = StartUp.cfg.roboNr;
     private final String BROKERUSER = "ComRefBox" + JERSEY_NR;
     private boolean firstSendFlag = false; // Initflag, dass die Zonen nur einmal auf den Broker geschickt werden.

@@ -101,10 +101,11 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
     boolean onDS = false;
 
     //Richtung der dedektierung
-    boolean searchMiddle = true,
-            searchLeft = false,
+    boolean searchLeft = false,
             searchRight = false;
 
+    int stateCount = 1;
+    
     /**
      * Konstruktor der das Programm automatisch beim instanzieren startet
      *
@@ -292,13 +293,13 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             endYMax = 170;
         } else
         {
-            startXMin = 260;
-            startXMax = 370;
-            startYMin = 65;
+            startXMin = 270;
+            startXMax = 360;
+            startYMin = 60;
             startYMax = 180;
-            endXMin = 260;
-            endXMax = 370;
-            endYMin = 65;
+            endXMin = 270;
+            endXMax = 360;
+            endYMin = 60;
             endYMax = 180;
         }
 
@@ -571,33 +572,35 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
             if (l1.greenOn == false && l1.orangeOn == false && l1.redOn == false)
             {
-                colorToTrack = "red";
+                 colorToTrack = "red";
                 trackCount = 1;
                 countRed = 0;
                 countOrange = 0;
                 countGreen = 0;
+                switch (stateCount)
+                {
+                    case 1:
+                        searchLeft = true;
+                        searchRight = false;
+                        break;
+                    case 2:
+                        searchLeft = false;
+                        searchRight = true;
+                        break;
+                    case 3:
+                        //sende das Lampen Objekt auf den Broker
+                        mqttSend();
+                        //schliessen der verbindung
+                        terminateDetection();
 
-                if (searchMiddle == true)
-                {
-                    searchMiddle = false;
-                    searchLeft = true;
-                    searchRight = false;
-                }
-                if (searchLeft == true)
-                {
-                    searchMiddle = false;
-                    searchLeft = false;
-                    searchRight = true;
-                } else
-                {
-
-                    //sende das Lampen Objekt auf den Broker
-                    mqttSend();
-                    //schliessen der verbindung
-                    terminateDetection();
+                        break;
 
                 }
-            } else
+            
+                stateCount++;
+            }
+                
+            else
             {
                 //sende das Lampen Objekt auf den Broker
                 mqttSend();
