@@ -140,12 +140,12 @@ public class ProductControllLocal implements MqttCallback, Runnable {
         if (!NewJob.isEmpty() && sendNewCoord)//Senden von neuen Coordinaten Local
         {
 
-            System.out.println("senden neue Coord");
+           // System.out.println("senden neue Coord");
             try {
                 Coord NewCoord = initAssignement(Integer.parseInt(NewJob));//erarbeiten von neuen Koordinaten
                 mqtt.send(PathTarget, NewCoord);//senden von den neuen Koordinaten
                 mqtt.sendString(PathActions, "goToTarget");//Befehl zum losfahren
-                System.out.println("Neue Koordinaten gesendet: " + NewCoord);
+               // System.out.println("Neue Koordinaten gesendet: " + NewCoord);
                 sendNewCoord = false;
 
             } catch (MqttException ex) {

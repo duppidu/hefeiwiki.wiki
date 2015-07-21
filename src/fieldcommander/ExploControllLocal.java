@@ -394,7 +394,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
                     m.fill(machineIn);//Speichern von Maschine In in HM
                     m.fill(machineOut);//Speichern von Maschine Out in HM
                     mq.send(PATHMACHINECOMP, machineOut);//Senden von Machine Out an Main Broker
-                    mq.send(PAHTREFMACHINE, machineIn);//Senden von Maschine Out an Main Broker (Refbox)
+                    mq.send(PAHTREFMACHINE, machineOut);//Senden von Maschine Out an Main Broker (Refbox)
                     Thread.sleep(500);
                     mq.send(PATHMACHINECOMP, machineIn);//Senden von Maschine In an Main Broker
                     oldId = idNr;//Aktuelle ID in alte ID schreiben
