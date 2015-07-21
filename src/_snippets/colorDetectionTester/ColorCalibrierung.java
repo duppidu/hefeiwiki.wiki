@@ -108,7 +108,7 @@ public class ColorCalibrierung implements Observer
                 {
 
                     // =====nimmt die Slider Values=============================
-                    //sliders.getValues(hsv_min, hsv_max, hsv_min2, hsv_max2);
+                    sliders.getValues(hsv_min, hsv_max, hsv_min2, hsv_max2);
                     //===========================================================
 //  (hsv_min,hsv_max,hsv_min2,hsv_max2);
 // One way to select a range of colors by Hue  
