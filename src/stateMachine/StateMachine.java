@@ -356,7 +356,7 @@ public class StateMachine implements Runnable, MqttCallback
             subState = "StartExplo";
             break;
             case "StartExplo":
-                if (!z.zoneDetector(actual).equals("Z5") && !z.zoneDetector(actual).equals("Z17"))
+                if (actual.getY()>0.6)
                 {
                     try
                     {

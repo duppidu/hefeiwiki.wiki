@@ -390,6 +390,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
      * @param targetPoint
      * @param middlePoint
      * @param actualPos
+     * @param middle
      * @return die berechnete Koordinate auf dem Spielfeld
      */
     public Coord calcPointField(Point targetPoint, Point middlePoint, Coord actualPos, boolean middle)
@@ -442,7 +443,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         }
         if (middle)
         {
-            return new Coord(mX, tX, phi);
+            return new Coord(mX, mY, phi);
         } else
         {
             return new Coord(tX, tY, phi);
