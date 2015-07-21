@@ -57,7 +57,6 @@ public class StateMachine implements Runnable, MqttCallback
     private int roboOnField = 0;
     private String id;
     private String tmpState = "";
-    private Zones z = new Zones();
     private static org.apache.log4j.Logger smLog;
     // private ColorDetection cd;
 
@@ -67,7 +66,6 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public StateMachine()
     {
-
         connectMqtt();
         StartUp.exSrv.scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
         StateMachine.smLog = LogFact.getStateMachine();// Logger

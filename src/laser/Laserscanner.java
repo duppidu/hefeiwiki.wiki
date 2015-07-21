@@ -221,7 +221,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                         line.getStartReflection().getPoint().y = line.getStartReflection().getPoint().y + laserShift;
 
                         //Berechnet die Länge der Linien mithilfe von Phytagoras
-                        x = line.getEndReflection(). getPoint().x - line.getStartReflection().getPoint().x;
+                        x = line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x;
                         y = line.getEndReflection().getPoint().y - line.getStartReflection().getPoint().y;
                         x = (int) Math.pow(x, 2);
                         y = (int) Math.pow(y, 2);
