@@ -82,7 +82,7 @@ public class MarkerCoordinates
      * @return
      * @throws IOException 
      */
-    public double coordinatesDetection() throws IOException, InterruptedException
+    public double coordinatesDetection() throws IOException
       {
 
         System.out.println("Looking for Tag...");
