@@ -339,7 +339,7 @@ public class StateMachine implements Runnable, MqttCallback
                     smLog.error("no sleep", ex);
                 }
             }
-            Coord target = new Coord(actual.getX(), (actual.getY() + 2.5), actual.getPhi());
+            Coord target = new Coord(actual.getX(), (actual.getY() + 1.5), actual.getPhi());
             {
                 try
                 {

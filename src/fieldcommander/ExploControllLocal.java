@@ -68,7 +68,8 @@ public class ExploControllLocal implements MqttCallback, Runnable {
     private final String PATHCOLOR = "/robo/local/cam/color";
     private final String PATHPOSIN = "/robo/local/pos/input";
     private final String PATHPOSOUT = "/robo/local/pos/output";
-    private final String PATHMACHINE = "/field/complete/machine";
+    private final String PAHTREFMACHINE = "/robo/local/refbox/machines";
+    private final String PATHMACHINECOMP = "/field/complete/machine";
     private final String PATHMAPMACHINE = "/field/map/machine";
     private final String PATHNEWJOB = "/robo/local/explo/newjob";
     private final String PATHGETJOB = "/field/explo/getjob";
@@ -111,7 +112,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
             /**
              * Field Callback
              */
-            mq.setCallback(this, PATHMACHINE);
+            mq.setCallback(this, PATHMACHINECOMP);
             
         } catch (MqttException ex) {
             //Gibt allfällige exceptions aus.
@@ -142,7 +143,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
             try {
                 
                 saveMachine();//Speichern der Maschine.
-                ExLocLog.debug("Saved A Machine into the Map  ID In: " + idNr + "|ID Out: " + (idNr + 1) + " |CoordIn: " + coordIn.toString() + " |CoordOut: " + coordOut.toString() + " |Lamps: " + lamps.toString());
+                ExLocLog.debug("Saved A Machine into the Map  ID In: " + idNr + "|ID Out: " + (idNr - 1) + " |CoordIn: " + coordIn.toString() + " |CoordOut: " + coordOut.toString() + " |Lamps: " + lamps.toString());
                 sendM = false;
             } catch (MqttException ex) {
                 ExLocLog.error("MQTT Exception SaveMachine ", ex);
@@ -313,7 +314,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
                 }
                 break;
             
-            case PATHMACHINE:
+            case PATHMACHINECOMP:
                 /**
                  * IF Message Arrived from Path Machine. Die erkannten und
                  * gesendeten Maschinen werden hier entgegengenommen und
@@ -392,9 +393,10 @@ public class ExploControllLocal implements MqttCallback, Runnable {
                 try {
                     m.fill(machineIn);//Speichern von Maschine In in HM
                     m.fill(machineOut);//Speichern von Maschine Out in HM
-                    mq.send(PATHMACHINE, machineOut);//Senden von Machine Out an Main Broker
+                    mq.send(PATHMACHINECOMP, machineOut);//Senden von Machine Out an Main Broker
+                    mq.send(PAHTREFMACHINE, machineOut);//Senden von Maschine Out an Main Broker (Refbox)
                     Thread.sleep(500);
-                    mq.send(PATHMACHINE, machineIn);//Senden von Maschine In an Main Broker
+                    mq.send(PATHMACHINECOMP, machineIn);//Senden von Maschine In an Main Broker
                     oldId = idNr;//Aktuelle ID in alte ID schreiben
                     ExLocLog.debug("Cyan > Machine Input Side: " + machineIn.toString() + " Machine Output Side: " + machineOut.toString());
                 } catch (InterruptedException ex) {
@@ -405,9 +407,10 @@ public class ExploControllLocal implements MqttCallback, Runnable {
                 try {
                     m.fill(machineIn);//Speichern von Maschine In in HM
                     m.fill(machineOut);//Speichern von MAschine Out in HM
-                    mq.send(PATHMACHINE, machineOut);//Senden von Machine Out an Main Broker
+                    mq.send(PATHMACHINECOMP, machineOut);//Senden von Machine Out an Main Broker
+                    mq.send(PAHTREFMACHINE, machineOut);//Senden von Maschine Out an Main Broker (Refbox)
                     Thread.sleep(500);
-                    mq.send(PATHMACHINE, machineIn);//Senden von Machine In an Main Broker
+                    mq.send(PATHMACHINECOMP, machineIn);//Senden von Machine In an Main Broker
                     oldId = idNr;//Aktuelle ID in alte ID schreiben
                     ExLocLog.debug("Magenta > Machine Input Side: " + machineIn.toString() + " Machine Output Side: " + machineOut.toString());
                 } catch (InterruptedException ex) {
