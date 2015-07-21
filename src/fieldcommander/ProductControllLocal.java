@@ -28,6 +28,8 @@ public class ProductControllLocal implements MqttCallback, Runnable {
     private String NewJob = "";
     private Boolean sendNewCoord = false;//sendet bei true neue Koordinate an target topic
     private static int prodStep = 0;//Aktueller Produktionsschritt
+    
+    ProductAssembly pa=new ProductAssembly();
 
     //MQTT Section
     MqttCom mqtt, mqttMain;
@@ -178,6 +180,14 @@ public class ProductControllLocal implements MqttCallback, Runnable {
 
                 for (int i = 0; i < pa.product[assignment].size(); i++) {
                     machineCoord = m.hmMachine.get(pa.product[assignment].get(prodStep) + "").getCoord();//Coordinate von Maschine speichern
+                    if(m.hmMachine.get(pa.product[assignment].get(prodStep) + "").getLamps()==new Lamps(true,true,true,true,true,true))
+                    {
+                    pa.extraBase=true;
+                    pa.countBaseCS2++;
+                    }else
+                    {
+                        pa.extraBase=false;
+                    }
                 }
 
                 prodStep++;//Erhöhen des Produktionsschrittes
@@ -190,8 +200,10 @@ public class ProductControllLocal implements MqttCallback, Runnable {
             case 1:
                 pa.products = 1;
                 pa.initProdPlan();
-                for (int i = 0; i < pa.product[assignment].size(); i++) {
+                for (int i = 0; i < pa.product[assignment].size(); i++) 
+                {
                     machineCoord = m.hmMachine.get(pa.product[assignment].get(prodStep) + "").getCoord();//Coordinate von Maschine speichern
+           
                 }
 
                 prodStep++;//Erhöhen des Produktionsschrittes
