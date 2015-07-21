@@ -119,6 +119,7 @@ public class ComRefBox implements MqttCallback, Runnable
 
     // Maschinen melden in der Explophase.
     private Mps discovMachine; //Das Objekt MPS vom Broker.
+    private Mps tempMachine;
     private boolean sendMachine = false;
     Map<String, String> lightPatternMap = new HashMap<>(); //Map mit dem Lichtmuster jeder Maschine.
     MachineReportProtos.MachineReportEntry mi;
@@ -155,8 +156,7 @@ public class ComRefBox implements MqttCallback, Runnable
         try
         {
             brokerCentral.setCallback(this, BROKERMACHINE);
-        }
-        catch (MqttException ex)
+        } catch (MqttException ex)
         {
             mainLog.fatal("Error while set the Callback to Broker. Message: " + ex);
         }
@@ -173,8 +173,7 @@ public class ComRefBox implements MqttCallback, Runnable
         try
         {
             peerPublic.start();
-        }
-        catch (IOException e)
+        } catch (IOException e)
         {
             mainLog.fatal("Error while starting public peer. Message: " + e.getMessage());
         }
@@ -200,7 +199,7 @@ public class ComRefBox implements MqttCallback, Runnable
         @Override
         public void handle_message(ByteBuffer in_msg, GeneratedMessage msg)
         {
-            mainLog.info(msg.getDescriptorForType().getFullName()); // Schreibt die Namen der ankommenden Nachrichten in das Logfile.
+//            mainLog.info(msg.getDescriptorForType().getFullName()); // Schreibt die Namen der ankommenden Nachrichten in das Logfile.
             // Falls die Nachricht ein BeaconSignal ist, 
             // wird die Methode recvBeacon aufgerufen und der Nachrichtenbuffer mitgegeben.
             if (msg instanceof BeaconSignal)
@@ -263,8 +262,7 @@ public class ComRefBox implements MqttCallback, Runnable
                 try
                 {
                     Thread.sleep(2000);
-                }
-                catch (InterruptedException e)
+                } catch (InterruptedException e)
                 {
                     mainLog.fatal("Error in BeaconThread while thread sleep.");
                 }
@@ -348,8 +346,7 @@ public class ComRefBox implements MqttCallback, Runnable
             t = beaconSignal.getTime();
 
             mainLog.debug("Beaconsignal erhalten");
-        }
-        catch (InvalidProtocolBufferException e)
+        } catch (InvalidProtocolBufferException e)
         {
             mainLog.fatal("Fault while parsing BeaconSignal. Message: " + e.getMessage());
         }
@@ -400,12 +397,10 @@ public class ComRefBox implements MqttCallback, Runnable
                 if (TEAM_NAME.equals(game.getTeamCyan()))
                 {
                     TEAM_COLOR = Team.CYAN;
-                }
-                else if (TEAM_NAME.equals(game.getTeamMagenta()))
+                } else if (TEAM_NAME.equals(game.getTeamMagenta()))
                 {
                     TEAM_COLOR = Team.MAGENTA;
-                }
-                else
+                } else
                 {
                     mainLog.debug("No equal teamname in gamestate message. Name in cyan message:" + game.getTeamCyan() + "Name in Magenta message: " + game.getTeamMagenta());
                     cryptoInitFlag = false; // reset flag
@@ -426,8 +421,7 @@ public class ComRefBox implements MqttCallback, Runnable
                     try
                     {
                         peerPrivate.start();
-                    }
-                    catch (IOException e)
+                    } catch (IOException e)
                     {
                         mainLog.fatal("Exception while start private peer. Message: " + e.getMessage());
                     }
@@ -448,8 +442,7 @@ public class ComRefBox implements MqttCallback, Runnable
 //                    beaconThread.start();
                 }
             }
-        }
-        catch (InvalidProtocolBufferException | MqttException e)
+        } catch (InvalidProtocolBufferException | MqttException e)
         {
             mainLog.fatal("Error while parsing game state or not send to the Broker. Message: " + e.getMessage());
         }
@@ -512,21 +505,20 @@ public class ComRefBox implements MqttCallback, Runnable
                 {
                     firstSendFlag = true;
                     brokerCentral.sendString(BROKERCENTRALZONES, "-Z" + zarray[0]
-                                                                 + "-Z" + zarray[1]
-                                                                 + "-Z" + zarray[2]
-                                                                 + "-Z" + zarray[3]
-                                                                 + "-Z" + zarray[4]
-                                                                 + "-Z" + zarray[5]
-                                                                 + "-Z" + zarray[6]
-                                                                 + "-Z" + zarray[7]
-                                                                 + "-Z" + zarray[8]
-                                                                 + "-Z" + zarray[9]
-                                                                 + "-Z" + zarray[10]
-                                                                 + "-Z" + zarray[11]);
+                            + "-Z" + zarray[1]
+                            + "-Z" + zarray[2]
+                            + "-Z" + zarray[3]
+                            + "-Z" + zarray[4]
+                            + "-Z" + zarray[5]
+                            + "-Z" + zarray[6]
+                            + "-Z" + zarray[7]
+                            + "-Z" + zarray[8]
+                            + "-Z" + zarray[9]
+                            + "-Z" + zarray[10]
+                            + "-Z" + zarray[11]);
                 }
 //                    mainLog.debug("Zone sended to Broker");
-            }
-            catch (MqttException ex)
+            } catch (MqttException ex)
             {
                 mainLog.error("Error while send the zones to Broker: " + ex.getMessage());
             }
@@ -549,13 +541,12 @@ public class ComRefBox implements MqttCallback, Runnable
             {
                 ExplorationSignal m0 = signalList.get(i);
                 String lightPatternString = "" + m0.getLights(0).getState().getNumber()
-                                            + m0.getLights(1).getState().getNumber()
-                                            + m0.getLights(2).getState().getNumber();
+                        + m0.getLights(1).getState().getNumber()
+                        + m0.getLights(2).getState().getNumber();
                 lightPatternMap.put(lightPatternString, m0.getType());
             }
             mainLog.debug("Lichtmuster: " + lightPatternMap.toString());
-        }
-        catch (InvalidProtocolBufferException ex)
+        } catch (InvalidProtocolBufferException ex)
         {
             mainLog.fatal("Error while parsing explo signal. Message: " + ex);
         }
@@ -582,8 +573,7 @@ public class ComRefBox implements MqttCallback, Runnable
             {
                 machineLog.debug("Name: " + machine.getName() + "-> Type: " + machine.getType() + "-> Status:" + machine.getState() + "-> Zone:" + machine.getZone());
             }
-        }
-        catch (InvalidProtocolBufferException ex)
+        } catch (InvalidProtocolBufferException ex)
         {
             mainLog.fatal("Error while parsing machine info. Message: " + ex);
         }
@@ -615,8 +605,7 @@ public class ComRefBox implements MqttCallback, Runnable
                 ++i;
             }
 
-        }
-        catch (InvalidProtocolBufferException ex)
+        } catch (InvalidProtocolBufferException ex)
         {
             mainLog.error("Error while parsing order info. Message: " + ex);
         }
@@ -757,8 +746,7 @@ public class ComRefBox implements MqttCallback, Runnable
         System.out.println(discovMachine.getLamps().isOrangeOn());
         int lampGreen = (discovMachine.getLamps().isGreenOn() ? 1 : 0);
         System.out.println(discovMachine.getLamps().isGreenOn());
-//        String lamps = ("" + lampRed + lampOrange + lampGreen);
-        String lamps = ("");
+        String lamps = ("" + lampRed + lampOrange + lampGreen);
         String typeString = lightPatternMap.get(lamps);
         if (typeString == null)
         {
@@ -776,13 +764,13 @@ public class ComRefBox implements MqttCallback, Runnable
 
         if (!machineTypeNull && !machineNameNull && !machineZoneNull)
         {
-        mi = MachineReportProtos.MachineReportEntry
-                .newBuilder()
-                .setName(machineName)
-                .setType(typeString)
-                .setZone(machineZone)
-                .build();
-        
+            mi = MachineReportProtos.MachineReportEntry
+                    .newBuilder()
+                    .setName(machineName)
+                    .setType(typeString)
+                    .setZone(machineZone)
+                    .build();
+
             sendMachine = true;
         }
         machineLog.debug("Send machine to refbox. Name: " + machineName + "Type: " + typeString + "Zone: " + machineZone);
@@ -820,9 +808,16 @@ public class ComRefBox implements MqttCallback, Runnable
             mainLog.debug("Message Machine is arrived!");
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
-            discovMachine = (Mps) d;
-            temp = true;
-            mainLog.debug("Method sendMachine is called");
+            tempMachine = (Mps) d;
+                System.out.println("--------------------------------------------------------------------------------" + tempMachine.toString());
+            int id = tempMachine.getId();
+            if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50 || id == 49 || id == 81)
+            {
+                discovMachine = (Mps) d;
+                mainLog.debug(discovMachine.toString());
+                temp = true;
+                mainLog.debug("Method sendMachine is called");
+            }
         }
     }
 
@@ -887,8 +882,7 @@ public class ComRefBox implements MqttCallback, Runnable
                 peerPrivate.enqueue(new ProtobufMessage(2000, 61, MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build()));
                 System.out.println("Machinereport send");
                 Thread.sleep(1000);
-            }
-            catch (InterruptedException ex)
+            } catch (InterruptedException ex)
             {
                 Logger.getLogger(ComRefBox.class.getName()).log(Level.SEVERE, null, ex);
             }
