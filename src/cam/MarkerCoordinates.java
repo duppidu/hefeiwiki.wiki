@@ -93,20 +93,25 @@ public class MarkerCoordinates
             BufferedReader br = null;
             try
               {
+                  if (f.exists() == true)
+          {
                 br = new BufferedReader(new FileReader(DataName)); //Prepares the file for reading
+           
                 tagCoordinatesX = br.readLine();//reads out the first line of the file
                 if (tagCoordinatesX.length() > 0) //If anything is in the file...
                   {
                     convertStringToDouble(tagCoordinatesX); //the String will be converted to a double
                     System.out.println(tagCoordinatesXDouble);
                     foundMarker = true;//Set trigger
-                  }
+                  }}
               } 
             catch (FileNotFoundException ex)
               {
                   System.out.println("Tag found but no file generatet");
                 tagCoordinatesXDouble = 0;
               }
+            
+            
             finally
               {
                 try

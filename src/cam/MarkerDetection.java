@@ -140,7 +140,7 @@ public class MarkerDetection implements Runnable
              * sent to the MQTT Broker
              */
             if (foundMarker == true && (machineIDInt == 1 ||machineIDInt == 2 ||machineIDInt == 17 ||machineIDInt == 18 ||machineIDInt == 33 ||machineIDInt == 34 ||
-                    machineIDInt == 117 ||machineIDInt == 118 ||machineIDInt == 65 ||machineIDInt == 66 ||machineIDInt == 81 ||machineIDInt == 82 ||
+                    machineIDInt == 177 ||machineIDInt == 178 ||machineIDInt == 65 ||machineIDInt == 66 ||machineIDInt == 81 ||machineIDInt == 82 ||
                     machineIDInt == 97 ||machineIDInt == 98 ||machineIDInt == 113 ||machineIDInt == 114 ||machineIDInt == 129 ||machineIDInt == 130 ||
                     machineIDInt == 145 ||machineIDInt == 146 ||machineIDInt == 161 ||machineIDInt == 162 ||machineIDInt == 49 ||machineIDInt == 50 ))
             {

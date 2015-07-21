@@ -9,7 +9,7 @@ import java.io.Serializable;
  */
 public class Lamps implements Serializable
 {
-    boolean redOn = true,
+    public boolean redOn = true,
             redFlashing = true,
             orangeOn = true,
             orangeFlashing = true,

@@ -1,5 +1,6 @@
 package _snippets.colorDetectionTester;
 
+import static cam.ColorDetection.ANZCOUNTS;
 import cam.Lamps;
 import comm.MqttCom;
 import java.awt.Graphics;
@@ -144,10 +145,21 @@ public class ColorDetectionTester implements Observer, Runnable
     int COUNTTOLLERANZ = 8;
     //Zähler wie oft eine Farbe nicht gefunden wird
     int countRed, countOrange, countGreen;
+    int stateCount = 1;
+    //startet die Lampen detektierung
+    boolean startDetection = true;
+
+    //DS 
+    boolean onDS = false;
+
+    //Richtung der dedektierung
+    boolean searchMiddle = true,
+            searchLeft = false,
+            searchRight = false;
 
     public ColorDetectionTester()
     {
-        
+
         System.loadLibrary(Core.NATIVE_LIBRARY_NAME);
         frame1 = new JFrame("Camera");
         frame1.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -259,13 +271,13 @@ public class ColorDetectionTester implements Observer, Runnable
                 switch (colorToTrack)
                 {
                     case "red":
-                        surchRed();
+                        searchRed();
                         break;
                     case "orange":
-                        surchOrange();
+                        searchOrange();
                         break;
                     case "green":
-                        surchGreen();
+                        searchGreen();
                         break;
 
                     default:
@@ -297,8 +309,10 @@ public class ColorDetectionTester implements Observer, Runnable
      * Verändert die hsv Variablen so das sie auf die Rotefabe zutreffen grenzt
      * mit X und Y den suchbereich auf dem Bild ein
      */
-    public void surchRed()
-    {/*
+    public void searchRed()
+    {
+        //Werte für Rot nicht leuchtend
+        /*
          hsv_min = new Scalar(0, 80, 62, 0);
          hsv_max = new Scalar(2, 255, 255, 0);
          hsv_min2 = new Scalar(175, 180, 14, 0);
@@ -310,14 +324,46 @@ public class ColorDetectionTester implements Observer, Runnable
         hsv_min2 = new Scalar(0, 0, 160, 0);
         hsv_max2 = new Scalar(255, 55, 255, 0);
 
-        startXMin = 280;
-        startXMax = 390;
-        startYMin = 80;
-        startYMax = 160;
-        endXMin = 280;
-        endXMax = 390;
-        endYMin = 80;
-        endYMax = 160;
+        //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
+        if (onDS == true)
+        {
+            startXMin = 450;
+            startXMax = 560;
+            startYMin = 80;
+            startYMax = 170;
+            endXMin = 450;
+            endXMax = 560;
+            endYMin = 80;
+            endYMax = 170;
+        } else
+        {
+            startXMin = 270;
+            startXMax = 360;
+            startYMin = 60;
+            startYMax = 180;
+            endXMin = 270;
+            endXMax = 360;
+            endYMin = 60;
+            endYMax = 180;
+        }
+
+        //suche nach Links verschieben
+        if (searchLeft == true)
+        {
+            startXMin = startXMin - 40;
+            startXMax = startXMax - 40;
+            endXMin = endXMin - 40;
+            endXMax = endXMax - 40;
+        }
+
+        //suche nach Rechts verschiben
+        if (searchRight == true)
+        {
+            startXMin = startXMin + 40;
+            startXMax = startXMax + 40;
+            endXMin = endXMin + 40;
+            endXMax = endXMax + 40;
+        }
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -344,7 +390,7 @@ public class ColorDetectionTester implements Observer, Runnable
      * Verändert die hsv Variablen so das sie auf die Orangefabe zutreffen
      * grenzt mit X und Y den suchbereich auf dem Bild ein
      */
-    public void surchOrange()
+    public void searchOrange()
     {
         /*
          hsv_min = new Scalar(3, 140, 100, 0);
@@ -358,14 +404,46 @@ public class ColorDetectionTester implements Observer, Runnable
         hsv_min2 = new Scalar(0, 0, 160, 0);
         hsv_max2 = new Scalar(255, 55, 255, 0);
 
-        startXMin = 280;
-        startXMax = 390;
-        startYMin = 200;
-        startYMax = 300;
-        endXMin = 280;
-        endXMax = 390;
-        endYMin = 200;
-        endYMax = 300;
+        //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
+        if (onDS == true)
+        {
+            startXMin = 450;
+            startXMax = 560;
+            startYMin = 200;
+            startYMax = 300;
+            endXMin = 450;
+            endXMax = 560;
+            endYMin = 200;
+            endYMax = 300;
+        } else
+        {
+            startXMin = 270;
+            startXMax = 360;
+            startYMin = 220;
+            startYMax = 280;
+            endXMin = 270;
+            endXMax = 360;
+            endYMin = 220;
+            endYMax = 280;
+        }
+
+        //suche nach Links verschieben
+        if (searchLeft == true)
+        {
+            startXMin = startXMin - 40;
+            startXMax = startXMax - 40;
+            endXMin = endXMin - 40;
+            endXMax = endXMax - 40;
+        }
+
+        //suche nach Rechts verschiben
+        if (searchRight == true)
+        {
+            startXMin = startXMin + 40;
+            startXMax = startXMax + 40;
+            endXMin = endXMin + 40;
+            endXMax = endXMax + 40;
+        }
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -391,27 +469,62 @@ public class ColorDetectionTester implements Observer, Runnable
      * Verändert die hsv Variablen so das sie auf die Grünefabe zutreffen grenzt
      * mit X und Y den suchbereich auf dem Bild ein
      */
-    public void surchGreen()
-    {   /*
+    public void searchGreen()
+    {
+        //Werte für Grün nicht Leuchtnend
+        /*
          hsv_min = new Scalar(52, 62, 43, 0);
          hsv_max = new Scalar(95, 146, 174, 0);
          hsv_min2 = new Scalar(38, 11, 0, 0);
          hsv_max2 = new Scalar(79, 255, 103, 0);
          */
 
+        //Werte für Licht
         hsv_min = new Scalar(0, 0, 160, 0);
         hsv_max = new Scalar(255, 55, 255, 0);
         hsv_min2 = new Scalar(0, 0, 160, 0);
         hsv_max2 = new Scalar(255, 55, 255, 0);
 
-        startXMin = 280;
-        startXMax = 390;
-        startYMin = 340;
-        startYMax = 440;
-        endXMin = 280;
-        endXMax = 390;
-        endYMin = 340;
-        endYMax = 440;
+        if (onDS == true)
+        {
+            startXMin = 450;
+            startXMax = 560;
+            startYMin = 320;
+            startYMax = 420;
+            endXMin = 450;
+            endXMax = 560;
+            endYMin = 320;
+            endYMax = 420;
+        } else
+        {
+            //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
+            startXMin = 270;
+            startXMax = 360;
+            startYMin = 320;
+            startYMax = 420;
+            endXMin = 270;
+            endXMax = 360;
+            endYMin = 320;
+            endYMax = 420;
+
+        }
+
+        //suche nach Links verschieben
+        if (searchLeft == true)
+        {
+            startXMin = startXMin - 40;
+            startXMax = startXMax - 40;
+            endXMin = endXMin - 40;
+            endXMax = endXMax - 40;
+        }
+        //suche nach Rechts verschiben
+        if (searchRight == true)
+        {
+            startXMin = startXMin + 40;
+            startXMax = startXMax + 40;
+            endXMin = endXMin + 40;
+            endXMax = endXMax + 40;
+        }
 
         // suchen der Linien
         Mat lines = new Mat();
@@ -437,16 +550,27 @@ public class ColorDetectionTester implements Observer, Runnable
      * In dieser Methode wird die anzahl der zu überprüfenden Bilder gehandhabt
      * Jede Farbe wird gleich oft überprüft Der Vorgang des überprüfens läuft
      * nacheinender ab
+     *
      * @throws java.lang.InterruptedException
      */
     public void controll() throws InterruptedException
     {
+        if (trackCount == 1)
+        {
+            System.out.println("ColorDetection Started");
+
+            //Schreibt den Video Stream in eine Matrix    
+            //somit wird ersichtlich ob die Kamera läuft da sie dan zu leuchten beginnt
+            capture.read(webcam_image);
+
+        }
         //Rot überprüfen
 
         if (trackCount <= ANZCOUNTS)
         {
             colorToTrack = "red";
-            
+
+            System.out.println(trackCount + "  Red");
             if (redDetected)
             {
                 countRed++;
@@ -456,7 +580,7 @@ public class ColorDetectionTester implements Observer, Runnable
         else if (trackCount >= ANZCOUNTS + 1 && trackCount <= 2 * ANZCOUNTS)
         {
             colorToTrack = "orange";
-           
+            System.out.println(trackCount + "  Orange");
             if (orangeDetected)
             {
                 countOrange++;
@@ -466,7 +590,7 @@ public class ColorDetectionTester implements Observer, Runnable
         else if (trackCount >= 2 * ANZCOUNTS + 1 && trackCount <= 3 * ANZCOUNTS)
         {
             colorToTrack = "green";
-            
+            System.out.println(trackCount + "  Green");
             if (greenDetected)
             {
                 countGreen++;
@@ -474,25 +598,68 @@ public class ColorDetectionTester implements Observer, Runnable
 
         } else if (trackCount >= 3 * ANZCOUNTS + 1)
         {
-            //auswertung der erfassten Resultate
+
+            //auswertung der erfassten Farbresultate
+            //colorAnalyze();
+            //auswerten von Licht
             lightAnalyze();
-            Thread.sleep(1000);
-            //mqttSend();
-            //schliessen des Threads
-            capture.release();
-            if(capture.isOpened()==false)
+
+            if (l1.greenOn == false && l1.orangeOn == false && l1.redOn == false)
             {
-            System.out.println("Captuere released");
+                colorToTrack = "red";
+                trackCount = 1;
+                countRed = 0;
+                countOrange = 0;
+                countGreen = 0;
+                switch (stateCount)
+                {
+                    case 1:
+                        searchLeft = true;
+                        searchRight = false;
+                        break;
+                    case 2:
+                        searchLeft = false;
+                        searchRight = true;
+                        break;
+                    case 3:
+                        //sende das Lampen Objekt auf den Broker
+                        mqttSend();
+                        //schliessen der verbindung
+                        terminateDetection();
+
+                        break;
+
+                }
+                stateCount++;
+            } 
+            else
+            {
+                //sende das Lampen Objekt auf den Broker
+                mqttSend();
+
+                terminateDetection();
             }
-            Thread.sleep(1000);
-            scheduler.shutdownNow();
-            
-            if(scheduler.isShutdown()==true)
-            {  
-                System.out.println("Scheduler Terminated");
-            }Thread.sleep(1000);
+
         }
 
+    }
+
+    public void terminateDetection() throws InterruptedException
+    {
+
+        Thread.sleep(1000);
+        capture.release();
+
+        Thread.sleep(1000);
+        // Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
+        scheduler.shutdownNow();
+        //zurücksetzen aller im Überprüfungszyklus relevanten Variabel
+        colorToTrack = "red";
+        trackCount = 1;
+        countRed = 0;
+        countOrange = 0;
+        countGreen = 0;
+        startDetection = false;
     }
 
     /**
@@ -518,8 +685,9 @@ public class ColorDetectionTester implements Observer, Runnable
         Core.line(webcam_image, new Point(560, 0), new Point(560, 480), new Scalar(0, 180, 0), 1);
 
     }
- public void lightAnalyze()
-    {       
+
+    public void lightAnalyze()
+    {
         System.out.println("Start analyze");
         //===Rot überprüfung===
 
@@ -536,7 +704,7 @@ public class ColorDetectionTester implements Observer, Runnable
             l1.setRedFlashing(true);
 
             //Bereich wo die Lampe leuchtet 
-        } else if (countRed < ANZCOUNTS / 2 - COUNTTOLLERANZ )
+        } else if (countRed < ANZCOUNTS / 2 - COUNTTOLLERANZ)
         {
             l1.setRedOn(false);
             l1.setRedFlashing(false);
@@ -544,13 +712,13 @@ public class ColorDetectionTester implements Observer, Runnable
 
         //===Orange überprüfung==
         //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
-        if (countOrange >= ANZCOUNTS / 2 +COUNTTOLLERANZ)
+        if (countOrange >= ANZCOUNTS / 2 + COUNTTOLLERANZ)
         {
             l1.setOrangeOn(true);
             l1.setOrangeFlashing(false);
 
             // Bereich in dem die Lampe Blinkt
-        } else if (countOrange >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countOrange < ANZCOUNTS / 2 +COUNTTOLLERANZ)
+        } else if (countOrange >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countOrange < ANZCOUNTS / 2 + COUNTTOLLERANZ)
         {
             l1.setOrangeOn(false);
             l1.setOrangeFlashing(true);
@@ -570,7 +738,7 @@ public class ColorDetectionTester implements Observer, Runnable
             l1.setGreenFlashing(false);
 
             // Bereich in dem die Lampe Blinkt
-        }  else if (countGreen >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countGreen < ANZCOUNTS / 2 + COUNTTOLLERANZ)
+        } else if (countGreen >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countGreen < ANZCOUNTS / 2 + COUNTTOLLERANZ)
         {
             l1.setGreenOn(false);
             l1.setGreenFlashing(true);
@@ -591,57 +759,6 @@ public class ColorDetectionTester implements Observer, Runnable
      * die Lampe Leuchtet, Blinkt oder aus ist Ist kein Licht an so wird die
      * Variabel hochgezählt
      */
-    public void colorAnalyze()
-    {
-        //Rot überprüfung
-        if (countRed >= ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setRedOn(false);
-            l1.setRedFlashing(false);
-        } else if (countRed >= ANZCOUNTS / 2 && countRed < ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setRedOn(false);
-            l1.setRedFlashing(true);
-        } else if (countRed < ANZCOUNTS / 2)
-        {
-            l1.setRedOn(true);
-            l1.setRedFlashing(false);
-        }
-
-        //Orange überprüfung
-        if (countOrange >= ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setOrangeOn(false);
-            l1.setOrangeFlashing(false);
-
-        } else if (countOrange >= ANZCOUNTS / 2 && countOrange < ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setOrangeOn(false);
-            l1.setOrangeFlashing(true);
-        } else if (countOrange < ANZCOUNTS / 2)
-        {
-            l1.setOrangeOn(true);
-            l1.setOrangeFlashing(false);
-        }
-
-        //Grün überprüfung
-        if (countGreen >= ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setGreenOn(false);
-            l1.setGreenFlashing(false);
-        } else if (countGreen >= ANZCOUNTS / 2 && countGreen < ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setGreenOn(false);
-            l1.setGreenFlashing(true);
-        } else if (countGreen < ANZCOUNTS / 2)
-        {
-            l1.setGreenOn(true);
-            l1.setGreenFlashing(false);
-        }
-
-        System.out.println(l1.toString());
-    }
-
     public void mqttSend()
     {
         try
@@ -667,17 +784,17 @@ public class ColorDetectionTester implements Observer, Runnable
             trackColor();
             controll();
             trackCount++;
-            
+
         } catch (InterruptedException ex)
         {
-            
+
         }
 
     }
 
     public static void main(String arg[])
     {
-        
+
         ColorDetectionTester s1 = new ColorDetectionTester();
 
     }
