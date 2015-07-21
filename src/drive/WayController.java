@@ -60,7 +60,10 @@ public class WayController implements MqttCallback, Runnable {
 
     private double x, y, phiRad, distanceFromFile = 0, InToOutLenghtFromFile = 0, tmpPhiRad;  //Def der Double Datentypen
 
+    
+    
     @SuppressWarnings("LeakingThisInConstructor")
+    
     public WayController() throws MqttException, IOException {  //Waycontroller Konstruktor
         mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayController");//Instanz von Broker Kommunikation
         com = new RobotCom();   //Instanz RobotCom Klasse
@@ -444,7 +447,7 @@ public class WayController implements MqttCallback, Runnable {
      *
      * @throws IOException
      */
-    @SuppressWarnings("static-access")
+    
     public void calcInOutCoord() throws IOException {
 
         phiRad = Math.toRadians(drive.actual.getPhi());//umrechnen des Winkels nach Radiant
