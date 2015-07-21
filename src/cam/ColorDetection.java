@@ -89,7 +89,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
     public static final int ANZCOUNTS = 41;
 
     //Tolleranz wie oft die Farbe nicht erkannt werden darf so dass sie immernoch als nicht leuchtend zählt
-    public static final int COUNTTOLLERANZ = 8;
+    public static final int COUNTTOLLERANZ = 15;
 
     //Zähler wie oft eine Farbe nicht gefunden wird
     int countRed = 0, countOrange = 0, countGreen = 0;

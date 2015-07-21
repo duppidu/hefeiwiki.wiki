@@ -230,7 +230,7 @@ public class ColorDetectionTester implements Observer, Runnable
             {
 
                 // =====nimmt die Slider Values=============================
-                //sliders.getValues(hsv_min, hsv_max, hsv_min2, hsv_max2);
+                sliders.getValues(hsv_min, hsv_max, hsv_min2, hsv_max2);
                 //===========================================================
                 //Konvertiert das normale Webcamp-Bild von BGR in ein HSV Bild und schreibt dieses in die hsv_image matrix
                 Imgproc.cvtColor(webcam_image, hsv_image, Imgproc.COLOR_BGR2HSV);
