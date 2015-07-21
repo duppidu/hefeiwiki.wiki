@@ -115,7 +115,6 @@ public class ComRefBox implements MqttCallback, Runnable
     private String lastGameState; //Vorheriger Spielstatus.
 
     private boolean temp = false;
-//    private final MachineReport mr = new MachineReport(true);
 
     // Maschinen melden in der Explophase.
     private Mps discovMachine; //Das Objekt MPS vom Broker.
@@ -208,9 +207,15 @@ public class ComRefBox implements MqttCallback, Runnable
             } // ORDER INFO
             else if (msg instanceof OrderInfo)
             {
-                mainLog.debug("Order empfangen, juhee");
+                mainLog.debug("OrderInfo empfangen, juhee");
                 recvOrder(in_msg);
-            } // GAME STATE
+            } 
+            else if (msg instanceof Order)
+            {
+                mainLog.debug("Order empfangen");
+                recvOrder(in_msg);
+            } 
+            // GAME STATE
             // Gibt die Aktuelle Spielphase, Spielstatus, Spielzeit, die Punkte und ob noch Zeit vorhanden ist.
             else if (msg instanceof GameState)
             {
@@ -378,12 +383,6 @@ public class ComRefBox implements MqttCallback, Runnable
             {
                 brokerLocal.sendString(BROKERGAMEPHASE, gamePhase);
                 brokerLocal.sendString(BROKERGAMESTATE, gameState);
-//                brokerLocal1.sendString(BROKERGAMEPHASE, gamePhase);
-//                brokerLocal1.sendString(BROKERGAMESTATE, gameState);
-//                brokerLocal2.sendString(BROKERGAMEPHASE, gamePhase);
-//                brokerLocal2.sendString(BROKERGAMESTATE, gameState);
-//                brokerLocal3.sendString(BROKERGAMEPHASE, gamePhase);
-//                brokerLocal3.sendString(BROKERGAMESTATE, gameState);
                 lastGamePhase = gamePhase;
                 lastGameState = gameState;
             }
@@ -595,6 +594,8 @@ public class ComRefBox implements MqttCallback, Runnable
         {
 //            info = OrderInfo.parseFrom(array);
             info = OrderInfoProtos.OrderInfo.parseFrom(array);
+            OrderInfoProtos.Order.parseFrom(array);
+            
 
             mainLog.debug("Order info received:");
             orderList = info.getOrdersList();
@@ -805,7 +806,7 @@ public class ComRefBox implements MqttCallback, Runnable
 
         if (topic.equals(BROKERMACHINE))
         {
-            mainLog.debug("Message Machine is arrived!");
+            mainLog.debug("Message Machine is arrived on ComRefBox!");
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
             tempMachine = (Mps) d;
