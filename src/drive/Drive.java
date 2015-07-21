@@ -120,8 +120,8 @@ public class Drive implements MqttCallback
         cornerTL = new Coord();
         cornerBL = new Coord();
         startCoords = new Coord[3];
-        startCoords[0] = new Coord(3, -0.28, 90);
-        startCoords[1] = new Coord(3.5, -0.28, 90);
+        startCoords[0] = new Coord(3.5, -0.28, 90);
+        startCoords[1] = new Coord(3, -0.28, 90);
         startCoords[2] = new Coord(3.25, -0.83, 90);
 
         //Properties Datei wird eingelesen
