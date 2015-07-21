@@ -582,6 +582,7 @@ public class Drive implements MqttCallback
             if (cntZykl >= anzZykl)
             {
                 xSpeed = 0f;
+                ySpeed = 0f;
                 cntZykl = 0;
                 goToTargetCase = "machineAlign";
             }

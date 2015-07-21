@@ -568,10 +568,10 @@ public class ComRefBox implements MqttCallback, Runnable
             MachineInfo mInfo;
             mInfo = MachineInfoProtos.MachineInfo.parseFrom(array);
             machineList = mInfo.getMachinesList();
-            machineLog.debug("MACHINE INFOS recived!");
+//            machineLog.debug("MACHINE INFOS recived!");
             for (Machine machine : machineList)
             {
-                machineLog.debug("Name: " + machine.getName() + "-> Type: " + machine.getType() + "-> Status:" + machine.getState() + "-> Zone:" + machine.getZone());
+//                machineLog.debug("Name: " + machine.getName() + "-> Type: " + machine.getType() + "-> Status:" + machine.getState() + "-> Zone:" + machine.getZone());
             }
         } catch (InvalidProtocolBufferException ex)
         {
@@ -840,7 +840,6 @@ public class ComRefBox implements MqttCallback, Runnable
     @Override
     public void run()
     {
-        System.out.println(sendMachine);
         if (sendBeacon)
         {
             NanoSecondsTimestampProvider nstp = new NanoSecondsTimestampProvider();
@@ -868,7 +867,6 @@ public class ComRefBox implements MqttCallback, Runnable
             ProtobufMessage msg = new ProtobufMessage(2000, 1, beaconSignal);
 //                peerPublic.enqueue(msg); //zum Test falls privatePeer noch nicht existiert
             peerPrivate.enqueue(msg);
-            System.out.println("Beacon send");
         }
         if (temp)
         {
