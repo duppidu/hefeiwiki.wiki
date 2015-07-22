@@ -436,7 +436,6 @@ public class ComRefBox implements MqttCallback, Runnable
                     // Add Handled Messages
                     peerPrivate.<BeaconSignal>add_message(BeaconSignal.class);
                     peerPrivate.<OrderInfo>add_message(OrderInfo.class);
-                    peerPrivate.<Order>add_message(Order.class);
                     peerPrivate.<MachineInfo>add_message(MachineInfo.class);
                     peerPrivate.<MachineReport>add_message(MachineReport.class); //only send!
 
@@ -881,23 +880,28 @@ public class ComRefBox implements MqttCallback, Runnable
             ProtobufMessage msg = new ProtobufMessage(2000, 1, beaconSignal);
 //                peerPublic.enqueue(msg); //zum Test falls privatePeer noch nicht existiert
             peerPrivate.enqueue(msg);
+            System.out.println("Beacon sended--------------------------------------------");
         }
         if (temp)
         {
             sendMachines(discovMachine);
             temp = false;
         }
-        if (sendMachine && gamePhase.equals("EXPLORATION"))
+        if (sendMachine && gamePhase.equals("EXPLORATION") && JERSEY_NR==1)
         {
             try
             {
-                peerPrivate.enqueue(new ProtobufMessage(2000, 61, MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build()));
+                MachineReport mr = MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build();
+                ProtobufMessage machineReport = new ProtobufMessage(2000, 61, MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build());
+                Thread.sleep(500);
+                peerPrivate.enqueue(machineReport);
+                Thread.sleep(500);
                 System.out.println("Machinereport send");
-                Thread.sleep(1000);
+                
             }
             catch (InterruptedException ex)
             {
-                Logger.getLogger(ComRefBox.class.getName()).log(Level.SEVERE, null, ex);
+                mainLog.error("Machine report send Error", ex);
             }
         }
     }
