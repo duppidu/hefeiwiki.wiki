@@ -887,7 +887,7 @@ public class ComRefBox implements MqttCallback, Runnable
             sendMachines(discovMachine);
             temp = false;
         }
-        if (sendMachine && gamePhase.equals("EXPLORATION") && JERSEY_NR==1)
+        if (sendMachine && gamePhase.equals("EXPLORATION"))
         {
             try
             {

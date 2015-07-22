@@ -395,10 +395,10 @@ public class Drive implements MqttCallback
                     {
                         if (x > 320 + pixelTol)
                         {
-                            ySpeed = -aproachSpeed / 10;
+                            ySpeed = -aproachSpeed / 8;
                         } else if (x < 320 - pixelTol)
                         {
-                            ySpeed = aproachSpeed / 10;
+                            ySpeed = aproachSpeed / 8;
                         }
                         if (x < 320 + pixelTol && x > 320 - pixelTol)
                         {
