@@ -322,8 +322,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
 
                     /**
                      * In einer Weiteren For-Schlaufe wird nach der Zahl 9
-                     * gesucht. Ist  diese gefunden, wird  sie in der
-                     * List hinzugefügt und der Arrayplatz Überschrieben.
+                      * List hinzugefügt und der Arrayplatz Überschrieben.
                      * In der Zone befindet sich zu 100% die Basestation des Teams Cyan.
                      */
                     for (int i = 0; i < string.length; i++) {

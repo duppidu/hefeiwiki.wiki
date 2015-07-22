@@ -1,6 +1,4 @@
-/**
- *
- */
+
 package Master;
 
 import java.io.Serializable;
@@ -12,16 +10,19 @@ import java.util.List;
 import java.util.TimeZone;
 
 /**
- *
+ * Verwaltet alle von der Refbox eintreffenden Jobs in einer Liste.
+ * Sortiert alle Jobs nach Prioritäten. Einfache Jobs zuerst!
+ * Listet Jobs mit abgelaufener Produktionszeit in eine andere Liste mit nidrigeren Priorität auf.
+ * Aktuallisiert die aktuelle Zeit in der Liste mit der Systemzeit.
  * @author Felix
  */
 public class Job implements Serializable
 {
 
-    private int actTime;
-    private int endTime;
-    private int deltaTime;
-    private int product;
+    private int actTime;// Aktuelle Systemzeit
+    private int endTime;//Uhrzeit in der das Produkt spätestens abzugeben ist
+    private int deltaTime;//Verfügbare Zeit in der das Produkt abgegeben werden muss
+    private int product;//Herzustellende Produktnumer
     private int timeDownP1 = 100;//Time Down Product 1   Ab dieser Zeit wird die Priorität des Produktes zurükgestellt  
     private int timeDownP2 = 100;//Time Down Product 2   Ab dieser Zeit wird die Priorität des Produktes zurükgestellt 
     private int timeDownP3 = 100;//Time Down Product 3   Ab dieser Zeit wird die Priorität des Produktes zurükgestellt 
@@ -79,9 +80,9 @@ public class Job implements Serializable
                 if (jobs.get(j).deltaTime > jobs.get(j + 1).deltaTime)
                 {
                     System.out.println("change" + jobs.get(j) + " <<<<<with>>>>> " + jobs.get(j + 1));
-                    temp = jobs.get(j);
-                    jobs.set(j, jobs.get(j + 1));
-                    jobs.set(j + 1, temp);
+                    temp = jobs.get(j);//Speichern von Jobs in temporairer Variabel
+                    jobs.set(j, jobs.get(j + 1));//Wechseln der Positionen im Sort
+                    jobs.set(j + 1, temp);//Wechseln der Positionen im Sort
 
                 } else
                 {
@@ -132,12 +133,12 @@ public class Job implements Serializable
     public void jobTimeDownClearer()
     {
         System.out.println("-------------------------------jobTimeDownClearer() Start-------------------------------");
-        int prodNr;
+        int prodNr;//Produktenummer
         
 
         for (int i = 0; i <= (jobs.size() - 1); i++)
         {
-            prodNr = jobs.get(i).product;
+            prodNr = jobs.get(i).product;//Produktenummer
             
             switch (prodNr)
             {
@@ -156,7 +157,7 @@ public class Job implements Serializable
                     {
                         jobsTimeDown.add(jobs.get(i));//Hinzufügen des Jobs in schwächer Priorisierter Liste
                         jobs.remove(i);//Löschen des Jobs in Priorisierter Liste 1
-                        i--;
+                        i--;//Verlängern der Schlaufe um 1, da durch das removen die aktuelle Schlaufe um 1 gekürzt wird.
                     }
                     break;
                 case 2://Produkt 2
@@ -164,7 +165,7 @@ public class Job implements Serializable
                     {
                         jobsTimeDown.add(jobs.get(i));//Hinzufügen des Jobs in schwächer Priorisierter Liste
                         jobs.remove(i);//Löschen des Jobs in Priorisierter Liste 1
-                        i--;
+                        i--;//Verlängern der Schlaufe um 1, da durch das removen die aktuelle Schlaufe um 1 gekürzt wird.
 
                     }
                     break;
@@ -173,7 +174,7 @@ public class Job implements Serializable
                     {
                         jobsTimeDown.add(jobs.get(i));//Hinzufügen des Jobs in schwächer Priorisierter Liste
                         jobs.remove(i);//Löschen des Jobs in Priorisierter Liste 1
-                        i--;
+                        i--;//Verlängern der Schlaufe um 1, da durch das removen die aktuelle Schlaufe um 1 gekürzt wird.
 
                     }
                     break;

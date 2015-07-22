@@ -33,20 +33,20 @@ public class ProductControllMain implements MqttCallback, Runnable
 {
 
     private int res = 0;
-    private String NewJob;
-    private Boolean sendJobRobi1 = false;
-    private Boolean sendJobRobi2 = false;
-    private Boolean sendJobRobi3 = false;
+    private String NewJob;//Abspeichern eines neuen Jobs
+    private Boolean sendJobRobi1 = false;//Befehl zum Senden eines neuen Jobs auf Robi 1
+    private Boolean sendJobRobi2 = false;//Befehl zum Senden eines neues Jobs auf Robi 2
+    private Boolean sendJobRobi3 = false;//Befehl zum Senden eines neuen Jobs auf Robi 3
     Coord coord = null;
 
     Job j = new Job();
 
     //MQTT Section
     MqttCom mqttRobi1, mqttRobi2, mqttRobi3, mqttMaster;
-    private final String PathMqttUser = "ProductControll";
-    private final String PathNewJob = "/robo/local/job/newjob";//Robi 1
-    private final String NeedJob = "/field/job/getjob";//Master PC
-    private final String PhathNewJob = "/field/job/newjob";
+    private final String PathMqttUser = "ProductControll";// Username zum Senden von Meldungen
+    private final String PathNewJob = "/robo/local/job/newjob";//Sende Topic für neuen Job
+    private final String NeedJob = "/field/job/getjob";//Anfrage für einen neuen Job von einem Robi
+    private final String PhathNewJob = "/field/job/newjob";//In Arbeit
 
     private String ipMaster;
     private String ipRobi1;
@@ -63,15 +63,15 @@ public class ProductControllMain implements MqttCallback, Runnable
     public ProductControllMain() throws MqttException
     {
 
-        ipMaster = "tcp://" + main.StartUp.cfg.ipMaster + ":1883";
-        ipRobi1 = "tcp://" + StartUp.cfg.ipRobi1 + ":1883";
-        ipRobi2 = "tcp://" + StartUp.cfg.ipRobi2 + ":1883";
-        ipRobi3 = "tcp://" + StartUp.cfg.ipRobi3 + ":1883";
+        ipMaster = "tcp://" + main.StartUp.cfg.ipMaster + ":1883";//IP von Master Broker
+        ipRobi1 = "tcp://" + StartUp.cfg.ipRobi1 + ":1883";//IP von Robi 1
+        ipRobi2 = "tcp://" + StartUp.cfg.ipRobi2 + ":1883";//IP von Robi 2
+        ipRobi3 = "tcp://" + StartUp.cfg.ipRobi3 + ":1883";//IP von Robi 3
 
-        mqttRobi1 = new MqttCom(ipRobi1, PathMqttUser);
-        mqttRobi2 = new MqttCom(ipRobi2, PathMqttUser);
-        mqttRobi3 = new MqttCom(ipRobi3, PathMqttUser);
-        mqttMaster = new MqttCom(ipMaster, PathMqttUser);
+        mqttRobi1 = new MqttCom(ipRobi1, PathMqttUser);//Neue Com zu Robi 1
+        mqttRobi2 = new MqttCom(ipRobi2, PathMqttUser);//Neue Com zu Robi 2
+        mqttRobi3 = new MqttCom(ipRobi3, PathMqttUser);//Neue Com zu Robi 3
+        mqttMaster = new MqttCom(ipMaster, PathMqttUser);//Neue Com zum Master Broker
 
         mqttMaster.setCallback(this, NeedJob);
         ProductControllMain.pc = LogFact.getMaster();// Logger
@@ -79,9 +79,8 @@ public class ProductControllMain implements MqttCallback, Runnable
     }
 
     /**
-     * Eingehende Job Anforderungen überwachen und setzen der entsprechenden
-     * Boolien
-     *
+     * 
+     * Alle einkommenden Nachrichten werden hir verarbeitet
      * @param topic
      * @param message
      * @throws Exception
@@ -92,23 +91,24 @@ public class ProductControllMain implements MqttCallback, Runnable
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
 
         /**
+         * Auswertung der Jobanfragen von den 3 Robis
          * Auswahl des Robis
          */
         if (topic.equals(NeedJob))
         {
-            if (message.toString().equals("1"))
+            if (message.toString().equals("1"))//Job Anfrage von Robi 1
             {
-                sendJobRobi1 = true;
+                sendJobRobi1 = true;//Sendebefehl setzen
                 pc.debug("Message: Need Job From Robotino 1");
             }
-            if (message.toString().equals("2"))
+            if (message.toString().equals("2"))//Job Anfrage von Robi 2
             {
-                sendJobRobi2 = true;
+                sendJobRobi2 = true;//Sendebefehl setzen
                 pc.debug("Message: Need Job From Robotino 2");
             }
-            if (message.toString().equals("3"))
+            if (message.toString().equals("3"))//Job Anfrage von Robi 3
             {
-                sendJobRobi3 = true;
+                sendJobRobi3 = true;//sendebefehl setzen
                 pc.debug("Message: Need Job From Robotino 3");
 
             }
@@ -120,16 +120,22 @@ public class ProductControllMain implements MqttCallback, Runnable
         }
 
     }
-
+/**
+ * Abarbeiten von Funktionen und Senden von Informationen auf Broker
+ * 
+ */
     @Override
     public void run()
     {
 
-        if (sendJobRobi1)//Auftrag für Robi1
+        /**
+         * Senden von neuen Jobs auf jeweiligen Robi
+         */
+        if (sendJobRobi1)//Sendet einen Job auf Robi 1
         {
             try
             {
-                mqttRobi1.sendString(PathNewJob, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
+                mqttRobi1.sendString(PathNewJob, jobHandler() + "");//Senden von Rückgabewert des Jobhandler in String gewandelt
                 sendJobRobi1 = false;//Reset von Sendebefehl
                 pc.debug("Send New Job to Broker");
             } catch (MqttException ex)
@@ -138,12 +144,12 @@ public class ProductControllMain implements MqttCallback, Runnable
             }
         }
         
-         if (sendJobRobi2)//Auftrag für Robi2
+         if (sendJobRobi2)//Sendet einen Job auf Robi 1
          {
          try
          {
 
-         mqttRobi2.sendString(PathNewJob, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
+         mqttRobi2.sendString(PathNewJob, jobHandler() + "");//Senden von Rückgabewert des Jobhandler in String gewandelt
          sendJobRobi2 = false;//Reset von Sendebefehl
          } catch (MqttException ex)
          {
@@ -155,7 +161,7 @@ public class ProductControllMain implements MqttCallback, Runnable
          try
          {
 
-         mqttRobi3.sendString(PathNewJob, jobHandler() + "");//Rückgabewert vom Jobhandler in String gewandelt
+         mqttRobi3.sendString(PathNewJob, jobHandler() + "");//Senden von Rückgabewert des Jobhandler in String gewandelt
          sendJobRobi3 = false;//Reset von Sendebefehl
          } catch (MqttException ex)
          {
@@ -165,7 +171,7 @@ public class ProductControllMain implements MqttCallback, Runnable
     }
 
     /**
-     * Sucht einen Job aus der Liste aus Bevorzugt einfachere Jobs Berüksichtigt
+     * Sucht einen Job aus der Liste aus. Bevorzugt einfachere Jobs. Berüksichtigt
      * wird zuerst die Liste Jobs die alle Jobs enthält dessen Zeit noch nicht
      * abgelaufen ist. Ist diese Liste leer, wird aus der Liste JobsTimeDown ein
      * Produkt ermittelt (nach dem gleichen Algorythmuss)
