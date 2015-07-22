@@ -360,10 +360,10 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
          */
 
         //Werte für Licht
-        hsv_min = new Scalar(0, 0, 230, 0);
-        hsv_max = new Scalar(255, 100, 255, 0);
-        hsv_min2 = new Scalar(0, 0, 230, 0);
-        hsv_max2 = new Scalar(255, 100, 255, 0);
+        hsv_min = new Scalar(0, 0, 160, 0);
+        hsv_max = new Scalar(255, 110, 255, 0);
+        hsv_min2 = new Scalar(0, 0, 160, 0);
+        hsv_max2 = new Scalar(255, 110, 255, 0);
 
         //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
         if (onDS == true)
@@ -408,7 +408,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
         // suchen der Linien
         Mat lines = new Mat();
-        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 15, 1, 30);
+        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 30, 2, 30);
         orangeDetected = false;
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
