@@ -1,5 +1,5 @@
 /*
- * ProductController der Local auf dem Robi läuft und die einzelnen Schritte einers Productes abarbeitet
+ * ProductController der Local auf dem Robi läuft und die einzelnen Schritte des zu produzierenden Productes abarbeitet.
  */
 package fieldcommander;
 
@@ -24,9 +24,9 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
  */
 public class ProductControllLocal implements MqttCallback, Runnable {
 
-    private int assignment;
-    private String NewJob = "";
-    private Boolean sendNewCoord = false;//sendet bei true neue Koordinate an target topic
+    private int assignment;//Nummer des zu produzierendes Produkt
+    private String NewJob = "";//Abzuarbeitender Job
+    private Boolean sendNewCoord = false;//Sendet bei true neue Koordinate an target Topic
     private static int prodStep = 0;//Aktueller Produktionsschritt
     
     ProductAssembly pa=new ProductAssembly();
@@ -34,18 +34,18 @@ public class ProductControllLocal implements MqttCallback, Runnable {
     //MQTT Section
     MqttCom mqtt, mqttMain;
     private final String PathMqttUser = "ProductControllLocal"+main.StartUp.cfg.roboNr;
-    public String PathNewJob = "/robo/local/job/newjob";// Bsp: ../job/newJob1 or ../job/newJob2 
-    private final String PathGetJob = "/field/job/getjob";//auf dem Master Computer
-    private final String PathInPos = "/robo/local/pos/inpos";
-    private final String PathTarget = "/robo/local/pos/target";
-    private final String PathActions = "/robo/local/pos/actions";
+    public String PathNewJob = "/robo/local/job/newjob";// Erhalten von neuem Job des Master Computers
+    private final String PathGetJob = "/field/job/getjob";//Sendet auf den Master Computer eine Anfrage um einen neuen Job zu erhalten
+    private final String PathInPos = "/robo/local/pos/inpos";//Empfangen von Signal, dass der Robi in der Position ist
+    private final String PathTarget = "/robo/local/pos/target";//Senden einer neuen Koordinate, die als nächstes angefahren werden muss
+    private final String PathActions = "/robo/local/pos/actions";//Erhalten der Anfrage um neue Koordinaten zu erhalten
     private static org.apache.log4j.Logger pc;
     
     static List<Integer> jobs = new ArrayList<>();//Speichern von allen Jobs
 
     /**
      * Konstruktor
-     *
+     * Kommunikationsverbindungen werden Aaufgebaut
      * @throws MqttException
      */
     public ProductControllLocal() throws MqttException {
