@@ -120,8 +120,8 @@ public class Drive implements MqttCallback
         cornerTL = new Coord();
         cornerBL = new Coord();
         startCoords = new Coord[3];
-        startCoords[0] = new Coord(3, -0.28, 90);
-        startCoords[1] = new Coord(3.5, -0.28, 90);
+        startCoords[0] = new Coord(3.5, -0.28, 90);
+        startCoords[1] = new Coord(3, -0.28, 90);
         startCoords[2] = new Coord(3.25, -0.83, 90);
 
         //Properties Datei wird eingelesen
@@ -582,6 +582,7 @@ public class Drive implements MqttCallback
             if (cntZykl >= anzZykl)
             {
                 xSpeed = 0f;
+                ySpeed = 0f;
                 cntZykl = 0;
                 goToTargetCase = "machineAlign";
             }
