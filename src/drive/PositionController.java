@@ -6,12 +6,14 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import rec.robotino.api2.Odometry;
 
 /**
- * Die PositionController Class berechnet die Theoretische Position des
- * Robotinos anhand der Drehgeber die in den Motoren integriert sind.
+ * Die Positioncontroller Klasse liest die aktuellen Koordinaten aus der
+ * Odometrie und übergibt diese bei Änderungen an den Broker weiter.
+ * Das Phi wird zudem von Rad in Grad umgewandelt.
  *
  * @author Bryan
  */
-public class PositionController extends Odometry {
+public class PositionController extends Odometry
+{
 
     MqttCom mqtt;
     private Coord actual, lastcoords;
@@ -21,7 +23,8 @@ public class PositionController extends Odometry {
     private String topicActual = "/robo/local/pos/actual";
     private String topicSpeed = "/robo/local/pos/speed";
 
-    public PositionController() {
+    public PositionController()
+    {
         speed = new Speed();
         actual = new Coord();
         lastcoords = new Coord();
@@ -30,10 +33,12 @@ public class PositionController extends Odometry {
 
     /**
      * Setzt die Korrdinaten des Robotinos.
-     * 
-     * @param coord 
+     *
+     * @author Bryan
+     * @param coord
      */
-    public void setPos(Coord coord) {
+    public void setPos(Coord coord)
+    {
         set(coord.getX(), coord.getY(), (((coord.getPhi()) / 180) * Math.PI));
     }
 
@@ -46,6 +51,7 @@ public class PositionController extends Odometry {
      * wenn die Differenz zwischen den letzten gesendeten und aktuellen Daten
      * grösser als tolerance.
      *
+     * @author Bryan
      * @param x
      * @param y
      * @param phi
@@ -55,19 +61,25 @@ public class PositionController extends Odometry {
      * @param sequence
      */
     @Override
-    public void readingsEvent(double x, double y, double phi, float vx, float vy, float omega, long sequence) {
-        if (phi > 0) {
-            actual.setPos(x, y, ((phi / Math.PI) * 180));
-        } else {
-            actual.setPos(x, y, (360 + (phi / Math.PI) * 180));
+    public void readingsEvent(double x, double y, double phi, float vx, float vy, float omega, long sequence)
+    {
+        if (phi > 0)
+        {
+            actual.setPos(x, y, ((phi / Math.PI) * 180));//Kann mit Math.toDegrees(phi) erstetzt werden.
+        } else
+        {
+            actual.setPos(x, y, (360 + (phi / Math.PI ) * 180));//Kann mit 360+Math.toDegrees(phi) erstetzt werden.
         }
-        speed.setSpeed(vx, vy, (float) ((omega / Math.PI) * 180));
-        if (mqtt != null && (!actual.inRangeXY(lastcoords, tolerance) || !actual.inRangePhi(lastcoords, tolerance, 100))) {
-            try {
+        speed.setSpeed(vx, vy, (float) ((omega / Math.PI) * 180));//Kann mit Math.toDegrees(omega) erstetzt werden.
+        if (mqtt != null && (!actual.inRangeXY(lastcoords, tolerance) || !actual.inRangePhi(lastcoords, tolerance, 100)))
+        {
+            try
+            {
                 mqtt.send(topicActual, actual, 1, true);
                 mqtt.send(topicSpeed, speed, 1, true);
                 lastcoords.setPos(actual.getX(), actual.getY(), actual.getPhi());
-            } catch (MqttException ex) {
+            } catch (MqttException ex)
+            {
                 System.out.println(ex);
             }
         }

@@ -1,13 +1,10 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package drive;
 
 import java.io.Serializable;
 
 /**
+ * Die Speed Klasse dien nur zur Datenübertragung. Sie verfügt über set und get
+ * Methoden für jedes Attribut.
  *
  * @author Bryan
  */
@@ -18,15 +15,17 @@ public class Speed implements Serializable
     private float vy;
     private float omega;
 
-    Speed(float vx, float vy, float omega) {
+    Speed(float vx, float vy, float omega)
+    {
         this.vx = vx;
         this.vy = vy;
         this.omega = omega;
     }
 
-    public Speed() {
+    public Speed()
+    {
     }
-    
+
     public void setSpeed(float vx, float vy, float omega)
     {
         this.vx = vx;
@@ -53,5 +52,5 @@ public class Speed implements Serializable
     {
         return "Data{" + "vx=" + vx + ", vy=" + vy + ", omega=" + omega + '}';
     }
-    
+
 }
