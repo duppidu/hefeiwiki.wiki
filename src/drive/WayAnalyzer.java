@@ -416,7 +416,7 @@ public class WayAnalyzer implements Runnable, MqttCallback
         {
             float avoidSpeed = (float) (disObstacle / wide);
             avoidSpeed = 1 - avoidSpeed;
-            speed.setSpeed((float) (((float) (disObstacle / 1000) - wide*(1+xSpeed)) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * maxSpeed * yAvoidDecelParam), 10f);
+           // speed.setSpeed((float) (((float) (disObstacle / 1000) - wide*(1+xSpeed)) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * maxSpeed * yAvoidDecelParam), 10f);
             speed.setSpeed((float) ((disObstacle / wide - xAvoidDecelParam - xSpeed) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * maxSpeed * yAvoidDecelParam), 10f);
             isAvoidingLeft = true;
         }
@@ -446,7 +446,7 @@ public class WayAnalyzer implements Runnable, MqttCallback
         {
             float avoidSpeed = (float) (disObstacle / wide);
             avoidSpeed = 1 - avoidSpeed;
-            speed.setSpeed((float) (((float) (disObstacle / 1000) - wide*(1+xSpeed)) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * -maxSpeed * yAvoidDecelParam), 10f);
+            //speed.setSpeed((float) (((float) (disObstacle / 1000) - wide*(1+xSpeed)) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * -maxSpeed * yAvoidDecelParam), 10f);
             speed.setSpeed((float) ((disObstacle / wide - xAvoidDecelParam - xSpeed) * maxSpeed), (float) (avoidSpeed * Math.cos(angle) * -maxSpeed * yAvoidDecelParam), 10f);
             isAvoidingRight = true;
         }
