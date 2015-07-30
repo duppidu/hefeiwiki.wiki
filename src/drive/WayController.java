@@ -34,7 +34,7 @@ public class WayController implements MqttCallback, Runnable
     private Coord machinedirektCoord;//Def Maschinen Input Koordinaten
     private Coord machineCounterPartCoord;//Def Maschine Output Koordinaten
     private Coord repairCoord;
-    private Laserscanner ls;        //Def Laser
+//    private Laserscanner ls;        //Def Laser
     private RobotCom com;           //Def Hardware Kommunikation
     private Drive drive;            //Def Driveklasse
     private WayAnalyzer wa;         //Def Wayanalyzer
@@ -81,7 +81,7 @@ public class WayController implements MqttCallback, Runnable
         distanceFromFile = Double.valueOf(prop.getProperty("OffsetMaschinIn"));//Auslesen von Positionsabstand zu MPS
         InToOutLenghtFromFile = Double.valueOf(prop.getProperty("InToOutLenghtFromFile"));//Auslesen von Distanz zwischen MPS Input- und Outputpunkt
 
-        ls = Laserscanner.getINSTANCE();  // Instanzierung der aktuellen Laserdaten Singelton  
+//        ls = Laserscanner.getINSTANCE();  // Instanzierung der aktuellen Laserdaten Singelton  
         wa = new WayAnalyzer();           //Instanz des Wayanalyzers
         drive = new Drive();              //Instanz der Driveklasse
         //drive.temp();
@@ -474,7 +474,7 @@ public class WayController implements MqttCallback, Runnable
              */
             case "initCoords":
 
-                if (drive.initPos(ls.getDistances()))
+                if (drive.initPos())
                 {
                     try
                     {

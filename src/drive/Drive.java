@@ -370,7 +370,7 @@ public class Drive implements MqttCallback
      *
      * @author Bryan
      * @return True wenn sich der Robotino vor der MPS befindet.
-     * @param position Int wert von 0 bis 4
+     * @param position Int wert von 0 bis 4. Bestimmt welen Offset benutzt wird.
      */
     public boolean approach(int position)
     {
@@ -652,16 +652,16 @@ public class Drive implements MqttCallback
      * @param laserDist
      * @return true, wenn die Position gesetzt wurde
      */
-    public boolean initPos(int[] laserDist)
+    public boolean initPos()
     {
-        boolean done = false;
-
+        boolean done = false;/*
+        int[] array = ls.getDistances();
         //Ablauf zum setzen der Position
-        /*switch (initState)
+        switch (initState)
          {
          //Vorwärtsfahren bis Wert erreicht
          case "forward":
-         if (laserDist[134] > 440)
+         if (array[134] > 440)
          {
          od.setVelocity(aproachSpeed * 4, 0, 0);
          } else
@@ -671,11 +671,11 @@ public class Drive implements MqttCallback
          break;
          //Ausrichten mithilfe der LaserAlign Methode
          case "align":
-         if (laserDist[134] > 440)
+         if (array[134] > 440)
          {
          initState = "forward";
          }
-         if (laserAlign(laserDist, laserTol))
+         if (laserAlign(array, laserTol))
          {
          cntInit = 0;
          initState = "measure";
@@ -683,14 +683,14 @@ public class Drive implements MqttCallback
          break;
          //Messen der Durchschnittswerte des Lasers
          case "measure":
-         tmpLaserY = (laserDist[134] + tmpLaserY) / 2;
+         tmpLaserY = (array[134] + tmpLaserY) / 2;
          switch (StartUp.cfg.teamColor)
          {
          case "Cyan":
-         tmpLaserX = (laserDist[224] + tmpLaserX) / 2;
+         tmpLaserX = (array[224] + tmpLaserX) / 2;
          break;
          case "Magenta":
-         tmpLaserX = (laserDist[44] + tmpLaserX) / 2;
+         tmpLaserX = (array[44] + tmpLaserX) / 2;
          break;
          default:
          System.out.println("Invalid Teamcolor!!!");
