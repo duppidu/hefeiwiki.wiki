@@ -149,8 +149,8 @@ public class ComRefBox implements MqttCallback, Runnable
      */
     private void comBroker()
     {
-        brokerLocal = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", BROKERUSER); //Verbindung zum lokalen Broker.
-        brokerCentral = new MqttCom("tcp://" + Main.cfg.mqttBrokerIp + ":1883", BROKERUSER); //Verbindung zum zentralen Broker.
+        brokerLocal = new MqttCom("tcp://" + StartUp.cfg.robotIp + ":1883", BROKERUSER); //Verbindung zum lokalen Broker.
+        brokerCentral = new MqttCom("tcp://" + StartUp.cfg.mqttBrokerIp + ":1883", BROKERUSER); //Verbindung zum zentralen Broker.
 
         try
         {

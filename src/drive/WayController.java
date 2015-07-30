@@ -2,7 +2,7 @@ package drive;
 
 import comm.*;
 import laser.Laserscanner;
-import main.Main;
+import main.StartUp;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -60,9 +60,9 @@ public class WayController implements MqttCallback, Runnable
 
     public WayController() throws MqttException, IOException
     {  //Waycontroller Konstruktor
-        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayController");//Instanz von Broker Kommunikation
+        mqtt = new MqttCom("tcp://" + StartUp.cfg.robotIp + ":1883", "WayController");//Instanz von Broker Kommunikation
         com = new RobotCom();   //Instanz RobotCom Klasse
-        com.setAddress(Main.cfg.robotIp);   //setzten von Ip Adresse via config-File
+        com.setAddress(StartUp.cfg.robotIp);   //setzten von Ip Adresse via config-File
         com.connectToServer();
 
         machinedirektCoord = new Coord();
@@ -94,7 +94,7 @@ public class WayController implements MqttCallback, Runnable
         mqtt.setCallback(this, pathTag);//Anmeldung auf Broker mit Klasse(Waycontroller) und Pfad(/robo/local/pos/init)
         mqtt.setCallback(this, pathPhase);//Anmeldung auf Broker mit Klasse(Waycontroller) und Pfad(/robo/local/refbox/phase)
 
-        Main.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);//Parameter für Waycontroller des Scheduler Executer Services
+        StartUp.exSrv.scheduleAtFixedRate(this, 0, 75, TimeUnit.MILLISECONDS);//Parameter für Waycontroller des Scheduler Executer Services
 
     }
 
