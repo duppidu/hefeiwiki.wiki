@@ -433,9 +433,11 @@ public class WayAnalyzer implements Runnable, MqttCallback
              *
              * Damit die maximale Geschwindigkeit nicht überschritten wird wird
              * das Resultat noch mit maxSpeed multipliziert.
+             * *****************************************************************
              */
 //            speed.setSpeed((float) (((float) (disObstacle / 1000) - wide*(1+xSpeed)) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * maxSpeed * yAvoidDecelParam), 10f);
             /**
+             * *****************************************************************
              * Diese Formel basiert auf einem ähnlichen Prinzip. Die
              * Geschwindigkeit wird durch eine Division der Laserdaten durch den
              * wide Parameter und danach noch einige Abzüge berechnet. In diesen

@@ -10,7 +10,6 @@ import java.io.Serializable;
  */
 public class Speed implements Serializable
 {
-
     private float vx;
     private float vy;
     private float omega;

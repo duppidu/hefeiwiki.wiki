@@ -245,7 +245,8 @@ public class Coord implements Serializable
      */
     public boolean inRangePhi(Coord coord, double toleranz, double faktor)
     {
-        return ((this.sub(coord).getPhi() < toleranz * faktor && this.sub(coord).getPhi() > -toleranz * faktor) || (this.sub(coord).getPhi() < -360 + toleranz * faktor || this.sub(coord).getPhi() > 360 - toleranz * faktor));
+        return inRangePhi(coord, toleranz * faktor);//Wurde noch nicht getestet. Wenn ok untere Zeile löschen.
+//        return ((this.sub(coord).getPhi() < toleranz * faktor && this.sub(coord).getPhi() > -toleranz * faktor) || (this.sub(coord).getPhi() < -360 + toleranz * faktor || this.sub(coord).getPhi() > 360 - toleranz * faktor));
     }
 
     @Override
