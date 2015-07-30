@@ -502,9 +502,7 @@ public class WayController implements MqttCallback, Runnable {
 
         phiRad = Math.toRadians(coordTarget.getPhi());//umrechnen des Winkels nach Radiant
 
-        /*
-         
-         */
+        
         y = (Math.sin(phiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
         x = (Math.cos(phiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
         repairCoord.setX((coordTarget.getX() + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben

@@ -121,7 +121,7 @@ public class WayAnalyzer implements Runnable, MqttCallback
         try
         {
             FileInputStream fis = new FileInputStream("./config/drive.xml");//Instanzeirung des InputStreams auf Pfad "./config/drive.xml"
-            prop.loadFromXML(fis);//Auslen des XML Files
+            prop.loadFromXML(fis);//Auslesen des XML Files
             maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));     //Schreiben der Roboter Höchstgeschwindigkeit
             infraredSafetyDistance = Float.valueOf(prop.getProperty("infraredSafetyDistance"));
             frontInfraredSafetyDistance = Float.valueOf(prop.getProperty("frontInfraredSafetyDistance"));
@@ -221,8 +221,9 @@ public class WayAnalyzer implements Runnable, MqttCallback
             angleLeftRad = Math.toRadians((arrayposLeftside - 135));//Umrechnen von Grad zu Radiant, -135 um aktuelle Arrayposition in korrekte Anzahl Grad umzurechnen
             int tmpLaserValueLeft = laserValues[arrayposLeftside];//Nur einmal aus dem Array auslesen
 
-            /*Algorithmus um kleinsten Laserwert und entsprechenden
-             Winkel zu speichern solange Laserwert nicht "0 entspricht"*/
+            /**Algorithmus um kleinsten Laserwert und entsprechenden
+             *Winkel zu speichern wenn Laserwert grösser als "80" und 
+            *der aktuelle Laserwert kleiner ist als der vorgängig gespeicherte*/
             if (smallestLaserValueLeft > tmpLaserValueLeft && tmpLaserValueLeft > 80)
             {
                 smallestLaserValueLeft = tmpLaserValueLeft;
