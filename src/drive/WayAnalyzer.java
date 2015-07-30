@@ -1,8 +1,3 @@
- /*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package drive;
 
 import comm.MqttCom;
@@ -19,7 +14,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import main.Main;
+import main.StartUp;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -41,7 +36,6 @@ public class WayAnalyzer implements Runnable, MqttCallback
 {
 
     //Def Arrays
-
     private int[] laserValues = new int[270];//Def Array für Laserwerte
 
     //Def Integer
@@ -112,7 +106,7 @@ public class WayAnalyzer implements Runnable, MqttCallback
      */
     public WayAnalyzer()
     {
-        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayAnalyzer");   // Anmelden auf Broker über hinterlegte IP und Benutzername
+        mqtt = new MqttCom("tcp://" + StartUp.cfg.robotIp + ":1883", "WayAnalyzer");   // Anmelden auf Broker über hinterlegte IP und Benutzername
         prop = new Properties();//Laden von File via Input Stream
         speed = new Speed(0f, 0f, 0f);      // Instanzierung der Übergabeklasse Speed für Auslesen der Geschwindigkeit
         actCoord = new Coord();      // Instanzierung der Coord-Klasse um das aktuelle Ziel zu berechnen
@@ -201,16 +195,15 @@ public class WayAnalyzer implements Runnable, MqttCallback
 
     /**
      * Der "avoidingDetector" berechnet mittes Parameter eine Schneise welche
-     * bis zum Ziel reicht. Diese wird mit den aktuellen
-     * Laserdaten verglichen. Sollte nun ein Hindernis auf der linken Seite
-     * detektiert werden wird die "avoidRight" Methode aufgerufen. Wird ein
-     * Hindernis auf der rechten Seite detektiert wird die "avoidLeft" Methode
-     * aufgerufen. Sollte das Hindernis beide Seiten betreffen wird vergichen
-     * auf welcher Seite das Hindernis mehr Laserpunkte abdeckt. Wenn das
-     * Hindernis auf beiden Seiten gleich viele Laserpunkte abdeckt wird links
-     * ausgewichen. Um ausweichen zu können müssen um die parametrierte Anzahl
-     * von Laserpunkten nacheinander ein Hindernis detektieren ansonsten wird
-     * nicht ausgewichen.
+     * bis zum Ziel reicht. Diese wird mit den aktuellen Laserdaten verglichen.
+     * Sollte nun ein Hindernis auf der linken Seite detektiert werden wird die
+     * "avoidRight" Methode aufgerufen. Wird ein Hindernis auf der rechten Seite
+     * detektiert wird die "avoidLeft" Methode aufgerufen. Sollte das Hindernis
+     * beide Seiten betreffen wird vergichen auf welcher Seite das Hindernis
+     * mehr Laserpunkte abdeckt. Wenn das Hindernis auf beiden Seiten gleich
+     * viele Laserpunkte abdeckt wird links ausgewichen. Um ausweichen zu können
+     * müssen um die parametrierte Anzahl von Laserpunkten nacheinander ein
+     * Hindernis detektieren ansonsten wird nicht ausgewichen.
      *
      */
     public void avoidingDetector()
@@ -307,8 +300,8 @@ public class WayAnalyzer implements Runnable, MqttCallback
 
         /*
          Wenn die Ausweichsprioritätenzähler für links und rechts nicht erhöht 
-        wurden und der Roboter ausserhalb der Winkeltoleranz steht bleibt 
-        die Vorwärtsgeschwindigkeit gleich.
+         wurden und der Roboter ausserhalb der Winkeltoleranz steht bleibt 
+         die Vorwärtsgeschwindigkeit gleich.
         
          */
         if (avoidLeftCounter == 0 && avoidRightCounter == 0)
@@ -320,7 +313,7 @@ public class WayAnalyzer implements Runnable, MqttCallback
         {
             /**
              * Wenn die Ausweichspriorität der rechten Seite höher oder gleich
-             * gross ist als die Ausweichspriorität links, wird die überprüft ob 
+             * gross ist als die Ausweichspriorität links, wird die überprüft ob
              * auch nach rechts ausgewichen werden darf.
              */
             if (avoidRightCounter >= avoidLeftCounter)
@@ -328,9 +321,10 @@ public class WayAnalyzer implements Runnable, MqttCallback
 
                 /**
                  * Roboter darf während dem Ausweichen nicht aus dem Feld
-                 * fahren. Wenn der Roboter mit der linken Seite am Rande des Feldes steht, 
-                 * oder links ein Objekt detektiert wird, oder er bereits nach rechts 
-                 * ausweicht, darf er nicht nach links ausweichen
+                 * fahren. Wenn der Roboter mit der linken Seite am Rande des
+                 * Feldes steht, oder links ein Objekt detektiert wird, oder er
+                 * bereits nach rechts ausweicht, darf er nicht nach links
+                 * ausweichen
                  */
                 if (actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getX() < fieldOffsetLeft || actCoord.getY() > fieldOffsetTop)
                         || actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() < fieldOffsetLeft)
@@ -345,16 +339,17 @@ public class WayAnalyzer implements Runnable, MqttCallback
                 }
                 /**
                  * Wenn die Ausweichspriorität der rechten Seite kleiner ist als
-                 * die Ausweichspriorität links,  wird die überprüft ob 
-                 * auch nach links ausgewichen werden darf. 
+                 * die Ausweichspriorität links, wird die überprüft ob auch nach
+                 * links ausgewichen werden darf.
                  */
             } else if (avoidRightCounter < avoidLeftCounter)
             {
                 /**
-                 * Roboter darf während dem Ausweichen nicht aus dem Feld fahren.
-                 * Wenn der Roboter mit der rechten Seite am Rande des Feldes steht, 
-                 * oder rechts ein Objekt detektiert wird, oder er bereits nach links 
-                 * ausweicht, darf er nicht nach rechts ausweichen
+                 * Roboter darf während dem Ausweichen nicht aus dem Feld
+                 * fahren. Wenn der Roboter mit der rechten Seite am Rande des
+                 * Feldes steht, oder rechts ein Objekt detektiert wird, oder er
+                 * bereits nach links ausweicht, darf er nicht nach rechts
+                 * ausweichen
                  */
                 if (actCoord.getPhi() > 0 && actCoord.getPhi() < 90 && (actCoord.getY() < fieldOffsetBottom || actCoord.getX() > fieldOffsetRight)
                         || actCoord.getPhi() > 90 && actCoord.getPhi() < 180 && (actCoord.getX() > fieldOffsetRight || actCoord.getY() > fieldOffsetTop)
@@ -394,12 +389,13 @@ public class WayAnalyzer implements Runnable, MqttCallback
     }
 
     /**
-     * Ausweichgeschwindigkeits-Algorythmus Links:
-     * Die übergebenen Laserdaten werden auf die auf einen einen parametrierbaren Wert verglichen.
-     * Ist der Laser-Wert grösser, Wird 0 Float auf die Y-Geschwindigkeit geschrieben und auf die restlichen
-     * Geschwindigkeiten 10 Float (zum Ausfiltern von ungültigen Werten wird 10f geschrieben).
-     * Ist der Laserwert kleiner, werden die X- und Y-Geschwindigkeiten durch mathematische Formeln berechnet
-     * und auf den Broker gesendet.
+     * Ausweichgeschwindigkeits-Algorythmus Links: Die übergebenen Laserdaten
+     * werden auf die auf einen einen parametrierbaren Wert verglichen. Ist der
+     * Laser-Wert grösser, Wird 0 Float auf die Y-Geschwindigkeit geschrieben
+     * und auf die restlichen Geschwindigkeiten 10 Float (zum Ausfiltern von
+     * ungültigen Werten wird 10f geschrieben). Ist der Laserwert kleiner,
+     * werden die X- und Y-Geschwindigkeiten durch mathematische Formeln
+     * berechnet und auf den Broker gesendet.
      *
      * @param disObstacle Distanz zum Hindernis als int (1 Integer-Wert = 1mm)
      * @param angle Winkel von in Radiant zu welchem die Distanz (disObstacle).
@@ -417,20 +413,53 @@ public class WayAnalyzer implements Runnable, MqttCallback
         {
             float avoidSpeed = (float) (disObstacle / wide);
             avoidSpeed = 1 - avoidSpeed;
-           // speed.setSpeed((float) (((float) (disObstacle / 1000) - wide*(1+xSpeed)) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * maxSpeed * yAvoidDecelParam), 10f);
+            /**
+             * Diese Formel sollte einige Ausweichprobleme beheben. Leider
+             * konnen wir diese nicht Testen da wir am Robocup keine Zeit mehr
+             * und in der Diplomarbeit keine Robotinos mehr zur verfègung
+             * hatten.
+             *
+             * Bitte testet diese Formel und wenn es besser geht kénnt ihr sie
+             * so lassen. Die Theoretischen Parameter sollten wide= 400 und
+             * yAvoidDecelParam = 0.7
+             *
+             * Die X Geschwindigkeit wird berechnet indem von der Distanz zum
+             * Objekt ein Parameter subtrahiert wird. Dieser Parameter wird mit
+             * der aktuellen Geschwindigkeit multipliziert damit der Robotino
+             * bei hohen Geschwindigkeiten auf eine grössere Distanz reagiert.
+             *
+             * Die Y Geschwindigkeit ist vom Winkel des kleinsten Laserwertes
+             * abhängig. Befindet sich ein Hindernis auf der Seite des Robotinos
+             * so wird die Y Geschwindigkeit sehr klein oder sogar 0.
+             *
+             * Damit die maximale Geschwindigkeit nicht überschritten wird wird
+             * das Resultat noch mit maxSpeed multipliziert.
+             * *****************************************************************
+             */
+//            speed.setSpeed((float) (((float) (disObstacle / 1000) - wide*(1+xSpeed)) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * maxSpeed * yAvoidDecelParam), 10f);
+            /**
+             * *****************************************************************
+             * Diese Formel basiert auf einem ähnlichen Prinzip. Die
+             * Geschwindigkeit wird durch eine Division der Laserdaten durch den
+             * wide Parameter und danach noch einige Abzüge berechnet. In diesen
+             * Abzügen befindet sich auch wieder die aktuelle Geschwindigkeit.
+             *
+             * Der Y Wert wird wie bei der ersten Methode berechnet.
+             */
             speed.setSpeed((float) ((disObstacle / wide - xAvoidDecelParam - xSpeed) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * maxSpeed * yAvoidDecelParam), 10f);
             isAvoidingLeft = true;
         }
     }
 
     /**
-     * Ausweichgeschwindigkeits-Algorythmus Rechts:
-     * Die übergebenen Laserdaten werden auf die auf einen einen parametrierbaren Wert verglichen.
-     * Ist der Laser-Wert grösser, Wird 0 Float auf die Y-Geschwindigkeit geschrieben und auf die restlichen
-     * Geschwindigkeiten 10 Float (zum Ausfiltern von ungültigen Werten wird 10f geschrieben).
-     * Ist der Laserwert kleiner, werden die X- und Y-Geschwindigkeiten durch mathematische Formeln berechnet
-     * und auf den Broker gesendet.
-     * 
+     * Ausweichgeschwindigkeits-Algorythmus Rechts: Die übergebenen Laserdaten
+     * werden auf die auf einen einen parametrierbaren Wert verglichen. Ist der
+     * Laser-Wert grösser, Wird 0 Float auf die Y-Geschwindigkeit geschrieben
+     * und auf die restlichen Geschwindigkeiten 10 Float (zum Ausfiltern von
+     * ungültigen Werten wird 10f geschrieben). Ist der Laserwert kleiner,
+     * werden die X- und Y-Geschwindigkeiten durch mathematische Formeln
+     * berechnet und auf den Broker gesendet.
+     *
      * @param disObstacle Distanz zum Hindernis als int (1 Integer-Wert = 1mm)
      * @param angle Winkel von in Radiant zu welchem die Distanz (disObstacle).
      * Der Winkel muss von 90 Grad aus gemessen werden.
@@ -447,15 +476,15 @@ public class WayAnalyzer implements Runnable, MqttCallback
         {
             float avoidSpeed = (float) (disObstacle / wide);
             avoidSpeed = 1 - avoidSpeed;
-            //speed.setSpeed((float) (((float) (disObstacle / 1000) - wide*(1+xSpeed)) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * -maxSpeed * yAvoidDecelParam), 10f);
+//            speed.setSpeed((float) (((float) (disObstacle / 1000) - wide*(1+xSpeed)) * maxSpeed), (float) (avoidSpeed * Math.sin(angle) * -maxSpeed * yAvoidDecelParam), 10f);
             speed.setSpeed((float) ((disObstacle / wide - xAvoidDecelParam - xSpeed) * maxSpeed), (float) (avoidSpeed * Math.cos(angle) * -maxSpeed * yAvoidDecelParam), 10f);
             isAvoidingRight = true;
         }
     }
 
     /**
-     * Methode (Algorythmus) zu der Überprüfung ob sich während dem Ausweichen nach links ein
-     * Hindernis befindet oder nähert
+     * Methode (Algorythmus) zu der Überprüfung ob sich während dem Ausweichen
+     * nach links ein Hindernis befindet oder nähert
      */
     public boolean checkLeftSide()
     {
@@ -465,7 +494,8 @@ public class WayAnalyzer implements Runnable, MqttCallback
         while (arrayPosObstLeft <= 240)
         {
 
-            if (laserValues[arrayPosObstLeft] < (distObstLeft) && laserValues[arrayPosObstLeft] > 80) {
+            if (laserValues[arrayPosObstLeft] < (distObstLeft) && laserValues[arrayPosObstLeft] > 80)
+            {
 
                 cnt++;
             } else
@@ -477,7 +507,6 @@ public class WayAnalyzer implements Runnable, MqttCallback
         if (cnt > valueTillAvoid)
         {
             ok = true;
-            //   speed.setSpeed(0f, 0f, 10f);
         }
         arrayPosObstLeft = 210;
 
@@ -485,8 +514,8 @@ public class WayAnalyzer implements Runnable, MqttCallback
     }
 
     /**
-     * Methode (Algorythmus) zu der Überprüfung ob sich während dem Ausweichen nach rechts ein
-     * Hindernis befindet oder nähert
+     * Methode (Algorythmus) zu der Überprüfung ob sich während dem Ausweichen
+     * nach rechts ein Hindernis befindet oder nähert
      */
     public boolean checkRightSide()
     {
@@ -505,8 +534,8 @@ public class WayAnalyzer implements Runnable, MqttCallback
             }
             arrayPosObstRight++;
         }
-        if (cnt > valueTillAvoid) {
-            //  speed.setSpeed(0f, 0f, 10f);
+        if (cnt > valueTillAvoid)
+        {
             ok = true;
         }
         arrayPosObstRight = 30;
@@ -549,17 +578,23 @@ public class WayAnalyzer implements Runnable, MqttCallback
 
     }
 
-    /** infraredSensoring() wertet alle 9 Infrarotsensoren aus. Die gemessenen Distanzwerte, 
-     * werden auf eine parametrirbaren Wert verglichen. Ist die gemmessene Distanz kleiner, wird ausgewichen bis 
-     * die Distanz zum Objekt wieder in einem gültigen Zustand steht.
-     * Die Geschwindigkeit wird auf den Broker gesendet.
-     * 
-     * Die Sensoren 0, 1 und 8 Werten die Front aus. Bei ungültigen Wert wird negativer Wert auf X-Achse geschrieben
-     * Die Sensoren 2 und 3 Werten die linke Seite aus. Bei ungültigen Wert wird negativer Wert auf X-Achse geschrieben
-     * Die Sensoren 6 und 7 Werten die rechte Seite aus. Bei ungültigen Wert wird negativer Wert auf X-Achse geschrieben
-     * Die Sensoren 4 und 5 Werten die Rückseite aus. Bei ungültigen Wert wird negativer Wert auf X-Achse geschrieben
+    /**
+     * infraredSensoring() wertet alle 9 Infrarotsensoren aus. Die gemessenen
+     * Distanzwerte, werden auf eine parametrirbaren Wert verglichen. Ist die
+     * gemmessene Distanz kleiner, wird ausgewichen bis die Distanz zum Objekt
+     * wieder in einem gültigen Zustand steht. Die Geschwindigkeit wird auf den
+     * Broker gesendet.
+     *
+     * Die Sensoren 0, 1 und 8 Werten die Front aus. Bei ungültigen Wert wird
+     * negativer Wert auf X-Achse geschrieben Die Sensoren 2 und 3 Werten die
+     * linke Seite aus. Bei ungültigen Wert wird negativer Wert auf X-Achse
+     * geschrieben Die Sensoren 6 und 7 Werten die rechte Seite aus. Bei
+     * ungültigen Wert wird negativer Wert auf X-Achse geschrieben Die Sensoren
+     * 4 und 5 Werten die Rückseite aus. Bei ungültigen Wert wird negativer Wert
+     * auf X-Achse geschrieben
      */
-    public void infraredSensoring() {
+    public void infraredSensoring()
+    {
         if (sensor0.distance() < frontInfraredSafetyDistance
                 || sensor1.distance() < infraredSafetyDistance
                 || sensor8.distance() < infraredSafetyDistance)
@@ -587,18 +622,19 @@ public class WayAnalyzer implements Runnable, MqttCallback
     }
 
     @Override
-    public void connectionLost(Throwable thrwbl) {
+    public void connectionLost(Throwable thrwbl)
+    {
         throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
     }
 
     /**
-     * Methode messageArrived(String string, MqttMessage mm). Broker Meldungen 
-     * empfangen.  aktuelle Geschwindigkeit auf x-Achse wird
-     * durch den Broker empfangen 
-     * 
+     * Methode messageArrived(String string, MqttMessage mm). Broker Meldungen
+     * empfangen. aktuelle Geschwindigkeit auf x-Achse wird durch den Broker
+     * empfangen
+     *
      * @param string
      * @param mm
-     * @throws Exception 
+     * @throws Exception
      */
     @Override
     public void messageArrived(String string, MqttMessage mm) throws Exception
@@ -616,13 +652,15 @@ public class WayAnalyzer implements Runnable, MqttCallback
             {
                 xSpeed = actualSpeed.getVx();
             }
-        } catch (IOException | ClassNotFoundException ex) {
+        } catch (IOException | ClassNotFoundException ex)
+        {
             System.out.println(ex);
         }
     }
 
     @Override
-    public void deliveryComplete(IMqttDeliveryToken imdt) {
+    public void deliveryComplete(IMqttDeliveryToken imdt)
+    {
     }
 
 }

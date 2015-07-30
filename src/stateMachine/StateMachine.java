@@ -17,7 +17,6 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import static drive.Drive.actual;
 import static fieldcommander.Mps.getHmMachine;
-import fieldcommander.Zones;
 import main.LogFact;
 
 /**
@@ -49,7 +48,7 @@ public class StateMachine implements Runnable, MqttCallback
     private final String PATHTARGET = "/robo/local/pos/target";
     private final String PATHREFZONES = "/robo/local/refbox/zones";
     private final String PATHSTATEZONES = "/robo/local/statemachine/zones";
-    private final String PATHONFIELD = "/field/stateMachine/onField";
+    private final String PATHONFIELD = "/field/stateMachine/onfield";
     private final String PATHMACHINEPHASE = "/robo/local/statemachine/phase";
     private boolean sent = false;
     private boolean changed = false;
@@ -101,6 +100,11 @@ public class StateMachine implements Runnable, MqttCallback
         }
     }
 
+    /**
+     * Die Methode überprüft, ob sich der der Spielstatus seit dem letzten Zyklus
+     * geändert hat. Wenn dies der Fall ist, wird je nach Spielstatus eine Nachricht
+     * mit "play" oder "pause" via Broker an das Drive gesendet.
+     */
     public void handlePause()
     {
         if (!tmpState.equals(state))
@@ -139,6 +143,9 @@ public class StateMachine implements Runnable, MqttCallback
 
     /**
      * In dieser Methode werden die verschiedenen Spielphasen gehandelt.
+     * Wenn noch nicht alle Maschinen in der Explorationsphase gefunden wurden,
+     * wird die Spielphase "Exploration" zurückgehalten. Dies geschieht so lange
+     * bis alle Maschinen entdeckt wurden.
      */
     public void handle()
     {
@@ -214,6 +221,11 @@ public class StateMachine implements Runnable, MqttCallback
 
     /**
      * Diese Methode handelt die Setupphase.
+     * ***************************************
+     * Änderung an Robocup 2015. Da die Robotinos nicht in der Explorationsphase
+     * auf dem Spielfeld starten dürfen, wurde der komplette Ablauf des Setups in
+     * den Anfang der Explorationsphase gesetzt.
+     * Siehe: {@link #handleExplo() handleExplo()}
      */
     public void handleSetup()
     {
@@ -293,7 +305,6 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handleExplo()
     {
-        //subState="Wait";
         switch (subState)
         {
             case "Wait":
@@ -488,7 +499,7 @@ public class StateMachine implements Runnable, MqttCallback
     }
 
     /**
-     * Run Methode des Threads. Sie führt die handle Methode aus.
+     * Run Methode des Threads. Sie führt die handle Methode und die handlePause Methode aus.
      */
     @Override
     public void run()
