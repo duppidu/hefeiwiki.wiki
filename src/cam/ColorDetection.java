@@ -168,13 +168,8 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
     }
 
     /**
-     * In trackColor wird mit den vorgegebenen Farben nach Konturen gesucht.
-     * zuerst wird auf dem RGB Bild(das normale) mit den Werten der hsv_min und
-     * hsv_max gesucht danach wird auf dem HSV Konvertierten Bild mit den Werten
-     * hsv_min2 und hsv_max2 gesucht Wenn eine Farbe auf beiden Bidlern gefunden
-     * wird wird sie durch das Programm dedektiert.
-     *
-     * @throws java.lang.InterruptedException
+     * Methode zum Beenden der ColorDetection
+     * @throws InterruptedException 
      */
     public void terminateDetection() throws InterruptedException
     {
@@ -194,6 +189,14 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         startDetection = false;
     }
 
+    /**
+     * In trackColor wird mit den vorgegebenen Farben nach Konturen gesucht.
+     * zuerst wird auf dem RGB Bild(das normale) mit den Werten der hsv_min und
+     * hsv_max gesucht danach wird auf dem HSV Konvertierten Bild mit den Werten
+     * hsv_min2 und hsv_max2 gesucht Wenn eine Farbe auf beiden Bidlern gefunden
+     * wird wird sie durch das Programm dedektiert.
+     *
+     */
     private void trackColor()
     {
         // überprüfung ob auf das Cam-Bild zugegriffen werden kann
@@ -528,6 +531,8 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             //Schreibt den Video Stream in eine Matrix    
             //somit wird ersichtlich ob die Kamera läuft da sie dan zu leuchten beginnt
             capture.read(webcam_image);
+            
+            Thread.sleep(5000);
 
         }
         //Rot überprüfen
@@ -686,6 +691,11 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
          System.out.println(l1.toString());
          */
 
+        
+        
+        
+        
+        
         System.out.println("start analyze");
         //===Rot überprüfung===
 
