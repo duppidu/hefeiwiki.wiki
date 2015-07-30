@@ -14,7 +14,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import main.Main;
+import main.StartUp;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
@@ -106,7 +106,7 @@ public class WayAnalyzer implements Runnable, MqttCallback
      */
     public WayAnalyzer()
     {
-        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "WayAnalyzer");   // Anmelden auf Broker über hinterlegte IP und Benutzername
+        mqtt = new MqttCom("tcp://" + StartUp.cfg.robotIp + ":1883", "WayAnalyzer");   // Anmelden auf Broker über hinterlegte IP und Benutzername
         prop = new Properties();//Laden von File via Input Stream
         speed = new Speed(0f, 0f, 0f);      // Instanzierung der Übergabeklasse Speed für Auslesen der Geschwindigkeit
         actCoord = new Coord();      // Instanzierung der Coord-Klasse um das aktuelle Ziel zu berechnen

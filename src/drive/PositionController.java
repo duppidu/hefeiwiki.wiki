@@ -1,7 +1,7 @@
 package drive;
 
 import comm.MqttCom;
-import main.Main;
+import main.StartUp;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import rec.robotino.api2.Odometry;
 
@@ -28,7 +28,7 @@ public class PositionController extends Odometry
         speed = new Speed();
         actual = new Coord();
         lastcoords = new Coord();
-        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "PositionController");
+        mqtt = new MqttCom("tcp://" + StartUp.cfg.robotIp + ":1883", "PositionController");
     }
 
     /**
