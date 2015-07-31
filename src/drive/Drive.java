@@ -48,7 +48,7 @@ public class Drive implements MqttCallback
     private String initState = "forward"; //String für Switch Case im initPos
     private String team = StartUp.cfg.teamColor;
 
-    private double toleranz; //Toleranz für X und Y im Meter
+    private double tolerance; //Toleranz für X und Y im Meter
     private double rotationTol; //Toleranz für Phi in Grad
     private double rotationFac; //Faktor für zweistufiges drehen
     private double breakDistance; //Distanz zum Abbremsen
@@ -122,19 +122,19 @@ public class Drive implements MqttCallback
         {
             FileInputStream fis1 = new FileInputStream("./config/drive.xml");
             prop.loadFromXML(fis1);
-            toleranz = Double.valueOf(prop.getProperty("toleranz"));
+            tolerance = Double.valueOf(prop.getProperty("tolerance"));
             breakDistance = Double.valueOf(prop.getProperty("breakDistance"));
             maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));
-            acceleration = Float.valueOf(prop.getProperty("beschleunigung"));
+            acceleration = Float.valueOf(prop.getProperty("acceleration"));
             aproachSpeed = Float.valueOf(prop.getProperty("aproachSpeed"));
-            rotationTol = Float.valueOf(prop.getProperty("drehtoleranz"));
-            rotationFac = Float.valueOf(prop.getProperty("drehtolfaktor"));
-            rotationSpeed = Float.valueOf(prop.getProperty("drehgesch"));
+            rotationTol = Float.valueOf(prop.getProperty("rotationTol"));
+            rotationFac = Float.valueOf(prop.getProperty("rotationFac"));
+            rotationSpeed = Float.valueOf(prop.getProperty("rotationSpeed"));
             bandDistX = Double.valueOf(prop.getProperty("bandDistX"));
             bandDistY = Double.valueOf(prop.getProperty("bandDistY"));
             laserTol = Integer.valueOf(prop.getProperty("laserTol"));
             distToMachine = Double.valueOf(prop.getProperty("distToMachine"));
-            pixelTol = Integer.valueOf(prop.getProperty("pixelTolerance"));
+            pixelTol = Integer.valueOf(prop.getProperty("pixelTol"));
             infraredOffset = Double.valueOf(prop.getProperty("infraredOffset"));
             mpsSafetyDis = Double.valueOf(prop.getProperty("mpsSafetyDis"));
             laserShift = Integer.valueOf(prop.getProperty("laserShift"));
@@ -346,7 +346,7 @@ public class Drive implements MqttCallback
     {
         boolean done;
 
-        if (target.inRangeXY(actual, toleranz))
+        if (target.inRangeXY(actual, tolerance))
         {
             xSpeed = 0f;
             done = true;
@@ -474,7 +474,7 @@ public class Drive implements MqttCallback
 
                 case "sideways":
                     //Solange die Position nicht erreicht ist fährt der Robotino nach rechts.
-                    if (target.inRangeXY(actual, toleranz))
+                    if (target.inRangeXY(actual, tolerance))
                     {
                         ySpeed = 0f;
                         approachCase = "approache";
@@ -498,7 +498,7 @@ public class Drive implements MqttCallback
                     {
                         xSpeed = -aproachSpeed;
                     }
-                    if (dis < distToMachine + infraredOffset + toleranz / 2 && dis > distToMachine + infraredOffset - toleranz / 2)
+                    if (dis < distToMachine + infraredOffset + tolerance / 2 && dis > distToMachine + infraredOffset - tolerance / 2)
                     {
                         xSpeed = 0f;
                         approachCase = "stop";
