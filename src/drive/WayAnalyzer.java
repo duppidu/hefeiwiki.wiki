@@ -23,12 +23,10 @@ import rec.robotino.api2.DistanceSensor;
 
 /**
  * Der WayAnalyzer wertet die Lasersensordaten aus und berechnet so eine
- * befahrbare Schneise welche keine Hindernisse haben darf. Die Schneise ist die
- * Luftlinie zur Zielkoordinate plus ein parametrierbarer Offset zum nächsten
- * Zielpunkt. Sobald Ein Hindernis an mehr als 5 aufeinanderfolgenden Positionen
+ * befahrbare Schneise. Die Schneise ist die Luftlinie zur Zielkoordinate zum 
+ * nächsten Zielpunkt. Sobald Ein Hindernis an mehr als 5 aufeinanderfolgenden Positionen
  * des Sensors detektiert werden, wird eine Ausweichsgeschwindig auf den Broker
- * gesendet. Laserangaben beziehen sich immer auf die von Sick definierten Grad
- * angaben
+ * gesendet. Laserangaben beziehen sich immer auf die im Wiki ersichtlichen Gradangaben
  *
  * @author Ken Kaufmann
  */
@@ -36,67 +34,67 @@ public class WayAnalyzer implements Runnable, MqttCallback
 {
 
     //Def Arrays
-    private int[] laserValues = new int[270];//Def Array für Laserwerte
+    private int[] laserValues = new int[270];       //Def Array für Laserwerte
 
     //Def Integer
-    private int valueTillAvoid;//Def 
-    private int arrayposLeftside = 135;//Def 
-    private int arrayposRightside = 45;//Def 
-    private int criticalCounterLeft = 0;//Def 
-    private int criticalCounterRight = 0;//Def 
-    private int smallestLaserValueLeft = 65000;//Def 
-    private int smallestLaserValueRight = 65000;//Def 
-    private int avoidLeftCounter = 0;//Def 
-    private int avoidRightCounter = 0;//Def 
-    private int arrayPosObstLeft = 210;//Def 
-    private int arrayPosObstRight = 30;//Def 
+    private int valueTillAvoid;                     //Def Paramter Anzahl aufeinander folgende ungültige Laserwerte
+    private int arrayposLeftside = 135;             //Def Arraypositionsmerker links
+    private int arrayposRightside = 45;             //Def Arraypositionsmerker rechts
+    private int criticalCounterLeft = 0;            //Def Zähler von ungültigen Laserwerten links
+    private int criticalCounterRight = 0;           //Def Zähler von ungültigen Laserwerten links
+    private int smallestLaserValueLeft = 65000;     //Def Merker kleinseter Laserwert links
+    private int smallestLaserValueRight = 65000;    //Def Merker kleinster Laserwert rechts
+    private int avoidLeftCounter = 0;               //Def Ausweichsprioritätszähler links
+    private int avoidRightCounter = 0;              //Def Ausweichsprioritätszähler links
+    private int arrayPosObstLeft = 210;             //Def Arraypositionsmerker links während Ausweichen
+    private int arrayPosObstRight = 30;             //Def Arraypositionsmerker rechts während Ausweichen
 
     //Def Doubles
-    private double wide;//Def grosse Distanz
-    private double targetDistance;//Def Zieldistanz
-    private double angleLeftRad;//Def linker Winkel
-    private double angleRightRad;//Def rechter Winkel
-    private double smallestAngleLeft;//Def kleinster linker Winkel
-    private double smallestAngleRight;//Def kleinster rechter Winkel
-    private double widthOfLane;//Def halbe Schneisenbreite
-    private double fieldOffsetRight;//Def Ausweiche Offset von rechts
-    private double fieldOffsetLeft;//Def Ausweiche Offset von links
-    private double fieldOffsetTop;//Def Ausweiche Offset von oben
-    private double fieldOffsetBottom;//Def Ausweiche Offset von unten
-    private double distObstLeft;//Def minimal Distanz zu Hindernis links
-    private double distObstRight;//Def minimal Distanz zu Hindernis rechts
+    private double wide;                            //Def grosse Distanz
+    private double targetDistance;                  //Def Zieldistanz
+    private double angleLeftRad;                    //Def linker Winkel
+    private double angleRightRad;                   //Def rechter Winkel
+    private double smallestAngleLeft;               //Def kleinster linker Winkel
+    private double smallestAngleRight;              //Def kleinster rechter Winkel
+    private double widthOfLane;                     //Def halbe Schneisenbreite
+    private double fieldOffsetRight;                //Def Ausweiche Offset von rechts
+    private double fieldOffsetLeft;                 //Def Ausweiche Offset von links
+    private double fieldOffsetTop;                  //Def Ausweiche Offset von oben
+    private double fieldOffsetBottom;               //Def Ausweiche Offset von unten
+    private double distObstLeft;                    //Def minimal Distanz zu Hindernis links
+    private double distObstRight;                   //Def minimal Distanz zu Hindernis rechts
 
     //Def Floats
-    private float maxSpeed = 0f;//Def float
-    private float frontInfraredSafetyDistance;//Def 
-    private float infraredSafetyDistance;//Def 
-    private float xSpeed;//Def 
-    private float xAvoidDecelParam;//Def 
-    private float yAvoidDecelParam;//Def 
+    private float maxSpeed = 0f;                    //Def Paramter max. Geschwindigkeit
+    private float frontInfraredSafetyDistance;      //Def Vergleichswert vordere Infrarotsensor
+    private float infraredSafetyDistance;           //Def Vergleichswert Infrarotsensoren
+    private float xSpeed;                           //Def Aktuelle X-Geschwindigkeit
+    private float xAvoidDecelParam;                 //Def Paramter X-Geschwindigkeit für Ausweichen
+    private float yAvoidDecelParam;                 //Def Parameter Y-Geschwindigkeit für Ausweichen
 
     //Def Booleans
-    private boolean isAvoidingLeft = false;//Def 
-    private boolean isAvoidingRight = false;//Def 
+    private boolean isAvoidingLeft = false;         //Def Merker es wird links ausgewichen
+    private boolean isAvoidingRight = false;        //Def Merker es wird rechts ausgewichen
 
     //Def Klassen
-    private MqttCom mqtt;   //Def Mosquito Broker
-    private Properties prop;//Def Persistierung
-    private Speed speed;      //Def Speedklasse zum Senden
-    private Speed actualSpeed;//Def Speedklasse aktuele Geschwindigkeit
-    private Speed tmpSpeed;//Def temporäre Speicherklasse für Vergleich
-    private Coord actCoord;      // Def  aktuelle Koordinaten
-    private Laserscanner ls;// Instanzierung der aktuellen Laserdaten Singelton
+    private MqttCom mqtt;                           //Def Mosquito Broker
+    private Properties prop;                        //Def Persistierung
+    private Speed speed;                            //Def Speedklasse zum Senden per Broker
+    private Speed actualSpeed;                      //Def Speedklasse aktuele Geschwindigkeit
+    private Speed tmpSpeed;                         //Def temporäre Speicherklasse für Vergleich
+    private Coord actCoord;                         // Def  aktuelle Koordinaten
+    private Laserscanner ls;                        // Instanzierung der aktuellen Laserdaten Singelton
 
     //Def Sensorklassen
-    private final DistanceSensor sensor0; //Def Sensor0
-    private final DistanceSensor sensor1; //Def Sensor1
-    private final DistanceSensor sensor2; //Def Sensor2
-    private final DistanceSensor sensor3; //Def Sensor3
-    private final DistanceSensor sensor4; //Def Sensor4
-    private final DistanceSensor sensor5; //Def Sensor5
-    private final DistanceSensor sensor6; //Def Sensor6
-    private final DistanceSensor sensor7; //Def Sensor7
-    private final DistanceSensor sensor8; //Def Sensor8
+    private final DistanceSensor sensor0;           //Def Sensor0
+    private final DistanceSensor sensor1;           //Def Sensor1
+    private final DistanceSensor sensor2;           //Def Sensor2
+    private final DistanceSensor sensor3;           //Def Sensor3
+    private final DistanceSensor sensor4;           //Def Sensor4
+    private final DistanceSensor sensor5;           //Def Sensor5
+    private final DistanceSensor sensor6;           //Def Sensor6
+    private final DistanceSensor sensor7;           //Def Sensor7
+    private final DistanceSensor sensor8;           //Def Sensor8
 
     /**
      *
@@ -115,19 +113,19 @@ public class WayAnalyzer implements Runnable, MqttCallback
         try
         {
             FileInputStream fis = new FileInputStream("./config/drive.xml");//Instanzeirung des InputStreams auf Pfad "./config/drive.xml"
-            prop.loadFromXML(fis);//Auslen des XML Files
+            prop.loadFromXML(fis);//Auslesen des XML Files
             maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));     //Schreiben der Roboter Höchstgeschwindigkeit
             infraredSafetyDistance = Float.valueOf(prop.getProperty("infraredSafetyDistance"));
             frontInfraredSafetyDistance = Float.valueOf(prop.getProperty("frontInfraredSafetyDistance"));
-            xAvoidDecelParam = Float.valueOf(prop.getProperty("xAvoidDecelParam"));
-            yAvoidDecelParam = Float.valueOf(prop.getProperty("yAvoidDecelParam"));
+            xAvoidDecelParam = Float.valueOf(prop.getProperty("xAvoidDecelParam"));//Parameter für X-Achsen Geschwindigkeits verzögerung
+            yAvoidDecelParam = Float.valueOf(prop.getProperty("yAvoidDecelParam"));//Parameter für Y-Achsen Ausweichestärke
             FileInputStream gis = new FileInputStream("./config/staticDistanceParams.xml");//Instanzeirung des InputStreams auf Pfad "./config/staticDistanceParams.xml"
             prop.loadFromXML(gis);//Auslesen des XML Files
             /*
              Auslesen der Distanzwerte um Ausweichsgeschwindigkeit zu definieren.
              Es werden diverse Parameter ausgelsen um per Distanz die Geschwindigkeit des Roboters zu lesen
              */
-            wide = Double.valueOf(prop.getProperty("wide"));
+            wide = Double.valueOf(prop.getProperty("wide"));//Distanz um Ausweichen einzuleiten
             valueTillAvoid = Integer.valueOf(prop.getProperty("valueTillAvoid"));// Anzahl der Aufeinanderfolgen Lasermessung bevor ausgewichen wird
             widthOfLane = Double.valueOf(prop.getProperty("withOfLane"));//Schneisenbreite in welcher der Roboter verfährt
             fieldOffsetLeft = Double.valueOf(prop.getProperty("fieldOffsetLeft"));//Offset zu linker Bande auslesen
@@ -194,7 +192,7 @@ public class WayAnalyzer implements Runnable, MqttCallback
     }
 
     /**
-     * Der "avoidingDetector" berechnet mittes Parameter eine Schneise welche
+     * Der "avoidingDetector" berechnet mittels Parameter eine Schneise welche
      * bis zum Ziel reicht. Diese wird mit den aktuellen Laserdaten verglichen.
      * Sollte nun ein Hindernis auf der linken Seite detektiert werden wird die
      * "avoidRight" Methode aufgerufen. Wird ein Hindernis auf der rechten Seite
@@ -214,8 +212,9 @@ public class WayAnalyzer implements Runnable, MqttCallback
             angleLeftRad = Math.toRadians((arrayposLeftside - 135));//Umrechnen von Grad zu Radiant, -135 um aktuelle Arrayposition in korrekte Anzahl Grad umzurechnen
             int tmpLaserValueLeft = laserValues[arrayposLeftside];//Nur einmal aus dem Array auslesen
 
-            /*Algorithmus um kleinsten Laserwert und entsprechenden
-             Winkel zu speichern solange Laserwert nicht "0 entspricht"*/
+            /**Algorithmus um kleinsten Laserwert und entsprechenden
+             *Winkel zu speichern wenn Laserwert grösser als "80" und 
+            *der aktuelle Laserwert kleiner ist als der vorgängig gespeicherte*/
             if (smallestLaserValueLeft > tmpLaserValueLeft && tmpLaserValueLeft > 80)
             {
                 smallestLaserValueLeft = tmpLaserValueLeft;
@@ -483,7 +482,7 @@ public class WayAnalyzer implements Runnable, MqttCallback
 
     /**
      * Methode (Algorythmus) zu der Überprüfung ob sich während dem Ausweichen
-     * nach links ein Hindernis befindet oder nähert
+     * nach links ein Hindernis befindet oder nähert.
      */
     public boolean checkLeftSide()
     {
@@ -514,7 +513,7 @@ public class WayAnalyzer implements Runnable, MqttCallback
 
     /**
      * Methode (Algorythmus) zu der Überprüfung ob sich während dem Ausweichen
-     * nach rechts ein Hindernis befindet oder nähert
+     * nach rechts ein Hindernis befindet oder nähert.
      */
     public boolean checkRightSide()
     {
