@@ -84,7 +84,7 @@ public class WayController implements MqttCallback, Runnable
 //        ls = Laserscanner.getINSTANCE();  // Instanzierung der aktuellen Laserdaten Singelton  
         wa = new WayAnalyzer();           //Instanz des Wayanalyzers
         drive = new Drive();              //Instanz der Driveklasse
-        //drive.temp();
+        
         cc = new CrashController();         //Instanz des Crashcontrollers
 
         mqtt.setCallback(this, pathTarget);//Anmeldung auf Broker mit Klasse(Waycontroller) und Pfad(/robo/local/pos/target)
@@ -127,7 +127,7 @@ public class WayController implements MqttCallback, Runnable
         if (cc.crash())
         {
             memoryQuest = quest;    //Der Aktuelle Auftrag zyklisch gespeichert
-            System.out.println("Stop! Crash");
+         //   System.out.println("Stop! Crash");
             quest = "stop";
         }
 
