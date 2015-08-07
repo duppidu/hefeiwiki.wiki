@@ -608,7 +608,7 @@ public class WayController implements MqttCallback, Runnable
         /**
          * Wenn das Topic auf dem Pfad "target" geschrieben wurde, wird die
          * Zielkoordinate empfangen. Diese wird direkt nach dem Empfang an die
-         * Driveklasse übergeben.
+         * Driveklasse übergeben. Muss in die Drive Klasse versetzt werden.
          */
         if (topic.equals(pathTarget))
         {

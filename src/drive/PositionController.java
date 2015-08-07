@@ -40,7 +40,7 @@ public class PositionController extends Odometry
      */
     public void setPos(Coord coord)
     {
-        set(coord.getX(), coord.getY(), (((coord.getPhi()) / 180) * Math.PI));
+        set(coord.getX(), coord.getY(), Math.toRadians(coord.getPhi()));
     }
 
     /**
@@ -68,12 +68,12 @@ public class PositionController extends Odometry
     {
         if (phi > 0)
         {
-            actual.setPos(x, y, ((phi / Math.PI) * 180));//Kann mit Math.toDegrees(phi) erstetzt werden.
+            actual.setPos(x, y, Math.toDegrees(phi));
         } else
         {
-            actual.setPos(x, y, (360 + (phi / Math.PI ) * 180));//Kann mit 360+Math.toDegrees(phi) erstetzt werden.
+            actual.setPos(x, y, 360 + Math.toDegrees(phi));
         }
-        speed.setSpeed(vx, vy, (float) ((omega / Math.PI) * 180));//Kann mit Math.toDegrees(omega) erstetzt werden.
+        speed.setSpeed(vx, vy, (float) Math.toDegrees(omega));//Kann mit Math.toDegrees(omega) erstetzt werden.
         if (mqtt != null && (!actual.inRangeXY(lastcoords, tolerance) || !actual.inRangePhi(lastcoords, tolerance, 100)))
         {
             try
