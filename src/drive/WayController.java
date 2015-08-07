@@ -1,7 +1,6 @@
 package drive;
 
 import comm.*;
-import laser.Laserscanner;
 import main.StartUp;
 import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
@@ -19,11 +18,8 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
 /**
- *
- * @author Ken Kaufmann Der Waycontroller steuert den ganzen Robotinofahrablauf
- * Zudem kommuniziert der Waycontroller per Broker mit der StateMachine
- *
- * Der Waycontroller wird in der Main Klasse instanziert
+ * Der Waycontroller steuert den ganzen Robotinofahrablauf. Zudem kommuniziert
+ * der Waycontroller per Broker mit der StateMachine
  *
  * @author Ken Kaufmann
  */
@@ -100,10 +96,10 @@ public class WayController implements MqttCallback, Runnable
 
     /**
      * In der Run-Methode wird alles um die eingestellte Scheduler Zeit zyklisch
-     * abgearbeitet Die crash Methode wird während jedem Zykluss aufgerufen. Die
-     * cc.crash()-Methode wird auf ihren Wert abgefragt. Sobald diese Methode
-     * True zurückgibt, fällt der Wycontroller in den Stopp-Zustand Das
-     * Aufrags-Case wird nach jedem Durchgang auf änderungen überprüft. Wenn
+     * abgearbeitet. Die crash Methode wird während jedem Zykluss aufgerufen.
+     * Die cc.crash()-Methode wird auf ihren Wert abgefragt. Sobald diese
+     * Methode True zurückgibt, fällt der Wycontroller in den Stopp-Zustand. Das
+     * Auftrags-Case wird nach jedem Durchgang auf änderungen überprüft. Wenn
      * drive.goToTarget() true zurückgibt, wird die Meldung auf den Broker
      * gesendet und der Zustand fällt auf "awaiting" Wenn drive.explore() true
      * zurückgibt wird, die Meldung auf den Broker gesendet und der Zustand
@@ -120,9 +116,9 @@ public class WayController implements MqttCallback, Runnable
     @SuppressWarnings("static-access")
     public void run()
     { //Run Methode des Schedulers, wird immer nach eingestellter Zeit aufgerufen
-        /*
-         Die crash Methode wird während jedem Zykluss aufgerufen.
-         Sobald die Methode True zurückgibt, fällt der Wycontroller in den Stopp-Zustand
+        /**
+         * Sobald die Methode True zurückgibt, fällt der Wycontroller in den
+         * Stopp-Zustand
          */
         if (cc.crash())
         {
@@ -133,10 +129,12 @@ public class WayController implements MqttCallback, Runnable
 
         switch (quest)
         {    //Auftrags-Case. Der String "quest" schaltet das case in den richtigen Ablauf
-            /*
-             Der Auftrag goToTarget gibt der Driveklasse den Auftrag zur Zielkoordinate zu fahren.
-             Es wird die Methode "goToTarget" der Driveklasse aufgerufen. Sobald diese den Wert "true"
-             zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
+            /**
+             * Der Auftrag goToTarget gibt der Driveklasse den Auftrag zur
+             * Zielkoordinate zu fahren. Es wird die Methode "goToTarget" der
+             * Driveklasse aufgerufen. Sobald diese den Wert "true" zurück gibt,
+             * wird der Auftrag zu "abwarten" geschaltet und es wird per Broker
+             * das Feedback gesendet
              */
             case "goToTarget":
 
@@ -172,10 +170,12 @@ public class WayController implements MqttCallback, Runnable
                 }
 
                 break;
-            /*
-             Der Auftrag "goToTarget" gibt der Driveklasse den Auftrag das Aktuelle Feld zu erkunden.
-             Es wird die Methode "explore" der Driveklasse aufgerufen. Sobald diese den Wert "true"
-             zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
+            /**
+             * Der Auftrag "explore" gibt der Driveklasse den Auftrag das
+             * Aktuelle Feld zu erkunden. Es wird die Methode explore() der
+             * Driveklasse aufgerufen. Sobald diese den Wert "true" zurück gibt,
+             * wird der Auftrag zu "abwarten" geschaltet und es wird per Broker
+             * das Feedback gesendet
              */
             case "explore":
 
@@ -192,10 +192,12 @@ public class WayController implements MqttCallback, Runnable
                 }
 
                 break;
-            /*
-             Der Auftrag "stop" gibt der Driveklasse den Auftrag das Aktuelle Feld zu erkunden.
-             Es wird die Methode "stop" der Driveklasse aufgerufen. Dannach wird der Thread um 1 Sekunde gestoppt.
-             Wenn der Roboter nicht verfährt, wird der zuletzt aktive Auftrag wieder gesetzt.
+            /**
+             * Der Auftrag "stop" gibt der Driveklasse den Auftrag das Aktuelle
+             * Feld zu erkunden. Es wird die Methode "stop" der Driveklasse
+             * aufgerufen. Dannach wird der Thread um 1 Sekunde gestoppt. Wenn
+             * der Roboter nicht verfährt, wird der zuletzt aktive Auftrag
+             * wieder gesetzt.
              */
             case "stop":
 
@@ -224,10 +226,9 @@ public class WayController implements MqttCallback, Runnable
 
                 quest = memoryQuest;
                 break;
-            /*
-             Der Befehl "toOtherSide" gibt der Driveklasse den Auftrag die Maschinenseite zu wechseln.
-             Es wird die Methode "round" der Driveklasse aufgerufen. Sobald diese den Wert "true"
-             zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
+            /**
+             * Der Befehl "calcOtherSide" berechnet die gegenüberliegende
+             * Maschinenseite und setzt dem Drive ein neues Ziel. Danach wird der Auftrag "toOtherSide" ausgeführt.
              */
             case "calcOtherSide":
                 tmpPhiRad = Math.toRadians(drive.actual.getPhi());//umrechnen des Winkels nach Radiant
@@ -246,6 +247,7 @@ public class WayController implements MqttCallback, Runnable
                 quest = "toOtherSide";
 
                 break;
+                
             case "toOtherSide":
             case "goToMPS":
 
@@ -262,18 +264,21 @@ public class WayController implements MqttCallback, Runnable
                 }
                 break;
 
-            /*
-             Der Auftrag "approach" gibt der Driveklasse den Auftrag die MPS anzufahren und sich dabei nach dem Tag
-             auszurichten.  Es wird die Methode "approach" der Driveklasse aufgerufen. Sobald diese den Wert "true"
-             zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
+            /**
+             * Der Auftrag "approach" gibt der Driveklasse den Auftrag die MPS
+             * anzufahren und sich dabei nach dem Tag auszurichten. Es wird die
+             * Methode "approach" der Driveklasse aufgerufen. Sobald diese den
+             * Wert "true" zurück gibt, wird der Auftrag zu "abwarten"
+             * geschaltet und es wird per Broker das Feedback gesendet
              */
             case "approach":
 
                 switch (phase)
                 {
-                    /*
-                     Während der Explorations-Phase werden die Koordinaten der optimalen Anfahrtsposition berechnet
-                     sobald drive.approach(0) "true" zurück gibt.
+                    /**
+                     * Während der Explorations-Phase werden die Koordinaten der
+                     * optimalen Anfahrtsposition berechnet sobald
+                     * drive.approach(0) "true" zurück gibt.
                      */
                     case "EXPLORATION":
 
@@ -317,8 +322,8 @@ public class WayController implements MqttCallback, Runnable
                         }
 
                         break;
-                    /*
-                     Deafult-Fall wenn keine Phase bekannt ist
+                    /**
+                     * Deafult-Fall wenn keine Phase bekannt ist
                      */
                     default:
                         phase = "empty";
@@ -427,10 +432,12 @@ public class WayController implements MqttCallback, Runnable
                 }
 
                 break;
-            /*
-             Der Auftrag "backward" gibt der Driveklasse den Auftrag rüchwärts zu fahren.
-             Es wird die Methode "backwards" der Driveklasse aufgerufen. Sobald diese den Wert "true"
-             zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
+            /**
+             * Der Auftrag "backward" gibt der Driveklasse den Auftrag rüchwärts
+             * zu fahren. Es wird die Methode "backwards" der Driveklasse
+             * aufgerufen. Sobald diese den Wert "true" zurück gibt, wird der
+             * Auftrag zu "abwarten" geschaltet und es wird per Broker das
+             * Feedback gesendet
              */
             case "backwards":
                 if (drive.backwards())
@@ -447,10 +454,12 @@ public class WayController implements MqttCallback, Runnable
 
                 break;
 
-            /*
-             Der Auftrag "initCoords" gibt der Driveklasse den Auftrag sich in der Einfahrschneise zu positionieren.
-             Es wird die Methode "initCoords" der Driveklasse aufgerufen. Sobald diese den Wert "true"
-             zurück gibt, wird der Auftrag zu "abwarten" geschaltet und es wird per Broker das Feedback gesendet
+            /**
+             * Der Auftrag "initCoords" gibt der Driveklasse den Auftrag sich in
+             * der Einfahrschneise zu positionieren. Es wird die Methode
+             * "initCoords" der Driveklasse aufgerufen. Sobald diese den Wert
+             * "true" zurück gibt, wird der Auftrag zu "abwarten" geschaltet und
+             * es wird per Broker das Feedback gesendet
              */
             case "initCoords":
 
@@ -470,19 +479,19 @@ public class WayController implements MqttCallback, Runnable
 
                 break;
 
-            /*
-             Der Auftrag "awaiting" lässt den Waycontroller abwarten auf einen neuen Auftrag.
-             Es wird kein Methode in diesem Zustand aufgerufen
+            /**
+             * Der Auftrag "awaiting" lässt den Waycontroller abwarten auf einen
+             * neuen Auftrag. Es wird kein Methode in diesem Zustand aufgerufen
              */
             case "awaiting":
                 //Awaiting Command 
 
                 break;
 
-            /*
-             Sollte der Broker einen ungültigen Auftrag setzten wird im deafult-Fall
-             "fail" auf das Broker Topic zurückgesendet.
-             Anschliessend wird der Auftrag auf "awaiting" gesetzt.
+            /**
+             * Sollte der Broker einen ungültigen Auftrag setzten wird im
+             * deafult-Fall "fail" auf das Broker Topic zurückgesendet.
+             * Anschliessend wird der Auftrag auf "awaiting" gesetzt.
              */
             default:
                 System.out.println("Invalid Case in WayController, no quest avaiable: " + quest);
@@ -493,6 +502,7 @@ public class WayController implements MqttCallback, Runnable
     }
 
     /**
+     * Berechnet die Input und Output Position der MPS.
      * Die Methode "calcInOutCord()" berechnet von den aktuellen
      * Roboterkoordinaten mit einer parametrierbaren Distanz den Punkt der Input
      * Seite der MPS. Anschliessend errechnet sie Anhand der Inputkoordinaten
@@ -508,8 +518,9 @@ public class WayController implements MqttCallback, Runnable
 
         phiRad = Math.toRadians(drive.actual.getPhi());//umrechnen des Winkels nach Radiant
 
-        /*
-         Trigonometrische berechnungen für den Punkt auf der selben Maschinenseite auf welcher der Roboter steht
+        /**
+         * Trigonometrische berechnungen für den Punkt auf der selben
+         * Maschinenseite auf welcher der Roboter steht
          */
         y = (Math.sin(phiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
         x = (Math.cos(phiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
@@ -517,19 +528,20 @@ public class WayController implements MqttCallback, Runnable
         machinedirektCoord.setY((drive.actual.getY() - y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
         machinedirektCoord.setPhi(drive.actual.getPhi());//Setzen von Phi
 
-        /*
-         Trigonometrische berechnungen für den Punkt auf der gegenüberliegenden Maschinenseite
+        /**
+         * Trigonometrische berechnungen für den Punkt auf der
+         * gegenüberliegenden Maschinenseite
          */
         y = (Math.sin(phiRad) * InToOutLenghtFromFile);//Errechnen der Y-Achsen Distanz von Input Position zu Output Position
         x = (Math.cos(phiRad) * InToOutLenghtFromFile);//Errechnen der X-Achsen Distanz von Input Position zu Output Position
         machineCounterPartCoord.setX((machinedirektCoord.getX() + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert addieren und auf Koordinaten Klasse schreiben
         machineCounterPartCoord.setY((machinedirektCoord.getY() + y));//Aktuelle Errechntete Y-Achsen Distanz von aktuellem Y-Achsen Wert addieren und auf Koordinaten Klasse schreiben
 
-        /*
-         Bei der gegenüberliegenden Seite muss der Winkel "Phi" um 180° gedreht werden.
-         Wenn Phi kleiner als 180° werden 180° addiert.
-         Wenn Phi grösser als 180° werden 180° subtrahiert.
-         Dies weil der der Integer keine Winkel kennt.
+        /**
+         * Bei der gegenüberliegenden Seite muss der Winkel "Phi" um 180°
+         * gedreht werden. Wenn Phi kleiner als 180° werden 180° addiert. Wenn
+         * Phi grösser als 180° werden 180° subtrahiert. Dies weil der der
+         * Integer keine Winkel kennt.
          */
         if (drive.actual.getPhi() <= 180)
         {
@@ -540,8 +552,8 @@ public class WayController implements MqttCallback, Runnable
             machineCounterPartCoord.setPhi((drive.actual.getPhi() - 180));
         }
 
-        /*
-         Senden der berechneten Koordinaten auf die Entsprechenden Topics
+        /**
+         * Senden der berechneten Koordinaten auf die Entsprechenden Topics
          */
         try
         {
@@ -557,15 +569,14 @@ public class WayController implements MqttCallback, Runnable
     /**
      * Die Methode "calcActCoord()" berrechnet von den gespeicherten Koordinaten
      * der Input und Output Seiten der MPS und der aktuellen Koordinaten der
-     * Drehgeber, die wirkliche Position. Dies um die Drehgeber Abweichungen zu
-     * korrigieren.
+     * Drehgeber, die wirkliche Position. Dies um den Schlupf zu
+     * kompensieren.
      */
     public void calcActCoord()
     {
 
         phiRad = Math.toRadians(coordTarget.getPhi());//umrechnen des Winkels nach Radiant
 
-        
         y = (Math.sin(phiRad) * distanceFromFile);//Errechnen der Y-Achsen Distanz von aktuellem Punkt zu Zielpunkt
         x = (Math.cos(phiRad) * distanceFromFile);//Errechnen der X-Achsen Distanz von aktuellem Punkt zu Zielpunkt
         repairCoord.setX((coordTarget.getX() + x));//Aktuelle Errechntete X-Achsen Distanz von aktuellem X-Achsen Wert abziehen und auf Koordinaten Klasse schreiben
@@ -578,7 +589,7 @@ public class WayController implements MqttCallback, Runnable
     @Override
     public void connectionLost(Throwable thrwbl)
     {
-        throw new UnsupportedOperationException("Not supported yet."); //To change body of generated methods, choose Tools | Templates.
+        throw new UnsupportedOperationException("WayController has lost the connection to the local Broker."); //To change body of generated methods, choose Tools | Templates.
     }
 
     /**
@@ -594,9 +605,10 @@ public class WayController implements MqttCallback, Runnable
     {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
 
-        /*
-         Wenn das Topic auf dem Pfad "target" geschrieben wurde, wird die Zielkoordinate empfangen.
-         Diese wird direkt nach dem Empfang an die Driveklasse übergeben.
+        /**
+         * Wenn das Topic auf dem Pfad "target" geschrieben wurde, wird die
+         * Zielkoordinate empfangen. Diese wird direkt nach dem Empfang an die
+         * Driveklasse übergeben.
          */
         if (topic.equals(pathTarget))
         {
@@ -614,25 +626,26 @@ public class WayController implements MqttCallback, Runnable
             }
         }
 
-        /*
-         Wenn das Topic auf dem Pfad "actions" geschrieben wurde, wird ein neuer Auftrag empfangen
+        /**
+         * Wenn das Topic auf dem Pfad "actions" geschrieben wurde, wird ein
+         * neuer Auftrag empfangen
          */
         if (topic.equals(pathActions))
         {
             if (message.toString().equals("pause"))
             {
-                /*
-                 Wenn Pause empfangen wird, wird der aktuelle Auftrag gespeichert,
-                 und das System in Pausiert.
-                 Anschliessend wird Auftrg zugewiesen
+                /**
+                 * Wenn Pause empfangen wird, wird der aktuelle Auftrag
+                 * gespeichert, und das System in Pausiert. Anschliessend wird
+                 * Auftrg zugewiesen
                  */
                 memoryQuest = quest;
             }
             quest = message.toString();
         }
 
-        /*
-         Überprüfen  auf aktuelle Phase
+        /**
+         * Überprüfen auf aktuelle Phase
          */
         if (topic.equals(pathPhase))
         {

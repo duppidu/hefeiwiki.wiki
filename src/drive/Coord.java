@@ -3,7 +3,6 @@ package drive;
 import java.io.Serializable;
 
 /**
- *
  * @author Bryan
  */
 public class Coord implements Serializable
@@ -118,6 +117,7 @@ public class Coord implements Serializable
     }
 
     /**
+     * Differenz zwischen den beiden Coord Klassen.
      * Die Differenz zwischen zwei Koordinaten werden berechnet.Die übergene
      * Coord Klasse wird von der aktuellen subtrahiert. Dabei können bei X und Y
      * beliebige negative oder positive Werte herauskommen, jedoch bei Phi nur
@@ -133,6 +133,7 @@ public class Coord implements Serializable
     }
 
     /**
+     * Berechnung des Winkels zwischen den beiden Coord Klassen.
      * Die calcAngle Methode berechnet aus der Positionsdifferenz (Zielposition
      * - aktuelle Position) den Ausrichtungswinkel und gibt diesen anschliessend
      * zurueck. Diese wird für das Anfahren der neuen Position benoetigt. Dafuer
@@ -148,8 +149,7 @@ public class Coord implements Serializable
     public double calcAngle(Coord coord)
     {
         double angle = 0;
-        Coord diff = new Coord();
-        diff = this.sub(coord);
+        Coord diff = this.sub(coord);
 
         if (diff.getX() > 0 && diff.getY() == 0)    //Spezialfall 0°
         {

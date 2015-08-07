@@ -98,48 +98,14 @@ public class CrashController
     }
 
     /**
-     * Die Methode "crash()" ruft die Methoden "bumperControll()" und
-     * "infraredSensoring()" auf und wertet diese dann aus. Wenn eine der beiden
-     * aufgerufenen Methoden "true" zurückgibt, gibt "crash()" ebenfalls "true"
-     * zurück.
-     * 
-     * Wird Aufrgrund der Modifikation des Ausweichens mit Hilfe der Infrarotsensoren nicht mehr Verwendet.
-     * Akualiserte Überwachung der Infraritsensoren sind in der Klasse WayAnalyzer zu finden.
+     * Überprüft des Status des Bumpers. Sobald der Bumper Kontakt zu einem
+     * Hindernis hat gibt diese Methode true zurück.
      *
      * @return "true" wenn wenn Bumper = "true" oder Infrarot = "true"
      */
     public synchronized boolean crash()
     {
-        boolean stop;
-        if (bumperControl())//|| infraredSensoring()) {
-        {
-            stop = true;
-        } else
-        {
-            stop = false;
-        }
-        return stop;
-    }
-
-    /**
-     * "bumperControl()" wertet den Bumper aus.
-     *
-     * @return "true" wenn Bumper unter Druck, "false" wenn Bumper unbetätigt.
-     */
-    public synchronized boolean bumperControl()
-    {
-        boolean stopFromBumper;
-        if (bumper.value())
-        {
-
-            stopFromBumper = true;
-
-        } else
-        {
-            stopFromBumper = false;
-        }
-        return stopFromBumper;
-
+        return bumper.value();
     }
 
     /**
@@ -151,6 +117,7 @@ public class CrashController
      *
      * @author Ken Kaufmann
      */
+    @Deprecated
     public synchronized boolean infraredSensoring()
     {
 
@@ -185,7 +152,6 @@ public class CrashController
                 || sensor7.distance() < infraredSafetyDistance
                 || sensor8.distance() < infraredSafetyDistance;
 
-        
         return stopFromSensors;
 
     }

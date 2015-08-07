@@ -36,6 +36,7 @@ public class PositionController extends Odometry
      *
      * @author Bryan
      * @param coord
+     * @see Coord
      */
     public void setPos(Coord coord)
     {
@@ -43,6 +44,7 @@ public class PositionController extends Odometry
     }
 
     /**
+     * Position des Robotinos wird aus den Drehgebern gelesen.
      * Die readingsEvent Methode wird aufgerufen sobald neue Odometriedaten
      * vorhanden sind und die processEvents Methode in der RobotCom aufgerufen
      * wird. Die Parameter die übergeben werden entsprechen den aktuellen
@@ -52,13 +54,14 @@ public class PositionController extends Odometry
      * grösser als tolerance.
      *
      * @author Bryan
-     * @param x
-     * @param y
-     * @param phi
-     * @param vx
-     * @param vy
-     * @param omega
+     * @param x X Position in Meter
+     * @param y Y Position in Meter
+     * @param phi Winkel auf dem Feld
+     * @param vx Geschwidigkeit in X Richtung
+     * @param vy Geschwindigkeit in Y Richtung
+     * @param omega Winkelgeschwindigkeit
      * @param sequence
+     * @see Coord
      */
     @Override
     public void readingsEvent(double x, double y, double phi, float vx, float vy, float omega, long sequence)
