@@ -14,11 +14,11 @@ import cam.Lamps;
 import java.io.Serializable;
 
 /**
+ * Some Text
  *
- * @author Felix Baertschi
+ * @author Felix Baertschi, Lukas Hofmann
  */
-public class Mps implements Serializable
-{
+public class Mps implements Serializable {
 
     private Coord coord;
     private int id;
@@ -31,8 +31,7 @@ public class Mps implements Serializable
      *
      * Default Konstruktor
      */
-    public Mps()
-    {
+    public Mps() {
 
     }
 
@@ -46,9 +45,10 @@ public class Mps implements Serializable
      * @param coord -Coordinaten der Maschine (In oder Out)
      * @param lamps -Objekt Lampen der Maschie
      * @param id -Input oder Outputag der Maschine
+     * @see Lamps
+     * @see Coord
      */
-    public Mps(Coord coord, Lamps lamps, int id)
-    {
+    public Mps(Coord coord, Lamps lamps, int id) {
         this.coord = coord;
         this.id = id;
         this.lamps = lamps;
@@ -59,9 +59,9 @@ public class Mps implements Serializable
      *
      * @return coord -gibt die Koordianten des gespeicherten Maschinenteils
      * Zurück
+     * @see Coord
      */
-    public Coord getCoord()
-    {
+    public Coord getCoord() {
         return coord;
     }
 
@@ -70,9 +70,9 @@ public class Mps implements Serializable
      *
      * @return lamps -gibt die erkannte Lampensignatur des Maschinenteils
      * zurück.
+     * @see Lamps
      */
-    public Lamps getLamps()
-    {
+    public Lamps getLamps() {
         return lamps;
     }
 
@@ -81,8 +81,7 @@ public class Mps implements Serializable
      *
      * @return hmMachine
      */
-    public static Map<String, Mps> getHmMachine()
-    {
+    public static Map<String, Mps> getHmMachine() {
         return hmMachine;
     }
 
@@ -91,8 +90,7 @@ public class Mps implements Serializable
      *
      * @return id
      */
-    public int getId()
-    {
+    public int getId() {
         return id;
     }
 
@@ -102,11 +100,9 @@ public class Mps implements Serializable
      * @param idToName -erkanntes Tag
      * @return IdToName -String mit dem Namen der Maschine
      */
-    public static String idToName(int idToName)
-    {
+    public static String idToName(int idToName) {
         String IdToName;
-        switch (idToName)
-        {
+        switch (idToName) {
 
             case 1:
             case 97:
@@ -163,11 +159,9 @@ public class Mps implements Serializable
         return IdToName;
     }
 
-    public String idToNameRefbox(int idToName)
-    {
+    public String idToNameRefbox(int idToName) {
         String IdToName;
-        switch (idToName)
-        {
+        switch (idToName) {
             case 1:
             case 2:
                 IdToName = "C-CS1";
@@ -192,7 +186,7 @@ public class Mps implements Serializable
             case 82:
                 IdToName = "C-DS";
                 break;
-                
+
             case 97:
             case 98:
                 IdToName = "M-CS1";
@@ -231,17 +225,15 @@ public class Mps implements Serializable
      *
      * @param machine -Speichert eine Maschine in der Hash Map
      */
-    public void fill(Mps machine)
-    {
+    public void fill(Mps machine) {
         String Name = idToName(machine.getId());//Wechseln von ID zu MaschinenName
 
         if (!hmMachine.containsKey(Name))//Testen ob MAschine vorhanden ist
         {
             hmMachine.put(Name, (machine));//neue Maschine erstellen
-           // System.out.println("Fill: " + Name + " " + machine);
+            // System.out.println("Fill: " + Name + " " + machine);
 
-        } else
-        {
+        } else {
             hmMachine.replace(Name, (machine));//ersetzen von alter Maschine
 
         }
@@ -254,68 +246,68 @@ public class Mps implements Serializable
      * @param secondCoord -Coords auf der Ausgangsseite
      * @return otherMachine -Gibt eine Maschine mit allen Lampen auf false
      * zurück
+     * @deprecated 
      */
-    /*    public Machine machineSecondSideGenerator(int id, Coord secondCoord)
-     {
-     Machine otherMachine;
-     int secondId;
-     Lamps defauldLamps = new Lamps(false, false, false, false, false, false);
-     switch (id)
-     {
-     case 1:
-     secondId = 2;
-     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-     break;
-     case 17:
-     secondId = 18;
-     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-     break;
-     case 33:
-     secondId = 34;
-     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-     break;
-     case 177:
-     secondId = 178;
-     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-     break;
-     case 65:
-     secondId = 66;
-     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-     break;
-     case 81:
-     secondId = 82;
-     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-     break;
-     case 97:
-     secondId = 98;
-     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-     break;
-     case 113:
-     secondId = 114;
-     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-     break;
-     case 129:
-     secondId = 130;
-     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-     break;
-     case 145:
-     secondId = 146;
-     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-     break;
-     case 161:
-     secondId = 162;
-     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-     break;
-     case 49:
-     secondId = 50;
-     otherMachine = new Machine(secondCoord, defauldLamps, secondId);
-     break;
-     default:
-     otherMachine = null;
-     break;
-     }
-     return otherMachine;
-     }*/
+    public Mps machineSecondSideGenerator(int id, Coord secondCoord) {
+        Mps otherMachine;
+        int secondId;
+        Lamps defauldLamps = new Lamps(false, false, false, false, false, false);
+        switch (id) {
+            case 1:
+                secondId = 2;
+                otherMachine = new Mps(secondCoord, defauldLamps, secondId);
+                break;
+            case 17:
+                secondId = 18;
+                otherMachine = new Mps(secondCoord, defauldLamps, secondId);
+                break;
+            case 33:
+                secondId = 34;
+                otherMachine = new Mps(secondCoord, defauldLamps, secondId);
+                break;
+            case 177:
+                secondId = 178;
+                otherMachine = new Mps(secondCoord, defauldLamps, secondId);
+                break;
+            case 65:
+                secondId = 66;
+                otherMachine = new Mps(secondCoord, defauldLamps, secondId);
+                break;
+            case 81:
+                secondId = 82;
+                otherMachine = new Mps(secondCoord, defauldLamps, secondId);
+                break;
+            case 97:
+                secondId = 98;
+                otherMachine = new Mps(secondCoord, defauldLamps, secondId);
+                break;
+            case 113:
+                secondId = 114;
+                otherMachine = new Mps(secondCoord, defauldLamps, secondId);
+                break;
+            case 129:
+                secondId = 130;
+                otherMachine = new Mps(secondCoord, defauldLamps, secondId);
+                break;
+            case 145:
+                secondId = 146;
+                otherMachine = new Mps(secondCoord, defauldLamps, secondId);
+                break;
+            case 161:
+                secondId = 162;
+                otherMachine = new Mps(secondCoord, defauldLamps, secondId);
+                break;
+            case 49:
+                secondId = 50;
+                otherMachine = new Mps(secondCoord, defauldLamps, secondId);
+                break;
+            default:
+                otherMachine = null;
+                break;
+        }
+        return otherMachine;
+    }
+
     /**
      *
      * Testet ob die ID zu der Seite von Cyan gehört. Wen JA, dann true. Wen
@@ -324,11 +316,9 @@ public class Mps implements Serializable
      * @param id
      * @return
      */
-    public boolean ifCyan(int id)
-    {
+    public boolean ifCyan(int id) {
         boolean anwesend;
-        switch (id)
-        {
+        switch (id) {
             case 1:
             case 2:
                 anwesend = true;
@@ -361,13 +351,11 @@ public class Mps implements Serializable
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return "Machine{" + "coord=" + coord + ", id=" + id + ", lamps=" + lamps + '}';
     }
 
-    public static void main(String[] args)
-    {
+    public static void main(String[] args) {
 
         Mps m = new Mps();
         //m.fill(1, new Coord(32, 32, 32), new Lamps(true, true, true, false, false, true));
