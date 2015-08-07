@@ -3,6 +3,9 @@ package drive;
 import java.io.Serializable;
 
 /**
+ * Die Coord Klasse dient zur Datenübertragung über den Broker. Sie bietet
+ * jedoch noch andere Funktionen an.
+ *
  * @author Bryan
  */
 public class Coord implements Serializable
@@ -117,11 +120,10 @@ public class Coord implements Serializable
     }
 
     /**
-     * Differenz zwischen den beiden Coord Klassen.
-     * Die Differenz zwischen zwei Koordinaten werden berechnet.Die übergene
-     * Coord Klasse wird von der aktuellen subtrahiert. Dabei können bei X und Y
-     * beliebige negative oder positive Werte herauskommen, jedoch bei Phi nur
-     * von -360 bis 360.
+     * Differenz zwischen den beiden Coord Klassen. Die Differenz zwischen zwei
+     * Koordinaten werden berechnet.Die übergene Coord Klasse wird von der
+     * aktuellen subtrahiert. Dabei können bei X und Y beliebige negative oder
+     * positive Werte herauskommen, jedoch bei Phi nur von -360 bis 360.
      *
      * @author Bryan
      * @param coord
@@ -133,14 +135,14 @@ public class Coord implements Serializable
     }
 
     /**
-     * Berechnung des Winkels zwischen den beiden Coord Klassen.
-     * Die calcAngle Methode berechnet aus der Positionsdifferenz (Zielposition
-     * - aktuelle Position) den Ausrichtungswinkel und gibt diesen anschliessend
-     * zurueck. Diese wird für das Anfahren der neuen Position benoetigt. Dafuer
-     * wird das Winkelkoordinatensystem in folgende vier Quadranten aufgeteilt:
-     * Quadrant 1 (1° bis 89°), Quadrant 2 (91° bis 179°), Quadrant 3 (181° bis
-     * 269°) und Quadrant 4 (271° bis 359°) wobei die Fälle (0°, 90°, 180°, 270°
-     * und 360°) separat abgefangen sind.
+     * Berechnung des Winkels zwischen den beiden Coord Klassen. Die calcAngle
+     * Methode berechnet aus der Positionsdifferenz (Zielposition - aktuelle
+     * Position) den Ausrichtungswinkel und gibt diesen anschliessend zurueck.
+     * Diese wird für das Anfahren der neuen Position benoetigt. Dafuer wird das
+     * Winkelkoordinatensystem in folgende vier Quadranten aufgeteilt: Quadrant
+     * 1 (1° bis 89°), Quadrant 2 (91° bis 179°), Quadrant 3 (181° bis 269°) und
+     * Quadrant 4 (271° bis 359°) wobei die Fälle (0°, 90°, 180°, 270° und 360°)
+     * separat abgefangen sind.
      *
      * @param coord
      * @return
@@ -202,7 +204,7 @@ public class Coord implements Serializable
     /**
      * Prüft ob sich zwei Koordinaten innerhalb der übergebenen Toleranz
      * befinden. Dabei wird die Differenz der beiden berechnet und dann mit der
-     * Toleranz geprüft. Diese Methode wird für die Werte X und Y verwendet. 
+     * Toleranz geprüft. Diese Methode wird für die Werte X und Y verwendet.
      *
      * @author Bryan
      * @param coord

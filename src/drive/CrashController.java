@@ -101,7 +101,7 @@ public class CrashController
      * Überprüft des Status des Bumpers. Sobald der Bumper Kontakt zu einem
      * Hindernis hat gibt diese Methode true zurück.
      *
-     * @return "true" wenn wenn Bumper = "true" oder Infrarot = "true"
+     * @return "true" wenn wenn Bumper Kontakt mit Objekt
      */
     public synchronized boolean crash()
     {

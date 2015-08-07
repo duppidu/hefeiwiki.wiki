@@ -3,7 +3,7 @@ package drive;
 import java.io.Serializable;
 
 /**
- * Die Speed Klasse dien nur zur Datenübertragung. Sie verfügt über set und get
+ * Die Speed Klasse dient nur zur Datenübertragung. Sie verfügt über set und get
  * Methoden für jedes Attribut.
  *
  * @author Bryan
