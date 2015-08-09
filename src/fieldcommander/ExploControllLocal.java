@@ -28,11 +28,10 @@ import main.LogFact;
 import main.StartUp;
 
 /**
- * @author Felix Bärtschi, Lukas Hofmann implements MqttCallback - Interface
- * Wird erzwungen durch den Einsatz von x.setCallback implements Runnable -
- * Interface wird durch das verwenden eines Schedulers erzwungen.
+ *  Some Text
  *
- *
+ * @author Felix Bärtschi, Lukas Hofmann
+ * 
  */
 public class ExploControllLocal implements MqttCallback, Runnable {
 

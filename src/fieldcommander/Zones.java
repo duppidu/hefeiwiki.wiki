@@ -13,7 +13,8 @@ package fieldcommander;
 import drive.Coord;
 
 /**
- *
+ *  Some Text
+ * 
  * @author Felix Baertschi, Lukas Hofmann
  */
 public class Zones
@@ -70,8 +71,8 @@ public class Zones
  * Rückgabewert Zone als String
  * Die Felder werden  mit Hilfe von den statisch einprogrammierten Zonen
  * die in dem Array coord hiterlegt sind.
- * @param coord
- * @return 
+ * @param coord -Object Coord with Coords inside
+ * @return  -a Zone as a String
  */
      public String zoneDetector(Coord coord)
     {
