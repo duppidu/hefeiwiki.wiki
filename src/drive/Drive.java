@@ -664,7 +664,6 @@ public class Drive implements MqttCallback
      * {@link stateMachine.StateMachine#handleSetup() StateMachine.handleSetup()}
      * 
      * @author michael johner
-     * @param laserDist Array of Int mit 270 Laserwerten
      * @return true, wenn die Position gesetzt wurde
      */
     public boolean initPos(/*int[] laserDist*/)
