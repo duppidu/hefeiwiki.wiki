@@ -41,7 +41,10 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
 /**
- *
+ * Diese Klasse vereint die wichtigsten Funktionen des gesamten laser packages.
+ * Die Klasse ist Singleton. Das heisst sie existiert nur einmal, kann aber mit
+ * mehreren Objekten kommunizieren. Die Klasse läuft nicht in einem eigenen Thread.
+ * 
  * @author Michael Johner
  */
 public class Laserscanner implements ILaserscannerListener, ILaserscannerOperator, MqttCallback
@@ -52,38 +55,38 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     /**
      * Methode zum Aufrufen der SingletonKlasse
      *
-     * @return
+     * @return die Instanz der Klasse
      */
     public static Laserscanner getINSTANCE()
     {
         return INSTANCE;
     }
-
-    //CoordinatesScandata cs;
-    private LineExtracter le1 = new LineExtracter(80); //Instanzierung des Lineextracters mit Übergabe der Toleranz im Konstruktor
-    private LineExtracter le2 = new LineExtracter(100);
-    private MqttCom mqttLocal;
-    private Zones zo = new Zones();
+    
+    // Laserspezifisch
+    private LineExtracter le1 = new LineExtracter(80); //Instanzierung des Lineextracters mit Übergabe der Toleranz im Konstruktor. Für allgemeine Objekterkennung im Feld.
+    private LineExtracter le2 = new LineExtracter(100); //Instanzierung des Lineextracters mit Übergabe der Toleranz im Konstruktor. Für die Maschinenerkennung im Feld.
     private AverageFilter averageFilter;
     private ThresholdValueFilter thresholdValueFilter;
     private List<IScanReflectionData> calculatedAverage;
     private ILaserscanner tim;
     private List<CoordinatesScandata> coordinates;
-
-    private Point targetPoint, middlePoint;
+    
+    // Diverses
+    private Zones zo = new Zones();
+    private Point targetPoint, middlePoint; //targetPoint = Punkt, welcher der Robotino als Ziel vor der Maschine hat. middlePoint = Mittelpunkt der erkannten Fläche der Maschine.
     private int[] distances;
-    private int cntMachine = 0;         //Zähler für die Unterscheidung der Maschinen in der Explorationsphase
     private int laserShift;             //Verschiebung des Lasers vom Mittelpunkt des Robotinos
-    private int cntNoLine = 0;
-    private final int measureCorners = 4;
     private String laserIp, actZone;
+    
+    // Brokerspezifisch
+    private MqttCom mqttLocal;
     private final String PATHACTZONE = "/robo/local/explo/newjob";
     private final String BROKERLOCIP = "tcp://" + StartUp.cfg.robotIp + ":1883";
     private final String CLIENTID = "Laserscanner";
 
     /**
-     * Konstruktor. Verbindung zum Laser wird aufgebaut und die Verschiebung des
-     * Lasers aus dem File ausgelesen.
+     * Konstruktor. Verbindung zum Laser und zum Broker wird aufgebaut
+     * und die Verschiebung des Lasers aus dem File ausgelesen.
      */
     private Laserscanner()
     {
@@ -103,7 +106,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             prop.loadFromXML(fis1);
             laserShift = Integer.valueOf(prop.getProperty("laserShift"));
             mqttLocal = new MqttCom(BROKERLOCIP, CLIENTID);
-            
+
             mqttLocal.setCallback(this, PATHACTZONE);
         } catch (IOException | InterruptedException | MqttException ex)
         {
@@ -112,7 +115,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     }
 
     /**
-     * In dieser Methode wird eine einmalige Messung ausgeführt.
+     * Diese Methode startet eine einmalige Messung.
      */
     public void singleScan()
     {
@@ -137,7 +140,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     }
 
     /**
-     * In dieser Methode wird eine dauernde Messung gestartet.
+     * Diese Methode startet eine andauernde Messung.
      */
     public void continiousScan()
     {
@@ -161,31 +164,33 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     }
 
     /**
-     * Die Methode filter filtert alle gemessenen Kanten nach Anzahl Punkte,
-     * nach Toleranz in den Punkteverschiebungen und nach tatsächlichen
+     * Die Methode überprüft zuerst ob sich etwas im gesuchten Feld befindet.
+     * Wenn dies der Fall ist filtert sie alle gemessenen Kanten nach Anzahl
+     * Punkte, nach Toleranz in den Punkteverschiebungen und nach der tatsächlichen
      * Kantenlänge.
      *
-     * @return noLine wenn keine Linie durch den Filter findet
+     * @return status des Filters (noLine oder notDetected)
      */
     public String filter()
     {
         List<ExtractedLine> extractVectors1 = le1.extractLines(coordinates);      //Linien werden extrahiert
         List<ExtractedLine> extractVectors2 = le2.extractLines(coordinates);
-        MinNumberReflectionsFilter mn1 = new MinNumberReflectionsFilter(3);
-        MinNumberReflectionsFilter mn2 = new MinNumberReflectionsFilter(15);     //Instanzierung des Filters nach minimaler Punkteanzahl mit Übergabe der Anzahl Punkte im Konstruktor
-        List<ExtractedLine> filteredVectors1 = mn1.filter(extractVectors1);
-        List<ExtractedLine> filteredVectors2 = mn2.filter(extractVectors2); //Filtert die Linien nach minimaler Punkteanzahl
+        MinNumberReflectionsFilter mn1 = new MinNumberReflectionsFilter(3);       //Instanzierung des Filters nach minimaler Punkteanzahl mit Übergabe der Anzahl Punkte im Konstruktor
+        MinNumberReflectionsFilter mn2 = new MinNumberReflectionsFilter(15);     
+        List<ExtractedLine> filteredVectors1 = mn1.filter(extractVectors1);         //Filtert die Linien nach minimaler Punkteanzahl
+        List<ExtractedLine> filteredVectors2 = mn2.filter(extractVectors2); 
+        
         String status = null;
         boolean[] tmp1 = new boolean[filteredVectors2.size()];
         int cnt = 0;
+        //Überprüfung ob irgend eine Linie gefunden wurde
         if (filteredVectors1.isEmpty())
         {
             status = "noLine";
-            cntMachine++;
-            cntNoLine = 0;
         } else
         {
             boolean exist = false;
+            // Überprüfung ob sich etwas im Feld befindet
             for (ExtractedLine line : filteredVectors1)
             {
                 if (!exist && line.getEndReflection().getPoint().y > 0 && line.getStartReflection().getPoint().y > 0)
@@ -196,6 +201,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                     }
                 }
             }
+            //Wenn etwas gefunden wurde, wird weiter gefiltert
             if (exist)
             {
                 //Überprüfen ob bis jetzt relevante Linien gefunden wurden
@@ -203,12 +209,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                 {
                     System.out.println("No Line detected!");
                     status = "notDetected";
-                    cntNoLine++;
-                    if (cntNoLine >= measureCorners)
-                    {
-                        cntNoLine = 0;
-                        cntMachine++;
-                    }
                 } else
                 {
                     //Filtert die Linien nach Länge der zu erkennenden Maschine
@@ -284,24 +284,16 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
                     {
                         System.out.println("No relevant Line detected!");
                         status = "notDetected";
-                        cntNoLine++;
-                        if (cntNoLine >= measureCorners)
-                        {
-                            cntNoLine = 0;
-                            cntMachine++;
-                        }
                     } else
                     {
+                        //Berechnung der übrigbleibenden Linie
                         calcPoint(filteredVectors2.get(0));
                         status = filteredVectors2.size() + " relevant Lines detected!";
-                        cntMachine++;
                     }
                 }
             } else
             {
                 status = "noLine";
-                cntMachine++;
-                cntNoLine = 0;
             }
         }
         System.out.println(status);
@@ -314,7 +306,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
      * ist. Überprüft ausserdem, ob sich der berechnete Punkt im richtigen Feld
      * befindet.
      *
-     * @param line
+     * @param line eine erkannte Linie
      * @return true, wenn der berechnete Punkt ausserhalb des richtigen Feldes
      * ist
      */
@@ -322,26 +314,6 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     {
         int tmpx, tmpy, x, y, tmp;
         boolean outOfZone;
-        /*String actZone = null;
-        String[] actZones = actParts;
-        
-        //Übernimmt je nach Robotinonummer ein anderes Feld
-        switch (StartUp.cfg.roboNr)
-        {
-            case 1:
-                actZone = actZones[0 + cntMachine];
-                break;
-            case 2:
-                actZone = actZones[4 + cntMachine];
-                break;
-            case 3:
-                actZone = actZones[8 + cntMachine];
-                break;
-            default:
-                System.out.println("Fail! I am no Robi like 1-3!");
-                break;
-        }
-        actZone = "Z" + actZone;*/
         System.out.println("Zielzone: " + actZone);
         //Berechnung des Mittelpunktes von der Maschine
         tmpx = (line.getEndReflection().getPoint().x - line.getStartReflection().getPoint().x) / 2;
@@ -366,18 +338,12 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         targetPoint.x = x;
         targetPoint.y = y;
 
-        /*Rechnet den berechneten Punkt auf das absolute Koordinatenfeld um und
+        /*Rechnet den berechneten Mittelpunkt auf das absolute Koordinatenfeld um und
          überprüft mit dem zoneDetector ob der Punkt im richtigen Feld liegt.
          */
-        Coord test=calcPointField(targetPoint, middlePoint, actual, true);
-        System.out.println("Berechnete Zone: "+zo.zoneDetector(test));
-        if (actZone.equals(zo.zoneDetector(test)))
-        {
-            outOfZone = false;
-        } else
-        {
-            outOfZone = true;
-        }
+        Coord calcCoord = calcPointField(targetPoint, middlePoint, actual, true);
+        System.out.println("Berechnete Zone: " + zo.zoneDetector(calcCoord));
+        outOfZone = !actZone.equals(zo.zoneDetector(calcCoord));
 
         return outOfZone;
     }
@@ -387,10 +353,10 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
      * Robotinos, welche die Koordinaten vom Laser aus haben, einen Punkt auf
      * dem Spielfeld und den dazu gehörigen Winkel.
      *
-     * @param targetPoint
-     * @param middlePoint
-     * @param actualPos
-     * @param middle
+     * @param targetPoint berechneter Zielpunkt
+     * @param middlePoint berechneter Mittelpunkt der erkannten Linie
+     * @param actualPos aktuelle Position des Robotinos
+     * @param middle boolean, wenn mit dem Mittelpunkt gerechnet werden soll, ansonsten mit dem Zielpunkt
      * @return die berechnete Koordinate auf dem Spielfeld
      */
     public Coord calcPointField(Point targetPoint, Point middlePoint, Coord actualPos, boolean middle)
@@ -441,6 +407,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
         {
             phi = 360 + Math.toDegrees(Math.atan((mY - tY) / (mX - tX)));
         }
+        //Überprüfen, ob middlePoint oder targetPoint zurückgegeben werden soll.
         if (middle)
         {
             return new Coord(mX, mY, phi);
@@ -453,7 +420,8 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     /**
      * Gettermethode für den Zielpunkt, welche noch die richtige Methode
      * ausführt, um den Punkt zu bekommen. Wenn der Filter keine Linie
-     * durchlässt, schreibt die Methode den Punkt mit 0, 0.
+     * durchlässt, schreibt die Methode den Punkt mit 0, 0. Wenn gar nichts im
+     * Feld gefunden wird mit 1000, 1000.
      *
      * @return Berechneter Zielpunkt für den Robotino vom Laser aus
      */
@@ -479,7 +447,8 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
 
     /**
      * Gettermethode für den Mittelpunkt der Maschine. Um den Mittelpunkt zu
-     * bekommen, muss zuerst die getTargetPoint() Methode aufgerufen werden.
+     * bekommen, muss zuerst die {@link #getTargetPoint() getTargetPoint()} 
+     * Methode aufgerufen werden.
      *
      * @return Berechneter Mittelpunkt der Kante von der Maschine vom Laser aus
      */
@@ -489,7 +458,8 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     }
 
     /**
-     *
+     * Implementierte Methode vom Interface ILaserscannerListener
+     * 
      * @param data
      */
     @Override
@@ -506,7 +476,7 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
             calculatedAverage = this.thresholdValueFilter.filter(calculatedAverage);
         } catch (Exception ex)
         {
-            //Logger.getLogger(LaserscannerFascade.class.getName()).log(Level.SEVERE, null, ex);// Auskommentiert weil nervt.
+            
         }
 
         // calculate coordinates
@@ -520,7 +490,8 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
     }
 
     /**
-     *
+     * Implementierte Methode vom Interface ILaserscannerOperator
+     * 
      * @param state
      */
     @Override
@@ -546,21 +517,38 @@ public class Laserscanner implements ILaserscannerListener, ILaserscannerOperato
 
     }
 
+    /**
+     * Wird ausgeführt, wenn der Broker die Verbindung verloren hat.
+     * 
+     * @param thrwbl
+     */
     @Override
     public void connectionLost(Throwable thrwbl)
     {
-        
+
     }
 
+    /**
+     * Wird ausgeführt wenn eine Message auf einem subscribten Topic empfangen wird.
+     * 
+     * @param topic
+     * @param message
+     * @throws Exception
+     */
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception
     {
-        actZone="Z"+message.toString();
+        actZone = "Z" + message.toString();
     }
 
+    /**
+     * Wird ausgeführt wenn eine Message gesendet wurde.
+     * 
+     * @param imdt
+     */
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
     {
-        
+
     }
 }

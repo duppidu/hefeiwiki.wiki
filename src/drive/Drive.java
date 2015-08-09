@@ -77,7 +77,7 @@ public class Drive implements MqttCallback
     private int cntInit = 0; //Zähler für die Zyklen, welche für den Durchschnitt der Laserwerte gebraucht werden
     private int cntCam = 0;
     private double tmpLaserY; //Temporärer Durchschnitt der Laserwerte in Y
-    private double tmpLaserX; //Temporärer Durchschnitt der Laserwerte in Y
+    private double tmpLaserX; //Temporärer Durchschnitt der Laserwerte in X
     private int laserShift; //Verschiebung des Lasers von der Mitte des Robotinos
     private double cntZykl = 0; //Zähler um Anzahl der Zyklen zu zählen
     private double targetSearchTime; //Zeit aus File, definiert wie lange versucht wird auf Ziel zu fahren
@@ -609,11 +609,12 @@ public class Drive implements MqttCallback
      * einer Wand.
      *
      * @author michael johner
-     * @param laserDist
+     * @param laserDist Array of Int mit 270 Laserwerten
+     * @param tolerance Toleranz zwischen beiden Punkten in mm
      * @return true, wenn der Robotino eine bestimmte Anzahl Zyklen gerade steht
      */
     private boolean laserAlign(int[] laserDist, int tolerance)
-    {//Übergabewert unnötig da dies im Drive schon vorhanden ist.
+    {
         boolean done = false;
         int startRange = 119;           //Rechter Wert
         int endRange = 149;             //Linker Wert
@@ -643,21 +644,31 @@ public class Drive implements MqttCallback
     }
 
     /**
+     * *************************alt*********************************************
      * Die Methode wird aufgerufen, um die genaue Position am Anfang der
      * Setupphase zu bestimmen und zu setzen. Dazu muss der Robotino ungefähr
      * gerade in die Entryzone, Blick richtung Nullpunkt des Feldes, gesetzt
-     * werden.
+     * werden. (Diese Methode kann eventuell ausgebaut werden, sodass die
+     * Robotinos am Anfang der Explorationsphase nicht im Feld stehen.)
+     * *************************************************************************
      *
+     * ************************neu**********************************************
+     * Die Methode setzt feste am Boden markierte Punkte als aktueller Standort.
+     * Je nach Teamfarbe werden die Punkte automatisch angepasst.
+     * *************************************************************************
+     * Siehe auch Änderungen in anderen Klassen: 
+     * {@link stateMachine.StateMachine#handleSetup() StateMachine.handleSetup()}
+     * 
      * @author michael johner
-     * @param laserDist
+     * @param laserDist Array of Int mit 270 Laserwerten
      * @return true, wenn die Position gesetzt wurde
      */
-    public boolean initPos()
+    public boolean initPos(/*int[] laserDist*/)
     {
         boolean done = false;/*
-        int[] array = ls.getDistances();
-        //Ablauf zum setzen der Position
-        switch (initState)
+         int[] array = ls.getDistances();
+         //Ablauf zum setzen der Position
+         switch (initState)
          {
          //Vorwärtsfahren bis Wert erreicht
          case "forward":
@@ -732,6 +743,7 @@ public class Drive implements MqttCallback
          initState = "forward";
          break;
          }*/
+
         if (team.equals("Magenta"))
         {
             startCoords[StartUp.cfg.roboNr - 1].setX(-startCoords[StartUp.cfg.roboNr - 1].getX());
@@ -747,7 +759,8 @@ public class Drive implements MqttCallback
      *
      * @author michael johner
      * @return String "notDetected", wenn keine Maschine gefunden wurde, String
-     * "detected", wenn eine Maschine gefunden wurde
+     * "detected", wenn eine Maschine gefunden wurde, String "noLine", wenn sich
+     * nichts im Feld befindet.
      */
     private String recognizeMachine()
     {
@@ -756,6 +769,7 @@ public class Drive implements MqttCallback
         Point middlePoint;
         targetPoint = ls.getTargetPoint();
         middlePoint = ls.getMiddlePoint();
+        //Überprüfen auf Sonderfälle
         if (targetPoint.x == 0 && targetPoint.y == 0)
         {
             done = "notDetected";
@@ -764,6 +778,7 @@ public class Drive implements MqttCallback
             done = "noLine";
         } else
         {
+            // Neues Ziel setzen mit dem berechneten Punkt
             setTarget(ls.calcPointField(targetPoint, middlePoint, actual, false));
             done = "detected";
         }
