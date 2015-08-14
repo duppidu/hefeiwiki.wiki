@@ -44,6 +44,7 @@ public class ProductControllMain implements MqttCallback, Runnable
 
     //MQTT Section
     MqttCom mqttRobi1, mqttRobi2, mqttRobi3, mqttMaster;
+    
     private final String PathMqttUser = "ProductControll";// Username zum Senden von Meldungen
     private final String PathNewJob = "/robo/local/job/newjob";//Sende Topic für neuen Job
     private final String NeedJob = "/field/job/getjob";//Anfrage für einen neuen Job von einem Robi
@@ -81,7 +82,7 @@ public class ProductControllMain implements MqttCallback, Runnable
 
     /**
      * 
-     * Alle einkommenden Nachrichten werden hir verarbeitet
+     * Alle einkommenden Nachrichten werden hier verarbeitet
      * @param topic
      * @param message
      * @throws Exception

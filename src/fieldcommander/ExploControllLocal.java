@@ -41,7 +41,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
     Coord coordOut;//Koordinaten der Output seite der Maschine
     Coord nextTarget;//Senden von nexter Kordinate
     String inPos;//
-    public static String[] actParts;
+    //public static String[] actParts;//Wird nicht mehr gebraucht
     //Coord[] refbZone = new Coord[12];//Wir erhalten 12 Zonen, in denen sich unsere Maschinen befinden könnten.
     private int workNr = 1;//Aktueller Arbeitsschritt.
     private int idNr;//ID vom TAG gewandelt.
