@@ -11,12 +11,8 @@ import rec.robotino.api2.DistanceSensor;
 //import rec.robotino.api2.DistanceSensorArray;
 
 /**
- * Die Klasse CrashControll ist die Schnittstelle zu den Infrarot-Sensoren und
- * Bumper. Sie wertet die Signale des Infrarotsensoren und das Bumpersignal aus.
- * Sobald der Bumper unter Druck steht wird ein "true" zurückgegeben. Es werden
- * acht Infrarotsensoren ausgewertet. Der Infrarot Sensor wird mit einem
- * parametrierbaren Wert verglichen. Wird dieser Wert unterschritten, wird ein
- * "true" zurückgegeben.
+ * Die Klasse CrashControll ist die Schnittstelle zum Bumper. Sobald der Bumper
+ * True zurückgibt gibt die Crash Methode auch ein true zurück.
  *
  * @author Ken Kaufmann
  */
@@ -24,6 +20,7 @@ public class CrashController
 {
 
     Bumper bumper;          //Def Bumper
+    //Die Ifrarotsensoren könnten auch für einen Notstop verwendet werden. Zeit hat aber nicht gereicht zum Programmieren und testen.
     DistanceSensor sensor0; //Def Sensor0
     DistanceSensor sensor1; //Def Sensor1
     DistanceSensor sensor2; //Def Sensor2
@@ -33,6 +30,7 @@ public class CrashController
     DistanceSensor sensor6; //Def Sensor6
     DistanceSensor sensor7; //Def Sensor7
     DistanceSensor sensor8; //Def Sensor8
+    
   /*  DistanceSensor[] sensors = new DistanceSensor[9];
      DistanceSensorArray dsa;
      int laserArrayPos = 1;*/
@@ -53,48 +51,51 @@ public class CrashController
          for (int i = 0; i < sensors.length; i++) {
          sensors[i] = new DistanceSensor();
          }*/
-        sensor0 = new DistanceSensor(); //Instanz Infrarotsensor 0
-        sensor1 = new DistanceSensor(); //Instanz Infrarotsensor 1
-        sensor2 = new DistanceSensor(); //Instanz Infrarotsensor 2
-        sensor3 = new DistanceSensor(); //Instanz Infrarotsensor 3
-        sensor4 = new DistanceSensor(); //Instanz Infrarotsensor 4
-        sensor5 = new DistanceSensor(); //Instanz Infrarotsensor 5
-        sensor6 = new DistanceSensor(); //Instanz Infrarotsensor 6
-        sensor7 = new DistanceSensor(); //Instanz Infrarotsensor 7
-        sensor8 = new DistanceSensor(); //Instanz Infrarotsensor 8
-
-        /*
-         Zuweisen der Sensornummern
+        /* Sensoren werden nun im WayAnalyzer abgerufen.
+         sensor0 = new DistanceSensor(); //Instanz Infrarotsensor 0
+         sensor1 = new DistanceSensor(); //Instanz Infrarotsensor 1
+         sensor2 = new DistanceSensor(); //Instanz Infrarotsensor 2
+         sensor3 = new DistanceSensor(); //Instanz Infrarotsensor 3
+         sensor4 = new DistanceSensor(); //Instanz Infrarotsensor 4
+         sensor5 = new DistanceSensor(); //Instanz Infrarotsensor 5
+         sensor6 = new DistanceSensor(); //Instanz Infrarotsensor 6
+         sensor7 = new DistanceSensor(); //Instanz Infrarotsensor 7
+         sensor8 = new DistanceSensor(); //Instanz Infrarotsensor 8
          */
-        sensor0.setSensorNumber(0);
-        sensor1.setSensorNumber(1);
-        sensor2.setSensorNumber(2);
-        sensor3.setSensorNumber(3);
-        sensor4.setSensorNumber(4);
-        sensor5.setSensorNumber(5);
-        sensor6.setSensorNumber(6);
-        sensor7.setSensorNumber(7);
-        sensor8.setSensorNumber(8);
+        /**
+         * Zuweisen der Sensornummern
+         */
+        /* Sensoren werden nun im WayAnalyzer abgerufen.
+         sensor0.setSensorNumber(0);
+         sensor1.setSensorNumber(1);
+         sensor2.setSensorNumber(2);
+         sensor3.setSensorNumber(3);
+         sensor4.setSensorNumber(4);
+         sensor5.setSensorNumber(5);
+         sensor6.setSensorNumber(6);
+         sensor7.setSensorNumber(7);
+         sensor8.setSensorNumber(8);
+         */
         // sensors = new DistanceSensor[9]; 
+        /* Sensoren werden nun im WayAnalyzer abgerufen.
+         prop = new Properties();        //Laden von File via Input Stream
+         try
+         {
 
-        prop = new Properties();        //Laden von File via Input Stream
-        try
-        {
+         fis = new FileInputStream("./config/drive.xml");//Instanzeirung des InputStreams auf Pfad "./config/drive.xml"
+         prop.loadFromXML(fis);                          //Auslesen von XML File
 
-            fis = new FileInputStream("./config/drive.xml");//Instanzeirung des InputStreams auf Pfad "./config/drive.xml"
-            prop.loadFromXML(fis);                          //Auslesen von XML File
+         } catch (FileNotFoundException ex)
+         {
+         Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
+         } catch (IOException ex)
+         {
+         Logger.getLogger(CrashController.class.getName()).log(Level.SEVERE, null, ex);
+         }
 
-        } catch (FileNotFoundException ex)
-        {
-            Logger.getLogger(WayController.class.getName()).log(Level.SEVERE, null, ex);
-        } catch (IOException ex)
-        {
-            Logger.getLogger(CrashController.class.getName()).log(Level.SEVERE, null, ex);
-        }
-
-        infraredSafetyDistance = Float.valueOf(prop.getProperty("infraredSafetyDistance"));//Zuweisen des Infrarot Sicherheits Wertes
-        frontInfraredSafetyDistance = Float.valueOf(prop.getProperty("frontInfraredSafetyDistance"));//Zuweisen des Front Infrarot Sicherheits Wertes
-
+         infraredSafetyDistance = Float.valueOf(prop.getProperty("infraredSafetyDistance"));//Zuweisen des Infrarot Sicherheits Wertes
+         frontInfraredSafetyDistance = Float.valueOf(prop.getProperty("frontInfraredSafetyDistance"));//Zuweisen des Front Infrarot Sicherheits Wertes
+         */
     }
 
     /**

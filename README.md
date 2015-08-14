@@ -7,13 +7,13 @@ Informationen zur Dokumentation und dem Entwicklungsablauf Finden Sie [hier](htt
 
 Bei Codespezifischen Fragen, suchen Sie [hier](https://gitlab.com/solidus/hefei/wikis/WikiSolidus) weiter.
 
-Eine weitere Möglichkeit ist die ApiDoc zu betrachten, welche sie [hier](https://www.dropbox.com/s/1038zooqd2o2cj7/javadocSolidus.zip?dl=0) aus der Dropbox herunterladen können.
+Eine weitere Möglichkeit ist die JavaDoc zu betrachten, welche sie [hier](http://rockinbeats.ch/images/solidus/javadocSolidus.zip) von einer externen Webseite als *.zip herunterladen können.
   
 Zum anschauhen der neusten Entwicklungen gehen Sie am besten wie folg vor(2 Links zu Bilder auf einer Externen Webseite):
 1. [Netbeans Installieren](https://netbeans.org/downloads/)
 2. [Projekt Clonen](https://netbeans.org/kb/docs/ide/git.html#clone)
-3. [ApiDoc generieren](http://rockinbeats.ch/images/solidus/generate.png)
-4. [ApiDoc betrachten](http://rockinbeats.ch/images/solidus/show.png)
+3. [JavaDoc generieren](http://rockinbeats.ch/images/solidus/generate.png)
+4. [JavaDoc betrachten](http://rockinbeats.ch/images/solidus/show.png)
 
 ***
 
