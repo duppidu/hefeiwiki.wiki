@@ -154,17 +154,17 @@ public class WayAnalyzer implements Runnable, MqttCallback
         sensor8 = new DistanceSensor(); //Instanz Infrarotsensor 8
 
         /*
-         Sensornummern werden zugewiesen
+         Sensornummern werden zugewiesen. Sensoren werden in Fahrtrichtung beschrieben.
          */
-        sensor0.setSensorNumber(0);
-        sensor1.setSensorNumber(1);
-        sensor2.setSensorNumber(2);
-        sensor3.setSensorNumber(3);
-        sensor4.setSensorNumber(4);
-        sensor5.setSensorNumber(5);
-        sensor6.setSensorNumber(6);
-        sensor7.setSensorNumber(7);
-        sensor8.setSensorNumber(8);
+        sensor0.setSensorNumber(0); //Sensor vorne zentral
+        sensor1.setSensorNumber(1); //Sensor vorne links
+        sensor2.setSensorNumber(2); //Sensor links vorderer
+        sensor3.setSensorNumber(3); //Sensor links hinterer
+        sensor4.setSensorNumber(4); //Sensor hinten links
+        sensor5.setSensorNumber(5); //Sensor hinten rechts
+        sensor6.setSensorNumber(6); //Sensor rechts hinterer
+        sensor7.setSensorNumber(7); //Sensor rechts vorderer
+        sensor8.setSensorNumber(8); //Sensor vorne rechts
 
         ScheduledExecutorService exSrv = Executors.newScheduledThreadPool(1);//Aufruf eines eigenen unabhängigen Schedulers
         exSrv.scheduleAtFixedRate(this, 3000, 50, TimeUnit.MILLISECONDS);//Parameter des Scheduler executor Services
