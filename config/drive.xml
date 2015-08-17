@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
 <properties>
-    <entry key="toleranz">0.02</entry><!-- Optimaler Wert: 0.02,in m -->
-    <entry key="beschleunigung">0.1</entry><!-- Optimaler Wert: 0.1,in m/s2-->
+    <entry key="tolerance">0.02</entry><!-- Optimaler Wert: 0.02,in m -->
+    <entry key="acceleration">0.1</entry><!-- Optimaler Wert: 0.1,in m/s2-->
     <entry key="maxSpeed">0.5</entry><!-- Optimaler Wert: 0.5,in m/s -->
     <entry key="breakDistance">0.5</entry><!-- Optimaler Wert: 0.5,in m -->
     <entry key="aproachSpeed">0.05</entry><!-- Optimaler Wert: 0.05,in m/s -->
-    <entry key="drehtoleranz">1</entry><!-- Optimaler Wert: 1,in Grad -->
-    <entry key="drehtolfaktor">20</entry><!-- Optimaler Wert: 20,in Faktor -->
-    <entry key="drehgesch">0.05</entry><!-- Optimaler Wert: 0.05,in m/s -->
+    <entry key="rotationTol">1</entry><!-- Optimaler Wert: 1,in Grad -->
+    <entry key="rotationFac">20</entry><!-- Optimaler Wert: 20,in Faktor -->
+    <entry key="rotationSpeed">0.05</entry><!-- Optimaler Wert: 0.05,in m/s -->
     <entry key="bandDistX">2.77</entry><!-- Optimaler Wert: 2.77,in m -->
     <entry key="bandDistY">-1.17</entry><!-- Optimaler Wert: -1.17,in m -->
     <entry key="laserTol">5</entry><!-- Optimaler Wert: 5,in mm -->
@@ -16,7 +16,7 @@
     <entry key="infraredOffset">0.05</entry><!-- Optimaler Wert: 0.05,in m -->
     <entry key="OffsetMaschinIn">0.5</entry><!-- Optimaler Wert: 0.5,in m -->
     <entry key="InToOutLenghtFromFile">1.35</entry><!-- Optimaler Wert: 1.35,in m -->
-    <entry key="pixelTolerance">1</entry><!-- Optimaler Wert: 1,in Pixel -->
+    <entry key="pixelTol">1</entry><!-- Optimaler Wert: 1,in Pixel -->
     <entry key="infraredSafetyDistance">0.01</entry><!-- Optimaler Wert: 0.01,in m -->
     <entry key="frontInfraredSafetyDistance">0.15</entry><!-- Optimaler Wert: 0.15,in m -->
     <entry key="mpsSafetyDis">0.25</entry><!-- Optimaler Wert: 0.25,in -->

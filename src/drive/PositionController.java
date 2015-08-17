@@ -1,7 +1,7 @@
 package drive;
 
 import comm.MqttCom;
-import main.Main;
+import main.StartUp;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import rec.robotino.api2.Odometry;
 
@@ -28,7 +28,7 @@ public class PositionController extends Odometry
         speed = new Speed();
         actual = new Coord();
         lastcoords = new Coord();
-        mqtt = new MqttCom("tcp://" + Main.cfg.robotIp + ":1883", "PositionController");
+        mqtt = new MqttCom("tcp://" + StartUp.cfg.robotIp + ":1883", "PositionController");
     }
 
     /**
@@ -36,13 +36,15 @@ public class PositionController extends Odometry
      *
      * @author Bryan
      * @param coord
+     * @see Coord
      */
     public void setPos(Coord coord)
     {
-        set(coord.getX(), coord.getY(), (((coord.getPhi()) / 180) * Math.PI));
+        set(coord.getX(), coord.getY(), Math.toRadians(coord.getPhi()));
     }
 
     /**
+     * Position des Robotinos wird aus den Drehgebern gelesen.
      * Die readingsEvent Methode wird aufgerufen sobald neue Odometriedaten
      * vorhanden sind und die processEvents Methode in der RobotCom aufgerufen
      * wird. Die Parameter die übergeben werden entsprechen den aktuellen
@@ -52,25 +54,26 @@ public class PositionController extends Odometry
      * grösser als tolerance.
      *
      * @author Bryan
-     * @param x
-     * @param y
-     * @param phi
-     * @param vx
-     * @param vy
-     * @param omega
+     * @param x X Position in Meter
+     * @param y Y Position in Meter
+     * @param phi Winkel auf dem Feld
+     * @param vx Geschwidigkeit in X Richtung
+     * @param vy Geschwindigkeit in Y Richtung
+     * @param omega Winkelgeschwindigkeit
      * @param sequence
+     * @see Coord
      */
     @Override
     public void readingsEvent(double x, double y, double phi, float vx, float vy, float omega, long sequence)
     {
         if (phi > 0)
         {
-            actual.setPos(x, y, ((phi / Math.PI) * 180));//Kann mit Math.toDegrees(phi) erstetzt werden.
+            actual.setPos(x, y, Math.toDegrees(phi));
         } else
         {
-            actual.setPos(x, y, (360 + (phi / Math.PI ) * 180));//Kann mit 360+Math.toDegrees(phi) erstetzt werden.
+            actual.setPos(x, y, 360 + Math.toDegrees(phi));
         }
-        speed.setSpeed(vx, vy, (float) ((omega / Math.PI) * 180));//Kann mit Math.toDegrees(omega) erstetzt werden.
+        speed.setSpeed(vx, vy, (float) Math.toDegrees(omega));//Kann mit Math.toDegrees(omega) erstetzt werden.
         if (mqtt != null && (!actual.inRangeXY(lastcoords, tolerance) || !actual.inRangePhi(lastcoords, tolerance, 100)))
         {
             try

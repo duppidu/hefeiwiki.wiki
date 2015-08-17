@@ -48,7 +48,7 @@ public class Drive implements MqttCallback
     private String initState = "forward"; //String für Switch Case im initPos
     private String team = StartUp.cfg.teamColor;
 
-    private double toleranz; //Toleranz für X und Y im Meter
+    private double tolerance; //Toleranz für X und Y im Meter
     private double rotationTol; //Toleranz für Phi in Grad
     private double rotationFac; //Faktor für zweistufiges drehen
     private double breakDistance; //Distanz zum Abbremsen
@@ -77,7 +77,7 @@ public class Drive implements MqttCallback
     private int cntInit = 0; //Zähler für die Zyklen, welche für den Durchschnitt der Laserwerte gebraucht werden
     private int cntCam = 0;
     private double tmpLaserY; //Temporärer Durchschnitt der Laserwerte in Y
-    private double tmpLaserX; //Temporärer Durchschnitt der Laserwerte in Y
+    private double tmpLaserX; //Temporärer Durchschnitt der Laserwerte in X
     private int laserShift; //Verschiebung des Lasers von der Mitte des Robotinos
     private double cntZykl = 0; //Zähler um Anzahl der Zyklen zu zählen
     private double targetSearchTime; //Zeit aus File, definiert wie lange versucht wird auf Ziel zu fahren
@@ -122,19 +122,19 @@ public class Drive implements MqttCallback
         {
             FileInputStream fis1 = new FileInputStream("./config/drive.xml");
             prop.loadFromXML(fis1);
-            toleranz = Double.valueOf(prop.getProperty("toleranz"));
+            tolerance = Double.valueOf(prop.getProperty("tolerance"));
             breakDistance = Double.valueOf(prop.getProperty("breakDistance"));
             maxSpeed = Float.valueOf(prop.getProperty("maxSpeed"));
-            acceleration = Float.valueOf(prop.getProperty("beschleunigung"));
+            acceleration = Float.valueOf(prop.getProperty("acceleration"));
             aproachSpeed = Float.valueOf(prop.getProperty("aproachSpeed"));
-            rotationTol = Float.valueOf(prop.getProperty("drehtoleranz"));
-            rotationFac = Float.valueOf(prop.getProperty("drehtolfaktor"));
-            rotationSpeed = Float.valueOf(prop.getProperty("drehgesch"));
+            rotationTol = Float.valueOf(prop.getProperty("rotationTol"));
+            rotationFac = Float.valueOf(prop.getProperty("rotationFac"));
+            rotationSpeed = Float.valueOf(prop.getProperty("rotationSpeed"));
             bandDistX = Double.valueOf(prop.getProperty("bandDistX"));
             bandDistY = Double.valueOf(prop.getProperty("bandDistY"));
             laserTol = Integer.valueOf(prop.getProperty("laserTol"));
             distToMachine = Double.valueOf(prop.getProperty("distToMachine"));
-            pixelTol = Integer.valueOf(prop.getProperty("pixelTolerance"));
+            pixelTol = Integer.valueOf(prop.getProperty("pixelTol"));
             infraredOffset = Double.valueOf(prop.getProperty("infraredOffset"));
             mpsSafetyDis = Double.valueOf(prop.getProperty("mpsSafetyDis"));
             laserShift = Integer.valueOf(prop.getProperty("laserShift"));
@@ -146,6 +146,7 @@ public class Drive implements MqttCallback
         } catch (IOException ex)
         {
             ex.printStackTrace();
+            System.out.println("Fehler beim auslesen der Parameter aus dem Konfig File.");
         }
 
         //MQTT Kommunikation aufbauen und einschreiben
@@ -166,6 +167,7 @@ public class Drive implements MqttCallback
      * Ziel wird gesetzt. Übergabewert muss eine Coord Klasse sein.
      *
      * @param target Übergabewert muss eine Coord Klasse sein.
+     * @see Coord
      * @author Bryan
      */
     public void setTarget(Coord target)
@@ -197,6 +199,7 @@ public class Drive implements MqttCallback
      * während der ExplorePhase in die Exken zu fahren.
      *
      * @author Bryan
+     * @see Coord
      * @param corner
      */
     private void setCorner(Coord corner)
@@ -239,6 +242,7 @@ public class Drive implements MqttCallback
      * wird die Methode ein True zurückgeben.
      *
      * @author Bryan
+     * @see Coord
      * @return True wenn Robotino ausgerichtet
      */
     private boolean align(Coord target)
@@ -346,7 +350,7 @@ public class Drive implements MqttCallback
     {
         boolean done;
 
-        if (target.inRangeXY(actual, toleranz))
+        if (target.inRangeXY(actual, tolerance))
         {
             xSpeed = 0f;
             done = true;
@@ -370,7 +374,7 @@ public class Drive implements MqttCallback
      *
      * @author Bryan
      * @return True wenn sich der Robotino vor der MPS befindet.
-     * @param position Int wert von 0 bis 4
+     * @param position Int wert von 0 bis 4. Bestimmt welen Offset benutzt wird.
      */
     public boolean approach(int position)
     {
@@ -387,7 +391,7 @@ public class Drive implements MqttCallback
 
                 case "start":
                     //Der Robotino wird mittels Laser ausgerichtet
-                    if (laserAlign(ls.getDistances(), 10))
+                    if (laserAlign(10))
                     {
                         approachCase = "align";
                     }
@@ -395,7 +399,7 @@ public class Drive implements MqttCallback
 
                 case "center":
                     //Der Robotino wird mittels Laser ausgerichtet
-                    laserAlign(ls.getDistances(), 10);
+                    laserAlign(10);
                     //Der Robotino wird am Tag zentriert
                     double x = mc.coordinatesDetection();
                     if (x > 0)
@@ -474,7 +478,7 @@ public class Drive implements MqttCallback
 
                 case "sideways":
                     //Solange die Position nicht erreicht ist fährt der Robotino nach rechts.
-                    if (target.inRangeXY(actual, toleranz))
+                    if (target.inRangeXY(actual, tolerance))
                     {
                         ySpeed = 0f;
                         approachCase = "approache";
@@ -487,7 +491,7 @@ public class Drive implements MqttCallback
 
                 case "approache":
                     //Der Robotino wird mittels Laser ausgerichtet
-                    laserAlign(ls.getDistances(), 10);
+                    laserAlign(10);
 
                     //Der Robotino fährt zur MPS hin
                     double dis = ds.distance();
@@ -498,7 +502,7 @@ public class Drive implements MqttCallback
                     {
                         xSpeed = -aproachSpeed;
                     }
-                    if (dis < distToMachine + infraredOffset + toleranz / 2 && dis > distToMachine + infraredOffset - toleranz / 2)
+                    if (dis < distToMachine + infraredOffset + tolerance / 2 && dis > distToMachine + infraredOffset - tolerance / 2)
                     {
                         xSpeed = 0f;
                         approachCase = "stop";
@@ -609,26 +613,27 @@ public class Drive implements MqttCallback
      * einer Wand.
      *
      * @author michael johner
-     * @param laserDist
+     * @param tolerance Toleranz zwischen beiden Punkten in mm
      * @return true, wenn der Robotino eine bestimmte Anzahl Zyklen gerade steht
      */
-    private boolean laserAlign(int[] laserDist, int tolerance)
-    {//Übergabewert unnötig da dies im Drive schon vorhanden ist.
+    private boolean laserAlign(int tolerance)
+    {
         boolean done = false;
         int startRange = 119;           //Rechter Wert
         int endRange = 149;             //Linker Wert
+        int[] laservalues = ls.getDistances();
 
-        if (laserDist[startRange] > laserDist[endRange] + tolerance) //Bedingung für Linksdrehung
+        if (laservalues[startRange] > laservalues[endRange] + tolerance) //Bedingung für Linksdrehung
         {
             omega = rotationSpeed / 2;
             cntDone = 0;
         }
-        if (laserDist[startRange] < laserDist[endRange] - tolerance) //Bedingung für Rechtsdrehung
+        if (laservalues[startRange] < laservalues[endRange] - tolerance) //Bedingung für Rechtsdrehung
         {
             omega = -rotationSpeed / 2;
             cntDone = 0;
         }
-        if (laserDist[startRange] <= laserDist[endRange] + tolerance && laserDist[startRange] >= laserDist[endRange] - tolerance) //Setzen der done Variable
+        if (laservalues[startRange] <= laservalues[endRange] + tolerance && laservalues[startRange] >= laservalues[endRange] - tolerance) //Setzen der done Variable
         {
             omega = 0f;
             cntDone++;
@@ -643,25 +648,34 @@ public class Drive implements MqttCallback
     }
 
     /**
+     * *************************alt*********************************************
      * Die Methode wird aufgerufen, um die genaue Position am Anfang der
      * Setupphase zu bestimmen und zu setzen. Dazu muss der Robotino ungefähr
      * gerade in die Entryzone, Blick richtung Nullpunkt des Feldes, gesetzt
-     * werden.
+     * werden. (Diese Methode kann eventuell ausgebaut werden, sodass die
+     * Robotinos am Anfang der Explorationsphase nicht im Feld stehen.)
+     * *************************************************************************
      *
+     * ************************neu**********************************************
+     * Die Methode setzt feste am Boden markierte Punkte als aktueller Standort.
+     * Je nach Teamfarbe werden die Punkte automatisch angepasst.
+     * *************************************************************************
+     * Siehe auch Änderungen in anderen Klassen: 
+     * {@link stateMachine.StateMachine#handleSetup() StateMachine.handleSetup()}
+     * 
      * @author michael johner
-     * @param laserDist
      * @return true, wenn die Position gesetzt wurde
      */
-    public boolean initPos(int[] laserDist)
+    public boolean initPos(/*int[] laserDist*/)
     {
-        boolean done = false;
-
-        //Ablauf zum setzen der Position
-        /*switch (initState)
+        boolean done = false;/*
+         int[] array = ls.getDistances();
+         //Ablauf zum setzen der Position
+         switch (initState)
          {
          //Vorwärtsfahren bis Wert erreicht
          case "forward":
-         if (laserDist[134] > 440)
+         if (array[134] > 440)
          {
          od.setVelocity(aproachSpeed * 4, 0, 0);
          } else
@@ -671,11 +685,11 @@ public class Drive implements MqttCallback
          break;
          //Ausrichten mithilfe der LaserAlign Methode
          case "align":
-         if (laserDist[134] > 440)
+         if (array[134] > 440)
          {
          initState = "forward";
          }
-         if (laserAlign(laserDist, laserTol))
+         if (laserAlign(laserTol))
          {
          cntInit = 0;
          initState = "measure";
@@ -683,14 +697,14 @@ public class Drive implements MqttCallback
          break;
          //Messen der Durchschnittswerte des Lasers
          case "measure":
-         tmpLaserY = (laserDist[134] + tmpLaserY) / 2;
+         tmpLaserY = (array[134] + tmpLaserY) / 2;
          switch (StartUp.cfg.teamColor)
          {
          case "Cyan":
-         tmpLaserX = (laserDist[224] + tmpLaserX) / 2;
+         tmpLaserX = (array[224] + tmpLaserX) / 2;
          break;
          case "Magenta":
-         tmpLaserX = (laserDist[44] + tmpLaserX) / 2;
+         tmpLaserX = (array[44] + tmpLaserX) / 2;
          break;
          default:
          System.out.println("Invalid Teamcolor!!!");
@@ -732,6 +746,7 @@ public class Drive implements MqttCallback
          initState = "forward";
          break;
          }*/
+
         if (team.equals("Magenta"))
         {
             startCoords[StartUp.cfg.roboNr - 1].setX(-startCoords[StartUp.cfg.roboNr - 1].getX());
@@ -747,7 +762,8 @@ public class Drive implements MqttCallback
      *
      * @author michael johner
      * @return String "notDetected", wenn keine Maschine gefunden wurde, String
-     * "detected", wenn eine Maschine gefunden wurde
+     * "detected", wenn eine Maschine gefunden wurde, String "noLine", wenn sich
+     * nichts im Feld befindet.
      */
     private String recognizeMachine()
     {
@@ -756,6 +772,7 @@ public class Drive implements MqttCallback
         Point middlePoint;
         targetPoint = ls.getTargetPoint();
         middlePoint = ls.getMiddlePoint();
+        //Überprüfen auf Sonderfälle
         if (targetPoint.x == 0 && targetPoint.y == 0)
         {
             done = "notDetected";
@@ -764,6 +781,7 @@ public class Drive implements MqttCallback
             done = "noLine";
         } else
         {
+            // Neues Ziel setzen mit dem berechneten Punkt
             setTarget(ls.calcPointField(targetPoint, middlePoint, actual, false));
             done = "detected";
         }
@@ -886,10 +904,7 @@ public class Drive implements MqttCallback
      */
     public void stop()
     {
-        if (goToTargetCase.equals("machineAlign"))
-        {
-
-        } else
+        if (!goToTargetCase.equals("machineAlign"))
         {
             goToTargetCase = "targetAlign";
         }
@@ -911,7 +926,9 @@ public class Drive implements MqttCallback
      * die entsprechenden Objekte geschrieben. Wird beim topicAvoidingSpeed ein
      * 10f übermittelt so werden die Geschwindigkeiten auf die default Werte
      * zurückgesetzt.
-     *
+     * 
+     * @see Coord
+     * @see Speed
      * @author Bryan
      * @param topic
      * @param message

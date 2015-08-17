@@ -28,11 +28,10 @@ import main.LogFact;
 import main.StartUp;
 
 /**
- * @author Felix Bärtschi, Lukas Hofmann implements MqttCallback - Interface
- * Wird erzwungen durch den Einsatz von x.setCallback implements Runnable -
- * Interface wird durch das verwenden eines Schedulers erzwungen.
+ *  Some Text
  *
- *
+ * @author Felix Bärtschi, Lukas Hofmann
+ * 
  */
 public class ExploControllLocal implements MqttCallback, Runnable {
 
@@ -42,7 +41,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
     Coord coordOut;//Koordinaten der Output seite der Maschine
     Coord nextTarget;//Senden von nexter Kordinate
     String inPos;//
-    public static String[] actParts;
+    //public static String[] actParts;//Wird nicht mehr gebraucht
     //Coord[] refbZone = new Coord[12];//Wir erhalten 12 Zonen, in denen sich unsere Maschinen befinden könnten.
     private int workNr = 1;//Aktueller Arbeitsschritt.
     private int idNr;//ID vom TAG gewandelt.

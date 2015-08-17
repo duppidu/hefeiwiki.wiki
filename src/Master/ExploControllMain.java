@@ -390,6 +390,7 @@ public class ExploControllMain implements MqttCallback, Runnable {
      *
      * @param args
      * @throws org.eclipse.paho.client.mqttv3.MqttException
+     * @deprecated -Nur zum Einzeltest gebraucht 
      */
     public static void main(String[] args) throws MqttException, Exception {
         ExploControllMain ex = new ExploControllMain();
