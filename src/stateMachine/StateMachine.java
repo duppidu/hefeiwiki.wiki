@@ -1,8 +1,4 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
+
 package stateMachine;
 
 import cam.MarkerDetection;
@@ -10,14 +6,14 @@ import comm.MqttCom;
 import drive.Coord;
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
- import main.StartUp;
+import main.StartUp;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
+import main.LogFact;
 import static drive.Drive.actual;
 import static fieldcommander.Mps.getHmMachine;
-import main.LogFact;
 
 /**
  * Die StateMachine steuert die Abläufe der verschiedenen Spielphasen, sofern
@@ -27,15 +23,10 @@ import main.LogFact;
  */
 public class StateMachine implements Runnable, MqttCallback
 {
-
-    private String phase = "PRE_GAME", filteredPhase = "", subState = "Wait";//Providurisch!!!!
-    private String state = "INIT";
-    private MqttCom mqttLocal;
-    private MqttCom mqttGeneral;
-    private MarkerDetection md;
+    //setzen der Konstanten
+    private final int roboNr = StartUp.cfg.roboNr;
     private final String BROKERLOCIP = "tcp://" + StartUp.cfg.robotIp + ":1883";
     private final String BROKERGENIP = "tcp://" + StartUp.cfg.mqttBrokerIp + ":1883";
-    private final int roboNr = StartUp.cfg.roboNr;
     private final String CLIENTID = "StateMachine" + roboNr;
     private final String PATHACTIONS = "/robo/local/pos/actions";
     private final String PATHINPOS = "/robo/local/pos/inpos";
@@ -50,18 +41,29 @@ public class StateMachine implements Runnable, MqttCallback
     private final String PATHSTATEZONES = "/robo/local/statemachine/zones";
     private final String PATHONFIELD = "/field/stateMachine/onfield";
     private final String PATHMACHINEPHASE = "/robo/local/statemachine/phase";
-    private boolean sent = false;
-    private boolean changed = false;
-    private String lastPhase = "";
-    private int roboOnField = 0;
+    
+    //instanzieren der Strings
+    private String phase = "PRE_GAME", filteredPhase = "", subState = "Wait";
+    private String state = "INIT";
     private String id;
     private String tmpState = "";
+    private String lastPhase = "";
+    
+    //instanzieren der booleans
+    private boolean sent = false;
+    private boolean changed = false;
+    
+    //instanzieren der ints
+    private int roboOnField = 0;
+    
+    //diverse Instanzen
     private static org.apache.log4j.Logger smLog;
-    // private ColorDetection cd;
+    private MqttCom mqttLocal;
+    private MqttCom mqttGeneral;
+    private MarkerDetection md;
 
     /**
-     * Konstruktor. Ein Array of Coord wird mit Koordinaten gefüllt. Ein Thread
-     * wird gestartet.
+     * Konstruktor. Ein Thread wird gestartet. Ein Logger wird geholt.
      */
     public StateMachine()
     {
@@ -81,6 +83,7 @@ public class StateMachine implements Runnable, MqttCallback
             mqttLocal = new MqttCom(BROKERLOCIP, CLIENTID);
             mqttGeneral = new MqttCom(BROKERGENIP, CLIENTID);
 
+            //Topics von lokalem Broker
             mqttLocal.setCallback(this, PATHACTIONS);
             mqttLocal.setCallback(this, PATHINPOS);
             mqttLocal.setCallback(this, PATHTAG);
@@ -93,6 +96,7 @@ public class StateMachine implements Runnable, MqttCallback
             mqttLocal.setCallback(this, PATHREFZONES);
             mqttLocal.setCallback(this, PATHSTATEZONES);
 
+            //Topics von allgemeinen Broker
             mqttGeneral.setCallback(this, PATHONFIELD);
         } catch (MqttException ex)
         {
@@ -107,11 +111,13 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handlePause()
     {
+        //Überprüfung ob sich der Status seit dem letzen Zyklus geändert hat
         if (!tmpState.equals(state))
         {
             tmpState = state;
             switch (state)
             {
+                //Fälle in welchen der Robotino fahren darf
                 case "RUNNING":
                     try
                     {
@@ -122,6 +128,7 @@ public class StateMachine implements Runnable, MqttCallback
                         smLog.error("'play' not sent", ex);
                     }
                     break;
+                //Fälle in welchen der Robotino nicht fahren darf
                 case "WAIT_START":
                 case "PAUSED":
                 case "INIT":
@@ -149,13 +156,15 @@ public class StateMachine implements Runnable, MqttCallback
      */
     public void handle()
     {
-        if (getHmMachine().size() < 12 && phase.equals("PRODUCTION"))
+        //Überprüfung ob alle Maschinen gefunden wurden
+        if (getHmMachine().size() <= 12 && phase.equals("PRODUCTION"))
         {
             filteredPhase = "EXPLORATION";
         } else
         {
             filteredPhase = phase;
         }
+        //Überprüfung ob die Phase seit dem letzen Zyklus geändert hat
         if (!lastPhase.equals(filteredPhase))
         {
             changed = true;
@@ -164,6 +173,7 @@ public class StateMachine implements Runnable, MqttCallback
         {
             changed = false;
         }
+        //Handling je nach Phase
         switch (filteredPhase)
         {
             case "PRE_GAME":
@@ -226,6 +236,7 @@ public class StateMachine implements Runnable, MqttCallback
      * auf dem Spielfeld starten dürfen, wurde der komplette Ablauf des Setups in
      * den Anfang der Explorationsphase gesetzt.
      * Siehe: {@link #handleExplo() handleExplo()}
+     * Siehe auch Änderungen in anderen Klassen: {@link drive.Drive#initPos() Drive.initPos()}
      */
     public void handleSetup()
     {
@@ -313,6 +324,7 @@ public class StateMachine implements Runnable, MqttCallback
                     subState = "CheckInit";
                 }
                 break;
+            //Überprüfung ob der aktuelle Robotino seine Position setzen kann
             case "CheckInit":
                 if (roboOnField == (roboNr - 1))
                 {
@@ -322,6 +334,7 @@ public class StateMachine implements Runnable, MqttCallback
                     subState = "Wait";
                 }
                 break;
+            // Setzen der Position
             case "InitCoords":
             {
                 if (sent == false)
@@ -338,6 +351,7 @@ public class StateMachine implements Runnable, MqttCallback
                 }
             }
             break;
+            // Auf das Spielfeld fahren
             case "DriveToField":
             {
                 try
@@ -364,6 +378,7 @@ public class StateMachine implements Runnable, MqttCallback
             }
             subState = "StartExplo";
             break;
+            //Starten der Exploration
             case "StartExplo":
                 if (actual.getY()>0.6)
                 {
@@ -381,8 +396,10 @@ public class StateMachine implements Runnable, MqttCallback
                     subState = "Explo";
                 }
                 break;
+            //Abfangen eines States welcher keine Funktion hat aber nicht in den Defaultfall gehört
             case "Explo":
                 break;
+            //Der Robotino steht im richtigen Feld
             case "field":
                 try
                 {
@@ -394,6 +411,7 @@ public class StateMachine implements Runnable, MqttCallback
                 }
                 subState = "Explo";
                 break;
+            //Der Robotino steht vor der Maschine
             case "mps":
                 try
                 {
@@ -404,6 +422,7 @@ public class StateMachine implements Runnable, MqttCallback
                     smLog.error("MarkerDetection nicht instanziert", ex);
                 }
                 break;
+            //Wenn die MarkerDetection eine Zeit nichts gefunden hat
             case "TimeOut":
                 try
                 {
@@ -415,6 +434,7 @@ public class StateMachine implements Runnable, MqttCallback
                 }
                 subState="Explo"; 
             break;
+            //Auswerten des gefundenen Tags
             case "HandleTag":
                 if (handleTag(id).equals("Output"))
                 {
@@ -425,6 +445,7 @@ public class StateMachine implements Runnable, MqttCallback
                 }
                 smLog.debug("Tag handlet");
                 break;
+            //Ausrichten vor der Maschine
             case "Approach":
                 try
                 {
@@ -436,6 +457,7 @@ public class StateMachine implements Runnable, MqttCallback
                 }
                 subState = "Explo";
                 break;
+            //Wenn der Robotino auf der falschen Seite steht
             case "DriveToOtherSide":
                 try
                 {
@@ -447,6 +469,7 @@ public class StateMachine implements Runnable, MqttCallback
                 }
                 subState = "Explo";
                 break;
+            //Ausführen der ColorDetection
             case "belt":
                 try
                 {
@@ -461,6 +484,7 @@ public class StateMachine implements Runnable, MqttCallback
                 }
                 subState = "Explo";
                 break;
+            //Wenn der Robotino die Maschine fertig erkannt hat
             case "Backwards":
                 try
                 {
@@ -532,7 +556,7 @@ public class StateMachine implements Runnable, MqttCallback
      * Wird ausgeführt wenn eine Nachricht empfangen wird und verteilt sie zu
      * den richtigen Befehlen.
      *
-     * @param topic
+     * @param topic 
      * @param message
      * @throws Exception
      */
@@ -541,10 +565,12 @@ public class StateMachine implements Runnable, MqttCallback
     {
         switch (topic)
         {
+            //Empfängt neuer Status
             case PATHSTATE:
                 state = message.toString();
                 smLog.debug("new State "+state+" from "+PATHSTATE);
                 break;
+            //Empfängt Robotinonummer auf dem Feld
             case PATHONFIELD:
                 roboOnField = Integer.parseInt(message.toString());
                 subState = "CheckInit";
@@ -592,11 +618,16 @@ public class StateMachine implements Runnable, MqttCallback
                 smLog.debug("Color arrived from "+PATHCOLOR);
                 break;
             default:
-                //System.out.println("Ungültiges topic!");
+                
                 break;
         }
     }
 
+    /**
+     * Wird ausgeführt wenn eine Message gesendet wurde
+     * 
+     * @param imdt
+     */
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
     {
@@ -605,9 +636,7 @@ public class StateMachine implements Runnable, MqttCallback
 
     /**
      * handle Tag: Wird durch die Message arrived Methode aufgerufen und
-     * überprüft das erkannte ALVAR Tag auf Input oder Output. Wird ein Input
-     * erkannt, wird die Maschine angefahren. Wird ein Output erkannt wird um
-     * die Maschine herum gefahren.
+     * überprüft das erkannte ALVAR Tag auf Input oder Output.
      *
      * @param ids ID als String
      * @return String Input oder Output

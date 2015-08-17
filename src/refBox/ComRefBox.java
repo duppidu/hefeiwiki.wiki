@@ -17,8 +17,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import org.robocup_logistics.llsf_comm.ProtobufBroadcastPeer;
 import org.robocup_logistics.llsf_comm.ProtobufMessage;
 import org.robocup_logistics.llsf_comm.ProtobufMessageHandler;
@@ -50,13 +48,14 @@ import org.robocup_logistics.llsf_msgs.ZoneProtos.Zone;
 /**
  * Die Klasse ComRefBox handelt die Kommunikation zur Schiedsrichterbox
  * (Refbox). Die Nachrichten von der Refbox werden empfangen und verarbeitet.
- * Das BeaconSignal, die entdeckten Maschinen in der Explorationsphase und die
+ * Das BeaconSignal, die entdeckten Maschinen (MPS) in der Explorationsphase und
+ * die
  * erledigten Bestellungen werden an die Refbox geschickt. Der Spielzustand, die
  * Explorationsinfo, die Maschineninfo und die Bestellungen werden an den Broker
  * gesendet.
  *
  * @author Florian Gehrig
- * @version 1.0
+ * @version 2.0
  */
 public class ComRefBox implements MqttCallback, Runnable
 {
@@ -74,11 +73,11 @@ public class ComRefBox implements MqttCallback, Runnable
     // Variablen für die Kommunikation mit dem Broker.
     private MqttCom brokerLocal; //Broker der lokal auf dem Robotino läuft.
     private MqttCom brokerCentral; //Broker der zentral auf einem RaspberryPi läuft.
-    private static final String BROKERGAMEPHASE = "/robo/local/refbox/phase";
-    private static final String BROKERGAMESTATE = "/robo/local/refbox/state";
-    private static final String BROKERZONES = "/robo/local/refbox/zones";
-    private static final String BROKERCENTRALZONES = "/field/refbox/zones";
-    private static final String BROKERMACHINE = "/robo/local/refbox/machines";
+    private static final String BROKER_GAMEPHASE = "/robo/local/refbox/phase";
+    private static final String BROKER_GAMESTATE = "/robo/local/refbox/state";
+    private static final String BROKER_ZONES = "/robo/local/refbox/zones"; //Ist ein veraltetes Topic, da die Zonen neu zentral verarbeitet werden.
+    private static final String BROKER_CENTRALZONES = "/field/refbox/zones";
+    private static final String BROKER_MACHINE = "/robo/local/refbox/machines";
     private final String BROKERUSER = "ComRefBox" + JERSEY_NR;  //Brokerbenutzername mit Roboternummer.
     private boolean firstSendFlag = false; // Initflag, dass die Zonen nur einmal auf den Broker geschickt werden.
 
@@ -102,9 +101,9 @@ public class ComRefBox implements MqttCallback, Runnable
 
     // Listen von den Nachrichteninhalten
     private List<ExplorationZone> zoneList; //Liste mit den zwölf, dem Team zugeteilten, Zonen.
-    private List<ExplorationSignal> signalList; //Liste mit den Lichtmustern für die einzelnen aufgestellten Maschinen.
+    private List<ExplorationSignal> signalList; //Liste mit den Lichtmustern für die einzelnen aufgestellten Maschinen (MPS).
     private List<Order> orderList; //Liste mit den Bestellungen.
-    private List<Machine> machineList; //Liste mit den Maschinen in der Produktionsphase.
+    private List<Machine> machineList; //Liste mit den Maschinen (MPS) in der Produktionsphase.
 
     // Spielzustand
     private static GameState game; //Game Status aus der GameState Nachricht.
@@ -113,18 +112,20 @@ public class ComRefBox implements MqttCallback, Runnable
     private String lastGamePhase; //Vorherige Spielphase.
     private String lastGameState; //Vorheriger Spielstatus.
 
-    private boolean temp = false;
-
-    // Maschinen melden in der Explophase.
+    // Maschinen (MPS) melden in der Explophase.
     private Mps discovMachine; //Das Objekt MPS vom Broker.
-    private Mps tempMachine; //Temporäre Variable, könnte bei einer Verbesserung wahrscheinlich entfernt werden.
+    private Mps tempMachine; //Temporäre Variable, könnte wahrscheinlich entfernt werden. Ist momentan auskommentiert.
+    private boolean callMethodSendMachines = false; //Flag um in der run-Methode die Methode sendMachines() aufzurufen.
     private boolean sendMachine = false; //Flag für das Senden des Maschinenreports.
-    Map<String, String> lightPatternMap = new HashMap<>(); //Map mit dem Lichtmuster jeder Maschine.
-    MachineReportProtos.MachineReportEntry mi; //Eintrag für den Maschinenreport.
+    Map<String, String> lightPatternMap = new HashMap<>(); //Map mit dem Lichtmuster jeder Maschine (MPS).
+    private MachineReportProtos.MachineReportEntry mi; //Eintrag für den Maschinenreport.
+    private ProtobufMessage machineReport; //Nachricht für den Maschinenreport. Muss global deklariert werden, da sie in der run-Methode verwendet wird.
 
     /**
      * Im Konstruktor wird der Logger gesetzt, die Verbindung zum Broker
-     * hergestellt und die Verbindung zum öffentliche Kanal wird aufgebaut.
+     * hergestellt und die Verbindung zum öffentlichen Kanal wird aufgebaut.
+     * Es wird zudem ein Scheduler gestartet, mit dem die run-Methode alle
+     * 2 Sekunden aufgerufen wird.
      */
     public ComRefBox()
     {
@@ -154,11 +155,11 @@ public class ComRefBox implements MqttCallback, Runnable
 
         try
         {
-            brokerCentral.setCallback(this, BROKERMACHINE); //Es wird auf den Topic für die entdeckten Maschinen gehört.
+            brokerCentral.setCallback(this, BROKER_MACHINE); //Es wird auf den Topic für die entdeckten Maschinen (MPS) gehört.
         }
         catch (MqttException ex)
         {
-            mainLog.fatal("Error while set the Callback to Broker. Message: " + ex);
+            mainLog.fatal("+++ComRefBox+++ Error while set the Callback to Broker. Message: " + ex);
         }
     }
 
@@ -182,6 +183,9 @@ public class ComRefBox implements MqttCallback, Runnable
         peerPublic.<GameState>add_message(GameState.class);
         peerPublic.<ExplorationInfo>add_message(ExplorationInfo.class);
         peerPublic.<VersionInfo>add_message(VersionInfo.class);
+        // Die Nachricht wurde bereits bei der letztjährigen Version registriert.
+        // Laut dem Manual hat sie nichts mit den Robotern zu tun.
+        // Evtl. ist sie nicht nötig und kann gelöscht werden, wurde aber nie getestet.
         peerPublic.<RobotInfo>add_message(RobotInfo.class);
 
         Handler handler = new Handler();
@@ -196,7 +200,13 @@ public class ComRefBox implements MqttCallback, Runnable
      */
     public class Handler implements ProtobufMessageHandler
     {
-
+        /**
+         * Handeln der ankommenden Nachrichten.
+         * Die Funktion ist ähnlich zum Routing bei einem Router.
+         *
+         * @param in_msg
+         * @param msg
+         */
         @Override
         public void handle_message(ByteBuffer in_msg, GeneratedMessage msg)
         {
@@ -206,41 +216,63 @@ public class ComRefBox implements MqttCallback, Runnable
             if (msg instanceof BeaconSignal)
             {
                 recvBeacon(in_msg);
-            } // ORDER INFO
+            }
+
+            // ORDER INFO
+            // Wird nur in der Produktionsphase an alle Roboter versendet.
+            // Enthält alle eingegangene Bestellungen.
             else if (msg instanceof OrderInfo)
             {
                 mainLog.debug("OrderInfo empfangen, juhee");
                 recvOrder(in_msg);
             }
-            else if (msg instanceof Order)
-            {
-                mainLog.debug("Order empfangen");
-                recvOrder(in_msg);
-            }
+            // Diese Nachrichtenüberprüfung wurde zusätzlich zu Testzwecken eingesetzt,
+            // da weder auf einer eigenen Refbox, noch auf der Refbox am Cup eine Order empfangen werden konnte.
+            //else if (msg instanceof Order)
+            //{
+            //    mainLog.debug("Order empfangen");
+            //    recvOrder(in_msg);
+            //}
+
             // GAME STATE
-            // Gibt die Aktuelle Spielphase, Spielstatus, Spielzeit, die Punkte und ob noch Zeit vorhanden ist.
+            // Gibt die aktuelle Spielphase, den aktuellen Spielstatus, die Spielzeit und die Punkte.
             else if (msg instanceof GameState)
             {
                 gameState(in_msg);
-            } // EXPLORATION INFO
+            }
+
+            // EXPLORATION INFO
             // Wird nur in der Exploraitonsphase versendet. Jede Sekunde.
             else if (msg instanceof ExplorationInfo)
             {
                 infoExploration(in_msg);
-            } // MACHINE INFO
+            }
+
+            // MACHINE INFO
             // Wird an die Roboter nur in der Produktionsphase versendet.
+            // Enthält den aktuellen Status und die Zonen der einzelnen Maschinen (MPS).
             else if (msg instanceof MachineInfo)
             {
                 infoMachines(in_msg);
             }
         }
 
+        /**
+         * Wenn die Verbindung abbricht wird eine Infomeldung ins Log-File
+         * geschrieben.
+         *
+         * @param e
+         */
         @Override
         public void connection_lost(IOException e)
         {
             mainLog.info("Handler: Connection lost. Message: " + e.getMessage());
         }
 
+        /**
+         * Wenn die Verbindungszeit überschritten wird, wird eine Infomeldung
+         * ins Log-File geschrieben.
+         */
         @Override
         public void timeout()
         {
@@ -255,7 +287,8 @@ public class ComRefBox implements MqttCallback, Runnable
      * Teamfarbe in der GameState Nachricht gesetzt wurde.
      *
      * @see gameState(ByteBuffer in_msg)
-     * @deprecated Das Senden der Beacons wird nun in der run-Methode verarbeitet.
+     * @deprecated Das Senden der Beacons wird nun in der run-Methode
+     * verarbeitet.
      */
     public class SendBeacon extends Thread
     {
@@ -309,28 +342,6 @@ public class ComRefBox implements MqttCallback, Runnable
                 ProtobufMessage msg = new ProtobufMessage(2000, 1, beaconSignal);
 //                peerPublic.enqueue(msg); //zum Test falls privatePeer noch nicht existiert
                 peerPrivate.enqueue(msg);
-                System.out.println("Beacon send");
-
-                MachineReportProtos.MachineReportEntry mi = MachineReportProtos.MachineReportEntry
-                        .newBuilder()
-                        .setName("DS")
-                        .setType("IHJBSLIHU")
-                        .setZone(Zone.Z1)
-                        .build();
-
-                MachineReport mr = MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build(); //alle bereits erkannte senden(additiv)
-                ProtobufMessage machineReport = new ProtobufMessage(2000, 61, mr);
-                peerPrivate.enqueue(machineReport);
-
-//                if (sendMachine)
-//                {
-//                    if (StartUp.cfg.roboNr == 1)
-//                    {
-//                        sendMachines(discovMachine);
-//                    }
-//                    mainLog.info("Try to Send to Refbox");
-//                    sendMachine = false;
-//                }
             }
         }
     }
@@ -382,19 +393,21 @@ public class ComRefBox implements MqttCallback, Runnable
         {
             game = GameState.parseFrom(array);
 
-            gamePhase = game.getPhase().name();
-            gameState = game.getState().name();
+            gamePhase = game.getPhase().name(); //Die aktuelle Spielphase wird aus der Nachricht ausgelesen.
+            gameState = game.getState().name(); //Der aktuelle Spielstatus wird aus der Nachricht ausgelesen.
+            // Falls sich die Phase oder der Status ändert, werden beide aktuellen Zustände auf den Broker geschickt.
             if (!gamePhase.equals(lastGamePhase) | !gameState.equals(lastGameState))
             {
-                brokerLocal.sendString(BROKERGAMEPHASE, gamePhase);
-                brokerLocal.sendString(BROKERGAMESTATE, gameState);
+                brokerLocal.sendString(BROKER_GAMEPHASE, gamePhase);
+                brokerLocal.sendString(BROKER_GAMESTATE, gameState);
+                // Die Phase und der Zustand werden für die erneute Überprüfung als letze Phase und letzter Status gespeichert.
                 lastGamePhase = gamePhase;
                 lastGameState = gameState;
             }
 
 //            mainLog.debug("Gamestate Name : " + gamePhase + " Gamestate State: " + gameState);
-            // Waiting for the first game state message, in which are the colors / temnames defined
-            if (!cryptoInitFlag)// first time flag
+            // Es wird darauf gewartet, bis bei der Refbox die Farbe für das Team gesetzt wurde.
+            if (!cryptoInitFlag) // Mit diesem Flag wird das Setzen der Teamfarbe nur einmal durchgeführt.
             {
                 cryptoInitFlag = true;
 
@@ -412,6 +425,7 @@ public class ComRefBox implements MqttCallback, Runnable
                     cryptoInitFlag = false; // reset flag
                     return;
                 }
+                // Sobald die Teamfarbe gesetzt wurde, wird der private Peer mit den entsprechenden Ports aufgebaut.
                 switch (TEAM_COLOR)
                 {
                     case CYAN:
@@ -433,20 +447,22 @@ public class ComRefBox implements MqttCallback, Runnable
                         mainLog.fatal("Exception while start private peer. Message: " + e.getMessage());
                     }
 
-                    // Add Handled Messages
+                    // Die Nachrichten werden registriert.
                     peerPrivate.<BeaconSignal>add_message(BeaconSignal.class);
                     peerPrivate.<OrderInfo>add_message(OrderInfo.class);
                     peerPrivate.<MachineInfo>add_message(MachineInfo.class);
-                    peerPrivate.<MachineReport>add_message(MachineReport.class); //only send!
+                    peerPrivate.<MachineReport>add_message(MachineReport.class);
 
+                    // Ein neuer Handler wird erstellt und die Nachrichten übergeben.
                     Handler handler = new Handler();
                     peerPrivate.register_handler(handler);
-                    sendBeacon = true;
 
-                    // Private Peer created, so start the beaconThread
-//                    SendBeacon beaconThread = new SendBeacon();
-//                    beaconThread.setName("ComRefBox_Beacon_Thread");
-//                    beaconThread.start();
+                    // Sobald der Peer aufgebaut ist, wird in der run-Methode das Senden des Beaconsignals aktiviert.
+                    sendBeacon = true;
+                    // Nach altem Stand wurde aus der inneren Klasse ein neuer Thread erzeugt.
+                    //SendBeacon beaconThread = new SendBeacon();
+                    //beaconThread.setName("ComRefBox_Beacon_Thread");
+                    //beaconThread.start();
                 }
             }
         }
@@ -462,7 +478,8 @@ public class ComRefBox implements MqttCallback, Runnable
      * wird zu einem String geparst und über den Broker an den ExploController
      * gesendet. Das Lichtsignalmuster wird in einer HashMap gespeichert. Das
      * Muster ist dabei der Schlüssel und der TypeString der Wert. Mit dem
-     * erkannten Lichtmuster kann der entsprechende Typ aus der HashMap gelesen
+     * erkannten Lichtmuster kann der entsprechende TypeString aus der HashMap
+     * gelesen
      * und an die Refbox gesendet werden.
      *
      * @see sendMachines(Mps discovMachine)
@@ -480,16 +497,23 @@ public class ComRefBox implements MqttCallback, Runnable
         {
             info = ExplorationInfo.parseFrom(array);
 
-            zoneList = info.getZonesList();
-            int[] zarray = new int[12];
+            zoneList = info.getZonesList(); //Die Liste mit Zonen in der Nachricht wird in eine eigene Liste gepackt.
+            int[] zarray = new int[12]; //Ein Array von zwölf Plätzen wird generiert.
+            // In der Liste stehen jeweils alle Zonen beider Teams.
+            // Für jede Zone steht auch die dazugehörige Teamfarbe.
+            // Die Reihenfolge ist sortiert und fängt mit CYAN an.
             switch (TEAM_COLOR.name())
             {
+                // Falls die Teamfarbe CYAN ist, werden die ersten zwölf Zeilen (0-11)
+                // aus der Liste ausgelesen und in das Array gespeichert.
                 case "CYAN":
                     for (int i = 0; i < 12; i++)
                     {
                         zarray[i] = zoneList.get(i).getZone().getNumber();
                     }
                     break;
+                // Falls die Teamfarbe MAGENTA ist, werden die Zeilen 12-23 
+                // aus der Liste ausgelesen und in das gleiche Array gespeichert.
                 case "MAGENTA":
                     for (int i = 0; i < 12; i++)
                     {
@@ -500,30 +524,24 @@ public class ComRefBox implements MqttCallback, Runnable
                     mainLog.debug("No Teamname to set the Zones in Explo.");
                     break;
             }
-//            for (int i = 0; i < 12; i++)
-//            {
-//                if (zoneList.get(i).toString().contains(TEAM_COLOR.name()))
-//                {
-//                    zarray[i] = zoneList.get(i).getZone().getNumber();
-//                }
-//            }
+            // Danach wird versucht die Zonen als String in der Form "-Z1-Z2-Z3" einmalig auf den Broker zu senden.
             try
             {
                 if (!firstSendFlag)
                 {
                     firstSendFlag = true;
-                    brokerCentral.sendString(BROKERCENTRALZONES, "-Z" + zarray[0]
-                                                                 + "-Z" + zarray[1]
-                                                                 + "-Z" + zarray[2]
-                                                                 + "-Z" + zarray[3]
-                                                                 + "-Z" + zarray[4]
-                                                                 + "-Z" + zarray[5]
-                                                                 + "-Z" + zarray[6]
-                                                                 + "-Z" + zarray[7]
-                                                                 + "-Z" + zarray[8]
-                                                                 + "-Z" + zarray[9]
-                                                                 + "-Z" + zarray[10]
-                                                                 + "-Z" + zarray[11]);
+                    brokerCentral.sendString(BROKER_CENTRALZONES, "-Z" + zarray[0]
+                                                                  + "-Z" + zarray[1]
+                                                                  + "-Z" + zarray[2]
+                                                                  + "-Z" + zarray[3]
+                                                                  + "-Z" + zarray[4]
+                                                                  + "-Z" + zarray[5]
+                                                                  + "-Z" + zarray[6]
+                                                                  + "-Z" + zarray[7]
+                                                                  + "-Z" + zarray[8]
+                                                                  + "-Z" + zarray[9]
+                                                                  + "-Z" + zarray[10]
+                                                                  + "-Z" + zarray[11]);
                 }
 //                    mainLog.debug("Zone sended to Broker");
             }
@@ -544,17 +562,18 @@ public class ComRefBox implements MqttCallback, Runnable
 //                          + "-Z" + zarray[9]
 //                          + "-Z" + zarray[10]
 //                          + "-Z" + zarray[11]);
-            signalList = info.getSignalsList();
+            signalList = info.getSignalsList(); // Die Liste mit den Lichtmustern wird aus der Nachricht in eine eigene Liste gespeichert.
 
+            //  Für jeden TypeString werden die Lampenzustände in einen String verpackt, mit der Form "000", "RedOrangeGreen".
             for (int i = 0; i < 6; i++)
             {
                 ExplorationSignal m0 = signalList.get(i);
-                String lightPatternString = "" + m0.getLights(0).getState().getNumber()
+                String lightPatternString = "" + m0.getLights(0).getState().getNumber() //String Lampenmuster "011".
                                             + m0.getLights(1).getState().getNumber()
                                             + m0.getLights(2).getState().getNumber();
-                lightPatternMap.put(lightPatternString, m0.getType());
+                lightPatternMap.put(lightPatternString, m0.getType()); //Eintrag in die Map; "011", "kFd$a6xb".
             }
-            mainLog.debug("Lichtmuster: " + lightPatternMap.toString());
+//            mainLog.debug("Lichtmuster: " + lightPatternMap.toString());
         }
         catch (InvalidProtocolBufferException ex)
         {
@@ -563,8 +582,11 @@ public class ComRefBox implements MqttCallback, Runnable
     }
 
     /**
-     * Es werden die Informationen über die Maschinen in der Produktionsphase
+     * Es werden die Informationen über die Maschinen (MPS) in der
+     * Produktionsphase
      * verarbeitet.
+     * Diese Methode wurde noch nicht ausprogrammiert und steht noch so vom
+     * vorigen Jahr.
      *
      * @param in_msg
      */
@@ -592,6 +614,8 @@ public class ComRefBox implements MqttCallback, Runnable
 
     /**
      * Die geforderten Bestellungen werden durch die Refbox versendet.
+     * Diese Methode wurde noch nicht ausprogrammiert und steht noch so vom
+     * vorigen Jahr.
      *
      * @param in_msg
      */
@@ -606,7 +630,8 @@ public class ComRefBox implements MqttCallback, Runnable
         {
 //            info = OrderInfo.parseFrom(array);
             info = OrderInfoProtos.OrderInfo.parseFrom(array);
-//            OrderInfoProtos.Order.parseFrom(array);
+            // Wurde zu Testzwecken eingesetzt, da in keiner Weise jemals Bestellungen von der Refbox empfangen werden konnten.
+            //OrderInfoProtos.Order.parseFrom(array); 
 
             mainLog.debug("Order info received:");
             orderList = info.getOrdersList();
@@ -616,7 +641,6 @@ public class ComRefBox implements MqttCallback, Runnable
                 mainLog.debug("Order " + i + ":" + o);
                 ++i;
             }
-
         }
         catch (InvalidProtocolBufferException ex)
         {
@@ -626,7 +650,9 @@ public class ComRefBox implements MqttCallback, Runnable
 
     /**
      * Die erledigten Bestellungen werden an die Refbox gesendet.
-     *
+     * Diese Methode wurde noch nicht programmiert,
+     * da es Probleme mit dem Empfang der Nachrichten in der Produktionsphase
+     * gab.
      */
     public void sendDoneJobs()
     {
@@ -634,15 +660,20 @@ public class ComRefBox implements MqttCallback, Runnable
     }
 
     /**
-     * Die in der Explophase entdeckten Maschinen werden der Refbox gemeldet.
+     * Die in der Explophase entdeckten Maschinen (MPS) werden der Refbox
+     * gemeldet.
      * Vom Objekt Mps kommen die ID, die Koordinaten und das Lampenmuster. Mit
-     * der Methode fieldcommander.Mps.idToName() wird die ID in einen Namen
-     * umgewandelt. Mit der Methode fieldcommander.Mps.zoneDetector() werden die
+     * der Methode fieldcommander.Mps.idToNameRefbox() wird die ID in einen
+     * Namen
+     * umgewandelt. Mit der Methode fieldcommander.Zones.zoneDetector() werden
+     * die
      * Koordinaten in die entsprechende Zone umgewandelt. Mit der Methode
      * fieldcommander.Mps.getLamps wird das Lampenmuster als Boolean geholt und
      * in ein String mit der Form "000" umgewandelt.
+     * Erst wenn alle drei Informationen vorhanden sind, wird ein neuer
+     * Maschinenreporteintrag generiert.
      *
-     * @see fieldcommander.Mps.idToName()
+     * @see fieldcommander.Mps.idToNameRefbox()
      * @see fieldcommander.Zones.zoneDetector()
      * @see fieldcommander.Mps.getLamps()
      * @see cam.Lamps
@@ -655,19 +686,20 @@ public class ComRefBox implements MqttCallback, Runnable
         boolean machineTypeNull = false;
         double x;
         double y;
-        // Da die Methode idToName statisch ist muss sie direkt aus der Klasse aufgerufen werden.
         // Die ID kommt aus dem vom Broker gesendeten Objekt.
         String machineName = discovMachine.idToNameRefbox(discovMachine.getId());
 
-        mainLog.debug(machineName);                                             // Templog
-
-        // Das Objekt Maschine über den Broker enthält die Koordinaten
-        // Mit der Methode fieldcommander.Zones.zoneDetector() kann die Zone herausgefunden werden. 
+        // Das Objekt Mps über den Broker enthält die Anfahrtskoordinaten für den Roboter.
+        // Diese Koordinaten stehen einen halben Meter von der Maschine (MPS) entfernt.
+        // Deshalb müssen die Koordinaten mit Trigonometrie umgerechnet werden, 
+        // um die Koordinaten der Maschine (MPS) zu erhalten.
         Zones z = new Zones();
         x = discovMachine.getCoord().getX() + 1 * Math.cos(Math.toRadians(discovMachine.getCoord().getPhi()));
         y = discovMachine.getCoord().getY() + 1 * Math.sin(Math.toRadians(discovMachine.getCoord().getPhi()));
         Coord coordOfMps = new Coord(x, y, 1);
+        // Mit der Methode fieldcommander.Zones.zoneDetector() kann die Zone herausgefunden werden. 
         String zoneString = z.zoneDetector(coordOfMps);
+        // Mit einem Case wird die Zone als String in eine Zone umgewandelt.
         Zone machineZone;
         switch (zoneString)
         {
@@ -749,18 +781,16 @@ public class ComRefBox implements MqttCallback, Runnable
                 mainLog.debug("Error in the Zone Case, the default Case set the Zone to 1");
                 break;
         }
-//        mainLog.debug(machineZone.toString());
 
-        // Das Objekt Maschine über den Broker sendet das Lichtmuster der Maschine
+        // Das Objekt Mps über den Broker sendet das Lichtmuster der Maschine (MPS).
         // Mit einer verkürzten Ifelse-Abfrage wird der Boolean in ein Int geparst.
         int lampRed = (discovMachine.getLamps().isRedOn() ? 1 : 0);
-        System.out.println(discovMachine.getLamps().isRedOn());
         int lampOrange = (discovMachine.getLamps().isOrangeOn() ? 1 : 0);
-        System.out.println(discovMachine.getLamps().isOrangeOn());
         int lampGreen = (discovMachine.getLamps().isGreenOn() ? 1 : 0);
-        System.out.println(discovMachine.getLamps().isGreenOn());
-        String lamps = ("" + lampRed + lampOrange + lampGreen);
-        String typeString = lightPatternMap.get(lamps);
+        String lamps = ("" + lampRed + lampOrange + lampGreen); //Die Integer werden in einen String gepackt.
+        String typeString = lightPatternMap.get(lamps); //Mit dem String kann der entsprechende TypeString aus der Map gelesen werden.
+
+        // Erst wenn alle drei Informationen vorhanden sind, wird der Maschinenreporteintrag erstellt.
         if (typeString == null)
         {
             machineTypeNull = true;
@@ -773,21 +803,25 @@ public class ComRefBox implements MqttCallback, Runnable
         {
             machineZoneNull = true;
         }
-        mainLog.debug(typeString);
 
         if (!machineTypeNull && !machineNameNull && !machineZoneNull)
         {
+            // Aus dem Namen, dem TypeString und der Zone wird ein neuer Maschinenreporteintrag generiert.
             mi = MachineReportProtos.MachineReportEntry
                     .newBuilder()
                     .setName(machineName)
                     .setType(typeString)
                     .setZone(machineZone)
                     .build();
-
+            // Der Maschinenreporteintrag wird mit der Teamfarbe einem Maschinenreport hinzugefügt.
+            MachineReport mr = MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build();
+            // Es wird eine neue Nachricht mit dem Maschinenreport erstellt.
+            machineReport = new ProtobufMessage(2000, 61, mr);
+            // In der run-Methode wird die Nachricht dem Peer zum Senden übergeben. 
+            // Mit der Variable wird das Senden in der run-Methode aktiviert.
             sendMachine = true;
         }
         machineLog.debug("Send machine to refbox. Name: " + machineName + "Type: " + typeString + "Zone: " + machineZone);
-
     }
 
     /**
@@ -816,27 +850,29 @@ public class ComRefBox implements MqttCallback, Runnable
     {
         ByteArrayInputStream b = new ByteArrayInputStream(message.getPayload());
 
-        if (topic.equals(BROKERMACHINE))
+        if (topic.equals(BROKER_MACHINE))
         {
             mainLog.debug("Message Machine is arrived on ComRefBox!");
             ObjectInputStream o = new ObjectInputStream(b);
             Serializable d = (Serializable) o.readObject();
-            tempMachine = (Mps) d;
-            System.out.println("--------------------------------------------------------------------------------" + tempMachine.toString());
-            int id = tempMachine.getId();
-            if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50 || id == 49 || id == 81)
-            {
-                discovMachine = (Mps) d;
-                mainLog.debug(discovMachine.toString());
-                temp = true;
-                mainLog.debug("Method sendMachine is called");
-            }
+            discovMachine = (Mps) d; //Das ankommende Objekt wird in einer Variable gespeichert.
+            callMethodSendMachines = true; //In der run-Methode wird die Methode sendMachines() aufgerufen.
+
+            // Die Variable tempMachine und die if-Abfrage werden mittlerweile nicht mehr benötigt.
+            // Der Code wurde bereits auskommentiert ist aber noch nicht getestet.
+            // Detaillierte Informationen dazu stehen im Wiki.
+            //tempMachine = (Mps) d;
+            //int id = tempMachine.getId();
+            //if (id == 2 || id == 18 || id == 34 || id == 178 || id == 66 || id == 82 || id == 98 || id == 114 || id == 130 || id == 146 || id == 162 || id == 50 || id == 49 || id == 81)
+            //{
+            //    discovMachine = (Mps) d; //Das ankommende Objekt wird in einer Variable gespeichert.
+            //    callMethodSendMachines = true; //In der run-Methode wird die Methode sendMachines() aufgerufen.
+            //}
         }
     }
 
     /**
-     * Erzwungene Methode von org.eclipse.paho.client.mqttv3.MqttCallback. Es
-     * wird eine Meldung ins Log-File geschrieben.
+     * Erzwungene Methode von org.eclipse.paho.client.mqttv3.MqttCallback.
      *
      * @param imdt
      */
@@ -847,26 +883,38 @@ public class ComRefBox implements MqttCallback, Runnable
     }
 
     /**
-     * Erzwungene Methode von Runnable. Es wird eine Meldung ins Log-File
-     * geschrieben.
+     * Erzwungene Methode vom Interface Runnable.
+     * Das Beaconsignal wird aufbereitet und gesendet, sobald der private Peer
+     * aufgebaut ist.
+     * Sobald ein neues Objekt Mps auf dem Broker ankommt wird die Methode
+     * sendMachines() aufgerufen.
+     * In der Explorationsphase wird die Nachricht Maschinenreport über den
+     * privaten Peer gesendet.
+     * Die Methode wird vom Scheduler im Konstruktor alle 2 Sekunden aufgerufen.
      */
     @Override
     public void run()
     {
+        // Senden des Beaconsignals.
         if (sendBeacon)
         {
             NanoSecondsTimestampProvider nstp = new NanoSecondsTimestampProvider();
 
-            long ms = System.currentTimeMillis();
-            long ns = nstp.currentNanoSecondsTimestamp();
+            long ms = System.currentTimeMillis(); //Zeitstempel in Millisekunden.
+            long ns = nstp.currentNanoSecondsTimestamp(); //Zeitstempel in Nanosekunden.
 
-            int sec = (int) (ms / 1000);
-            long nsec = ns - (ms * 1000000L);
+            int sec = (int) (ms / 1000); //Zeitstempel in Sekunden umrechnen.
+            long nsec = ns - (ms * 1000000L); //Die angebrochene Sekunde in Nanosekunden angeben.
 
-            Time t = Time.newBuilder().setSec(sec).setNsec(nsec).build();
+            Time t = Time.newBuilder().setSec(sec).setNsec(nsec).build(); //Zeit wird zusammengesetzt zu Sekunden und Nanosekunden.
 
-            Pose2D pos = Pose2D.newBuilder().setX(0).setY(0).setOri(0).setTimestamp(t).build();
+            // Für die Visualisierung kann die Position des Roboters mitgegeben werden.
+            // Da die Zeit fehlte und am Cup immer noch keine Visualisierung vorhanden ist, wurde darauf verzichtet.
+            // Die Position muss jedoch in jedem Fall der Nachricht mitgegebn werden, deshalb den Wert 0.
+            Pose2D pos = Pose2D.newBuilder().setX(0).setY(0).setOri(0).setTimestamp(t).build(); //Aus den Koordinaten des Roboters wird eine Position gebildet.
 
+            // Das Beaconsignal wird mit dem Zeitstempel, der Sequenznummer, der Roboternummer, 
+            // dem Roboternamen, dem Teamnamen, der Teamfarbe und der Position aufgebaut.
             BeaconSignal beaconSignal = BeaconSignal.newBuilder().
                     setTime(t).
                     setSeq(1).
@@ -876,28 +924,28 @@ public class ComRefBox implements MqttCallback, Runnable
                     setTeamColor(TEAM_COLOR).
                     setPose(pos).
                     build();
+            ProtobufMessage msg = new ProtobufMessage(2000, 1, beaconSignal); // Eine neue Nachricht mit den Informationen wird erzeugt. 
 
-            ProtobufMessage msg = new ProtobufMessage(2000, 1, beaconSignal);
-//                peerPublic.enqueue(msg); //zum Test falls privatePeer noch nicht existiert
-            peerPrivate.enqueue(msg);
-            System.out.println("Beacon sended--------------------------------------------");
+            //peerPublic.enqueue(msg); //Zum Test falls privater Peer noch nicht existiert.
+            peerPrivate.enqueue(msg); //Die Nachricht wird über den privaten Peer gesendet.
         }
-        if (temp)
+
+        // Aufruf der Methode sendMachines()
+        if (callMethodSendMachines)
         {
             sendMachines(discovMachine);
-            temp = false;
+            callMethodSendMachines = false;
         }
+
+        // Senden des Maschinenreports über den privaten Kanal.
         if (sendMachine && gamePhase.equals("EXPLORATION"))
         {
             try
             {
-                MachineReport mr = MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build();
-                ProtobufMessage machineReport = new ProtobufMessage(2000, 61, MachineReport.newBuilder().addMachines(mi).setTeamColor(TEAM_COLOR).build());
                 Thread.sleep(500);
-                peerPrivate.enqueue(machineReport);
+                peerPrivate.enqueue(machineReport); //Die Nachricht wird über den privaten Peer gesendet.
                 Thread.sleep(500);
                 System.out.println("Machinereport send");
-                
             }
             catch (InterruptedException ex)
             {

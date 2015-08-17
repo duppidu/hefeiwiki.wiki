@@ -27,11 +27,10 @@ import main.LogFact;
 import main.StartUp;
 
 /**
- * @author Felix Bärtschi, Lukas Hofmann implements MqttCallback - Interface
- * Wird erzwungen durch den Einsatz von x.setCallback implements Runnable -
- * Interface wird durch das verwenden eines Schedulers erzwungen.
- *
- *
+ * Not in Use Any More
+ * @see ExploControllLocal
+ * @author Felix Bärtschi, Lukas Hofmann
+ * @deprecated 
  */
 public class ExploController implements MqttCallback, Runnable
 {
@@ -80,7 +79,7 @@ public class ExploController implements MqttCallback, Runnable
      * the Message arrived.
      *
      * then the different Messages ar followed by different Actions
-     *
+     *@deprecated
      */
     public ExploController() throws MqttException
     {
@@ -121,6 +120,7 @@ public class ExploController implements MqttCallback, Runnable
      * Methode messageArrived() nicht gesendet werden kann. Wird es doch gemacht,
      * fällt die gesammte Klasse in einen Error, welcher nur durch einen Neustart
      * behoben werden kann.
+     * @deprecated
      */
     @Override
     public void run()
@@ -217,6 +217,7 @@ public class ExploController implements MqttCallback, Runnable
      * @param topic -Topic on witch the message is transmitted
      * @param message -Message Transmitted on the Broker
      * @throws Exception -MQTT Error
+     * @deprecated
      */
     @Override
     public void messageArrived(String topic, MqttMessage message) throws Exception
@@ -353,6 +354,7 @@ public class ExploController implements MqttCallback, Runnable
      * Von dem Interface MqttCallback erzwungene Methode.
      *
      * @param thrwbl
+     * @deprecated
      */
     @Override
     public void connectionLost(Throwable thrwbl)
@@ -363,7 +365,8 @@ public class ExploController implements MqttCallback, Runnable
     /**
      * Vom Interface MqttCallback erzwungene Methode
      *
-     * @param imdt
+     * @param imdt - Weiss Nicht
+     * @deprecated
      */
     @Override
     public void deliveryComplete(IMqttDeliveryToken imdt)
@@ -378,6 +381,7 @@ public class ExploController implements MqttCallback, Runnable
      * communicate with the Drive where to go
      *
      * @param string -Übergibt ein Array von Strings die Zonen beinhalten
+     * @deprecated
      */
     public void handleexploCoords(String[] string)
     {
@@ -423,6 +427,7 @@ public class ExploController implements MqttCallback, Runnable
      * 2 Maschinen fix zugewiesen.
      *
      * @return Coord -gibt koordinaten zurück
+     * @deprecated
      */
     public Coord jobHandler()
     {
@@ -568,6 +573,7 @@ public class ExploController implements MqttCallback, Runnable
      * speichern von gegnerischen Maschinen verhindert!
      *
      * @throws MqttException
+     * @deprecated
      */
     public void saveMachine() throws MqttException
     {
@@ -625,6 +631,7 @@ public class ExploController implements MqttCallback, Runnable
      * @param args
      * @throws MqttException
      * @throws Exception
+     * @deprecated
      */
     public static void main(String[] args) throws MqttException, Exception
     {
