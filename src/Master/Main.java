@@ -1,8 +1,4 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
+
 package Master;
 
 import main.StartUp;
@@ -12,7 +8,8 @@ import main.LogFact;
 import org.eclipse.paho.client.mqttv3.MqttException;
 
 /**
- *
+ * Main Klasse die vor dem Start der Explophase aufgerufen werden muss, dass in der Expolophase die richtigen Zonen, die zu Eplorieren sind den jeweiligen Robis verteilt werden
+ * und in der Produktionsphase die zu erledigenden Jobs den diversen Robis verteit werden.
  * @author Lukas Hofmann
  */
 public class Main {

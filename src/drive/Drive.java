@@ -1,8 +1,3 @@
-/**
- * Die Drive Class wird nur von der WayController Class benutzt. Die dirve Class
- * regelt nur das Anfahren, Fahren und Abbremsen des Robotinos. Dies ist nötig
- * um mögichst wenig Schlupf zu haben.
- */
 package drive;
 
 import cam.MarkerCoordinates;
@@ -18,10 +13,7 @@ import java.util.Properties;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import main.StartUp;
-import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
-import org.eclipse.paho.client.mqttv3.MqttCallback;
-import org.eclipse.paho.client.mqttv3.MqttException;
-import org.eclipse.paho.client.mqttv3.MqttMessage;
+import org.eclipse.paho.client.mqttv3.*;
 import rec.robotino.api2.*;
 
 /**
@@ -120,8 +112,8 @@ public class Drive implements MqttCallback
         cornerTL = new Coord();
         cornerBL = new Coord();
         startCoords = new Coord[3];
-        startCoords[0] = new Coord(3, -0.28, 90);
-        startCoords[1] = new Coord(3.5, -0.28, 90);
+        startCoords[0] = new Coord(3.5, -0.28, 90);
+        startCoords[1] = new Coord(3, -0.28, 90);
         startCoords[2] = new Coord(3.25, -0.83, 90);
 
         //Properties Datei wird eingelesen
@@ -200,6 +192,13 @@ public class Drive implements MqttCallback
         goToTargetCase = "targetAlign";
     }
 
+    /**
+     * Setzt die übergebene Coord Klasse als neues Ziel. Wird verwendet um
+     * während der ExplorePhase in die Exken zu fahren.
+     *
+     * @author Bryan
+     * @param corner
+     */
     private void setCorner(Coord corner)
     {
         this.target = corner;
@@ -208,7 +207,10 @@ public class Drive implements MqttCallback
 
     /**
      * Robotino fährt solange Rückwärts bis der Infrarotsensor den gewünschten
-     * Wert erreicht hat.
+     * Wert erreicht hat. ----------ERFAHRUNG ROBOCUP 2015 HEFEI---------- Für
+     * Nächstes Jahr bitte die Hinteren zwei Infrarotsensoren beachten. Wenn
+     * diese einen zu kleinen Wert haben Robotino Stoppen und warten bis der Weg
+     * frei ist.
      *
      * @return True wenn Infrarotwert in der sich ni der Toleranz befindet.
      * @author Bryan
@@ -233,7 +235,8 @@ public class Drive implements MqttCallback
     /**
      * Die align() berechnet die Differenz zwischen der aktuellen Position und
      * der Zielposotion. Die Differenz bestimmt danach die Drehrichtung und
-     * Geschwindigkeit des Robotinos.
+     * Geschwindigkeit des Robotinos. Sobald der gewünschte Winkel erreicht ist
+     * wird die Methode ein True zurückgeben.
      *
      * @author Bryan
      * @return True wenn Robotino ausgerichtet
@@ -360,10 +363,14 @@ public class Drive implements MqttCallback
      * Die approach Methode richtet den Robotino aus mittels Laseralign. Mittels
      * Tagerkennung wird die Position des Tags erkannt und der Robotin fährt vor
      * das Tag hin. Der Infrarotsensor misst die Distanz zwischen MPS und
-     * Robotino.
+     * Robotino. Der Übergabewert bestimmt die Position die der Robotino
+     * anfährt. Wird 0 übergeben so fährt der Robotino direkt vor das Tag hin.
+     * Wird eine Zahl von 1 bis 4 mitgegeben so fährt der Robotino zum
+     * entsprechenden Positionsoffset.
      *
      * @author Bryan
      * @return True wenn sich der Robotino vor der MPS befindet.
+     * @param position Int wert von 0 bis 4
      */
     public boolean approach(int position)
     {
@@ -395,17 +402,16 @@ public class Drive implements MqttCallback
                     {
                         if (x > 320 + pixelTol)
                         {
-                            ySpeed = -aproachSpeed / 10;
+                            ySpeed = -aproachSpeed / 8;
                         } else if (x < 320 - pixelTol)
                         {
-                            ySpeed = aproachSpeed / 10;
+                            ySpeed = aproachSpeed / 8;
                         }
                         if (x < 320 + pixelTol && x > 320 - pixelTol)
                         {
                             cntCam++;
                         }
-                    }
-                    else
+                    } else
                     {
                         od.setVelocity(-aproachSpeed, 0f, 0f);
                     }
@@ -416,6 +422,7 @@ public class Drive implements MqttCallback
                         mc.terminateCoordinateDetection();
                         switch (position)
                         {
+                            //Position wird berechnet und als Target gesetzt.
                             case 0:
                                 approachCase = "approache";
                                 break;
@@ -466,6 +473,7 @@ public class Drive implements MqttCallback
                     break;
 
                 case "sideways":
+                    //Solange die Position nicht erreicht ist fährt der Robotino nach rechts.
                     if (target.inRangeXY(actual, toleranz))
                     {
                         ySpeed = 0f;
@@ -518,7 +526,7 @@ public class Drive implements MqttCallback
 
     /**
      * Diese Methode steuert die korrekte abfolge um ein Ziel erreichen zu
-     * können.
+     * können. Abfolge: Align, Accelerate, Travel, Decelerate, Align
      *
      * @author Bryan
      * @return True wenn sich der Robotino auf dem Ziel befindet
@@ -568,6 +576,7 @@ public class Drive implements MqttCallback
 
             case "machineAlign":
                 //An target ausrichten
+                ySpeed = 0f; //Damit der Robotino nach dem erreichen des Zieles nicht mehr ausweicht. Dieses Problem hatten wir sehr selten aber diese Zeile sollte das Problem beheben.
                 done = align(target);
                 break;
 
@@ -582,6 +591,7 @@ public class Drive implements MqttCallback
             if (cntZykl >= anzZykl)
             {
                 xSpeed = 0f;
+                ySpeed = 0f;
                 cntZykl = 0;
                 goToTargetCase = "machineAlign";
             }
@@ -760,19 +770,16 @@ public class Drive implements MqttCallback
         return done;
     }
 
-    public boolean round() //wird vielleicht durch WayAnalyzer ersetzt
-    {
-
-        return false;
-    }
-
     /**
      * In der Explore Methode wird mittels Laser Kantenerkennung eine MPS
      * gesucht. Wird eine gefunden so wird sie angefahren. Wird jedoch keine
      * gefunden so fährt der Robotino an eine andere Position und beginnt von
      * vorne. Nach mindestens 3 Punkten sollte der Laser eine Kante gefunden
-     * haben.
+     * haben. Findet die Kantenerkenntung beim vierten Punkt keine Kante so wird
+     * ein next auf den Broker gesendet. Ergibt die Kantenerkennung ein noLine
+     * wird ebenfalls ein next gesendet.
      *
+     * @author Bryan
      * @return True wenn der Robotino vor der MPS steht.
      */
     public boolean explore()
@@ -873,8 +880,7 @@ public class Drive implements MqttCallback
 
     /**
      * Stoppt der Robotino im Falle eines Crashes oder Pausen Status der Refbox.
-     * Als Crasherkennung kann ein Infrarotsensor oder der Bumper benötigt
-     * werden.
+     * Als Crasherkennung wird der Bumper benötigt.
      *
      * @author Bryan
      */
@@ -896,14 +902,17 @@ public class Drive implements MqttCallback
     @Override
     public void connectionLost(Throwable thrwbl)
     {
-        throw new UnsupportedOperationException("Drive Class lost the connetion to the local Broker."); //To change body of generated methods, choose Tools | Templates.
+        throw new UnsupportedOperationException("Drive Class lost the connetion to the local Broker.");
     }
 
     /**
      * MessageArrived wird aufgerufen sobald eine Meldung auf dem Broker
      * angekommen ist. Die Topics werden mittels topic.equals überprüft und auf
-     * die entsprechenden Objekte geschrieben.
+     * die entsprechenden Objekte geschrieben. Wird beim topicAvoidingSpeed ein
+     * 10f übermittelt so werden die Geschwindigkeiten auf die default Werte
+     * zurückgesetzt.
      *
+     * @author Bryan
      * @param topic
      * @param message
      * @throws Exception

@@ -37,11 +37,11 @@ import main.StartUp;
 public class ExploControllLocal implements MqttCallback, Runnable {
 
     //Variable Section
-    String actualRef;
-    Coord coordIn;
-    Coord coordOut;
-    Coord nextTarget;
-    String inPos;
+    String actualRef;//
+    Coord coordIn;//Koordinaten von Inputseite der Maschine
+    Coord coordOut;//Koordinaten der Output seite der Maschine
+    Coord nextTarget;//Senden von nexter Kordinate
+    String inPos;//
     public static String[] actParts;
     //Coord[] refbZone = new Coord[12];//Wir erhalten 12 Zonen, in denen sich unsere Maschinen befinden könnten.
     private int workNr = 1;//Aktueller Arbeitsschritt.
@@ -53,26 +53,26 @@ public class ExploControllLocal implements MqttCallback, Runnable {
     private boolean sendMap = true;//Senden von HashMap Machine an Main Broker zur Sicherung
     private boolean sendNext = false; //Senden von nächster Zone. Fals keine Maschine gefunden wurde.
     private boolean getNext = false; //Senden von Robot Ip um den Nächsten Job zu erhalten
-    private boolean statemInit = false;
+    private boolean statemInit = false;//
     private static org.apache.log4j.Logger ExLocLog;
 
     //MQTT Section
     MqttCom mqtt;
     MqttCom mq;
     //MQTT Topics Deklarieren
-    private final String PATHSTATEM = "/robo/local/statemachine/zones";
-    private final String PATHACTIONS = "/robo/local/pos/actions";
-    private final String PATHINPOS = "/robo/local/pos/inpos";
-    private final String PATHNEWTARGET = "/robo/local/pos/target";
-    private final String PATHTAG = "/robo/local/cam/tag";
-    private final String PATHCOLOR = "/robo/local/cam/color";
-    private final String PATHPOSIN = "/robo/local/pos/input";
-    private final String PATHPOSOUT = "/robo/local/pos/output";
-    private final String PAHTREFMACHINE = "/robo/local/refbox/machines";
-    private final String PATHMACHINECOMP = "/field/complete/machine";
-    private final String PATHMAPMACHINE = "/field/map/machine";
-    private final String PATHNEWJOB = "/robo/local/explo/newjob";
-    private final String PATHGETJOB = "/field/explo/getjob";
+    private final String PATHSTATEM = "/robo/local/statemachine/zones";//
+    private final String PATHACTIONS = "/robo/local/pos/actions";//Sendet neue Koordinaten die anzufahren sind.
+    private final String PATHINPOS = "/robo/local/pos/inpos";//Abfangen der Nachricht, wann der Robi in Position ist
+    private final String PATHNEWTARGET = "/robo/local/pos/target";//Empfangen der Nachricht einer neuen Zielanfrage für den Robi
+    private final String PATHTAG = "/robo/local/cam/tag";//Empfangen des Erkannten Tags
+    private final String PATHCOLOR = "/robo/local/cam/color";//Empfangen der dedectierten Lampensäule (Farbe)
+    private final String PATHPOSIN = "/robo/local/pos/input";//Eintreffen der Inputkoordinaten der Explorierten Maschine.
+    private final String PATHPOSOUT = "/robo/local/pos/output";//Eintreffen der Outputkoordinate der Explorierten Maschine
+    private final String PAHTREFMACHINE = "/robo/local/refbox/machines";//Senden von Maschinen an Main Broker
+    private final String PATHMACHINECOMP = "/field/complete/machine";//Entgegennehmen der Eplorierten Maschinen von den anderen Robis
+    private final String PATHMAPMACHINE = "/field/map/machine";//Senden von allen Maschinen, wen alle erkannt wurden.
+    private final String PATHNEWJOB = "/robo/local/explo/newjob";//Empfangen von neuem Job
+    private final String PATHGETJOB = "/field/explo/getjob";//Senden von neuer Jobanfrage an Master Computer
     private final String PATHMQTTUSER = "ExploControll"+main.StartUp.cfg.roboNr;
 
     //Banötigte instanzen werden erstellt.
@@ -286,7 +286,7 @@ public class ExploControllLocal implements MqttCallback, Runnable {
             case PATHPOSIN:
                 /**
                  * IF Message Arrived from PathPosIn vom Wayanalyzer, werden die
-                 * Input Koordinaten der aktuellen Maschine gesendet.
+                 * Input Koordinaten der aktuellen Maschine gespeichert.
                  */
                 try {
                     ObjectInputStream o = new ObjectInputStream(b);

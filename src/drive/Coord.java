@@ -1,8 +1,3 @@
-/**
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package drive;
 
 import java.io.Serializable;
@@ -21,6 +16,7 @@ public class Coord implements Serializable
     /**
      * Leerer Konstruktor
      *
+     * @author Bryan
      */
     public Coord()
     {
@@ -30,6 +26,7 @@ public class Coord implements Serializable
      * Konstruktor mit Übergabewerten X,Y und Phi. Diese werden direkt mit
      * setPos(x, y, phi) gesetzt.
      *
+     * @author Bryan
      * @param x
      * @param y
      * @param phi
@@ -42,6 +39,7 @@ public class Coord implements Serializable
     /**
      * Setzt die X,Y und Phi Werte.
      *
+     * @author Bryan
      * @param x
      * @param y
      * @param phi
@@ -56,6 +54,7 @@ public class Coord implements Serializable
     /**
      * Get Methode für X Wert
      *
+     * @author Bryan
      * @return X Wert als Double
      */
     public double getX()
@@ -66,6 +65,7 @@ public class Coord implements Serializable
     /**
      * Get Methode für Y Wert
      *
+     * @author Bryan
      * @return Y Wert als Double
      */
     public double getY()
@@ -76,6 +76,7 @@ public class Coord implements Serializable
     /**
      * Get Methode für Phi Wert
      *
+     * @author Bryan
      * @return Phi Wert als Double
      */
     public double getPhi()
@@ -86,6 +87,7 @@ public class Coord implements Serializable
     /**
      * Set Methode für X Wert
      *
+     * @author Bryan
      * @param x
      */
     public void setX(double x)
@@ -96,6 +98,7 @@ public class Coord implements Serializable
     /**
      * Set Methode für Y Wert
      *
+     * @author Bryan
      * @param y
      */
     public void setY(double y)
@@ -106,6 +109,7 @@ public class Coord implements Serializable
     /**
      * Set Methode für Phi Wert
      *
+     * @author Bryan
      * @param phi
      */
     public void setPhi(double phi)
@@ -119,6 +123,7 @@ public class Coord implements Serializable
      * beliebige negative oder positive Werte herauskommen, jedoch bei Phi nur
      * von -360 bis 360.
      *
+     * @author Bryan
      * @param coord
      * @return Coord Klasse mit den Differenzen.
      */
@@ -126,11 +131,6 @@ public class Coord implements Serializable
     {
         return new Coord(this.x - coord.getX(), this.y - coord.getY(), this.phi - coord.getPhi());
     }
-    /*
-     public Coord add(Coord pos)
-     {
-     return new Coord(this.x + pos.getX(), this.y + pos.getY(), this.phi + pos.getPhi());
-     }*/
 
     /**
      * Die calcAngle Methode berechnet aus der Positionsdifferenz (Zielposition
@@ -202,8 +202,9 @@ public class Coord implements Serializable
     /**
      * Prüft ob sich zwei Koordinaten innerhalb der übergebenen Toleranz
      * befinden. Dabei wird die Differenz der beiden berechnet und dann mit der
-     * Toleranz geprüft. Diese Methode wird für die Werte X und Y verwendet.
+     * Toleranz geprüft. Diese Methode wird für die Werte X und Y verwendet. 
      *
+     * @author Bryan
      * @param coord
      * @param toleranz
      * @return
@@ -219,6 +220,7 @@ public class Coord implements Serializable
      * geprüft. Die Differenz von 360° - Toleranz und -360° + Toleranz wird
      * ebenfals überprüft.
      *
+     * @author Bryan
      * @param coord
      * @param tolerance
      * @return
@@ -235,6 +237,7 @@ public class Coord implements Serializable
      * geprüft. Die Differenz von 360° - Toleranz * Faktor und -360° + Toleranz
      * * Faktor wird ebenfals überprüft
      *
+     * @author Bryan
      * @param coord
      * @param toleranz
      * @param faktor
@@ -242,7 +245,8 @@ public class Coord implements Serializable
      */
     public boolean inRangePhi(Coord coord, double toleranz, double faktor)
     {
-        return ((this.sub(coord).getPhi() < toleranz * faktor && this.sub(coord).getPhi() > -toleranz * faktor) || (this.sub(coord).getPhi() < -360 + toleranz * faktor || this.sub(coord).getPhi() > 360 - toleranz * faktor));
+        return inRangePhi(coord, toleranz * faktor);//Wurde noch nicht getestet. Wenn ok untere Zeile löschen.
+//        return ((this.sub(coord).getPhi() < toleranz * faktor && this.sub(coord).getPhi() > -toleranz * faktor) || (this.sub(coord).getPhi() < -360 + toleranz * faktor || this.sub(coord).getPhi() > 360 - toleranz * faktor));
     }
 
     @Override

@@ -105,7 +105,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             searchRight = false;
 
     int stateCount = 1;
-    
+
     /**
      * Konstruktor der das Programm automatisch beim instanzieren startet
      *
@@ -278,10 +278,10 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
          */
 
         //Werte für Licht
-        hsv_min = new Scalar(0, 0, 160, 0);
-        hsv_max = new Scalar(255, 55, 255, 0);
-        hsv_min2 = new Scalar(0, 0, 160, 0);
-        hsv_max2 = new Scalar(255, 55, 255, 0);
+        hsv_min = new Scalar(0, 0, 250, 0);
+        hsv_max = new Scalar(255, 100, 255, 0);
+        hsv_min2 = new Scalar(0, 0, 250, 0);
+        hsv_max2 = new Scalar(255, 100, 255, 0);
 
         //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
         if (onDS == true)
@@ -296,13 +296,13 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             endYMax = 170;
         } else
         {
-            startXMin = 270;
-            startXMax = 360;
-            startYMin = 60;
+            startXMin = 240;
+            startXMax = 400;
+            startYMin = 30;
             startYMax = 180;
-            endXMin = 270;
-            endXMax = 360;
-            endYMin = 60;
+            endXMin = 240;
+            endXMax = 4000;
+            endYMin = 30;
             endYMax = 180;
         }
 
@@ -364,9 +364,9 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
         //Werte für Licht
         hsv_min = new Scalar(0, 0, 160, 0);
-        hsv_max = new Scalar(255, 55, 255, 0);
+        hsv_max = new Scalar(255, 110, 255, 0);
         hsv_min2 = new Scalar(0, 0, 160, 0);
-        hsv_max2 = new Scalar(255, 55, 255, 0);
+        hsv_max2 = new Scalar(255, 110, 255, 0);
 
         //Örtliche begrenzung im Bild wo nach der Farbe gesucht werden soll
         if (onDS == true)
@@ -381,16 +381,16 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             endYMax = 300;
         } else
         {
-            startXMin = 270;
-            startXMax = 360;
+            startXMin = 260;
+            startXMax = 370;
             startYMin = 220;
-            startYMax = 280;
-            endXMin = 270;
-            endXMax = 360;
+            startYMax = 290;
+            endXMin = 260;
+            endXMax = 370;
             endYMin = 220;
-            endYMax = 280;
+            endYMax = 290;
         }
-        
+
         //suche nach Links verschieben
         if (searchLeft == true)
         {
@@ -399,7 +399,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             endXMin = endXMin - 40;
             endXMax = endXMax - 40;
         }
-        
+
         //suche nach Rechts verschiben
         if (searchRight == true)
         {
@@ -411,7 +411,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
         // suchen der Linien
         Mat lines = new Mat();
-        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 20, 2, 30);
+        Imgproc.HoughLinesP(thresholded, lines, 1, 2 * Math.PI / 180, 30, 2, 30);
         orangeDetected = false;
         //zeichne Linien auf das Bild
         for (int i = 0; i < lines.cols(); i++)
@@ -447,10 +447,10 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
          */
 
         //Werte für Licht
-        hsv_min = new Scalar(0, 0, 160, 0);
-        hsv_max = new Scalar(255, 55, 255, 0);
-        hsv_min2 = new Scalar(0, 0, 160, 0);
-        hsv_max2 = new Scalar(255, 55, 255, 0);
+        hsv_min = new Scalar(0, 0, 250, 0);
+        hsv_max = new Scalar(255, 100, 255, 0);
+        hsv_min2 = new Scalar(0, 0, 250, 0);
+        hsv_max2 = new Scalar(255, 100, 255, 0);
 
         if (onDS == true)
         {
@@ -535,8 +535,8 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             Thread.sleep(5000);
 
         }
-        //Rot überprüfen
 
+        //Rot überprüfen
         if (trackCount <= ANZCOUNTS)
         {
             colorToTrack = "red";
@@ -577,7 +577,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
             if (l1.greenOn == false && l1.orangeOn == false && l1.redOn == false)
             {
-                 colorToTrack = "red";
+                colorToTrack = "red";
                 trackCount = 1;
                 countRed = 0;
                 countOrange = 0;
@@ -601,11 +601,9 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
                         break;
 
                 }
-            
+
                 stateCount++;
-            }
-                
-            else
+            } else
             {
                 //sende das Lampen Objekt auf den Broker
                 mqttSend();
@@ -700,7 +698,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         //===Rot überprüfung===
 
         //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
-        if (countRed >= ANZCOUNTS - COUNTTOLLERANZ)
+        if (countRed >= 30)
         {
             l1.setRedOn(true);
             l1.setRedFlashing(false);
@@ -712,7 +710,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
          l1.setRedFlashing(true);
 
          //Bereich wo die Lampe leuchtet 
-         } */ else if (countRed < ANZCOUNTS - COUNTTOLLERANZ)
+         } */ else if (countRed < 30)
         {
             l1.setRedOn(false);
             l1.setRedFlashing(false);
@@ -720,7 +718,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
         //===Orange überprüfung==
         //wenn die Anzahl der entdeckten Farbe grösser als die Gesammtanzahl minus die Toleranz ist leuchtet die Frabe nicht
-        if (countOrange >= ANZCOUNTS - COUNTTOLLERANZ)
+        if (countOrange >= 20)
         {
             l1.setOrangeOn(true);
             l1.setOrangeFlashing(false);
@@ -732,7 +730,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
          l1.setOrangeFlashing(true);
 
          //Bereich wo die Lampe leuchtet 
-         }*/ else if (countOrange < ANZCOUNTS - COUNTTOLLERANZ)
+         }*/ else if (countOrange < 20)
         {
             l1.setOrangeOn(false);
             l1.setOrangeFlashing(false);
@@ -898,7 +896,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
                 controll();
                 trackCount++;
                 trackColor();
-                
+
             } catch (IOException ex)
             {
                 System.out.println("error");
@@ -915,6 +913,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
              {
              Logger.getLogger(ColorDetection.class.getName()).log(Level.SEVERE, null, ex);
              }*/
+
         }
     }
 
