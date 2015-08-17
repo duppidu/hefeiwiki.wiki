@@ -169,7 +169,8 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
 
     /**
      * Methode zum Beenden der ColorDetection
-     * @throws InterruptedException 
+     *
+     * @throws InterruptedException
      */
     public void terminateDetection() throws InterruptedException
     {
@@ -531,7 +532,9 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             //Schreibt den Video Stream in eine Matrix    
             //somit wird ersichtlich ob die Kamera läuft da sie dan zu leuchten beginnt
             capture.read(webcam_image);
+
             
+            // wichtiges delay da unter Linux die Kamera erst noch fokusieren muss
             Thread.sleep(5000);
 
         }
@@ -621,7 +624,13 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
      * Variabel hochgezählt
      */
     public void lightAnalyze()
-    {/*
+    {
+
+        //Auskommentiert da in der Explophase das blinken nicht dedektiert werden muss
+        
+        //================================================================================================================================================
+
+        /*
          System.out.println("start analyze");
          //===Rot überprüfung===
 
@@ -688,11 +697,10 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
          System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
          System.out.println(l1.toString());
          */
-
+        //================================================================================================================================================
+       
         
-        
-        
-        
+        // Hier wurde das Blinken auskommentiert und die anzahl der dedektierten Farben den Lichtverhältnissen am Cup angepasst
         
         System.out.println("start analyze");
         //===Rot überprüfung===
