@@ -204,7 +204,7 @@ public class MarkerDetection implements Runnable
                 System.out.println("Error: C++ program not started!");
                 proc.destroy(); //Shut down the C++ Programm
                 f.delete(); //Deletes the file with the ID (Safety-> see documentation)
-                startDetection();
+                startDetection(); // restart the detection
             }
         } catch (IOException ex)
         {

@@ -128,6 +128,8 @@ public class MarkerCoordinates
         else
         {
             System.out.println("File not found");
+            // send 0 to the Broker so that we know that no tag is detected
+           
             tagCoordinatesXDouble = 0;
          /*   proc.destroy(); //Shut down the C++ Programm
                 f.delete(); //Deletes the file with the ID (Safety-> see documentation)

@@ -156,11 +156,14 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
         System.out.println("take Video Capture");
         capture = new VideoCapture(1);
 
-        //Vorbereitet falls ein eigener Scheduler benötigt wird da wir öfter Probleme mit den devices haben
+        //Erstellen eines eigenen schedulers da dieser Programmteil seperat in einem Jar gestartet wird.
         scheduler = Executors.newScheduledThreadPool(1);
         scheduler.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
 
-        //Startet einen Scheduler aus dem Scheduler Pool in der Main Klasse
+        //===================================================================================
+        //Da das Programm in einem Seperaten Jar gestartet wird funktioniert dies nicht
+        //===================================================================================
+        //Startet einen Scheduler aus dem Scheduler Pool in der Main Klasse 
         //und gibt diesem die Werte so das er am Anfang 1 Sekunde wartet und nach diesem alle 50ms aufgerufen wird
         // Main.exSrv.scheduleAtFixedRate(this, 1000, 50, TimeUnit.MILLISECONDS);
         System.out.println("ColorDetection inizialisiert");
@@ -533,7 +536,6 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             //somit wird ersichtlich ob die Kamera läuft da sie dan zu leuchten beginnt
             capture.read(webcam_image);
 
-            
             // wichtiges delay da unter Linux die Kamera erst noch fokusieren muss
             Thread.sleep(5000);
 
@@ -578,8 +580,11 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             //auswerten von Licht
             lightAnalyze();
 
+            // Falls der Zustand mit 3 mal False eintrifft wird die Dedektierung erneut gestartet und die Bereichsparameter "startXMin Max und endXMin Max" nach links verschoben
+            //Falls dann nochmals das selbe eintrifft wird die suche nach rechts verschoben
             if (l1.greenOn == false && l1.orangeOn == false && l1.redOn == false)
             {
+                //Zurücksetzen aller Suchresultate und Zählern
                 colorToTrack = "red";
                 trackCount = 1;
                 countRed = 0;
@@ -587,11 +592,13 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
                 countGreen = 0;
                 switch (stateCount)
                 {
+                    // Suche nach links verschieben
                     case 1:
                         searchLeft = true;
                         searchRight = false;
                         break;
                     case 2:
+                        //Suche nach rechts verschieben
                         searchLeft = false;
                         searchRight = true;
                         break;
@@ -627,7 +634,6 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
     {
 
         //Auskommentiert da in der Explophase das blinken nicht dedektiert werden muss
-        
         //================================================================================================================================================
 
         /*
@@ -698,10 +704,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
          System.out.println(l1.toString());
          */
         //================================================================================================================================================
-       
-        
         // Hier wurde das Blinken auskommentiert und die anzahl der dedektierten Farben den Lichtverhältnissen am Cup angepasst
-        
         System.out.println("start analyze");
         //===Rot überprüfung===
 
@@ -712,13 +715,8 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             l1.setRedFlashing(false);
 
             // Bereich in dem die Lampe Blinkt
-        } /*else if (countRed >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countRed < ANZCOUNTS / 2 + COUNTTOLLERANZ)
-         {
-         l1.setRedOn(false);
-         l1.setRedFlashing(true);
-
-         //Bereich wo die Lampe leuchtet 
-         } */ else if (countRed < 30)
+        } //Bereich wo die Lampe leuchtet 
+        else if (countRed < 30)
         {
             l1.setRedOn(false);
             l1.setRedFlashing(false);
@@ -732,13 +730,8 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             l1.setOrangeFlashing(false);
 
             // Bereich in dem die Lampe Blinkt
-        }/* else if (countOrange >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countOrange < ANZCOUNTS / 2 + COUNTTOLLERANZ)
-         {
-         l1.setOrangeOn(false);
-         l1.setOrangeFlashing(true);
-
-         //Bereich wo die Lampe leuchtet 
-         }*/ else if (countOrange < 20)
+        } //Bereich wo die Lampe leuchtet 
+        else if (countOrange < 20)
         {
             l1.setOrangeOn(false);
             l1.setOrangeFlashing(false);
@@ -752,13 +745,8 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             l1.setGreenFlashing(false);
 
             // Bereich in dem die Lampe Blinkt
-        } /*else if (countGreen >= ANZCOUNTS / 2 - COUNTTOLLERANZ && countGreen < ANZCOUNTS / 2 + COUNTTOLLERANZ)
-         {
-         l1.setGreenOn(false);
-         l1.setGreenFlashing(true);
-
-         //Bereich wo die Lampe leuchtet 
-         }*/ else if (countGreen < ANZCOUNTS - COUNTTOLLERANZ)
+        } //Bereich wo die Lampe leuchtet 
+        else if (countGreen < ANZCOUNTS - COUNTTOLLERANZ)
         {
             l1.setGreenOn(false);
             l1.setGreenFlashing(false);
@@ -774,58 +762,62 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
      * die Lampe Leuchtet, Blinkt oder aus ist Ist kein Licht an so wird die
      * Variabel hochgezählt
      */
-    public void colorAnalyze()
-    {
-        //Rot überprüfung
-        if (countRed >= ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setRedOn(false);
-            l1.setRedFlashing(false);
-        } else if (countRed >= ANZCOUNTS / 2 && countRed < ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setRedOn(false);
-            l1.setRedFlashing(true);
-        } else if (countRed < ANZCOUNTS / 2)
-        {
-            l1.setRedOn(true);
-            l1.setRedFlashing(false);
-        }
+    /*
+     =================================================================================================================
+     Es wurde entschieden das nur nach Leuchten gesucht wird darum wurde die Farbüberprüfung auskommentiert
+     =================================================================================================================
+     public void colorAnalyze()
+     {
+     //Rot überprüfung
+     if (countRed >= ANZCOUNTS - COUNTTOLLERANZ)
+     {
+     l1.setRedOn(false);
+     l1.setRedFlashing(false);
+     } else if (countRed >= ANZCOUNTS / 2 && countRed < ANZCOUNTS - COUNTTOLLERANZ)
+     {
+     l1.setRedOn(false);
+     l1.setRedFlashing(true);
+     } else if (countRed < ANZCOUNTS / 2)
+     {
+     l1.setRedOn(true);
+     l1.setRedFlashing(false);
+     }
 
-        //Orange überprüfung
-        if (countOrange >= ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setOrangeOn(false);
-            l1.setOrangeFlashing(false);
+     //Orange überprüfung
+     if (countOrange >= ANZCOUNTS - COUNTTOLLERANZ)
+     {
+     l1.setOrangeOn(false);
+     l1.setOrangeFlashing(false);
 
-        } else if (countOrange >= ANZCOUNTS / 2 && countOrange < ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setOrangeOn(false);
-            l1.setOrangeFlashing(true);
-        } else if (countOrange < ANZCOUNTS / 2)
-        {
-            l1.setOrangeOn(true);
-            l1.setOrangeFlashing(false);
-        }
+     } else if (countOrange >= ANZCOUNTS / 2 && countOrange < ANZCOUNTS - COUNTTOLLERANZ)
+     {
+     l1.setOrangeOn(false);
+     l1.setOrangeFlashing(true);
+     } else if (countOrange < ANZCOUNTS / 2)
+     {
+     l1.setOrangeOn(true);
+     l1.setOrangeFlashing(false);
+     }
 
-        //Grün überprüfung
-        if (countGreen >= ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setGreenOn(false);
-            l1.setGreenFlashing(false);
-        } else if (countGreen >= ANZCOUNTS / 2 && countGreen < ANZCOUNTS - COUNTTOLLERANZ)
-        {
-            l1.setGreenOn(false);
-            l1.setGreenFlashing(true);
-        } else if (countGreen < ANZCOUNTS / 2)
-        {
-            l1.setGreenOn(true);
-            l1.setGreenFlashing(false);
-        }
-        //Ausgabe der Resultate in Konsole
-        System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
-        System.out.println(l1.toString());
-    }
-
+     //Grün überprüfung
+     if (countGreen >= ANZCOUNTS - COUNTTOLLERANZ)
+     {
+     l1.setGreenOn(false);
+     l1.setGreenFlashing(false);
+     } else if (countGreen >= ANZCOUNTS / 2 && countGreen < ANZCOUNTS - COUNTTOLLERANZ)
+     {
+     l1.setGreenOn(false);
+     l1.setGreenFlashing(true);
+     } else if (countGreen < ANZCOUNTS / 2)
+     {
+     l1.setGreenOn(true);
+     l1.setGreenFlashing(false);
+     }
+     //Ausgabe der Resultate in Konsole
+     System.out.println("red: " + countRed + "  orange: " + countOrange + "  green: " + countGreen);
+     System.out.println(l1.toString());
+     }
+     */
     /**
      * Methode zum Senden eines Lampen Objektes an den Broker Die Lampe wird
      * zuerst in ein für den Broker gut verarbeitbares Format konvertiert einen
@@ -883,7 +875,12 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             }
         }
     }
-
+/**
+ * Update Methode des Callbacks 
+ * Wird nicht verwendent
+ * @param o Observable
+ * @param arg Object
+ */
     @Override
     public void update(Observable o, Object arg)
     {
@@ -912,40 +909,13 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
             {
 
             }
-        } //Pausiert 1 Sekunde
-        else
-        {           /*try
-             {
-             Thread.sleep(1000);
-             } catch (InterruptedException ex)
-             {
-             Logger.getLogger(ColorDetection.class.getName()).log(Level.SEVERE, null, ex);
-             }*/
-
-        }
-    }
-
-    public void start()
-    {
-//Startet die Licht Detektierung
-        while (startDetection == true)
+        } else
         {
-            try
-            {
 
-                controll();
-                trackCount++;
-                trackColor();
-                Thread.sleep(50);
-            } catch (IOException ex)
-            {
-                System.out.println("error");
-            } catch (InterruptedException ex)
-            {
-
-            }
         }
     }
+
+ 
 
     /**
      * Wird aufgerufen wenn die Verbindung zum Broker verloren geht
@@ -971,7 +941,11 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
     public void messageArrived(String topic, MqttMessage message)
     {
         System.out.println("msg");
-
+/*
+        =============================================================================================================
+        Methode die verwendet werden kann um das Programm über  eine Broker message zu starten
+        Wird nicht verwendet das das Programm in sich geschlossen in einem Seperaten Jar läuft
+        =============================================================================================================
         if (topic.equals(pathMqtt))
         {
             if (message.toString().equals("start"))
@@ -980,7 +954,7 @@ public class ColorDetection implements Observer, Runnable, MqttCallback
                 System.out.println("Start Detection");
             }
         }
-
+*/
         if (topic.equals(pathTag))
         {
             if (message.toString().equals("81") || message.toString().equals("82") || message.toString().equals("49") || message.toString().equals("50"))
